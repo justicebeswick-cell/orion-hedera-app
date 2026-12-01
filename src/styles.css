@@ -1062,16 +1062,59 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .studio-composer-shell {
   background: var(--glass-finish);
   border: 1px solid var(--glass-edge);
-  border-radius: 1.5rem;
+  border-radius: 1.75rem;
   box-shadow: var(--glass-shadow);
-  transition: border-color .22s var(--motion-ease), box-shadow .22s var(--motion-ease);
+  transition: border-color .2s var(--motion-ease);
 }
 .studio-composer-shell:focus-within {
-  border-color: color-mix(in oklab, var(--primary) 58%, var(--glass-edge));
-  box-shadow: var(--glass-shadow), 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 18%, var(--glass-edge));
+}
+.studio-composer-shell textarea,
+.studio-composer-shell textarea:focus,
+.studio-composer-shell textarea:focus-visible,
+.studio-composer-shell [data-slot="input-group-control"]:focus,
+.studio-composer-shell [data-slot="input-group-control"]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
 }
 .studio-composer-shell [data-slot="input-group"] {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+  outline: none !important;
+}
+.studio-composer-shell [data-slot="input-group"]:focus-within {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.studio-segment {
+  background: var(--glass-finish);
+  border: 1px solid var(--glass-edge);
+  border-radius: 9999px;
+  padding: 3px;
+}
+.studio-segment-btn {
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  transition: background-color .2s var(--motion-ease), color .2s var(--motion-ease);
+}
+.studio-segment-btn[aria-selected="true"] {
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  color: var(--foreground);
+}
+.studio-chip {
+  background: var(--glass-finish);
+  border: 1px solid var(--glass-edge);
+  border-radius: 1.15rem;
+  transition: border-color .18s var(--motion-ease), transform .18s var(--motion-ease);
+}
+.studio-chip:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  .studio-chip:hover {
+    border-color: color-mix(in oklab, var(--foreground) 18%, var(--glass-edge));
+  }
 }

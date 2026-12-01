@@ -59,13 +59,13 @@ export function StudioModelPicker({
         <button
           type="button"
           aria-label={`Choose AI model: ${active.name}`}
-          className={`studio-pill inline-flex items-center gap-2 rounded-full text-foreground transition hover:border-primary/50 ${
-            compact ? "h-9 px-3 text-xs" : "h-10 px-3.5 text-xs"
+          className={`studio-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full text-foreground transition hover:opacity-90 ${
+            compact ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-xs"
           }`}
         >
           <ProviderMark provider={active.provider} className="size-3.5 shrink-0 text-primary" />
-          <span className="max-w-[9.5rem] truncate font-medium">{compact ? active.shortName : active.name}</span>
-          <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className="whitespace-nowrap font-medium">{compact ? active.shortName : active.name}</span>
+          <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
       <PopoverContent

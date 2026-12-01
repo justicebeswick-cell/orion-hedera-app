@@ -1,20 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useContext, useEffect, useState } from "react";
-import {
-  MessageSquarePlus,
-  MessagesSquare,
-  Trash2,
-  Bot,
-  Compass,
-  ArrowUp,
-  Wallet,
-  Send,
-  FileText,
-  Coins,
-} from "lucide-react";
-import { Shell, ShellEmbed, Label, AurionLogo } from "@/components/aurion";
+import { useContext, useEffect, useRef, useState } from "react";
+import type { FileUIPart } from "ai";
+import { Trash2, ArrowUp, Wallet, Send, FileText, Compass, Plus, ImagePlus, X } from "lucide-react";
+import { Shell, ShellEmbed, AurionLogo } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
 import { clearStudio, deleteThread, readThreads, readImages, type SavedImage, type Thread } from "@/lib/studio-threads";
+import { MAX_FILE_BYTES } from "@/lib/studio-files";
+import { setPendingAttachments } from "@/lib/studio-pending";
 import {
   DEFAULT_STUDIO_MODEL,
   getSavedStudioModel,
@@ -42,10 +34,10 @@ export const Route = createFileRoute("/studio/")({
 });
 
 const starters = [
-  { text: "What's in my wallet right now?", label: "Wallet snapshot", icon: Wallet },
-  { text: "Send 5 HBAR to one of my contacts", label: "Draft a send", icon: Send },
-  { text: "Write Pact terms for a logo design job", label: "Draft Pact", icon: FileText },
-  { text: "Explain my staking rewards simply", label: "Staking insight", icon: Coins },
+  { text: "What's in my wallet right now?", title: "Wallet snapshot", icon: Wallet },
+  { text: "Explain how quantum computing works in simple terms", title: "Explain anything", icon: Compass },
+  { text: "Send 5 HBAR to one of my contacts", title: "Draft HBAR send", icon: Send },
+  { text: "Help me brainstorm and outline a new project idea", title: "Write & brainstorm", icon: FileText },
 ];
 
 function Studio() {
@@ -54,6 +46,9 @@ function Studio() {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [images, setImages] = useState<SavedImage[]>([]);
   const [prompt, setPrompt] = useState("");
+  const [attached, setAttached] = useState<FileUIPart[]>([]);
+  const [attachErr, setAttachErr] = useState("");
+  const fileInput = useRef<HTMLInputElement | null>(null);
   const [modelId, setModelId] = useState<StudioModelId>(DEFAULT_STUDIO_MODEL);
   useEffect(() => {
     setThreads(readThreads());
@@ -66,86 +61,154 @@ function Studio() {
     saveStudioModel(id);
   };
   const activeModel = getStudioModel(modelId);
-  const start = (q?: string) =>
+  const start = (q?: string, files?: FileUIPart[]) => {
+    const threadId = crypto.randomUUID();
+    if (files?.length) setPendingAttachments(threadId, files);
     nav({
       to: "/studio/$threadId",
-      params: { threadId: crypto.randomUUID() },
-      search: { q, agent: undefined, model: modelId },
+      params: { threadId },
+      search: { q: q || (files?.length ? "Analyze this image." : undefined), agent: undefined, model: modelId },
     });
+  };
+
+  const onPickFiles = (list: FileList | null) => {
+    if (!list?.length) return;
+    setAttachErr("");
+    Array.from(list).forEach((file) => {
+      if (file.size > MAX_FILE_BYTES) {
+        setAttachErr(`${file.name} is over 20 MB.`);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== "string") return;
+        setAttached((prev) => [
+          ...prev,
+          { type: "file", mediaType: file.type || "application/octet-stream", filename: file.name, url: reader.result as string },
+        ]);
+      };
+      reader.readAsDataURL(file);
+    });
+    if (fileInput.current) fileInput.current.value = "";
+  };
 
   const embedded = useContext(ShellEmbed);
   return (
     <Shell title="Studio">
       {embedded ? (
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <AurionLogo className="size-5" sizes="20px" />
-            <span>Ask Orion, run agents or explore apps.</span>
-          </div>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <span className="text-sm font-medium text-muted-foreground">AI Studio</span>
           <StudioModelPicker value={modelId} onChange={chooseModel} compact />
         </div>
       ) : (
-        <div className="studio-heading mb-5 flex items-center justify-between gap-3 py-2">
-          <h1 className="text-3xl font-light tracking-tight">AI Studio</h1>
+        <div className="studio-heading mb-4 flex items-center justify-between gap-3 pt-1">
+          <h1 className="text-2xl font-light tracking-tight">AI Studio</h1>
           <StudioModelPicker value={modelId} onChange={chooseModel} />
         </div>
       )}
-      <div
-        className={`studio-tabs studio-pill grid grid-cols-3 gap-1 rounded-full p-1 ${
-          embedded ? "mb-5 [&_button]:h-9 [&_button]:text-xs" : "mb-6"
-        }`}
-        role="tablist"
-        aria-label="Studio views"
-      >
-        <Button role="tab" aria-selected={tab === "chat"} variant={tab === "chat" ? "default" : "ghost"} className="rounded-full" onClick={() => setTab("chat")}>
-          <MessagesSquare className="size-4" /> Chat
-        </Button>
-        <Button role="tab" aria-selected={tab === "agents"} variant={tab === "agents" ? "default" : "ghost"} className="rounded-full" onClick={() => setTab("agents")}>
-          <Bot className="size-4" /> Agents
-        </Button>
-        <Button role="tab" aria-selected={tab === "discover"} variant={tab === "discover" ? "default" : "ghost"} className="rounded-full" onClick={() => setTab("discover")}>
-          <Compass className="size-4" /> Discover
-        </Button>
+      <div className={`studio-segment grid grid-cols-3 ${embedded ? "mb-5" : "mb-7"}`} role="tablist" aria-label="Studio views">
+        <button type="button" role="tab" aria-selected={tab === "chat"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("chat")}>
+          Chat
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "agents"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("agents")}>
+          Agents
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "discover"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("discover")}>
+          Discover
+        </button>
       </div>
 
       <div hidden={tab !== "chat"} role="tabpanel" aria-label="Chat" className="studio-view">
+        <div className="mb-6 flex flex-col items-center pt-2 text-center">
+          <AurionLogo className="mb-3 size-12" sizes="48px" />
+          <h2 className="text-2xl font-light tracking-tight text-foreground">What can I help with?</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {activeModel.name} · {activeModel.tagline}
+          </p>
+        </div>
+
         <form
-          className="studio-composer-shell mb-5 p-4"
+          className="studio-composer-shell mb-5 px-4 pb-3 pt-3.5"
           onSubmit={(e) => {
             e.preventDefault();
-            if (prompt.trim()) start(prompt.trim());
+            if (prompt.trim() || attached.length) start(prompt.trim(), attached);
           }}
         >
-          <div className="mb-2.5 flex items-center gap-2 text-xs text-muted-foreground">
-            <ProviderMark provider={activeModel.provider} className="size-3.5 text-primary" />
-            <span className="font-medium text-foreground">{activeModel.name}</span>
-            <span className="opacity-60">·</span>
-            <span className="truncate">{activeModel.tagline}</span>
-          </div>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*,application/pdf,.txt,.md,.csv,.json"
+            multiple
+            className="hidden"
+            onChange={(e) => onPickFiles(e.target.files)}
+          />
+          {attached.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-2">
+              {attached.map((f, idx) => (
+                <span key={`${f.filename}-${idx}`} className="relative inline-flex items-center gap-1.5 rounded-xl bg-foreground/8 p-1 pr-2 text-xs">
+                  {f.mediaType?.startsWith("image/") ? (
+                    <img src={f.url} alt={f.filename ?? "Attachment"} className="size-10 rounded-lg object-cover" />
+                  ) : (
+                    <FileText className="ml-1 size-4 shrink-0" />
+                  )}
+                  <span className="max-w-[7rem] truncate">{f.filename}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${f.filename}`}
+                    onClick={() => setAttached((prev) => prev.filter((_, i) => i !== idx))}
+                    className="ml-0.5 rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
           <textarea
             aria-label="Message to Orion"
-            className="min-h-20 w-full resize-none bg-transparent text-base leading-relaxed outline-none placeholder:text-muted-foreground"
-            placeholder={`Ask ${activeModel.shortName} anything about Hedera, your wallet, or ideas…`}
+            rows={2}
+            className="min-h-[54px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/75"
+            placeholder={`Ask ${activeModel.shortName} anything…`}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && prompt.trim()) {
+              if (e.key === "Enter" && !e.shiftKey && (prompt.trim() || attached.length)) {
                 e.preventDefault();
-                start(prompt.trim());
+                start(prompt.trim(), attached);
               }
             }}
           />
-          <div className="mt-2 flex items-center justify-between border-t border-border/60 pt-3">
-            <Button type="button" variant="ghost" size="sm" className="rounded-full text-xs" onClick={() => start()}>
-              <MessageSquarePlus className="size-4" /> New chat
-            </Button>
-            <Button type="submit" size="icon" aria-label="Start conversation" disabled={!prompt.trim()} className="size-9 rounded-full">
+          {attachErr && <p className="mb-1 text-xs text-destructive">{attachErr}</p>}
+          <div className="mt-1.5 flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Attach photo or file"
+                onClick={() => fileInput.current?.click()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+              >
+                <ImagePlus className="size-4" /> Photo
+              </button>
+              <button
+                type="button"
+                onClick={() => start()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+              >
+                <Plus className="size-3.5" /> New chat
+              </button>
+            </div>
+            <button
+              type="submit"
+              aria-label="Start conversation"
+              disabled={!prompt.trim() && !attached.length}
+              className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground transition disabled:opacity-35"
+            >
               <ArrowUp className="size-4" />
-            </Button>
+            </button>
           </div>
         </form>
 
-        <div className="mb-7 grid grid-cols-2 gap-3">
+        <div className="mb-8 grid grid-cols-2 gap-2.5">
           {starters.map((s) => {
             const Icon = s.icon;
             return (
@@ -153,47 +216,42 @@ function Studio() {
                 key={s.text}
                 type="button"
                 onClick={() => start(s.text)}
-                className="studio-starter panel flex min-h-24 flex-col items-start justify-between gap-2.5 p-4 text-left transition"
+                className="studio-chip flex items-center gap-2.5 px-3.5 py-3 text-left"
               >
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                  <Icon className="size-3.5 text-primary" />
-                  {s.label}
-                </span>
-                <span className="text-xs leading-snug text-foreground">{s.text}</span>
+                <Icon className="size-4 shrink-0 text-primary" />
+                <span className="truncate text-xs font-medium text-foreground">{s.title}</span>
               </button>
             );
           })}
         </div>
 
-        <section>
-          <div className="mb-3 flex items-center justify-between px-1">
-            <Label>Recent conversations</Label>
-            <span className="text-xs text-muted-foreground">{threads.length}</span>
-          </div>
-          {threads.length === 0 ? (
-            <p className="panel px-4 py-5 text-sm text-muted-foreground">No conversations yet. Start one above with any model.</p>
-          ) : (
-            <ul className="panel divide-y divide-border/50 overflow-hidden">
+        {threads.length > 0 && (
+          <section className="mb-6">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">Recent</span>
+              <span className="text-[11px] text-muted-foreground">{threads.length}</span>
+            </div>
+            <ul className="divide-y divide-border/40">
               {threads.map((t) => {
                 const m = getStudioModel(t.modelId);
                 return (
-                  <li key={t.id} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/5">
-                    <ProviderMark provider={m.provider} className="size-4 shrink-0 text-primary" />
+                  <li key={t.id} className="flex items-center gap-3 py-3 transition-colors">
+                    <ProviderMark provider={m.provider} className="size-3.5 shrink-0 text-muted-foreground" />
                     <Link
                       to="/studio/$threadId"
                       params={{ threadId: t.id }}
                       search={{ q: undefined, agent: t.agentId, model: t.modelId }}
-                      className="min-w-0 flex-1 py-0.5"
+                      className="min-w-0 flex-1"
                     >
-                      <p className="truncate text-sm">{t.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="truncate text-sm text-foreground">{t.title}</p>
+                      <p className="text-[11px] text-muted-foreground">
                         {m.shortName} · {new Date(t.updatedAt).toLocaleDateString()}
                       </p>
                     </Link>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="size-8 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
+                      className="size-7 shrink-0 rounded-full text-muted-foreground hover:text-destructive"
                       aria-label="Delete chat"
                       onClick={() => {
                         deleteThread(t.id);
@@ -206,18 +264,20 @@ function Studio() {
                 );
               })}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
 
         {images.length > 0 && (
-          <section className="mt-6">
-            <div className="mb-3 px-1"><Label>Created images</Label></div>
-            <div className="grid grid-cols-3 gap-2.5">
+          <section className="mt-4">
+            <div className="mb-2.5 px-1">
+              <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">Created images</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
               {images.map((image) => (
                 <button
                   key={image.id}
                   type="button"
-                  className="overflow-hidden rounded-2xl border border-border/60 transition hover:opacity-90"
+                  className="overflow-hidden rounded-2xl border border-border/50 transition hover:opacity-90"
                   aria-label={`Save image: ${image.prompt}`}
                   onClick={() => saveToPhone(image.url, image.prompt)}
                 >
@@ -231,10 +291,25 @@ function Studio() {
       <div hidden={tab !== "agents"} role="tabpanel" aria-label="Agents" className="studio-view"><AgentsStudio /></div>
       <div hidden={tab !== "discover"} role="tabpanel" aria-label="Discover" className="studio-view"><DappBrowser /></div>
 
-      <Button variant="ghost" size="sm" className="mx-auto mt-8 flex text-muted-foreground hover:text-destructive" onClick={() => {
-        if (confirm("Delete all Studio chats and images on this device?")) { clearStudio(); setThreads([]); location.reload(); }
-      }}><Trash2 /> Clear all Studio data</Button>
-      <p className="mt-3 text-center text-xs text-muted-foreground">AI-powered. Chats and images are saved on this device only. Not financial advice.</p>
+      {(threads.length > 0 || images.length > 0) && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mx-auto mt-6 flex text-xs text-muted-foreground hover:text-destructive"
+          onClick={() => {
+            if (confirm("Delete all Studio chats and images on this device?")) {
+              clearStudio();
+              setThreads([]);
+              location.reload();
+            }
+          }}
+        >
+          <Trash2 className="size-3.5" /> Clear Studio history
+        </Button>
+      )}
+      <p className="mt-4 text-center text-[11px] text-muted-foreground/75">
+        Chats and images stay on this device only. Not financial advice.
+      </p>
     </Shell>
   );
 }

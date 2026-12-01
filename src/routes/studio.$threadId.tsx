@@ -2,13 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { ArrowLeft, Copy, Check, ImageIcon, Download, MessagesSquare, Plus } from "lucide-react";
+import { ArrowLeft, Copy, Check, ImageIcon, ImagePlus, Download, MessagesSquare, Plus } from "lucide-react";
 import { Shell, SignButton, AurionLogo } from "@/components/aurion";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse, MessageActions, MessageAction } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit, usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
 import { MAX_FILE_BYTES, prepareFiles } from "@/lib/studio-files";
-import { Paperclip, X, FileText } from "lucide-react";
+import { takePendingAttachments } from "@/lib/studio-pending";
+import { X, FileText } from "lucide-react";
 import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { getThread, saveThread, readImages, saveImage, type SavedImage } from "@/lib/studio-threads";
@@ -73,20 +74,18 @@ function ThreadPage() {
   return (
     <Shell title="Studio">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <Link to="/studio" className="studio-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs text-foreground transition hover:border-primary/50">
-          <ArrowLeft className="size-3.5" /> All chats
+        <Link to="/studio" aria-label="All chats" className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90">
+          <ArrowLeft className="size-4" />
         </Link>
-        <div className="flex items-center gap-2">
-          <StudioModelPicker value={modelId} onChange={chooseModel} compact />
-          <button
-            type="button"
-            aria-label="New chat"
-            onClick={() => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q: undefined, agent: undefined, model: modelId } })}
-            className="studio-pill inline-flex size-9 items-center justify-center rounded-full text-foreground transition hover:border-primary/50"
-          >
-            <Plus className="size-4" />
-          </button>
-        </div>
+        <StudioModelPicker value={modelId} onChange={chooseModel} compact />
+        <button
+          type="button"
+          aria-label="New chat"
+          onClick={() => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q: undefined, agent: undefined, model: modelId } })}
+          className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90"
+        >
+          <Plus className="size-4" />
+        </button>
       </div>
       {agent && <AgentBadge agent={agent} status={status} />}
       {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} modelId={modelId} />}
@@ -180,8 +179,17 @@ function ChatWindow({
 
   useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
   useEffect(() => {
-    if (!q || initial.length > 0 || startersSent.has(threadId)) return;
-    const t = setTimeout(() => { startersSent.add(threadId); sendMessage({ text: q }); }, 50);
+    const pendingFiles = takePendingAttachments(threadId);
+    if ((!q && !pendingFiles.length) || initial.length > 0 || startersSent.has(threadId)) return;
+    const t = setTimeout(() => {
+      startersSent.add(threadId);
+      if (pendingFiles.length) {
+        const { parts } = prepareFiles(pendingFiles);
+        sendMessage({ role: "user", parts: [...parts, { type: "text", text: q || "Take a look at this." }] });
+      } else if (q) {
+        sendMessage({ text: q });
+      }
+    }, 50);
     return () => clearTimeout(t);
   }, [q, initial.length, sendMessage, threadId]);
 
@@ -327,7 +335,16 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
 
 function AttachButton() {
   const a = usePromptInputAttachments();
-  return <button type="button" onClick={() => a.openFileDialog()} aria-label="Attach files" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"><Paperclip className="size-4" /></button>;
+  return (
+    <button
+      type="button"
+      onClick={() => a.openFileDialog()}
+      aria-label="Attach photo or file"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+    >
+      <ImagePlus className="size-4" /> Photo
+    </button>
+  );
 }
 
 function AttachmentChips() {
