@@ -1,11 +1,8 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, tool, type UIMessage } from "ai";
-import { z } from "zod";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "./run-id.server";
+import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
+import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
+import { runStudioModel, type ToolDef } from "./studio-providers.server";
 
 const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
-const GATEWAY = "https://ai.gateway.lovable.dev/v1";
-const MODEL = "openai/gpt-6-astra";
 const ACCT = /^0\.0\.\d{1,10}$/;
 
 async function mirror(path: string) {
@@ -46,11 +43,10 @@ Accounts 0.0.3–0.0.39 are network nodes; 0.0.98 is the fee account; 0.0.800/0.
 Use short, plain sentences and markdown. No financial or legal advice.`;
 
 export async function handleStudio(request: Request) {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) return Response.json({ error: "AI is not configured" }, { status: 500 });
-  let body: { messages?: UIMessage[]; accountId?: unknown; contacts?: unknown; agent?: unknown };
+  let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!Array.isArray(body.messages) || body.messages.length === 0) return Response.json({ error: "Messages required" }, { status: 400 });
+  const model: StudioModelId = isStudioModelId(body.model) ? body.model : DEFAULT_STUDIO_MODEL;
   const account = typeof body.accountId === "string" && ACCT.test(body.accountId) ? body.accountId : null;
   const contacts = (Array.isArray(body.contacts) ? body.contacts : [])
     .filter((c: any) => c && typeof c.name === "string" && typeof c.account === "string" && ACCT.test(c.account))
@@ -59,45 +55,82 @@ export async function handleStudio(request: Request) {
   const ag = parseAgent(body.agent);
   const contactSet = new Set(contacts.map((c) => c.account));
   const need = () => { if (!account) throw new Error("No account set up on this device"); return account; };
-  const tools = {
-    get_wallet_overview: tool({
-      description: "Current HBAR balance, held HTS tokens, staking node and pending rewards for the user's account.",
-      inputSchema: z.object({}),
-      execute: async () => overview(need()),
-    }),
-    get_recent_activity: tool({
-      description: "Recent transactions for the user's account, newest first.",
-      inputSchema: z.object({ limit: z.number().describe("How many, 1 to 50") }),
-      execute: async ({ limit }) => history(need(), Math.min(50, Math.max(1, Math.round(limit || 20)))),
-    }),
-    ...(ag && !ag.perms.draftSends ? {} : { draft_send: tool({
-      description: "Prepare an HBAR send for the user to review and sign in the app. Does not send anything.",
-      inputSchema: z.object({ to: z.string().describe("Recipient account id like 0.0.1234"), amount_hbar: z.number(), memo: z.string().describe("Public note, empty if none"), contact_name: z.string().describe("Contact name if one was used, else empty") }),
-      execute: async ({ to, amount_hbar, memo, contact_name }) => {
-        const from = need();
-        if (!ACCT.test(to.trim())) return { ok: false, error: "Recipient must be an account id like 0.0.1234" };
-        if (!(amount_hbar > 0)) return { ok: false, error: "Amount must be above zero" };
-        if (to.trim() === from) return { ok: false, error: "Cannot send to yourself" };
-        if (ag && amount_hbar > ag.perms.maxPerSend) return { ok: false, error: `Agent limit: ${ag.name} may draft at most ${ag.perms.maxPerSend} HBAR per send` };
-        if (ag && ag.perms.contactsOnly && !contactSet.has(to.trim())) return { ok: false, error: `Agent limit: ${ag.name} may only pay saved contacts` };
-        return { ok: true, from, to: to.trim(), amount_hbar, memo: memo.slice(0, 100), contact_name };
-      },
-    }) }),
-  };
-  if (ag && !ag.perms.readWallet) { delete (tools as any).get_wallet_overview; delete (tools as any).get_recent_activity; }
 
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
-  const provider = createOpenAI({ baseURL: GATEWAY, apiKey, headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" }, fetch: runIdFetch.fetch });
-  const result = streamText({
-    model: provider.responses(MODEL),
-    instructions: instructions(account, contacts) + (ag ? agentBlock(ag) : ""),
-    messages: await convertToModelMessages(body.messages),
-    tools,
-    stopWhen: stepCountIs(50),
-    abortSignal: request.signal,
-    providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "high", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
+  const tools: ToolDef[] = [];
+  if (!ag || ag.perms.readWallet) {
+    tools.push(
+      {
+        name: "get_wallet_overview",
+        description: "Current HBAR balance, held HTS tokens, staking node and pending rewards for the user's account.",
+        parameters: { type: "object", properties: {}, required: [] },
+      },
+      {
+        name: "get_recent_activity",
+        description: "Recent transactions for the user's account, newest first.",
+        parameters: {
+          type: "object",
+          properties: { limit: { type: "number", description: "How many, 1 to 50" } },
+          required: ["limit"],
+        },
+      },
+    );
+  }
+  if (!ag || ag.perms.draftSends) {
+    tools.push({
+      name: "draft_send",
+      description: "Prepare an HBAR send for the user to review and sign in the app. Does not send anything.",
+      parameters: {
+        type: "object",
+        properties: {
+          to: { type: "string", description: "Recipient account id like 0.0.1234" },
+          amount_hbar: { type: "number", description: "Amount of HBAR to send" },
+          memo: { type: "string", description: "Public note, empty if none" },
+          contact_name: { type: "string", description: "Contact name if one was used, else empty" },
+        },
+        required: ["to", "amount_hbar", "memo", "contact_name"],
+      },
+    });
+  }
+
+  const runTool = async (name: string, args: Record<string, unknown>) => {
+    if (name === "get_wallet_overview") return overview(need());
+    if (name === "get_recent_activity") {
+      const lim = Math.min(50, Math.max(1, Math.round(Number(args["limit"]) || 20)));
+      return history(need(), lim);
+    }
+    if (name === "draft_send") {
+      const from = need();
+      const to = String(args["to"] ?? "").trim();
+      const amount_hbar = Number(args["amount_hbar"]);
+      const memo = String(args["memo"] ?? "").slice(0, 100);
+      const contact_name = String(args["contact_name"] ?? "");
+      if (!ACCT.test(to)) return { ok: false, error: "Recipient must be an account id like 0.0.1234" };
+      if (!(amount_hbar > 0)) return { ok: false, error: "Amount must be above zero" };
+      if (to === from) return { ok: false, error: "Cannot send to yourself" };
+      if (ag && amount_hbar > ag.perms.maxPerSend) return { ok: false, error: `Agent limit: ${ag.name} may draft at most ${ag.perms.maxPerSend} HBAR per send` };
+      if (ag && ag.perms.contactsOnly && !contactSet.has(to)) return { ok: false, error: `Agent limit: ${ag.name} may only pay saved contacts` };
+      return { ok: true, from, to, amount_hbar, memo, contact_name };
+    }
+    throw new Error(`Unknown tool: ${name}`);
+  };
+
+  const system = instructions(account, contacts) + (ag ? agentBlock(ag) : "");
+  const stream = createUIMessageStream({
+    originalMessages: body.messages,
+    execute: async ({ writer }) => {
+      await runStudioModel({
+        model,
+        system,
+        messages: body.messages!,
+        tools,
+        runTool,
+        writer,
+        signal: request.signal,
+      });
+    },
+    onError: (err) => (err instanceof Error ? err.message : "Something went wrong. Please try again."),
   });
-  return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ originalMessages: body.messages, sendReasoning: true }), runIdFetch);
+  return createUIMessageStreamResponse({ stream });
 }
 
 type ParsedAgent = { name: string; instructions: string; perms: { readWallet: boolean; draftSends: boolean; maxPerSend: number; contactsOnly: boolean } };

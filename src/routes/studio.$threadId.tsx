@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { ArrowLeft, Copy, ImageIcon, Download, MessagesSquare } from "lucide-react";
+import { ArrowLeft, Copy, Check, ImageIcon, Download, MessagesSquare, Plus } from "lucide-react";
 import { Shell, SignButton, AurionLogo } from "@/components/aurion";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse, MessageActions, MessageAction } from "@/components/ai-elements/message";
@@ -12,6 +12,15 @@ import { Paperclip, X, FileText } from "lucide-react";
 import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { getThread, saveThread, readImages, saveImage, type SavedImage } from "@/lib/studio-threads";
+import {
+  DEFAULT_STUDIO_MODEL,
+  getSavedStudioModel,
+  getStudioModel,
+  isStudioModelId,
+  saveStudioModel,
+  type StudioModelId,
+} from "@/lib/studio-models";
+import { ProviderMark, StudioModelPicker } from "@/components/studio-model-picker";
 import { Button } from "@/components/ui/button";
 import { GenerationCanvas, saveToPhone } from "@/components/generation-canvas";
 import { streamImage } from "@/lib/stream-image";
@@ -21,7 +30,11 @@ import { getAgent, agentStatus, agentHash, actionMessage, type Agent, type Agent
 import { Bot, ShieldCheck, ShieldAlert } from "lucide-react";
 
 export const Route = createFileRoute("/studio/$threadId")({
-  validateSearch: (s: Record<string, unknown>) => ({ q: typeof s["q"] === "string" ? (s["q"] as string) : undefined, agent: typeof s["agent"] === "string" ? (s["agent"] as string) : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    q: typeof s["q"] === "string" ? (s["q"] as string) : undefined,
+    agent: typeof s["agent"] === "string" ? (s["agent"] as string) : undefined,
+    model: isStudioModelId(s["model"]) ? s["model"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Studio chat — Orion" },
@@ -37,22 +50,46 @@ export const Route = createFileRoute("/studio/$threadId")({
 
 function ThreadPage() {
   const { threadId } = Route.useParams();
-  const { agent: agentId } = Route.useSearch();
+  const { agent: agentId, model: searchModel } = Route.useSearch();
+  const nav = useNavigate();
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
   const [agent, setAgent] = useState<Agent | null>(null);
   const [status, setStatus] = useState<AgentStatus>("unregistered");
+  const [modelId, setModelId] = useState<StudioModelId>(searchModel ?? DEFAULT_STUDIO_MODEL);
   useEffect(() => {
     const t = getThread(threadId);
     setInitial(t?.messages ?? []);
+    setModelId(searchModel ?? t?.modelId ?? getSavedStudioModel());
     const a = getAgent(agentId ?? t?.agentId ?? "");
     setAgent(a);
     if (a) agentStatus(a).then(setStatus);
-  }, [threadId, agentId]);
+  }, [threadId, agentId, searchModel]);
+
+  const chooseModel = (id: StudioModelId) => {
+    setModelId(id);
+    saveStudioModel(id);
+  };
+
   return (
     <Shell title="Studio">
-      <Link to="/studio" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> All chats</Link>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <Link to="/studio" className="studio-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs text-foreground transition hover:border-primary/50">
+          <ArrowLeft className="size-3.5" /> All chats
+        </Link>
+        <div className="flex items-center gap-2">
+          <StudioModelPicker value={modelId} onChange={chooseModel} compact />
+          <button
+            type="button"
+            aria-label="New chat"
+            onClick={() => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q: undefined, agent: undefined, model: modelId } })}
+            className="studio-pill inline-flex size-9 items-center justify-center rounded-full text-foreground transition hover:border-primary/50"
+          >
+            <Plus className="size-4" />
+          </button>
+        </div>
+      </div>
       {agent && <AgentBadge agent={agent} status={status} />}
-      {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} />}
+      {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} modelId={modelId} />}
     </Shell>
   );
 }
@@ -74,10 +111,23 @@ function AgentBadge({ agent, status }: { agent: Agent; status: AgentStatus }) {
   );
 }
 
-function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; initial: UIMessage[]; agent: Agent | null; agentOk: boolean }) {
+function ChatWindow({
+  threadId,
+  initial,
+  agent,
+  agentOk,
+  modelId,
+}: {
+  threadId: string;
+  initial: UIMessage[];
+  agent: Agent | null;
+  agentOk: boolean;
+  modelId: StudioModelId;
+}) {
   const { q } = Route.useSearch();
   const [account, setAccount] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [composeMode, setComposeMode] = useState<"chat" | "image">("chat");
   const [images, setImages] = useState<SavedImage[]>([]);
   const [imageBusy, setImageBusy] = useState(false);
@@ -87,12 +137,19 @@ function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; i
   const [reference, setReference] = useState<SavedImage | null>(null);
   const imageAbort = useRef<AbortController | null>(null);
   const textarea = useRef<HTMLTextAreaElement | null>(null);
+  const modelRef = useRef<StudioModelId>(modelId);
+  modelRef.current = modelId;
+  const activeModel = getStudioModel(modelId);
   useEffect(() => { setImages(readImages().filter((image) => image.threadId === threadId)); }, [threadId]);
   useEffect(() => () => imageAbort.current?.abort(), []);
   useEffect(() => setAccount(localStorage.getItem("aurion.account")), []);
   const transport = useMemo(() => new DefaultChatTransport({
     api: "/api/studio",
-    body: () => ({ conversationId: threadId, accountId: localStorage.getItem("aurion.account"), contacts: readContacts().map(({ name, account }) => ({ name, account })),
+    body: () => ({
+      conversationId: threadId,
+      model: modelRef.current,
+      accountId: localStorage.getItem("aurion.account"),
+      contacts: readContacts().map(({ name, account }) => ({ name, account })),
       agent: agent ? { name: agent.name, instructions: agent.instructions, perms: { ...agent.perms, draftSends: agent.perms.draftSends && agentOk } } : undefined }),
   }), [threadId, agent, agentOk]);
   const { messages, sendMessage, status, stop } = useChat({
@@ -115,13 +172,13 @@ function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; i
       if (complete) {
         const image: SavedImage = { id: crypto.randomUUID(), prompt, url: complete, at: Date.now(), threadId };
         saveImage(image); setImages((items) => [...items, image]); setPreview(null);
-        if (!messages.length) saveThread(threadId, [{ id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text: `Created image: ${prompt}` }] }], agent?.id);
+        if (!messages.length) saveThread(threadId, [{ id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text: `Created image: ${prompt}` }] }], agent?.id, modelId);
       }
     } catch (e) { if ((e as Error).name !== "AbortError") setErr((e as Error).message); }
     finally { setImageBusy(false); }
   };
 
-  useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id); }, [messages, busy, threadId, agent]);
+  useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
   useEffect(() => {
     if (!q || initial.length > 0 || startersSent.has(threadId)) return;
     const t = setTimeout(() => { startersSent.add(threadId); sendMessage({ text: q }); }, 50);
@@ -129,20 +186,24 @@ function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; i
   }, [q, initial.length, sendMessage, threadId]);
 
   return (
-    <div className="studio-chat flex h-[calc(100dvh-15rem)] min-h-[360px] flex-col">
+    <div className="studio-chat flex h-[calc(100dvh-14.5rem)] min-h-[380px] flex-col">
       <Conversation className="flex-1">
         <ConversationContent>
           {messages.length === 0 && images.length === 0 && !imageBusy && (
-            <ConversationEmptyState icon={<AurionLogo className="h-20 w-20" sizes="80px" />} title="What’s on your mind?" description={account ? "Your wallet. Your ideas." : "A little inspiration starts here."} />
+            <ConversationEmptyState
+              icon={<AurionLogo className="h-16 w-16" sizes="64px" />}
+              title={`Chat with ${activeModel.name}`}
+              description={account ? "Live Hedera wallet context, HBAR send drafting, and image creation." : "Ask anything, brainstorm, or switch between ChatGPT, Claude, Gemini, and Grok."}
+            />
           )}
           {messages.map((m) => (
             <Message key={m.id} from={m.role} className="studio-message">
-              <MessageContent className={m.role === "user" ? "bg-primary text-primary-foreground" : "bg-transparent"}>
+              <MessageContent className={m.role === "user" ? "rounded-3xl bg-primary px-4 py-2.5 text-primary-foreground" : "bg-transparent px-0"}>
                 {m.parts.map((p, i) => {
                   if (p.type === "text" && m.role === "user" && p.text.startsWith('Attached file "')) return <p key={i} className="mb-2 flex items-center gap-2 text-sm"><FileText className="size-4" />{p.text.slice(15, p.text.indexOf('":'))}</p>;
                   if (p.type === "text") return m.role === "assistant" ? <MessageResponse key={i}>{p.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{p.text}</p>;
                   if (p.type === "file") return p.mediaType?.startsWith("image/") ? <img key={i} src={p.url} alt={p.filename ?? "Attachment"} className="mb-2 max-h-56 rounded-xl" /> : <p key={i} className="mb-2 flex items-center gap-2 text-sm"><FileText className="size-4" />{p.filename ?? "Attachment"}</p>;
-                  if (p.type === "reasoning") return p.text ? <details key={i} className="text-xs text-muted-foreground"><summary className="cursor-pointer">Thinking</summary><p className="mt-1 whitespace-pre-wrap">{p.text}</p></details> : null;
+                  if (p.type === "reasoning") return p.text ? <details key={i} className="mb-2 rounded-xl border border-border/50 px-3 py-2 text-xs text-muted-foreground"><summary className="cursor-pointer font-medium">Reasoning</summary><p className="mt-1.5 whitespace-pre-wrap leading-relaxed">{p.text}</p></details> : null;
                   if (isToolUIPart(p)) {
                     const name = getToolName(p);
                     const out = p.state === "output-available" ? (p.output as any) : null;
@@ -164,19 +225,34 @@ function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; i
               </MessageContent>
               {m.role === "assistant" && !busy && (
                 <MessageActions>
-                  <MessageAction tooltip="Copy" label="Copy" onClick={() => navigator.clipboard.writeText(m.parts.filter((p) => p.type === "text").map((p) => (p as { text: string }).text).join("\n"))}><Copy className="size-3" /></MessageAction>
+                  <MessageAction
+                    tooltip="Copy"
+                    label="Copy"
+                    onClick={() => {
+                      navigator.clipboard.writeText(m.parts.filter((p) => p.type === "text").map((p) => (p as { text: string }).text).join("\n"));
+                      setCopiedId(m.id);
+                      setTimeout(() => setCopiedId((prev) => (prev === m.id ? null : prev)), 1500);
+                    }}
+                  >
+                    {copiedId === m.id ? <Check className="size-3 text-success" /> : <Copy className="size-3" />}
+                  </MessageAction>
                 </MessageActions>
               )}
             </Message>
           ))}
           {images.map((image) => <Message key={image.id} from="assistant"><MessageContent className="bg-transparent"><p className="mb-2 text-sm text-muted-foreground">{image.prompt}</p><img src={image.url} alt={image.prompt} className="max-h-80 w-full rounded-lg object-contain" /><MessageActions><MessageAction label="Save image" tooltip="Save to phone" onClick={() => saveToPhone(image.url, image.prompt)}><Download className="size-4" /></MessageAction><MessageAction label="Discuss image" tooltip="Use this image in your next message" onClick={() => { setReference(image); setComposeMode("chat"); textarea.current?.focus(); }}><MessagesSquare className="size-4" /></MessageAction></MessageActions></MessageContent></Message>)}
           {imageBusy && <Message from="assistant"><MessageContent className="bg-transparent"><GenerationCanvas src={preview} final={imageFinal} busy={imageBusy} alt={imagePrompt} /></MessageContent></Message>}
-          {status === "submitted" && <div className="flex items-center gap-3"><span className="relative flex h-6 w-6 items-center justify-center"><span className="absolute inset-0 animate-ping rounded-full bg-primary/30" /><span className="h-2.5 w-2.5 rounded-full bg-primary" /></span><Shimmer className="text-sm">Reading Hedera and thinking…</Shimmer></div>}
+          {status === "submitted" && (
+            <div className="flex items-center gap-2.5 py-2">
+              <ProviderMark provider={activeModel.provider} className="size-4 animate-pulse text-primary" />
+              <Shimmer className="text-sm">{`${activeModel.shortName} is thinking…`}</Shimmer>
+            </div>
+          )}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
       {err && <p className="mb-2 text-sm text-destructive">{err}</p>}
-      <PromptInput className="studio-composer mt-4" multiple maxFileSize={MAX_FILE_BYTES}
+      <PromptInput className="studio-composer-shell mt-3" multiple maxFileSize={MAX_FILE_BYTES}
         onError={(e) => setErr(e.code === "max_file_size" ? "That file is over 20 MB." : e.message)}
         onSubmit={(msg) => {
           const t = msg.text?.trim() ?? "";
@@ -193,9 +269,14 @@ function ChatWindow({ threadId, initial, agent, agentOk }: { threadId: string; i
         }}>
         <AttachmentChips />
         {reference && <div className="flex items-center gap-2 px-3 pt-2"><img src={reference.url} alt="Image reference" className="size-8 rounded object-cover" /><span className="flex-1 text-xs">Image attached</span><Button variant="ghost" size="icon" aria-label="Remove image reference" onClick={() => setReference(null)}><X /></Button></div>}
-        <PromptInputTextarea ref={textarea} autoFocus placeholder={composeMode === "image" ? "Describe the picture you want…" : "Ask Orion anything…"} />
+        <PromptInputTextarea ref={textarea} autoFocus placeholder={composeMode === "image" ? "Describe the picture you want…" : `Message ${activeModel.shortName}…`} />
         <PromptInputFooter className="justify-between">
-          <div className="flex items-center gap-1"><AttachButton /><Button type="button" size="sm" variant={composeMode === "image" ? "default" : "ghost"} aria-pressed={composeMode === "image"} onClick={() => { setComposeMode((mode) => mode === "image" ? "chat" : "image"); textarea.current?.focus(); }}><ImageIcon />Create image</Button></div>
+          <div className="flex items-center gap-1">
+            <AttachButton />
+            <Button type="button" size="sm" variant={composeMode === "image" ? "default" : "ghost"} className="rounded-full text-xs" aria-pressed={composeMode === "image"} onClick={() => { setComposeMode((mode) => mode === "image" ? "chat" : "image"); textarea.current?.focus(); }}>
+              <ImageIcon className="size-3.5" /> Create image
+            </Button>
+          </div>
           <PromptInputSubmit status={imageBusy ? "streaming" : status} onStop={() => { if (imageBusy) imageAbort.current?.abort(); else stop(); }} />
         </PromptInputFooter>
       </PromptInput>

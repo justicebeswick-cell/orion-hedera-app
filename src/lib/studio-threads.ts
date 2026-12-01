@@ -1,7 +1,8 @@
 // AI Studio chats, saved in this browser only.
 import type { UIMessage } from "ai";
+import type { StudioModelId } from "./studio-models";
 
-export type Thread = { id: string; title: string; updatedAt: number; messages: UIMessage[]; agentId?: string | undefined };
+export type Thread = { id: string; title: string; updatedAt: number; messages: UIMessage[]; agentId?: string | undefined; modelId?: StudioModelId | undefined };
 const KEY = "aurion.studio.threads";
 const IMG = "aurion.studio.images";
 
@@ -11,13 +12,14 @@ export function readThreads(): Thread[] {
 }
 export const getThread = (id: string) => readThreads().find((t) => t.id === id) ?? null;
 
-export function saveThread(id: string, messages: UIMessage[], agentId?: string) {
+export function saveThread(id: string, messages: UIMessage[], agentId?: string, modelId?: StudioModelId) {
   const all = readThreads();
   const firstText = messages.find((m) => m.role === "user")?.parts.find((p) => p.type === "text") as { text?: string } | undefined;
   const title = (firstText?.text ?? "New chat").slice(0, 60);
   // Attached files are too big for browser storage: keep their names, drop their contents.
   const slim = messages.map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === "file" ? { type: "text" as const, text: `📎 ${(p as { filename?: string }).filename ?? "Attachment"} (not saved)` } : p.type === "text" && p.text.startsWith("Attached file \"") ? { ...p, text: `📎 ${p.text.slice(15, p.text.indexOf("\":"))} (not saved)` } : p)) }));
-  const t: Thread = { id, title, updatedAt: Date.now(), messages: slim as UIMessage[], agentId };
+  const prev = all.find((x) => x.id === id);
+  const t: Thread = { id, title, updatedAt: Date.now(), messages: slim as UIMessage[], agentId, modelId: modelId ?? prev?.modelId };
   const next = [t, ...all.filter((x) => x.id !== id)].slice(0, 50);
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full: keep chatting, skip saving */ }
 }
