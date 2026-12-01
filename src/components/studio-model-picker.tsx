@@ -71,7 +71,7 @@ export function StudioModelPicker({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[18.5rem] rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-2xl"
+        className="studio-pill w-[18.5rem] rounded-2xl p-2 text-foreground shadow-2xl"
       >
         <div className="px-2.5 pb-1.5 pt-1">
           <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">AI Model</p>

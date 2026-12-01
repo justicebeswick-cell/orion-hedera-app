@@ -1070,3 +1070,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   border-color: color-mix(in oklab, var(--primary) 58%, var(--glass-edge));
   box-shadow: var(--glass-shadow), 0 0 0 3px color-mix(in oklab, var(--primary) 14%, transparent);
 }
+.studio-composer-shell [data-slot="input-group"] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

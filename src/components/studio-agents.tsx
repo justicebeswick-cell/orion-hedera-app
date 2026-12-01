@@ -42,7 +42,7 @@ function AgentCard({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
   const [owner, setOwner] = useState<string | null>(null);
   const [task, setTask] = useState("");
   useEffect(() => setOwner(localStorage.getItem("aurion.account")), []);
-  const run = (q: string) => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q, agent: agent.id } });
+  const run = (q: string) => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q, agent: agent.id, model: undefined } });
   return (
     <Panel>
       <div className="flex items-start gap-3">
