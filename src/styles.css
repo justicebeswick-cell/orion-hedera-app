@@ -1000,3 +1000,18 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   top: auto !important;
   bottom: calc(18px + 46px + 14px + env(safe-area-inset-bottom)) !important;
 }
+
+/* Matte finish: every bubble uses a solid, softly tinted surface instead of see-through glass. */
+:root, :root[data-theme] {
+  --glass-finish: linear-gradient(160deg, color-mix(in oklab, var(--primary) 9%, oklch(0.2 0.012 290)), color-mix(in oklab, var(--primary) 4%, oklch(0.165 0.01 290)));
+  --glass-edge: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --glass-filter: none;
+  --glass-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 4%, transparent), 0 12px 32px -18px color-mix(in oklab, var(--launch) 40%, transparent);
+  --home-panel: var(--glass-finish);
+  --card-finish: var(--glass-finish);
+  --card-border: var(--glass-edge);
+}
+.glass-control, .home-account, .performance-tooltip, .side-orb, .stake-hero,
+.home-reference .home-holdings,
+.app-shell :is(.panel, .card-surface, .hero-card, .stat-tile, .deck-surface) { backdrop-filter: none !important; }
+:root:not([data-dock="side"]) .app-dock-nav { backdrop-filter: none !important; }
