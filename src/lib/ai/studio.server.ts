@@ -1,9 +1,49 @@
+import { editImage, generateImage } from "@lovable.dev/ai-gateway";
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
 import { runStudioModel, type ToolDef } from "./studio-providers.server";
 
 const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
 const ACCT = /^0\.0\.\d{1,10}$/;
+const IMAGE_MODEL = "openai/gpt-image-2.5-sunburst" as const;
+
+function dataUrlToFile(dataUrl: string, index: number): File {
+  const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
+  if (!match?.[1] || !match[2]) throw new Error("Unsupported image format.");
+  const mime = match[1].toLowerCase();
+  const ext = mime === "image/jpeg" || mime === "image/jpg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+  const bin = atob(match[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], `image-${index}.${ext}`, { type: mime });
+}
+
+function findLatestConversationImages(messages: UIMessage[]): string[] {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (!m?.parts?.length) continue;
+    if (m.role === "user") {
+      const urls: string[] = [];
+      for (const p of m.parts) {
+        if (p.type === "file" && p.mediaType?.startsWith("image/") && typeof p.url === "string" && p.url.startsWith("data:image/")) {
+          urls.push(p.url);
+        }
+      }
+      if (urls.length) return urls.slice(0, 4);
+    } else if (m.role === "assistant") {
+      for (let j = m.parts.length - 1; j >= 0; j--) {
+        const p = m.parts[j] as Record<string, unknown> | undefined;
+        if (!p) continue;
+        const isGen = p["toolName"] === "generate_image" || p["type"] === "tool-generate_image";
+        const out = p["output"] as Record<string, unknown> | undefined;
+        if (isGen && p["state"] === "output-available" && typeof out?.["imageUrl"] === "string" && out["imageUrl"].startsWith("data:image/")) {
+          return [out["imageUrl"]];
+        }
+      }
+    }
+  }
+  return [];
+}
 
 async function mirror(path: string) {
   const r = await fetch(MIRROR + path);
@@ -42,7 +82,11 @@ In addition to general knowledge, you also have live Hedera mainnet wallet tools
 - Explain their balance, tokens, staking, and recent activity using the wallet tools (never invent balances, prices, or USD values).
 - Prepare HBAR sends with draft_send so the user can review and sign in-app (you never move funds yourself).
 - Only call wallet tools when the user asks about their wallet, account, activity, or sending HBAR; for general questions, answer directly without calling wallet tools.
-- For image generation requests, direct the user to the Create image button in the composer (never claim you generated an image through text tools). You can analyze and discuss any image the user attaches.
+- You can create new images and edit photos directly inside the chat using the generate_image tool.
+  - Whenever the user asks to create, draw, design, or generate a picture, call generate_image with mode "create" and a vivid, detailed prompt.
+  - Whenever the user attaches or takes a photo (or refers to a previously generated or attached image in this chat) and asks you to edit, modify, restyle, retouch, add to, remove from, or transform it in any way, immediately call generate_image with mode "edit" and clear edit instructions — the server automatically feeds that image into the editor and displays the new image right in your response.
+  - Only skip generate_image when the user is solely asking a question about a photo without wanting a new or edited image.
+  - After generate_image succeeds, write a short, natural one-line reply (never describe a fake image or paste image URLs).
 ${account ? `Connected Hedera account: ${account}.` : "No Hedera account is set up on this device yet (wallet reads and send drafts require one, but general questions work normally)."}
 Saved contacts (name → account): ${contacts.length ? contacts.map((c) => `${c.name} → ${c.account}`).join("; ") : "none"}. Resolve saved names to these accounts for send drafts; if a name isn't saved, ask for the account ID.
 Hedera network reference: 0.0.3–0.0.39 are council nodes; 0.0.98 is the fee account; 0.0.800/0.0.801 pay staking rewards.
@@ -63,6 +107,26 @@ export async function handleStudio(request: Request) {
   const need = () => { if (!account) throw new Error("No account set up on this device"); return account; };
 
   const tools: ToolDef[] = [];
+  tools.push({
+    name: "generate_image",
+    description:
+      "Generate a brand-new image or edit a photo attached by the user or generated earlier in this chat. The image is automatically rendered inline in the chat response.",
+    parameters: {
+      type: "object",
+      properties: {
+        prompt: {
+          type: "string",
+          description: "Detailed visual prompt for creating the image, or exact instructions describing how to edit the user's photo.",
+        },
+        mode: {
+          type: "string",
+          enum: ["create", "edit"],
+          description: "Use 'edit' when modifying an attached photo or earlier chat image; use 'create' for a brand-new image.",
+        },
+      },
+      required: ["prompt", "mode"],
+    },
+  });
   if (!ag || ag.perms.readWallet) {
     tools.push(
       {
@@ -99,6 +163,45 @@ export async function handleStudio(request: Request) {
   }
 
   const runTool = async (name: string, args: Record<string, unknown>) => {
+    if (name === "generate_image") {
+      const prompt = String(args["prompt"] ?? "").trim().slice(0, 2000);
+      if (!prompt) return { ok: false, error: "Describe the image or edit you want." };
+      const requestedMode = args["mode"] === "edit" ? "edit" : "create";
+      const sources = requestedMode === "edit" ? findLatestConversationImages(body.messages!) : [];
+      const usedEdit = requestedMode === "edit" && sources.length > 0;
+      const result = usedEdit
+        ? await editImage(
+            {
+              model: IMAGE_MODEL,
+              image: sources.length === 1 ? dataUrlToFile(sources[0]!, 0) : sources.map((u, idx) => dataUrlToFile(u, idx)),
+              prompt,
+              output_format: "png",
+            },
+            { signal: request.signal },
+          )
+        : await generateImage(
+            {
+              model: IMAGE_MODEL,
+              prompt,
+              output_format: "png",
+            },
+            { signal: request.signal },
+          );
+      const first = result.data?.[0];
+      const imageUrl = first?.b64_json
+        ? `data:image/png;base64,${first.b64_json}`
+        : typeof first?.url === "string"
+          ? first.url
+          : "";
+      if (!imageUrl) throw new Error("Image generation returned no image.");
+      const imageId = crypto.randomUUID();
+      const mode = usedEdit ? "edit" : "create";
+      return {
+        __studioSplit: true as const,
+        ui: { ok: true, imageId, imageUrl, prompt, mode },
+        model: { ok: true, imageId, mode, prompt, status: "Image generated and displayed inline in the chat." },
+      };
+    }
     if (name === "get_wallet_overview") return overview(need());
     if (name === "get_recent_activity") {
       const lim = Math.min(50, Math.max(1, Math.round(Number(args["limit"]) || 20)));

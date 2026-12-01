@@ -2,17 +2,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
 import { useEffect, useMemo, useState, useRef } from "react";
-import { ArrowLeft, Copy, Check, ImageIcon, ImagePlus, Download, MessagesSquare, Plus } from "lucide-react";
+import { ArrowLeft, Camera, Copy, Check, ImagePlus, Download, Plus } from "lucide-react";
 import { Shell, SignButton, AurionLogo } from "@/components/aurion";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse, MessageActions, MessageAction } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit, usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
-import { MAX_FILE_BYTES, prepareFiles } from "@/lib/studio-files";
-import { takePendingAttachments } from "@/lib/studio-pending";
+import { MAX_FILE_BYTES, prepareFilesAsync } from "@/lib/studio-files";
+import { hasPendingAttachments, takePendingAttachments } from "@/lib/studio-pending";
 import { X, FileText } from "lucide-react";
 import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import { getThread, saveThread, readImages, saveImage, type SavedImage } from "@/lib/studio-threads";
+import { getThread, hydrateThreadImages, saveThread, readImages, saveImage, type SavedImage } from "@/lib/studio-threads";
 import {
   DEFAULT_STUDIO_MODEL,
   getSavedStudioModel,
@@ -24,7 +24,6 @@ import {
 import { ProviderMark, StudioModelPicker } from "@/components/studio-model-picker";
 import { Button } from "@/components/ui/button";
 import { GenerationCanvas, saveToPhone } from "@/components/generation-canvas";
-import { streamImage } from "@/lib/stream-image";
 import { readContacts } from "@/lib/contacts";
 import { HASHSCAN } from "@/lib/hedera";
 import { getAgent, agentStatus, agentHash, actionMessage, type Agent, type AgentStatus } from "@/lib/agents";
@@ -59,7 +58,7 @@ function ThreadPage() {
   const [modelId, setModelId] = useState<StudioModelId>(searchModel ?? DEFAULT_STUDIO_MODEL);
   useEffect(() => {
     const t = getThread(threadId);
-    setInitial(t?.messages ?? []);
+    setInitial(hydrateThreadImages(t?.messages ?? []));
     setModelId(searchModel ?? t?.modelId ?? getSavedStudioModel());
     const a = getAgent(agentId ?? t?.agentId ?? "");
     setAgent(a);
@@ -94,7 +93,12 @@ function ThreadPage() {
 }
 
 const startersSent = new Set<string>();
-const TOOL_TITLES: Record<string, string> = { get_wallet_overview: "Reading your wallet", get_recent_activity: "Reading your activity", draft_send: "Drafting a send" };
+const TOOL_TITLES: Record<string, string> = {
+  get_wallet_overview: "Reading your wallet",
+  get_recent_activity: "Reading your activity",
+  draft_send: "Drafting a send",
+  generate_image: "Creating image",
+};
 
 function AgentBadge({ agent, status }: { agent: Agent; status: AgentStatus }) {
   return (
@@ -127,20 +131,13 @@ function ChatWindow({
   const [account, setAccount] = useState<string | null>(null);
   const [err, setErr] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [composeMode, setComposeMode] = useState<"chat" | "image">("chat");
   const [images, setImages] = useState<SavedImage[]>([]);
-  const [imageBusy, setImageBusy] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [imageFinal, setImageFinal] = useState(false);
-  const [imagePrompt, setImagePrompt] = useState("");
-  const [reference, setReference] = useState<SavedImage | null>(null);
-  const imageAbort = useRef<AbortController | null>(null);
+  const savedIdsRef = useRef<Set<string>>(new Set());
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const modelRef = useRef<StudioModelId>(modelId);
   modelRef.current = modelId;
   const activeModel = getStudioModel(modelId);
   useEffect(() => { setImages(readImages().filter((image) => image.threadId === threadId)); }, [threadId]);
-  useEffect(() => () => imageAbort.current?.abort(), []);
   useEffect(() => setAccount(localStorage.getItem("aurion.account")), []);
   const transport = useMemo(() => new DefaultChatTransport({
     api: "/api/studio",
@@ -158,34 +155,51 @@ function ChatWindow({
       setErr(m);
     },
   });
-  const chatBusy = status === "submitted" || status === "streaming";
-  const busy = chatBusy || imageBusy;
+  const busy = status === "submitted" || status === "streaming";
   useEffect(() => { if (!busy) textarea.current?.focus(); }, [busy]);
-  const createImage = async (prompt: string) => {
-    if (!prompt || busy) return;
-    setErr(""); setImageBusy(true); setPreview(null); setImageFinal(false); setImagePrompt(prompt);
-    imageAbort.current = new AbortController();
-    let complete: string | null = null;
-    try {
-      await streamImage("/api/generate-image", { prompt }, (url, final) => { setPreview(url); setImageFinal(final); if (final) complete = url; }, imageAbort.current.signal);
-      if (complete) {
-        const image: SavedImage = { id: crypto.randomUUID(), prompt, url: complete, at: Date.now(), threadId };
-        saveImage(image); setImages((items) => [...items, image]); setPreview(null);
-        if (!messages.length) saveThread(threadId, [{ id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text: `Created image: ${prompt}` }] }], agent?.id, modelId);
+
+  // Persist any inline generated/edited images to device storage so they appear in Studio history and survive reloads.
+  useEffect(() => {
+    let added = false;
+    for (const m of messages) {
+      for (const p of m.parts) {
+        if (!isToolUIPart(p) || getToolName(p) !== "generate_image" || p.state !== "output-available") continue;
+        const out = p.output as { ok?: boolean; imageId?: string; imageUrl?: string; prompt?: string } | undefined;
+        if (out?.ok && out.imageId && out.imageUrl && !savedIdsRef.current.has(out.imageId)) {
+          savedIdsRef.current.add(out.imageId);
+          saveImage({ id: out.imageId, prompt: out.prompt ?? "Studio image", url: out.imageUrl, at: Date.now(), threadId });
+          added = true;
+        }
       }
-    } catch (e) { if ((e as Error).name !== "AbortError") setErr((e as Error).message); }
-    finally { setImageBusy(false); }
-  };
+    }
+    if (added) setImages(readImages().filter((image) => image.threadId === threadId));
+  }, [messages, threadId]);
+
+  const inlineImageIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const m of messages) {
+      for (const p of m.parts) {
+        if (isToolUIPart(p) && getToolName(p) === "generate_image" && p.state === "output-available") {
+          const id = (p.output as { imageId?: string } | undefined)?.imageId;
+          if (id) ids.add(id);
+        }
+      }
+    }
+    return ids;
+  }, [messages]);
+  const savedById = useMemo(() => new Map(images.map((img) => [img.id, img])), [images]);
+  const legacyImages = useMemo(() => images.filter((img) => !inlineImageIds.has(img.id)), [images, inlineImageIds]);
 
   useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
   useEffect(() => {
-    const pendingFiles = takePendingAttachments(threadId);
-    if ((!q && !pendingFiles.length) || initial.length > 0 || startersSent.has(threadId)) return;
+    if ((!q && !hasPendingAttachments(threadId)) || initial.length > 0 || startersSent.has(threadId)) return;
     const t = setTimeout(() => {
       startersSent.add(threadId);
+      const pendingFiles = takePendingAttachments(threadId);
       if (pendingFiles.length) {
-        const { parts } = prepareFiles(pendingFiles);
-        sendMessage({ role: "user", parts: [...parts, { type: "text", text: q || "Take a look at this." }] });
+        void prepareFilesAsync(pendingFiles).then(({ parts }) => {
+          sendMessage({ role: "user", parts: [...parts, { type: "text", text: q || "Take a look at this." }] });
+        });
       } else if (q) {
         sendMessage({ text: q });
       }
@@ -197,11 +211,11 @@ function ChatWindow({
     <div className="studio-chat flex h-[calc(100dvh-14.5rem)] min-h-[380px] flex-col">
       <Conversation className="flex-1">
         <ConversationContent>
-          {messages.length === 0 && images.length === 0 && !imageBusy && (
+          {messages.length === 0 && legacyImages.length === 0 && (
             <ConversationEmptyState
               icon={<AurionLogo className="h-16 w-16" sizes="64px" />}
               title={`Chat with ${activeModel.name}`}
-              description={account ? "Live Hedera wallet context, HBAR send drafting, and image creation." : "Ask anything, brainstorm, or switch between ChatGPT, Claude, Gemini, and Grok."}
+              description={account ? "Ask anything, snap or attach a photo to edit, create images, or check your Hedera wallet." : "Ask anything, create images, or snap a photo and tell the chat how to edit it."}
             />
           )}
           {messages.map((m) => (
@@ -215,6 +229,49 @@ function ChatWindow({
                   if (isToolUIPart(p)) {
                     const name = getToolName(p);
                     const out = p.state === "output-available" ? (p.output as any) : null;
+                    if (name === "generate_image") {
+                      const inp = (p.input ?? {}) as { prompt?: string; mode?: string };
+                      const isEdit = inp.mode === "edit" || out?.mode === "edit";
+                      if (p.state === "output-error") {
+                        return <p key={i} className="my-2 text-sm text-destructive">{p.errorText || "Could not generate image."}</p>;
+                      }
+                      if (p.state !== "output-available") {
+                        return (
+                          <div key={i} className="my-2 max-w-sm">
+                            <GenerationCanvas
+                              src={null}
+                              final={false}
+                              busy={true}
+                              alt={inp.prompt ?? "Generating image"}
+                              label={isEdit ? "Editing photo…" : "Creating image…"}
+                            />
+                          </div>
+                        );
+                      }
+                      if (!out?.ok) {
+                        return <p key={i} className="my-2 text-sm text-destructive">{out?.error ?? "Could not generate image."}</p>;
+                      }
+                      const src = (typeof out.imageUrl === "string" && out.imageUrl) || (out.imageId ? savedById.get(out.imageId)?.url : undefined);
+                      if (!src) {
+                        return <p key={i} className="my-2 text-xs text-muted-foreground">Generated image is no longer in device storage.</p>;
+                      }
+                      const promptText = String(out.prompt ?? inp.prompt ?? "Studio image");
+                      return (
+                        <div key={i} className="my-2 max-w-md overflow-hidden rounded-2xl border border-border/50 bg-card/40">
+                          <img src={src} alt={promptText} className="max-h-[420px] w-full object-contain" />
+                          <div className="flex items-center justify-between gap-2 px-3 py-2">
+                            <span className="truncate text-xs text-muted-foreground">{isEdit ? "Edited photo" : "Created image"}</span>
+                            <button
+                              type="button"
+                              onClick={() => saveToPhone(src, promptText)}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-foreground transition hover:bg-foreground/10"
+                            >
+                              <Download className="size-3.5" /> Save
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    }
                     return (
                       <div key={i}>
                         <Tool defaultOpen={false}>
@@ -248,8 +305,19 @@ function ChatWindow({
               )}
             </Message>
           ))}
-          {images.map((image) => <Message key={image.id} from="assistant"><MessageContent className="bg-transparent"><p className="mb-2 text-sm text-muted-foreground">{image.prompt}</p><img src={image.url} alt={image.prompt} className="max-h-80 w-full rounded-lg object-contain" /><MessageActions><MessageAction label="Save image" tooltip="Save to phone" onClick={() => saveToPhone(image.url, image.prompt)}><Download className="size-4" /></MessageAction><MessageAction label="Discuss image" tooltip="Use this image in your next message" onClick={() => { setReference(image); setComposeMode("chat"); textarea.current?.focus(); }}><MessagesSquare className="size-4" /></MessageAction></MessageActions></MessageContent></Message>)}
-          {imageBusy && <Message from="assistant"><MessageContent className="bg-transparent"><GenerationCanvas src={preview} final={imageFinal} busy={imageBusy} alt={imagePrompt} /></MessageContent></Message>}
+          {legacyImages.map((image) => (
+            <Message key={image.id} from="assistant">
+              <MessageContent className="bg-transparent">
+                <p className="mb-2 text-sm text-muted-foreground">{image.prompt}</p>
+                <img src={image.url} alt={image.prompt} className="max-h-80 w-full rounded-2xl object-contain" />
+                <MessageActions>
+                  <MessageAction label="Save image" tooltip="Save to phone" onClick={() => saveToPhone(image.url, image.prompt)}>
+                    <Download className="size-4" />
+                  </MessageAction>
+                </MessageActions>
+              </MessageContent>
+            </Message>
+          ))}
           {status === "submitted" && (
             <div className="flex items-center gap-2.5 py-2">
               <ProviderMark provider={activeModel.provider} className="size-4 animate-pulse text-primary" />
@@ -262,30 +330,22 @@ function ChatWindow({
       {err && <p className="mb-2 text-sm text-destructive">{err}</p>}
       <PromptInput className="studio-composer-shell mt-3" multiple maxFileSize={MAX_FILE_BYTES}
         onError={(e) => setErr(e.code === "max_file_size" ? "That file is over 20 MB." : e.message)}
-        onSubmit={(msg) => {
+        onSubmit={async (msg) => {
           const t = msg.text?.trim() ?? "";
           if ((!t && !msg.files.length) || busy) return;
-          if (composeMode === "image") {
-            if (msg.files.length) { setErr("Image creation uses your description. Switch to Chat to discuss attachments."); return; }
-            void createImage(t); return;
-          }
-          const { parts, skipped } = prepareFiles(msg.files);
+          const { parts, skipped } = await prepareFilesAsync(msg.files);
           if (msg.files.length && !parts.length) { setErr(`Can't read ${skipped.join(", ")}. Try a photo, PDF or text file.`); return; }
           setErr(skipped.length ? `Skipped ${skipped.join(", ")} — try a photo, PDF or text file.` : "");
-          sendMessage({ role: "user", parts: [...parts, ...(reference ? [{ type: "file" as const, mediaType: "image/png", url: reference.url, filename: "created-image.png" }] : []), { type: "text", text: t || "Take a look at this." }] });
-          setReference(null);
+          sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });
         }}>
         <AttachmentChips />
-        {reference && <div className="flex items-center gap-2 px-3 pt-2"><img src={reference.url} alt="Image reference" className="size-8 rounded object-cover" /><span className="flex-1 text-xs">Image attached</span><Button variant="ghost" size="icon" aria-label="Remove image reference" onClick={() => setReference(null)}><X /></Button></div>}
-        <PromptInputTextarea ref={textarea} autoFocus placeholder={composeMode === "image" ? "Describe the picture you want…" : `Message ${activeModel.shortName}…`} />
+        <PromptInputTextarea ref={textarea} autoFocus placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
         <PromptInputFooter className="justify-between">
           <div className="flex items-center gap-1">
+            <CameraButton />
             <AttachButton />
-            <Button type="button" size="sm" variant={composeMode === "image" ? "default" : "ghost"} className="rounded-full text-xs" aria-pressed={composeMode === "image"} onClick={() => { setComposeMode((mode) => mode === "image" ? "chat" : "image"); textarea.current?.focus(); }}>
-              <ImageIcon className="size-3.5" /> Create image
-            </Button>
           </div>
-          <PromptInputSubmit status={imageBusy ? "streaming" : status} onStop={() => { if (imageBusy) imageAbort.current?.abort(); else stop(); }} />
+          <PromptInputSubmit status={status} onStop={stop} />
         </PromptInputFooter>
       </PromptInput>
     </div>
@@ -330,6 +390,34 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
         </>
       )} />
     </div>
+  );
+}
+
+function CameraButton() {
+  const a = usePromptInputAttachments();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) a.add(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        aria-label="Take a photo"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+      >
+        <Camera className="size-4" /> Camera
+      </button>
+    </>
   );
 }
 

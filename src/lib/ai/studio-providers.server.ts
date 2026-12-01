@@ -13,7 +13,12 @@ export type ToolDef = {
   parameters: Record<string, unknown>;
 };
 
-export type ToolRunner = (name: string, args: Record<string, unknown>) => Promise<unknown>;
+export type SplitToolResult = { __studioSplit: true; ui: unknown; model: unknown };
+export type ToolRunner = (name: string, args: Record<string, unknown>) => Promise<unknown | SplitToolResult>;
+
+function isSplitToolResult(value: unknown): value is SplitToolResult {
+  return Boolean(value && typeof value === "object" && "__studioSplit" in value && (value as SplitToolResult).__studioSplit === true);
+}
 
 export type RunParams = {
   model: StudioModelId;
@@ -66,6 +71,10 @@ async function executeAndEmitTool(
   writer.write({ type: "tool-input-available", toolCallId: callId, toolName: name, input, dynamic: true });
   try {
     const output = await runTool(name, input);
+    if (isSplitToolResult(output)) {
+      writer.write({ type: "tool-output-available", toolCallId: callId, output: output.ui, dynamic: true });
+      return JSON.stringify(output.model);
+    }
     writer.write({ type: "tool-output-available", toolCallId: callId, output, dynamic: true });
     return JSON.stringify(output);
   } catch (err) {

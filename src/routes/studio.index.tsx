@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { FileUIPart } from "ai";
-import { Trash2, ArrowUp, Wallet, Send, FileText, Compass, Plus, ImagePlus, X } from "lucide-react";
+import { Trash2, ArrowUp, Wallet, Send, FileText, Compass, Plus, Camera, ImagePlus, Sparkles, X } from "lucide-react";
 import { Shell, ShellEmbed, AurionLogo } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
 import { clearStudio, deleteThread, readThreads, readImages, type SavedImage, type Thread } from "@/lib/studio-threads";
@@ -35,9 +35,9 @@ export const Route = createFileRoute("/studio/")({
 
 const starters = [
   { text: "What's in my wallet right now?", title: "Wallet snapshot", icon: Wallet },
+  { text: "Create a sleek twilight mountain landscape reflected in calm glass water", title: "Create an image", icon: Sparkles },
   { text: "Explain how quantum computing works in simple terms", title: "Explain anything", icon: Compass },
   { text: "Send 5 HBAR to one of my contacts", title: "Draft HBAR send", icon: Send },
-  { text: "Help me brainstorm and outline a new project idea", title: "Write & brainstorm", icon: FileText },
 ];
 
 function Studio() {
@@ -49,6 +49,7 @@ function Studio() {
   const [attached, setAttached] = useState<FileUIPart[]>([]);
   const [attachErr, setAttachErr] = useState("");
   const fileInput = useRef<HTMLInputElement | null>(null);
+  const cameraInput = useRef<HTMLInputElement | null>(null);
   const [modelId, setModelId] = useState<StudioModelId>(DEFAULT_STUDIO_MODEL);
   useEffect(() => {
     setThreads(readThreads());
@@ -90,6 +91,7 @@ function Studio() {
       reader.readAsDataURL(file);
     });
     if (fileInput.current) fileInput.current.value = "";
+    if (cameraInput.current) cameraInput.current.value = "";
   };
 
   const embedded = useContext(ShellEmbed);
@@ -135,6 +137,14 @@ function Studio() {
           }}
         >
           <input
+            ref={cameraInput}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => onPickFiles(e.target.files)}
+          />
+          <input
             ref={fileInput}
             type="file"
             accept="image/*,application/pdf,.txt,.md,.csv,.json"
@@ -168,7 +178,7 @@ function Studio() {
             aria-label="Message to Orion"
             rows={2}
             className="min-h-[54px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/75"
-            placeholder={`Ask ${activeModel.shortName} anything…`}
+            placeholder={`Ask ${activeModel.shortName} anything, or snap a photo to edit…`}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => {
@@ -181,6 +191,14 @@ function Studio() {
           {attachErr && <p className="mb-1 text-xs text-destructive">{attachErr}</p>}
           <div className="mt-1.5 flex items-center justify-between">
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Take a photo"
+                onClick={() => cameraInput.current?.click()}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+              >
+                <Camera className="size-4" /> Camera
+              </button>
               <button
                 type="button"
                 aria-label="Attach photo or file"

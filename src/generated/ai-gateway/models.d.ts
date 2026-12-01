@@ -15850,6 +15850,636 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  */
+declare namespace ModelContract_e1cd38a6be2f097d {
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        
+        ChatCompletionAllowedTools: {
+            
+            mode: "auto" | "required";
+            tools: {
+                [key: string]: unknown;
+            }[];
+        };
+        
+        ChatCompletionAllowedToolsChoice: {
+            allowed_tools: components["schemas"]["ChatCompletionAllowedTools"];
+            
+            type: "allowed_tools";
+        };
+        ChatCompletionFunctionCallOption: {
+            name: string;
+        };
+        
+        ChatCompletionFunctions: {
+            name: string;
+            parameters?: components["schemas"]["FunctionParameters"];
+        };
+        
+        ChatCompletionMessageCustomToolCall: {
+            custom: {
+                input: string;
+                name: string;
+            };
+            id: string;
+            
+            type: "custom";
+        };
+        
+        ChatCompletionMessageToolCall: {
+            function: {
+                arguments: string;
+                name: string;
+            };
+            id: string;
+            
+            type: "function";
+        };
+        ChatCompletionMessageToolCalls: (components["schemas"]["ChatCompletionMessageToolCall"] | components["schemas"]["ChatCompletionMessageCustomToolCall"])[];
+        
+        ChatCompletionNamedToolChoice: {
+            function: {
+                name: string;
+            };
+            
+            type: "function";
+        };
+        
+        ChatCompletionNamedToolChoiceCustom: {
+            custom: {
+                name: string;
+            };
+            
+            type: "custom";
+        };
+        
+        ChatCompletionRequestAssistantMessage: {
+            audio?: {
+                id: string;
+            } | null;
+            content?: (string | components["schemas"]["ChatCompletionRequestAssistantMessageContentPart"][]) | null;
+            function_call?: {
+                arguments: string;
+                name: string;
+            } | null;
+            name?: string;
+            refusal?: string | null;
+            
+            role: "assistant";
+            tool_calls?: components["schemas"]["ChatCompletionMessageToolCalls"];
+        };
+        ChatCompletionRequestAssistantMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"] | components["schemas"]["ChatCompletionRequestMessageContentPartRefusal"];
+        
+        ChatCompletionRequestDeveloperMessage: {
+            content: string | components["schemas"]["ChatCompletionRequestMessageContentPartText"][];
+            name?: string;
+            
+            role: "developer";
+        };
+        
+        ChatCompletionRequestFunctionMessage: {
+            content: string | null;
+            name: string;
+            
+            role: "function";
+        };
+        ChatCompletionRequestMessage: components["schemas"]["ChatCompletionRequestDeveloperMessage"] | components["schemas"]["ChatCompletionRequestSystemMessage"] | components["schemas"]["ChatCompletionRequestUserMessage"] | components["schemas"]["ChatCompletionRequestAssistantMessage"] | components["schemas"]["ChatCompletionRequestToolMessage"] | components["schemas"]["ChatCompletionRequestFunctionMessage"];
+        
+        ChatCompletionRequestMessageContentPartAudio: {
+            input_audio: {
+                data: string;
+                
+                format: "wav" | "mp3";
+            };
+            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
+            
+            type: "input_audio";
+        };
+        
+        ChatCompletionRequestMessageContentPartFile: {
+            file: {
+                file_data?: string;
+                file_id?: string;
+                filename?: string;
+            };
+            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
+            
+            type: "file";
+        };
+        
+        ChatCompletionRequestMessageContentPartImage: {
+            image_url: {
+                
+                detail?: "auto" | "low" | "high" | "original";
+                
+                url: string;
+            };
+            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
+            
+            type: "image_url";
+        };
+        
+        ChatCompletionRequestMessageContentPartRefusal: {
+            refusal: string;
+            
+            type: "refusal";
+        };
+        
+        ChatCompletionRequestMessageContentPartText: {
+            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
+            text: string;
+            
+            type: "text";
+        };
+        
+        ChatCompletionRequestMessageContentPartVideo: {
+            
+            type: "video_url";
+            video_url: {
+                
+                url: string;
+            };
+        };
+        
+        ChatCompletionRequestSystemMessage: {
+            content: string | components["schemas"]["ChatCompletionRequestSystemMessageContentPart"][];
+            name?: string;
+            
+            role: "system";
+        };
+        ChatCompletionRequestSystemMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"];
+        
+        ChatCompletionRequestToolMessage: {
+            content: string | components["schemas"]["ChatCompletionRequestToolMessageContentPart"][];
+            
+            role: "tool";
+            tool_call_id: string;
+        };
+        ChatCompletionRequestToolMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"];
+        
+        ChatCompletionRequestUserMessage: {
+            content: string | components["schemas"]["ChatCompletionRequestUserMessageContentPart"][];
+            name?: string;
+            
+            role: "user";
+        };
+        ChatCompletionRequestUserMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"] | components["schemas"]["ChatCompletionRequestMessageContentPartImage"] | components["schemas"]["ChatCompletionRequestMessageContentPartAudio"] | components["schemas"]["ChatCompletionRequestMessageContentPartFile"] | components["schemas"]["ChatCompletionRequestMessageContentPartVideo"];
+        ChatCompletionStreamOptions: {
+            include_obfuscation?: boolean;
+            include_usage?: boolean;
+        } | null;
+        
+        ChatCompletionTool: {
+            function: components["schemas"]["FunctionObject"];
+            
+            type: "function";
+        };
+        ChatCompletionToolChoiceOption: ("none" | "auto" | "required") | components["schemas"]["ChatCompletionAllowedToolsChoice"] | components["schemas"]["ChatCompletionNamedToolChoice"] | components["schemas"]["ChatCompletionNamedToolChoiceCustom"];
+        ChatEvent: components["schemas"]["Output_CreateChatCompletionStreamResponse"] | components["schemas"]["GatewayErrorResponse"];
+        ChatRequest: {
+            audio?: never;
+            frequency_penalty?: number | null;
+            
+            function_call?: ("none" | "auto") | components["schemas"]["ChatCompletionFunctionCallOption"];
+            
+            functions?: components["schemas"]["ChatCompletionFunctions"][];
+            logit_bias?: {
+                [key: string]: number;
+            } | null;
+            logprobs?: boolean | null;
+            max_completion_tokens?: number | null;
+            max_tokens?: number | null;
+            messages: components["schemas"]["ChatCompletionRequestMessage"][];
+            metadata?: components["schemas"]["Metadata"];
+            modalities?: "text"[] | null;
+            
+            model: "google/gemini-4-carbon";
+            moderation?: components["schemas"]["ModerationParam"] | null;
+            n?: number | null;
+            parallel_tool_calls?: components["schemas"]["ParallelToolCalls"];
+            prediction?: components["schemas"]["PredictionContent"] | null;
+            presence_penalty?: number | null;
+            prompt_cache_key?: string | null;
+            prompt_cache_options?: components["schemas"]["PromptCacheOptionsParam"];
+            reasoning_effort?: components["schemas"]["ReasoningEffort"];
+            response_format?: components["schemas"]["ResponseFormatText"] | components["schemas"]["ResponseFormatJsonSchema"] | components["schemas"]["ResponseFormatJsonObject"];
+            safety_identifier?: string | null;
+            seed?: number | null;
+            service_tier?: components["schemas"]["ServiceTier"];
+            stop?: components["schemas"]["StopConfiguration"];
+            stream?: boolean | null;
+            stream_options?: components["schemas"]["ChatCompletionStreamOptions"];
+            temperature?: number | null;
+            tool_choice?: components["schemas"]["ChatCompletionToolChoiceOption"];
+            tools?: (components["schemas"]["ChatCompletionTool"] | components["schemas"]["CustomToolChatCompletions"])[];
+            top_logprobs?: number | null;
+            top_p?: number | null;
+            
+            user?: string | null;
+            verbosity?: components["schemas"]["Verbosity"];
+            
+            web_search_options?: {
+                search_context_size?: components["schemas"]["WebSearchContextSize"];
+                user_location?: {
+                    approximate: components["schemas"]["WebSearchLocation"];
+                    
+                    type: "approximate";
+                } | null;
+            };
+        };
+        ChatResponse: components["schemas"]["Output_CreateChatCompletionResponse"];
+        
+        CustomToolChatCompletions: {
+            
+            custom: {
+                format?: {
+                    
+                    type: "text";
+                } | {
+                    
+                    grammar: {
+                        definition: string;
+                        
+                        syntax: "lark" | "regex";
+                    };
+                    
+                    type: "grammar";
+                };
+                name: string;
+            };
+            
+            type: "custom";
+        };
+        FunctionObject: {
+            name: string;
+            parameters?: components["schemas"]["FunctionParameters"];
+            strict?: boolean | null;
+        };
+        FunctionParameters: {
+            [key: string]: unknown;
+        };
+        GatewayErrorResponse: {
+            error: {
+                code?: string | null;
+                message: string;
+                metadata?: {
+                    provider_name?: unknown;
+                    raw?: unknown;
+                };
+                param?: unknown;
+                type?: string;
+            };
+            usage?: {
+                [key: string]: unknown;
+            };
+        };
+        Metadata: {
+            [key: string]: string;
+        } | null;
+        ModerationConfigParam: {
+            mode: components["schemas"]["ModerationMode"];
+        };
+        
+        ModerationMode: "score" | "block";
+        ModerationParam: {
+            model: string;
+            policy?: components["schemas"]["ModerationPolicyParam"] | null;
+        };
+        ModerationPolicyParam: {
+            input?: components["schemas"]["ModerationConfigParam"] | null;
+            output?: components["schemas"]["ModerationConfigParam"] | null;
+        };
+        
+        Output_ChatCompletionMessageCustomToolCall: {
+            custom: {
+                input: string;
+                name: string;
+            };
+            id: string;
+            
+            type: "custom";
+        };
+        
+        Output_ChatCompletionMessageToolCall: {
+            function: {
+                arguments: string;
+                name: string;
+            };
+            id: string;
+            
+            type: "function";
+        };
+        Output_ChatCompletionMessageToolCallChunk: {
+            function?: {
+                arguments?: string;
+                name?: string;
+            };
+            id?: string;
+            index: number;
+            
+            type?: "function";
+        };
+        Output_ChatCompletionMessageToolCalls: (components["schemas"]["Output_ChatCompletionMessageToolCall"] | components["schemas"]["Output_ChatCompletionMessageCustomToolCall"])[];
+        Output_ChatCompletionModeration: {
+            input: components["schemas"]["Output_ChatCompletionModerationResults"] | components["schemas"]["Output_ChatCompletionModerationError"];
+            output: components["schemas"]["Output_ChatCompletionModerationResults"] | components["schemas"]["Output_ChatCompletionModerationError"];
+        };
+        Output_ChatCompletionModerationError: {
+            code: string;
+            message: string;
+            
+            type: "error";
+        };
+        Output_ChatCompletionModerationResults: {
+            model: string;
+            results: components["schemas"]["Output_ModerationResultBody"][];
+            
+            type: "moderation_results";
+        };
+        Output_ChatCompletionResponseMessage: {
+            annotations?: {
+                
+                type: "url_citation";
+                url_citation: {
+                    end_index: number;
+                    start_index: number;
+                    title: string;
+                    
+                    url: string;
+                };
+            }[];
+            audio?: {
+                data: string;
+                
+                expires_at: number;
+                id: string;
+                transcript: string;
+            } | null;
+            content: string | null;
+            
+            function_call?: {
+                arguments: string;
+                name: string;
+            } | null;
+            images?: {
+                image_url: {
+                    url: string;
+                };
+                
+                type: "image_url";
+            }[];
+            reasoning?: string | null;
+            reasoning_details?: {
+                data?: string;
+                format?: string;
+                id?: string;
+                index: number;
+                signature?: string;
+                text?: string;
+                type: string;
+            }[];
+            refusal?: string | null;
+            
+            role: "assistant";
+            tool_calls?: components["schemas"]["Output_ChatCompletionMessageToolCalls"] | null;
+        };
+        Output_ChatCompletionStreamResponseDelta: {
+            content?: string | null;
+            
+            function_call?: {
+                arguments?: string;
+                name?: string;
+            };
+            images?: {
+                image_url: {
+                    url: string;
+                };
+                
+                type: "image_url";
+            }[];
+            reasoning?: string | null;
+            reasoning_details?: {
+                data?: string;
+                format?: string;
+                id?: string;
+                index: number;
+                signature?: string;
+                text?: string;
+                type: string;
+            }[];
+            refusal?: string | null;
+            
+            role?: "developer" | "system" | "user" | "assistant" | "tool";
+            tool_calls?: components["schemas"]["Output_ChatCompletionMessageToolCallChunk"][];
+        };
+        Output_ChatCompletionTokenLogprob: {
+            bytes: number[] | null;
+            logprob: number;
+            token: string;
+            top_logprobs: {
+                bytes: number[] | null;
+                logprob: number;
+                token: string;
+            }[];
+        };
+        Output_CompletionUsage: {
+            
+            completion_tokens: number;
+            completion_tokens_details?: {
+                
+                accepted_prediction_tokens?: number;
+                
+                audio_tokens?: number;
+                image_tokens?: number;
+                
+                reasoning_tokens?: number;
+                
+                rejected_prediction_tokens?: number;
+                text_tokens?: number;
+            };
+            
+            prompt_tokens: number;
+            prompt_tokens_details?: {
+                
+                audio_tokens?: number;
+                
+                cache_write_tokens?: number;
+                
+                cached_tokens?: number;
+                image_tokens?: number;
+                text_tokens?: number;
+                video_tokens?: number;
+            };
+            
+            total_tokens: number;
+        };
+        Output_CreateChatCompletionResponse: {
+            choices: {
+                
+                finish_reason: "stop" | "length" | "tool_calls" | "content_filter" | "function_call" | "no_content" | "error";
+                index: number;
+                logprobs?: {
+                    content: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
+                    refusal: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
+                } | null;
+                message: components["schemas"]["Output_ChatCompletionResponseMessage"];
+                native_finish_reason?: string | null;
+            }[];
+            
+            created: number;
+            id: string;
+            metadata?: components["schemas"]["Output_Metadata"];
+            model: string;
+            moderation?: components["schemas"]["Output_ChatCompletionModeration"] | null;
+            
+            object: "chat.completion";
+            service_tier?: components["schemas"]["Output_ServiceTier"];
+            
+            system_fingerprint?: string | null;
+            usage?: components["schemas"]["Output_CompletionUsage"];
+        };
+        Output_CreateChatCompletionStreamResponse: {
+            choices: {
+                delta: components["schemas"]["Output_ChatCompletionStreamResponseDelta"];
+                
+                finish_reason: "stop" | "length" | "tool_calls" | "content_filter" | "function_call" | null | "no_content" | "error";
+                index: number;
+                logprobs?: {
+                    content: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
+                    refusal: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
+                } | null;
+                native_finish_reason?: string | null;
+            }[];
+            
+            created: number;
+            id: string;
+            model: string;
+            moderation?: components["schemas"]["Output_ChatCompletionModeration"] | null;
+            obfuscation?: string;
+            
+            object: "chat.completion.chunk";
+            service_tier?: components["schemas"]["Output_ServiceTier"];
+            
+            system_fingerprint?: string | null;
+            usage?: components["schemas"]["Output_CompletionUsage"] | null;
+        };
+        Output_Metadata: {
+            [key: string]: string;
+        } | null;
+        
+        Output_ModerationInputType: "text" | "image";
+        
+        Output_ModerationResultBody: {
+            categories: {
+                [key: string]: boolean;
+            };
+            category_applied_input_types: {
+                [key: string]: components["schemas"]["Output_ModerationInputType"][];
+            };
+            category_scores: {
+                [key: string]: number;
+            };
+            flagged: boolean;
+            model: string;
+            
+            type: "moderation_result";
+        };
+        Output_ServiceTier: ("auto" | "default" | "flex" | "scale" | "priority" | "fast") | null;
+        
+        ParallelToolCalls: boolean;
+        
+        PredictionContent: {
+            content: string | components["schemas"]["ChatCompletionRequestMessageContentPartText"][];
+            
+            type: "content";
+        };
+        
+        PromptCacheBreakpointParam: {
+            
+            mode: "explicit";
+        };
+        
+        PromptCacheModeEnum: "implicit" | "explicit";
+        
+        PromptCacheOptionsParam: {
+            mode?: components["schemas"]["PromptCacheModeEnum"];
+            ttl?: components["schemas"]["PromptCacheTTLEnum"];
+        };
+        
+        PromptCacheTTLEnum: "30m";
+        ReasoningEffort: ("none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max") | null;
+        
+        ResponseFormatJsonObject: {
+            
+            type: "json_object";
+        };
+        
+        ResponseFormatJsonSchema: {
+            
+            json_schema: {
+                name: string;
+                schema?: components["schemas"]["ResponseFormatJsonSchemaSchema"];
+                strict?: boolean | null;
+            };
+            
+            type: "json_schema";
+        };
+        
+        ResponseFormatJsonSchemaSchema: {
+            [key: string]: unknown;
+        };
+        
+        ResponseFormatText: {
+            
+            type: "text";
+        };
+        ServiceTier: ("auto" | "default" | "flex" | "scale" | "priority" | "fast") | null;
+        StopConfiguration: ((string | null) | string[]) | null;
+        Verbosity: ("low" | "medium" | "high") | null;
+        
+        WebSearchContextSize: "low" | "medium" | "high";
+        
+        WebSearchLocation: {
+            city?: string;
+            country?: string;
+            region?: string;
+            timezone?: string;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
+}
+export type $defs = Record<string, never>;
+export type operations = Record<string, never>;
+
+}
+/* The MIT License
+
+Copyright (c) OpenAI (https://openai.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ */
 declare namespace ModelContract_afa7eed5b22e3794 {
 export type paths = Record<string, never>;
 export type webhooks = Record<string, never>;
@@ -16480,276 +17110,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  */
-declare namespace ModelContract_e1cd38a6be2f097d {
+declare namespace ModelContract_22a58a07375a37a1 {
 export type paths = Record<string, never>;
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        
-        ChatCompletionAllowedTools: {
-            
-            mode: "auto" | "required";
-            tools: {
-                [key: string]: unknown;
-            }[];
-        };
-        
-        ChatCompletionAllowedToolsChoice: {
-            allowed_tools: components["schemas"]["ChatCompletionAllowedTools"];
-            
-            type: "allowed_tools";
-        };
-        ChatCompletionFunctionCallOption: {
-            name: string;
-        };
-        
-        ChatCompletionFunctions: {
-            name: string;
-            parameters?: components["schemas"]["FunctionParameters"];
-        };
-        
-        ChatCompletionMessageCustomToolCall: {
-            custom: {
-                input: string;
-                name: string;
-            };
-            id: string;
-            
-            type: "custom";
-        };
-        
-        ChatCompletionMessageToolCall: {
-            function: {
-                arguments: string;
-                name: string;
-            };
-            id: string;
-            
-            type: "function";
-        };
-        ChatCompletionMessageToolCalls: (components["schemas"]["ChatCompletionMessageToolCall"] | components["schemas"]["ChatCompletionMessageCustomToolCall"])[];
-        
-        ChatCompletionNamedToolChoice: {
-            function: {
-                name: string;
-            };
-            
-            type: "function";
-        };
-        
-        ChatCompletionNamedToolChoiceCustom: {
-            custom: {
-                name: string;
-            };
-            
-            type: "custom";
-        };
-        
-        ChatCompletionRequestAssistantMessage: {
-            audio?: {
-                id: string;
-            } | null;
-            content?: (string | components["schemas"]["ChatCompletionRequestAssistantMessageContentPart"][]) | null;
-            function_call?: {
-                arguments: string;
-                name: string;
-            } | null;
-            name?: string;
-            refusal?: string | null;
-            
-            role: "assistant";
-            tool_calls?: components["schemas"]["ChatCompletionMessageToolCalls"];
-        };
-        ChatCompletionRequestAssistantMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"] | components["schemas"]["ChatCompletionRequestMessageContentPartRefusal"];
-        
-        ChatCompletionRequestDeveloperMessage: {
-            content: string | components["schemas"]["ChatCompletionRequestMessageContentPartText"][];
-            name?: string;
-            
-            role: "developer";
-        };
-        
-        ChatCompletionRequestFunctionMessage: {
-            content: string | null;
-            name: string;
-            
-            role: "function";
-        };
-        ChatCompletionRequestMessage: components["schemas"]["ChatCompletionRequestDeveloperMessage"] | components["schemas"]["ChatCompletionRequestSystemMessage"] | components["schemas"]["ChatCompletionRequestUserMessage"] | components["schemas"]["ChatCompletionRequestAssistantMessage"] | components["schemas"]["ChatCompletionRequestToolMessage"] | components["schemas"]["ChatCompletionRequestFunctionMessage"];
-        
-        ChatCompletionRequestMessageContentPartAudio: {
-            input_audio: {
-                data: string;
-                
-                format: "wav" | "mp3";
-            };
-            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
-            
-            type: "input_audio";
-        };
-        
-        ChatCompletionRequestMessageContentPartFile: {
-            file: {
-                file_data?: string;
-                file_id?: string;
-                filename?: string;
-            };
-            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
-            
-            type: "file";
-        };
-        
-        ChatCompletionRequestMessageContentPartImage: {
-            image_url: {
-                
-                detail?: "auto" | "low" | "high" | "original";
-                
-                url: string;
-            };
-            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
-            
-            type: "image_url";
-        };
-        
-        ChatCompletionRequestMessageContentPartRefusal: {
-            refusal: string;
-            
-            type: "refusal";
-        };
-        
-        ChatCompletionRequestMessageContentPartText: {
-            prompt_cache_breakpoint?: components["schemas"]["PromptCacheBreakpointParam"];
-            text: string;
-            
-            type: "text";
-        };
-        
-        ChatCompletionRequestMessageContentPartVideo: {
-            
-            type: "video_url";
-            video_url: {
-                
-                url: string;
-            };
-        };
-        
-        ChatCompletionRequestSystemMessage: {
-            content: string | components["schemas"]["ChatCompletionRequestSystemMessageContentPart"][];
-            name?: string;
-            
-            role: "system";
-        };
-        ChatCompletionRequestSystemMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"];
-        
-        ChatCompletionRequestToolMessage: {
-            content: string | components["schemas"]["ChatCompletionRequestToolMessageContentPart"][];
-            
-            role: "tool";
-            tool_call_id: string;
-        };
-        ChatCompletionRequestToolMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"];
-        
-        ChatCompletionRequestUserMessage: {
-            content: string | components["schemas"]["ChatCompletionRequestUserMessageContentPart"][];
-            name?: string;
-            
-            role: "user";
-        };
-        ChatCompletionRequestUserMessageContentPart: components["schemas"]["ChatCompletionRequestMessageContentPartText"] | components["schemas"]["ChatCompletionRequestMessageContentPartImage"] | components["schemas"]["ChatCompletionRequestMessageContentPartAudio"] | components["schemas"]["ChatCompletionRequestMessageContentPartFile"] | components["schemas"]["ChatCompletionRequestMessageContentPartVideo"];
-        ChatCompletionStreamOptions: {
-            include_obfuscation?: boolean;
-            include_usage?: boolean;
-        } | null;
-        
-        ChatCompletionTool: {
-            function: components["schemas"]["FunctionObject"];
-            
-            type: "function";
-        };
-        ChatCompletionToolChoiceOption: ("none" | "auto" | "required") | components["schemas"]["ChatCompletionAllowedToolsChoice"] | components["schemas"]["ChatCompletionNamedToolChoice"] | components["schemas"]["ChatCompletionNamedToolChoiceCustom"];
-        ChatEvent: components["schemas"]["Output_CreateChatCompletionStreamResponse"] | components["schemas"]["GatewayErrorResponse"];
-        ChatRequest: {
-            audio?: never;
-            frequency_penalty?: number | null;
-            
-            function_call?: ("none" | "auto") | components["schemas"]["ChatCompletionFunctionCallOption"];
-            
-            functions?: components["schemas"]["ChatCompletionFunctions"][];
-            logit_bias?: {
-                [key: string]: number;
-            } | null;
-            logprobs?: boolean | null;
-            max_completion_tokens?: number | null;
-            max_tokens?: number | null;
-            messages: components["schemas"]["ChatCompletionRequestMessage"][];
-            metadata?: components["schemas"]["Metadata"];
-            modalities?: "text"[] | null;
-            
-            model: "google/gemini-4-carbon";
-            moderation?: components["schemas"]["ModerationParam"] | null;
-            n?: number | null;
-            parallel_tool_calls?: components["schemas"]["ParallelToolCalls"];
-            prediction?: components["schemas"]["PredictionContent"] | null;
-            presence_penalty?: number | null;
-            prompt_cache_key?: string | null;
-            prompt_cache_options?: components["schemas"]["PromptCacheOptionsParam"];
-            reasoning_effort?: components["schemas"]["ReasoningEffort"];
-            response_format?: components["schemas"]["ResponseFormatText"] | components["schemas"]["ResponseFormatJsonSchema"] | components["schemas"]["ResponseFormatJsonObject"];
-            safety_identifier?: string | null;
-            seed?: number | null;
-            service_tier?: components["schemas"]["ServiceTier"];
-            stop?: components["schemas"]["StopConfiguration"];
-            stream?: boolean | null;
-            stream_options?: components["schemas"]["ChatCompletionStreamOptions"];
-            temperature?: number | null;
-            tool_choice?: components["schemas"]["ChatCompletionToolChoiceOption"];
-            tools?: (components["schemas"]["ChatCompletionTool"] | components["schemas"]["CustomToolChatCompletions"])[];
-            top_logprobs?: number | null;
-            top_p?: number | null;
-            
-            user?: string | null;
-            verbosity?: components["schemas"]["Verbosity"];
-            
-            web_search_options?: {
-                search_context_size?: components["schemas"]["WebSearchContextSize"];
-                user_location?: {
-                    approximate: components["schemas"]["WebSearchLocation"];
-                    
-                    type: "approximate";
-                } | null;
-            };
-        };
-        ChatResponse: components["schemas"]["Output_CreateChatCompletionResponse"];
-        
-        CustomToolChatCompletions: {
-            
-            custom: {
-                format?: {
-                    
-                    type: "text";
-                } | {
-                    
-                    grammar: {
-                        definition: string;
-                        
-                        syntax: "lark" | "regex";
-                    };
-                    
-                    type: "grammar";
-                };
-                name: string;
-            };
-            
-            type: "custom";
-        };
-        FunctionObject: {
-            name: string;
-            parameters?: components["schemas"]["FunctionParameters"];
-            strict?: boolean | null;
-        };
-        FunctionParameters: {
-            [key: string]: unknown;
-        };
         GatewayErrorResponse: {
             error: {
                 code?: string | null;
@@ -16765,318 +17130,162 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        Metadata: {
-            [key: string]: string;
-        } | null;
-        ModerationConfigParam: {
-            mode: components["schemas"]["ModerationMode"];
-        };
-        
-        ModerationMode: "score" | "block";
-        ModerationParam: {
-            model: string;
-            policy?: components["schemas"]["ModerationPolicyParam"] | null;
-        };
-        ModerationPolicyParam: {
-            input?: components["schemas"]["ModerationConfigParam"] | null;
-            output?: components["schemas"]["ModerationConfigParam"] | null;
-        };
-        
-        Output_ChatCompletionMessageCustomToolCall: {
-            custom: {
-                input: string;
-                name: string;
+        GatewayImageError: {
+            error: {
+                code?: string | null;
+                message: string;
+                metadata?: {
+                    provider_name?: unknown;
+                    raw?: unknown;
+                };
+                param?: unknown;
+                type?: string;
             };
-            id: string;
-            
-            type: "custom";
-        };
-        
-        Output_ChatCompletionMessageToolCall: {
-            function: {
-                arguments: string;
-                name: string;
-            };
-            id: string;
-            
-            type: "function";
-        };
-        Output_ChatCompletionMessageToolCallChunk: {
-            function?: {
-                arguments?: string;
-                name?: string;
-            };
-            id?: string;
-            index: number;
-            
-            type?: "function";
-        };
-        Output_ChatCompletionMessageToolCalls: (components["schemas"]["Output_ChatCompletionMessageToolCall"] | components["schemas"]["Output_ChatCompletionMessageCustomToolCall"])[];
-        Output_ChatCompletionModeration: {
-            input: components["schemas"]["Output_ChatCompletionModerationResults"] | components["schemas"]["Output_ChatCompletionModerationError"];
-            output: components["schemas"]["Output_ChatCompletionModerationResults"] | components["schemas"]["Output_ChatCompletionModerationError"];
-        };
-        Output_ChatCompletionModerationError: {
-            code: string;
-            message: string;
             
             type: "error";
         };
-        Output_ChatCompletionModerationResults: {
-            model: string;
-            results: components["schemas"]["Output_ModerationResultBody"][];
+        ImageEditEvent: components["schemas"]["Output_ImageEditStreamEvent"] | components["schemas"]["GatewayErrorResponse"] | components["schemas"]["GatewayImageError"];
+        ImageEditRequest: {
+            background?: ("transparent" | "opaque" | "auto") | null;
+            image: Blob | Blob[];
             
-            type: "moderation_results";
+            mask?: Blob;
+            
+            model: "openai/gpt-image-2.5-sunburst";
+            n?: number | null;
+            output_compression?: number | null;
+            output_format?: ("png" | "jpeg" | "webp") | null;
+            partial_images?: components["schemas"]["PartialImages"];
+            prompt: string;
+            quality?: ("low" | "medium" | "high" | "xhigh" | "max" | "auto") | null;
+            size?: (string | ("1024x1024" | "1536x1024" | "1024x1536" | "auto" | "256x256" | "512x512")) | null;
+            stream?: boolean | null;
+            user?: string;
         };
-        Output_ChatCompletionResponseMessage: {
-            annotations?: {
-                
-                type: "url_citation";
-                url_citation: {
-                    end_index: number;
-                    start_index: number;
-                    title: string;
-                    
-                    url: string;
-                };
-            }[];
-            audio?: {
-                data: string;
-                
-                expires_at: number;
-                id: string;
-                transcript: string;
-            } | null;
-            content: string | null;
+        ImageEditResponse: components["schemas"]["Output_ImagesResponse"];
+        ImageGenerationEvent: components["schemas"]["Output_ImageGenStreamEvent"] | components["schemas"]["GatewayErrorResponse"] | components["schemas"]["GatewayImageError"];
+        ImageGenerationRequest: {
+            background?: ("transparent" | "opaque" | "auto") | null;
             
-            function_call?: {
-                arguments: string;
-                name: string;
-            } | null;
-            images?: {
-                image_url: {
-                    url: string;
-                };
-                
-                type: "image_url";
-            }[];
-            reasoning?: string | null;
-            reasoning_details?: {
-                data?: string;
-                format?: string;
-                id?: string;
-                index: number;
-                signature?: string;
-                text?: string;
-                type: string;
-            }[];
-            refusal?: string | null;
-            
-            role: "assistant";
-            tool_calls?: components["schemas"]["Output_ChatCompletionMessageToolCalls"] | null;
+            model: "openai/gpt-image-2.5-sunburst";
+            moderation?: ("low" | "auto") | null;
+            n?: number | null;
+            output_compression?: number | null;
+            output_format?: ("png" | "jpeg" | "webp") | null;
+            partial_images?: components["schemas"]["PartialImages"];
+            prompt: string;
+            quality?: ("low" | "medium" | "high" | "xhigh" | "max" | "auto") | null;
+            size?: (string | ("auto" | "1024x1024" | "1536x1024" | "1024x1536" | "256x256" | "512x512" | "1792x1024" | "1024x1792")) | null;
+            stream?: boolean | null;
+            user?: string;
         };
-        Output_ChatCompletionStreamResponseDelta: {
-            content?: string | null;
+        ImageGenerationResponse: components["schemas"]["Output_ImagesResponse"];
+        Output_Image: {
+            b64_json?: string;
+            revised_prompt?: string;
             
-            function_call?: {
-                arguments?: string;
-                name?: string;
-            };
-            images?: {
-                image_url: {
-                    url: string;
-                };
-                
-                type: "image_url";
-            }[];
-            reasoning?: string | null;
-            reasoning_details?: {
-                data?: string;
-                format?: string;
-                id?: string;
-                index: number;
-                signature?: string;
-                text?: string;
-                type: string;
-            }[];
-            refusal?: string | null;
-            
-            role?: "developer" | "system" | "user" | "assistant" | "tool";
-            tool_calls?: components["schemas"]["Output_ChatCompletionMessageToolCallChunk"][];
+            url?: string;
         };
-        Output_ChatCompletionTokenLogprob: {
-            bytes: number[] | null;
-            logprob: number;
-            token: string;
-            top_logprobs: {
-                bytes: number[] | null;
-                logprob: number;
-                token: string;
-            }[];
+        Output_ImageEditCompletedEvent: {
+            b64_json: string;
+            
+            background: "transparent" | "opaque" | "auto";
+            
+            created_at: number;
+            
+            output_format: "png" | "webp" | "jpeg";
+            
+            quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
+            size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
+            
+            type: "image_edit.completed";
+            usage: components["schemas"]["Output_ImagesUsage"];
         };
-        Output_CompletionUsage: {
+        Output_ImageEditPartialImageEvent: {
+            b64_json: string;
             
-            completion_tokens: number;
-            completion_tokens_details?: {
-                
-                accepted_prediction_tokens?: number;
-                
-                audio_tokens?: number;
-                image_tokens?: number;
-                
-                reasoning_tokens?: number;
-                
-                rejected_prediction_tokens?: number;
-                text_tokens?: number;
-            };
+            background: "transparent" | "opaque" | "auto";
             
-            prompt_tokens: number;
-            prompt_tokens_details?: {
-                
-                audio_tokens?: number;
-                
-                cache_write_tokens?: number;
-                
-                cached_tokens?: number;
-                image_tokens?: number;
-                text_tokens?: number;
-                video_tokens?: number;
-            };
+            created_at: number;
             
+            output_format: "png" | "webp" | "jpeg";
+            partial_image_index: number;
+            
+            quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
+            size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
+            
+            type: "image_edit.partial_image";
+        };
+        Output_ImageEditStreamEvent: components["schemas"]["Output_ImageEditPartialImageEvent"] | components["schemas"]["Output_ImageEditCompletedEvent"];
+        Output_ImageGenCompletedEvent: {
+            b64_json: string;
+            
+            background: "transparent" | "opaque" | "auto";
+            
+            created_at: number;
+            
+            output_format: "png" | "webp" | "jpeg";
+            
+            quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
+            size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
+            
+            type: "image_generation.completed";
+            usage: components["schemas"]["Output_ImagesUsage"];
+        };
+        Output_ImageGenInputUsageDetails: {
+            image_tokens: number;
+            text_tokens: number;
+        };
+        Output_ImageGenOutputTokensDetails: {
+            image_tokens: number;
+            text_tokens: number;
+        };
+        Output_ImageGenPartialImageEvent: {
+            b64_json: string;
+            
+            background: "transparent" | "opaque" | "auto";
+            
+            created_at: number;
+            
+            output_format: "png" | "webp" | "jpeg";
+            partial_image_index: number;
+            
+            quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
+            size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
+            
+            type: "image_generation.partial_image";
+        };
+        Output_ImageGenStreamEvent: components["schemas"]["Output_ImageGenPartialImageEvent"] | components["schemas"]["Output_ImageGenCompletedEvent"];
+        Output_ImageGenUsage: {
+            input_tokens: number;
+            input_tokens_details: components["schemas"]["Output_ImageGenInputUsageDetails"];
+            output_tokens: number;
+            output_tokens_details?: components["schemas"]["Output_ImageGenOutputTokensDetails"];
             total_tokens: number;
         };
-        Output_CreateChatCompletionResponse: {
-            choices: {
-                
-                finish_reason: "stop" | "length" | "tool_calls" | "content_filter" | "function_call" | "no_content" | "error";
-                index: number;
-                logprobs?: {
-                    content: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
-                    refusal: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
-                } | null;
-                message: components["schemas"]["Output_ChatCompletionResponseMessage"];
-                native_finish_reason?: string | null;
-            }[];
+        Output_ImagesResponse: {
+            
+            background?: "transparent" | "opaque";
             
             created: number;
-            id: string;
-            metadata?: components["schemas"]["Output_Metadata"];
-            model: string;
-            moderation?: components["schemas"]["Output_ChatCompletionModeration"] | null;
+            data?: components["schemas"]["Output_Image"][];
             
-            object: "chat.completion";
-            service_tier?: components["schemas"]["Output_ServiceTier"];
+            output_format?: "png" | "webp" | "jpeg";
             
-            system_fingerprint?: string | null;
-            usage?: components["schemas"]["Output_CompletionUsage"];
+            quality?: "low" | "medium" | "high" | "xhigh" | "max";
+            size?: string | ("1024x1024" | "1024x1536" | "1536x1024");
+            usage?: components["schemas"]["Output_ImageGenUsage"];
         };
-        Output_CreateChatCompletionStreamResponse: {
-            choices: {
-                delta: components["schemas"]["Output_ChatCompletionStreamResponseDelta"];
-                
-                finish_reason: "stop" | "length" | "tool_calls" | "content_filter" | "function_call" | null | "no_content" | "error";
-                index: number;
-                logprobs?: {
-                    content: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
-                    refusal: components["schemas"]["Output_ChatCompletionTokenLogprob"][] | null;
-                } | null;
-                native_finish_reason?: string | null;
-            }[];
-            
-            created: number;
-            id: string;
-            model: string;
-            moderation?: components["schemas"]["Output_ChatCompletionModeration"] | null;
-            obfuscation?: string;
-            
-            object: "chat.completion.chunk";
-            service_tier?: components["schemas"]["Output_ServiceTier"];
-            
-            system_fingerprint?: string | null;
-            usage?: components["schemas"]["Output_CompletionUsage"] | null;
-        };
-        Output_Metadata: {
-            [key: string]: string;
-        } | null;
-        
-        Output_ModerationInputType: "text" | "image";
-        
-        Output_ModerationResultBody: {
-            categories: {
-                [key: string]: boolean;
+        Output_ImagesUsage: {
+            input_tokens: number;
+            input_tokens_details: {
+                image_tokens: number;
+                text_tokens: number;
             };
-            category_applied_input_types: {
-                [key: string]: components["schemas"]["Output_ModerationInputType"][];
-            };
-            category_scores: {
-                [key: string]: number;
-            };
-            flagged: boolean;
-            model: string;
-            
-            type: "moderation_result";
+            output_tokens: number;
+            total_tokens: number;
         };
-        Output_ServiceTier: ("auto" | "default" | "flex" | "scale" | "priority" | "fast") | null;
-        
-        ParallelToolCalls: boolean;
-        
-        PredictionContent: {
-            content: string | components["schemas"]["ChatCompletionRequestMessageContentPartText"][];
-            
-            type: "content";
-        };
-        
-        PromptCacheBreakpointParam: {
-            
-            mode: "explicit";
-        };
-        
-        PromptCacheModeEnum: "implicit" | "explicit";
-        
-        PromptCacheOptionsParam: {
-            mode?: components["schemas"]["PromptCacheModeEnum"];
-            ttl?: components["schemas"]["PromptCacheTTLEnum"];
-        };
-        
-        PromptCacheTTLEnum: "30m";
-        ReasoningEffort: ("none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max") | null;
-        
-        ResponseFormatJsonObject: {
-            
-            type: "json_object";
-        };
-        
-        ResponseFormatJsonSchema: {
-            
-            json_schema: {
-                name: string;
-                schema?: components["schemas"]["ResponseFormatJsonSchemaSchema"];
-                strict?: boolean | null;
-            };
-            
-            type: "json_schema";
-        };
-        
-        ResponseFormatJsonSchemaSchema: {
-            [key: string]: unknown;
-        };
-        
-        ResponseFormatText: {
-            
-            type: "text";
-        };
-        ServiceTier: ("auto" | "default" | "flex" | "scale" | "priority" | "fast") | null;
-        StopConfiguration: ((string | null) | string[]) | null;
-        Verbosity: ("low" | "medium" | "high") | null;
-        
-        WebSearchContextSize: "low" | "medium" | "high";
-        
-        WebSearchLocation: {
-            city?: string;
-            country?: string;
-            region?: string;
-            timezone?: string;
-        };
+        PartialImages: number | null;
     };
     responses: never;
     parameters: never;
@@ -17094,8 +17303,8 @@ declare module "@lovable.dev/ai-gateway" {
     "responses": "openai/chat-latest" | "openai/gpt-5" | "openai/gpt-5-mini" | "openai/gpt-5-nano" | "openai/gpt-5.2" | "openai/gpt-5.4" | "openai/gpt-5.4-mini" | "openai/gpt-5.4-nano" | "openai/gpt-5.4-pro" | "openai/gpt-5.5" | "openai/gpt-5.5-pro" | "openai/gpt-5.6-luna" | "openai/gpt-5.6-sol" | "openai/gpt-5.6-terra" | "openai/gpt-6-astra" | "openai/gpt-6.2-astra" | "openai/gpt-6.2-sol";
     "messages": "anthropic/claude-opus-5-5" | "anthropic/claude-sonnet-5-5";
     "interactions": never;
-    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "openai/gpt-image-2";
-    "image-edit": "openai/gpt-image-2";
+    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "openai/gpt-image-2" | "openai/gpt-image-2.5-sunburst";
+    "image-edit": "openai/gpt-image-2" | "openai/gpt-image-2.5-sunburst";
     "embeddings": "google/gemini-embedding-001" | "google/gemini-embedding-2" | "openai/text-embedding-3-large" | "openai/text-embedding-3-small";
     "speech": "google/gemini-2.5-flash-lite-preview-tts" | "google/gemini-2.5-flash-tts" | "google/gemini-2.5-pro-tts" | "google/gemini-3.1-flash-tts-preview" | "openai/gpt-4o-mini-tts";
     "transcription": "google/gemini-3.5-transcribe" | "openai/gpt-4o-mini-transcribe" | "openai/gpt-4o-transcribe";
@@ -17159,6 +17368,15 @@ declare module "@lovable.dev/ai-gateway" {
     "anthropic/claude-sonnet-5-5": ModelContract_d123610543e5f5ed.components["schemas"]["MessagesEvent"];
   }
   interface ChatFieldsByModel {
+    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatRequest"];
+  }
+  interface ChatResponseByModel {
+    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatResponse"];
+  }
+  interface ChatEventByModel {
+    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatEvent"];
+  }
+  interface ChatFieldsByModel {
     "google/gemini-4-neon": ModelContract_afa7eed5b22e3794.components["schemas"]["ChatRequest"];
   }
   interface ChatResponseByModel {
@@ -17167,13 +17385,22 @@ declare module "@lovable.dev/ai-gateway" {
   interface ChatEventByModel {
     "google/gemini-4-neon": ModelContract_afa7eed5b22e3794.components["schemas"]["ChatEvent"];
   }
-  interface ChatFieldsByModel {
-    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatRequest"];
+  interface ImageFieldsByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageGenerationRequest"];
   }
-  interface ChatResponseByModel {
-    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatResponse"];
+  interface ImageEditFieldsByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageEditRequest"];
   }
-  interface ChatEventByModel {
-    "google/gemini-4-carbon": ModelContract_e1cd38a6be2f097d.components["schemas"]["ChatEvent"];
+  interface ImageResponseByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageGenerationResponse"];
+  }
+  interface ImageEditResponseByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageEditResponse"];
+  }
+  interface ImageEventByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageGenerationEvent"];
+  }
+  interface ImageEditEventByModel {
+    "openai/gpt-image-2.5-sunburst": ModelContract_22a58a07375a37a1.components["schemas"]["ImageEditEvent"];
   }
 }
