@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
-import { Home, Layers, Handshake, X, Settings, Sparkles } from "lucide-react";
+import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard } from "lucide-react";
 
 /** Custom Vault mark: a vault dial — six prongs, broken outer and inner arcs,
  *  and a solid keyhole at the centre. Drawn to match the lucide stroke style. */
@@ -66,7 +66,15 @@ const dock = [
 ] as const;
 
 const groups = [
-  { name: "Money", items: [{ to: "/", label: "Home" }, { to: "/vault", label: "Vault" }, { to: "/stake", label: "Stake" }] },
+  {
+    name: "Money",
+    items: [
+      { to: "/", label: "Home" },
+      { to: "/vault", label: "Vault" },
+      { to: "/vault", search: { section: "buy" }, label: "Buy HBAR" },
+      { to: "/stake", label: "Stake" },
+    ],
+  },
   { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/pact", label: "Pact" }, { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/settings", label: "Settings" }] },
   { name: "About", items: [{ to: "/about", label: "About" }, { to: "/company", label: "Company" }, { to: "/privacy", label: "Privacy Policy" }, { to: "/terms", label: "User Agreement" }] },
@@ -123,6 +131,14 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
           <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-light leading-[1.2] tracking-[0.08em] text-muted-foreground pointer-events-none"><HederaMark size={10} /> Powered by Hedera</p>
           </div>
         </div>}
+        {!hideBranding && id && (
+          <Button asChild size="sm" variant="secondary" className="h-9 rounded-full px-3 text-xs font-medium">
+            <Link to="/vault" search={{ section: "buy" }} aria-label="Buy HBAR">
+              <CreditCard size={14} />
+              <span>Buy HBAR</span>
+            </Link>
+          </Button>
+        )}
       </header>
       <main key={title} className="shell-content w-full min-w-0 max-w-full">{children}</main>
       <footer className="shell-footer mt-10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
@@ -178,14 +194,17 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
               <div key={g.name} className="mt-1 border-t border-border/60 px-1 pt-2 first:mt-0 first:border-t-0 first:pt-0">
                 <p className="px-3 pb-1 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{g.name}</p>
                 <div className="grid grid-cols-2 gap-1 pb-2">
-                  {g.items.map((p) => (
-                    <Button variant="ghost" key={p.to}
-                      onClick={() => { setOpen(false); nav({ to: p.to }); }}
+                  {g.items.map((p) => {
+                    const search = "search" in p ? p.search : undefined;
+                    return (
+                    <Button variant="ghost" key={`${p.to}:${p.label}`}
+                      onClick={() => { setOpen(false); nav(search ? { to: p.to, search } : { to: p.to }); }}
                       className="h-auto min-h-11 w-full justify-start rounded-md px-3 py-2.5 text-left text-sm hover:bg-graphite"
                     >
                       {p.label}
                     </Button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
