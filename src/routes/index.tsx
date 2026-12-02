@@ -20,6 +20,7 @@ import { OrionOverview } from "@/components/orion-overview";
 import { IncomingTokens } from "@/components/incoming-tokens";
 import { EmptyBalancePrompt } from "@/components/empty-balance";
 import { BackupReminder } from "@/components/backup-reminder";
+import { PwaInstallBanner } from "@/components/pwa-status";
 import { useAccount } from "@/lib/account";
 import { MIRROR, getAccount, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
@@ -192,6 +193,7 @@ function Home() {
       </Dialog>
       <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
       <BackupReminder accountId={id} />
+      <PwaInstallBanner />
       {acct.data?.tinybar === 0 && (
         <div className="mb-4">
           <EmptyBalancePrompt

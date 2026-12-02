@@ -6,10 +6,11 @@ import { Panel, Label } from "@/components/aurion";
 import { ACCOUNT_RE } from "@/lib/hedera";
 import { removeContact, saveContact, useContacts, type Contact } from "@/lib/contacts";
 import { isHbarRecipient } from "@/lib/recipient";
+import { parsePaymentRequest, type PaymentRequest } from "@/lib/payment-links";
 import { addressEdges } from "@/lib/safety";
 
 /** "To" field with saved contacts one tap away, and a quick save for new accounts. */
-export function RecipientField({ value, onChange, self, allowEvm = false, autoScan = false }: { value: string; onChange: (v: string) => void; self?: string; allowEvm?: boolean; autoScan?: boolean }) {
+export function RecipientField({ value, onChange, onPaymentRequest, self, allowEvm = false, autoScan = false }: { value: string; onChange: (v: string) => void; onPaymentRequest?: (req: PaymentRequest) => void; self?: string; allowEvm?: boolean; autoScan?: boolean }) {
   const contacts = useContacts().filter((c) => c.account !== self);
   const [naming, setNaming] = useState(false);
   const [scan, setScan] = useState(false);
@@ -28,7 +29,24 @@ export function RecipientField({ value, onChange, self, allowEvm = false, autoSc
         <button type="button" aria-label="Scan QR code" onClick={() => setScan(true)}
           className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-signal hover:bg-primary/10"><ScanLine size={18} /></button>
       </div>
-      {scan && <QrScanner allowEvm={allowEvm} onClose={() => setScan(false)} onResult={(a) => { setScan(false); onChange(a); }} />}
+      {scan && (
+        <QrScanner
+          raw={Boolean(onPaymentRequest)}
+          allowEvm={allowEvm}
+          onClose={() => setScan(false)}
+          onResult={(payload) => {
+            setScan(false);
+            if (onPaymentRequest) {
+              const parsed = parsePaymentRequest(payload, allowEvm);
+              if (parsed) {
+                onPaymentRequest(parsed);
+                return;
+              }
+            }
+            onChange(payload);
+          }}
+        />
+      )}
       {match && <p className="text-xs text-success">Sending to {match.name}</p>}
       {isNewUnknown && edges && (
         <p className="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-300">

@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck, Globe, Fingerprint } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ShieldCheck, Globe, Fingerprint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDappWallet } from "@/components/dapp-browser";
+import { trackEvent } from "@/lib/analytics";
+import { contactFor } from "@/lib/contacts";
+import { fmtAmount, fmtUsd } from "@/lib/display";
+import { hbarUsdLive } from "@/lib/hedera";
+import { addressEdges } from "@/lib/safety";
+import { useSecurityPreferences } from "@/lib/security-preferences";
 import { WC_PROJECT_ID } from "@/lib/walletconnect";
 
 /** Global approval sheet for WalletConnect connection and signing requests. */
@@ -12,10 +19,14 @@ export function DappApprovals() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [bio, setBio] = useState(false);
+  const [confirmNewAddr, setConfirmNewAddr] = useState(false);
+  const security = useSecurityPreferences();
+  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, staleTime: 60_000 });
   useEffect(() => {
     if (mod && WC_PROJECT_ID && localStorage.getItem("orion.wc.wallet-used")) mod.startWallet().catch(() => {});
     import("@/lib/keystore").then((k) => setAccount(k.readKeystoreMeta()?.accountId ?? null));
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
+    setConfirmNewAddr(false);
   }, [mod, state.pending.length]);
   const p = state.pending[0];
   if (!p || !mod) return null;
@@ -29,6 +40,19 @@ export function DappApprovals() {
     const pass = useBio ? await (await import("@/lib/biometric")).bioPassphrase() : code;
     await mod.approveRequest(p, account, pass);
   });
+
+  const reqPreview = p.kind === "request" ? p.preview : null;
+  const contact = reqPreview?.recipient ? contactFor(reqPreview.recipient) : undefined;
+  const isUnknownRecipient = Boolean(reqPreview?.recipient && !contact && security.warnNewAddress);
+  const isLargeSpend = Boolean(
+    reqPreview?.amountHbar &&
+    security.confirmAboveHbar > 0 &&
+    reqPreview.amountHbar >= security.confirmAboveHbar,
+  );
+  const feeHbar = reqPreview?.feeHbar ?? 0.001;
+  const totalHbar = reqPreview?.amountHbar !== undefined ? reqPreview.amountHbar + feeHbar : undefined;
+  const addrEdges = reqPreview?.recipient ? addressEdges(reqPreview.recipient) : null;
+  const needsAddrConfirm = isUnknownRecipient && !confirmNewAddr;
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-background/70 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={p.kind === "proposal" ? "Connection request" : "Signature request"}>
@@ -45,7 +69,7 @@ export function DappApprovals() {
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => act(() => mod.rejectProposal(p))}>Reject</Button>
-            <Button disabled={busy || !account} onClick={() => act(() => mod.approveProposal(p, account!))}><ShieldCheck /> Connect</Button>
+            <Button disabled={busy || !account} onClick={() => act(async () => { await mod.approveProposal(p, account!); trackEvent("feature_dapp_connected"); })}><ShieldCheck /> Connect</Button>
           </div>
         </>) : (<>
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-primary">Review before signing</p>
@@ -58,8 +82,47 @@ export function DappApprovals() {
             </div>
             <div className="flex items-start justify-between gap-3 py-2">
               <dt className="shrink-0 text-muted-foreground">Action</dt>
-              <dd className="text-right font-medium text-foreground">{p.lines[0] ?? "App signature request"}</dd>
+              <dd className="text-right font-medium text-foreground">{reqPreview?.action ?? p.lines[0] ?? "App signature request"}</dd>
             </div>
+            {reqPreview?.amountHbar !== undefined && (
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="shrink-0 text-muted-foreground">Amount</dt>
+                <dd className="text-right tnum">
+                  <span className="font-semibold text-foreground">{fmtAmount(reqPreview.amountHbar, { maximumFractionDigits: 8 })} ℏ</span>
+                  {rate.data && <span className="block text-[11px] text-muted-foreground">≈ {fmtUsd(reqPreview.amountHbar * rate.data)}</span>}
+                </dd>
+              </div>
+            )}
+            {reqPreview?.recipient && (
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="shrink-0 text-muted-foreground">Recipient</dt>
+                <dd className="min-w-0 text-right">
+                  {contact && <span className="block font-medium text-foreground">{contact.name}</span>}
+                  {addrEdges && (
+                    <span className="break-all font-mono text-[11px] text-foreground">
+                      {reqPreview.recipient}
+                      <span className="block text-[10px] text-muted-foreground">Check ends: {addrEdges.compact}</span>
+                    </span>
+                  )}
+                </dd>
+              </div>
+            )}
+            <div className="flex items-start justify-between gap-3 py-2">
+              <dt className="shrink-0 text-muted-foreground">{reqPreview?.feeHbar ? "Max network fee" : "Estimated fee"}</dt>
+              <dd className="text-right tnum text-foreground">
+                ~{fmtAmount(feeHbar, { maximumFractionDigits: 6 })} ℏ
+                {rate.data && <span className="block text-[11px] text-muted-foreground">≈ {fmtUsd(feeHbar * rate.data)}</span>}
+              </dd>
+            </div>
+            {totalHbar !== undefined && (
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="shrink-0 font-medium text-foreground">Total</dt>
+                <dd className="text-right font-semibold tnum text-foreground">
+                  {fmtAmount(totalHbar, { maximumFractionDigits: 8 })} ℏ
+                  {rate.data && <span className="block text-[11px] font-normal text-muted-foreground">≈ {fmtUsd(totalHbar * rate.data)}</span>}
+                </dd>
+              </div>
+            )}
             {p.lines.length > 1 && (
               <div className="py-2">
                 <dt className="mb-1 text-muted-foreground">Details</dt>
@@ -67,12 +130,40 @@ export function DappApprovals() {
               </div>
             )}
           </dl>
+          {(isUnknownRecipient || isLargeSpend || (reqPreview?.warnings.length ?? 0) > 0) && (
+            <div className="mb-3 space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground">
+              {isUnknownRecipient && (
+                <p className="flex items-start gap-2">
+                  <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />
+                  <span>New address not in your contacts. Verify the highlighted start and end characters before approving.</span>
+                </p>
+              )}
+              {isLargeSpend && (
+                <p className="flex items-start gap-2">
+                  <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />
+                  <span>This request exceeds your {security.confirmAboveHbar} HBAR large-spend threshold.</span>
+                </p>
+              )}
+              {reqPreview?.warnings.map((w, i) => (
+                <p key={i} className="flex items-start gap-2">
+                  <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />
+                  <span>{w}</span>
+                </p>
+              ))}
+              {isUnknownRecipient && (
+                <label className="mt-1 flex items-center gap-2 pt-1 font-medium">
+                  <input type="checkbox" checked={confirmNewAddr} onChange={(e) => setConfirmNewAddr(e.target.checked)} />
+                  <span>I checked the recipient address</span>
+                </label>
+              )}
+            </div>
+          )}
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
-          {bio && <Button className="mb-2 w-full" disabled={busy} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
+          {bio && <Button className="mb-2 w-full" disabled={busy || needsAddrConfirm} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
           <input type="password" inputMode="numeric" aria-label="Device code" placeholder="Device code" className="mb-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" value={code} onChange={(e) => setCode(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => act(() => mod.rejectRequest(p))}>Reject</Button>
-            <Button disabled={busy || !code} onClick={() => sign(false)}>{busy ? "Signing…" : "Approve"}</Button>
+            <Button disabled={busy || !code || needsAddrConfirm} onClick={() => sign(false)}>{busy ? "Signing…" : "Approve"}</Button>
           </div>
         </>)}
       </div>

@@ -1,14 +1,13 @@
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Eye, EyeOff, Wallet, Layers, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
-import { NftReceive } from "@/components/nft-receive";
+import { ReceivePanel } from "@/components/receive-panel";
 import { TokenStudio } from "@/components/token-studio";
 import { HbarMarket } from "@/components/hbar-market";
 import { HbarEtf } from "@/components/hbar-etf";
@@ -31,6 +30,7 @@ import { fmtAmount, fmtUsd } from "@/lib/display";
 import { heldTokens } from "@/lib/portfolio";
 import { REFRESH_MS } from "@/lib/refresh";
 import { EVM_RE, isHbarRecipient } from "@/lib/recipient";
+import { parsePaymentRequest } from "@/lib/payment-links";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
 import { audit, checkSend, getLimits, setLimits, readAudit, type AuditEntry } from "@/lib/guard";
@@ -38,7 +38,26 @@ import { useEffect } from "react";
 import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
 export const Route = createFileRoute("/vault")({
-  validateSearch: (search: Record<string, unknown>): { section?: string | undefined; scan?: boolean | undefined } => ({ section: typeof search["section"] === "string" ? search["section"] : undefined, scan: search["scan"] === true || search["scan"] === "true" ? true : undefined }),
+  validateSearch: (search: Record<string, unknown>): {
+    section?: string | undefined;
+    scan?: boolean | undefined;
+    to?: string | undefined;
+    amount?: string | undefined;
+    memo?: string | undefined;
+    uri?: string | undefined;
+  } => ({
+    section: typeof search["section"] === "string" ? search["section"] : undefined,
+    scan: search["scan"] === true || search["scan"] === "true" ? true : undefined,
+    to: typeof search["to"] === "string" ? search["to"] : undefined,
+    amount:
+      typeof search["amount"] === "string"
+        ? search["amount"]
+        : typeof search["amount"] === "number" && Number.isFinite(search["amount"])
+          ? String(search["amount"])
+          : undefined,
+    memo: typeof search["memo"] === "string" ? search["memo"] : undefined,
+    uri: typeof search["uri"] === "string" ? search["uri"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Vault — Orion" },
@@ -55,9 +74,13 @@ export const Route = createFileRoute("/vault")({
 });
 
 function Vault() {
-  const { section, scan } = Route.useSearch();
+  const { section, scan, to, amount, memo, uri } = Route.useSearch();
   const { id, ready, bind } = useAccount();
-  const [copied, setCopied] = useState(false);
+  const parsedUri = uri ? parsePaymentRequest(uri, true) : null;
+  const initialTo = parsedUri?.to ?? to;
+  const initialAmount = parsedUri?.amount ?? amount;
+  const initialMemo = parsedUri?.memo ?? memo;
+  const activeSection = section ?? (initialTo ? "send" : undefined);
   const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
@@ -65,9 +88,9 @@ function Vault() {
   return (
     <Shell title="Vault">
       <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
-      <VaultDeck activeKey={section} pages={[
-        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} onSent={() => acct.refetch()} /></Panel> },
-        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <Panel><Label>Your Hedera account</Label><div className="flex flex-col items-center py-5"><div className="rounded-lg bg-logo-surface p-4"><QRCodeSVG value={id} size={180} bgColor="transparent" /></div><p className="mt-6 font-mono text-xl tnum">{id}</p><Button variant="outline" className="mt-4" onClick={async () => { try { await navigator.clipboard.writeText(id); setCopied(true); toast.success("Account ID copied"); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy account ID"}</Button></div><p className="text-center text-xs text-muted-foreground">Hedera · HBAR and allowed tokens</p><NftReceive key={id} accountId={id} /></Panel> },
+      <VaultDeck activeKey={activeSection} pages={[
+        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
+        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
         { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "stake", label: "Stake", icon: Layers, content: <ShellEmbed.Provider value={true}><StakePage /></ShellEmbed.Provider> },
@@ -242,10 +265,15 @@ function ClprCard() {
   );
 }
 
-function SendForm({ id, tinybar, onSent, scan = false }: { id: string; tinybar: number | null; onSent: () => void; scan?: boolean }) {
-  const [to, setTo] = useState("");
-  const [amt, setAmt] = useState("");
-  const [memo, setMemo] = useState("");
+function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount, initialMemo }: { id: string; tinybar: number | null; onSent: () => void; scan?: boolean; initialTo?: string | undefined; initialAmount?: string | undefined; initialMemo?: string | undefined }) {
+  const [to, setTo] = useState(initialTo ?? "");
+  const [amt, setAmt] = useState(initialAmount ?? "");
+  const [memo, setMemo] = useState(initialMemo ?? "");
+  useEffect(() => {
+    if (initialTo) setTo(initialTo);
+    if (initialAmount) setAmt(initialAmount);
+    if (initialMemo) setMemo(initialMemo);
+  }, [initialTo, initialAmount, initialMemo]);
   const [record, setRecord] = useState(false);
   const [hcs, setHcs] = useState<{ topic: string; seq: string } | null>(null);
   const [hcsErr, setHcsErr] = useState("");
@@ -265,7 +293,18 @@ function SendForm({ id, tinybar, onSent, scan = false }: { id: string; tinybar: 
   return (
     <div className="space-y-3">
       <FirstTimeTip tip="send" />
-      <RecipientField value={to} onChange={setTo} self={id} allowEvm autoScan={scan} />
+      <RecipientField
+        value={to}
+        onChange={setTo}
+        onPaymentRequest={(req) => {
+          setTo(req.to);
+          if (req.amount) setAmt(req.amount);
+          if (req.memo) setMemo(req.memo);
+        }}
+        self={id}
+        allowEvm
+        autoScan={scan}
+      />
       {EVM_RE.test(to.trim()) && <p className="text-xs text-muted-foreground">Hedera mainnet only. If this is a new wallet address, this HBAR transfer creates its account. Network fees apply.</p>}
       <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
       <input className="field" maxLength={100} placeholder="Note (public, optional)" value={memo} onChange={(e) => setMemo(e.target.value)} />

@@ -59,6 +59,24 @@ function Company() {
         </ul>
       </div>
     </section>
+    <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
+      <div>
+        <h2 className="text-2xl font-display">Listed on</h2>
+        {/* TODO: Add verified Hedera ecosystem directory links once Orion is listed. Do not invent listings or partnerships. */}
+        <p className="mt-4 text-sm leading-7 text-muted-foreground">
+          <strong>TODO:</strong> Add official directory links once submitted and approved (for example Hedera Ecosystem Directory, WalletConnect Explorer, or community wallet lists).
+        </p>
+      </div>
+      <div>
+        <h2 className="text-2xl font-display">Community</h2>
+        {/* TODO: Replace with verified official community channels before launch. */}
+        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+          <li><strong>X / Twitter:</strong> TODO: Add official handle</li>
+          <li><strong>Discord / Telegram:</strong> TODO: Add official invite link</li>
+          <li><strong>GitHub Discussions / Issues:</strong> TODO: Add official repository link</li>
+        </ul>
+      </div>
+    </section>
     <section className="py-10">
       <h2 className="text-2xl font-display">Company &amp; contact</h2>
       {/* TODO: Replace with verified company name and domain-matching support email. */}
