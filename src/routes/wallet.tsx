@@ -11,6 +11,7 @@ import { pickCheckPositions } from "@/lib/passphrase";
 import { DeviceCode } from "@/components/device-code";
 import { Button } from "@/components/ui/button";
 import { EXCHANGES } from "@/lib/exchanges";
+import { decryptEncryptedBackup, markEncryptedBackupSaved, markPhraseVerified } from "@/lib/recovery";
 import { ExternalLink, Check, Copy } from "lucide-react";
 
 export const Route = createFileRoute("/wallet")({
@@ -180,6 +181,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
           try {
             const meta = { publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa" as const, codeLength: p.length as 4 | 6 | 8 };
             await saveKeystore(w.privHex, p, meta);
+            markPhraseVerified(w.publicKey);
             return () => onPending(meta);
           } catch (e) {
             setSaveErr(`Key not saved: ${(e as Error).message}`);
@@ -302,7 +304,11 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
 type Found = ImportCandidate & { id: string };
 
 function Import({ onDone }: { onDone: (id: string) => void }) {
+  const [method, setMethod] = useState<"phrase" | "backup">("phrase");
   const [input, setInput] = useState("");
+  const [backupJson, setBackupJson] = useState("");
+  const [backupPass, setBackupPass] = useState("");
+  const [restoredFromBackup, setRestoredFromBackup] = useState(false);
   const [found, setFound] = useState<Found[] | null>(null);
   const [pick, setPick] = useState<Set<string>>(new Set());
   const [err, setErr] = useState("");
@@ -316,9 +322,27 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
       const seen = new Set<string>();
       const list = hits.filter((h): h is Found => !!h.id && !seen.has(h.id) && !!seen.add(h.id));
       if (!list.length) setErr("No Hedera account was found for this recovery phrase or key.");
-      else { setFound(list); setPick(new Set(list.map((l) => l.id))); }
+      else { setRestoredFromBackup(false); setFound(list); setPick(new Set(list.map((l) => l.id))); }
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
+  };
+
+  const unlockBackup = async () => {
+    setErr(""); setBusy(true);
+    try {
+      const dec = await decryptEncryptedBackup(backupJson, backupPass);
+      const resolvedId = dec.accountId || (await findAccountByKey(dec.publicKey));
+      if (!resolvedId) {
+        setErr("Backup unlocked, but no active Hedera account was found for this key yet.");
+        return;
+      }
+      const hit: Found = { privHex: dec.privHex, publicKey: dec.publicKey, evm: dec.evm || null, kind: dec.kind, id: resolvedId };
+      setRestoredFromBackup(true);
+      setFound([hit]);
+      setPick(new Set([resolvedId]));
+      setBackupPass("");
+    } catch (e) { setErr((e as Error).message); }
+    finally { setBusy(false); }
   };
 
   const chosen = found?.filter((f) => pick.has(f.id)) ?? [];
@@ -328,11 +352,59 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
       <Label>Connect an existing wallet</Label>
       {!found ? (
         <>
-          <WordBoxes onChange={setInput} />
-          <p className="mt-2 text-xs text-muted-foreground">Read only on this device. Never sent anywhere. Phrases are checked for up to {SCAN_INDEXES} accounts of each key type.</p>
-          <button className="btn mt-4 w-full" disabled={!input.trim() || busy} onClick={lookup}>
-            {busy ? "Looking up accounts…" : "Find my Hedera accounts"}
-          </button>
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => { setMethod("phrase"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "phrase" ? "border-primary text-primary" : ""}`}>
+              Recovery phrase / key
+            </button>
+            <button type="button" onClick={() => { setMethod("backup"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "backup" ? "border-primary text-primary" : ""}`}>
+              Encrypted backup file
+            </button>
+          </div>
+          {method === "phrase" ? (
+            <>
+              <WordBoxes onChange={setInput} />
+              <p className="mt-2 text-xs text-muted-foreground">Read only on this device. Never sent anywhere. Phrases are checked for up to {SCAN_INDEXES} accounts of each key type.</p>
+              <button className="btn mt-4 w-full" disabled={!input.trim() || busy} onClick={lookup}>
+                {busy ? "Looking up accounts…" : "Find my Hedera accounts"}
+              </button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <label className="block text-xs text-muted-foreground">
+                <span>Choose your Orion encrypted backup file (.json)</span>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="field mt-1.5 text-xs"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setBackupJson(await file.text());
+                    setErr("");
+                  }}
+                />
+              </label>
+              <textarea
+                className="field h-20 font-mono text-[11px]"
+                aria-label="Encrypted backup JSON"
+                placeholder="Or paste your encrypted backup JSON here"
+                value={backupJson}
+                onChange={(e) => { setBackupJson(e.target.value); setErr(""); }}
+              />
+              <input
+                type="password"
+                className="field"
+                aria-label="Backup passphrase"
+                placeholder="Backup passphrase"
+                value={backupPass}
+                onChange={(e) => { setBackupPass(e.target.value); setErr(""); }}
+              />
+              <p className="text-xs text-muted-foreground">Decrypted entirely on this device. Orion never sees your backup file or passphrase.</p>
+              <button type="button" className="btn w-full" disabled={!backupJson.trim() || !backupPass || busy} onClick={unlockBackup}>
+                {busy ? "Decrypting backup…" : "Unlock encrypted backup"}
+              </button>
+            </div>
+          )}
           {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
         </>
       ) : (
@@ -359,6 +431,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
               // Save the first pick last so it becomes the active wallet.
               for (const f of [...chosen].reverse()) {
                 await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: p.length as 4 | 6 | 8 });
+                if (restoredFromBackup) markEncryptedBackupSaved(f.publicKey);
               }
               return () => onDone(chosen[0]!.id);
             } finally { setBusy(false); }

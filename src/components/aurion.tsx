@@ -76,7 +76,7 @@ const groups = [
     ],
   },
   { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/pact", label: "Pact" }, { to: "/legacy", label: "Legacy" }] },
-  { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/settings", label: "Settings" }] },
+  { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   { name: "About", items: [{ to: "/about", label: "About" }, { to: "/company", label: "Company" }, { to: "/privacy", label: "Privacy Policy" }, { to: "/terms", label: "User Agreement" }] },
 ] as const;
 
