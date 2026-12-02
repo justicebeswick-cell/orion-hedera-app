@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage, publicHead } from "@/components/public-site";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => publicHead("Privacy Policy", "Orion Privacy Policy draft covering wallet data, public blockchain records, AI features and external services."),
+  head: () => publicHead("Privacy Policy", "Orion Privacy Policy draft covering wallet data, public blockchain records, AI features and external services.", "/privacy"),
   component: Privacy,
 });
 

@@ -1,8 +1,8 @@
 {
   "id": "/?app=aurion",
-  "name": "Orion — A Hashgraph Wallet",
+  "name": "Orion — Self-Custody HBAR Wallet",
   "short_name": "Orion",
-  "description": "A Hashgraph Wallet. Store, send, swap and stake on Hedera.",
+  "description": "Earn on your HBAR and schedule payments, without giving anyone your keys.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

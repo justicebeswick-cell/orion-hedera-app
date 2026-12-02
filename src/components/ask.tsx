@@ -53,7 +53,7 @@ export function AskActivity({ accountId }: { accountId: string }) {
           ))}
         </div>
       )}
-      {busy && !answer && <p className="mt-4 text-sm text-muted-foreground">Reading mainnet…</p>}
+      {busy && !answer && <p className="mt-4 text-sm text-muted-foreground">Checking your Hedera activity…</p>}
       {answer && <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed">{answer}</p>}
       {err && <p className="mt-4 text-sm text-destructive">{err}</p>}
       <p className="mt-3 text-xs text-muted-foreground">AI-powered. Uses your public on-chain history only. Not financial advice.</p>

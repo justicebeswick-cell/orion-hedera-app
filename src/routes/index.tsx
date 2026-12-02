@@ -16,6 +16,7 @@ import { SignBackIn } from "@/components/signin";
 import { ClaimRewards } from "@/components/claim-rewards";
 import { HelloGreeting } from "@/components/hello-greeting";
 import { OrionName } from "@/components/orion-name";
+import { OrionOverview } from "@/components/orion-overview";
 import { useAccount } from "@/lib/account";
 import { MIRROR, getAccount, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
@@ -37,21 +38,29 @@ import { REFRESH_MS } from "@/lib/refresh";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Orion — A future proof HBAR wallet on Hedera" },
+      { title: "Orion — Earn on your HBAR without giving up your keys" },
       {
         name: "description",
         content:
-          "A future proof HBAR wallet native to the Hedera network where you can safely store, stake, swap and agree on secure transactions. Keys stay on your device; every move needs your approval.",
+          "Earn on your HBAR and schedule payments, without giving anyone your keys. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
       },
-      { property: "og:title", content: "Orion — A future proof HBAR wallet on Hedera" },
+      { property: "og:title", content: "Orion — Earn on your HBAR without giving up your keys" },
       {
         property: "og:description",
         content:
-          "A future proof HBAR wallet native to the Hedera network where you can safely store, stake, swap and agree on secure transactions. Your keys never leave your device. Stake with any node and claim rewards on demand, swap across Hedera tokens, schedule payments up to 60 days ahead, and sign every move with a fingerprint or passphrase. No company holds your funds — you do.",
+          "Earn on your HBAR and schedule payments, without giving anyone your keys. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with a fingerprint or passphrase.",
       },
+      { property: "og:url", content: "https://orion-hedera.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Orion — Earn on your HBAR without giving up your keys" },
+      {
+        name: "twitter:description",
+        content:
+          "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with a fingerprint or passphrase.",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/" }],
   }),
   component: Home,
 });
@@ -102,7 +111,12 @@ function Home() {
               <AurionLogo className="h-28 w-28" sizes="112px" crisp />
             </div>
             <HelloGreeting />
-            <p className="mt-5 text-sm text-muted-foreground">Prove it. Agree it. Hold it. On Hedera.</p>
+            <h1 className="mx-auto mt-5 max-w-md text-lg font-medium leading-snug text-foreground">
+              Earn on your HBAR and schedule payments, without giving anyone your keys.
+            </h1>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              Approve every payment yourself, with a fingerprint or passphrase.
+            </p>
           </div>
         </div>
         <div className="space-y-3">
@@ -111,8 +125,9 @@ function Home() {
           <button type="button" className="btn-ghost w-full text-sm" onClick={() => { bind("0.0.800"); toast("Demo: watching Hedera's public reward account. Read-only.") }}>
             Try a demo first
           </button>
-          <p className="text-center text-xs text-muted-foreground">The demo shows a real public mainnet account. Nothing can be sent.</p>
+          <p className="text-center text-xs text-muted-foreground">The demo shows a real public Hedera account. Nothing can be sent.</p>
         </div>
+        <OrionOverview compact />
       </Shell>
     );
 
@@ -132,7 +147,7 @@ function Home() {
       <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
-          Mirror node is {Math.round(lag.data / 60)} minutes behind. Balances may be stale.
+          Hedera network data is {Math.round(lag.data / 60)} minutes behind. Balances may take a moment to update.
         </p>
       )}
       {lag.isError && <p className="mb-4 text-xs text-destructive">Hedera unreachable.</p>}
@@ -140,7 +155,7 @@ function Home() {
       <div className="home-account mb-2 flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-2">
         <Link to="/wallet" className="min-w-0 flex-1" aria-label="Switch account">
           <span className="block break-words text-base font-semibold leading-tight">{walletName || id}</span>
-          <span className="mt-0.5 block text-[11px] text-muted-foreground">{walletName ? (watchOnly ? `${id} · Cold storage` : id) : watchOnly ? "Cold storage · watch-only" : "My Hedera wallet"}</span>
+          <span className="mt-0.5 block text-[11px] text-muted-foreground">{walletName ? (watchOnly ? `${id} · Watch-only` : id) : watchOnly ? "Watch-only wallet" : "My Hedera wallet"}</span>
         </Link>
         <Button variant="ghost" size="icon" className="h-9 w-9" title="Name wallet" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={13} /></Button>
         <Button variant="ghost" size="icon" className="h-9 w-9" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={13} /></Button>

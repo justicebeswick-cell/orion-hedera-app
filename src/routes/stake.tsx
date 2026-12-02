@@ -16,12 +16,14 @@ export const Route = createFileRoute("/stake")({
   head: () => ({
     meta: [
       { title: "Stake — Orion" },
-      { name: "description", content: "See which Hedera node you stake to, track rewards, and redelegate on mainnet." },
+      { name: "description", content: "See which Hedera node you stake to, track your rewards, and switch nodes anytime without locking your HBAR." },
       { property: "og:title", content: "Stake — Orion" },
-      { property: "og:description", content: "Stake HBAR to a mainnet node. Your HBAR never leaves your account." },
+      { property: "og:description", content: "Earn rewards on your HBAR while keeping full control of your wallet." },
+      { property: "og:url", content: "https://orion-hedera.app/stake" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/stake" }],
   }),
   component: Stake,
 });
@@ -189,7 +191,7 @@ function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: s
 
   return (
     <Panel className="mt-6">
-      <Label>Redelegate</Label>
+      <Label>Change staking node</Label>
       <p className="flex items-center gap-4 text-lg font-semibold"><NodeLogo description={node.description} size={56} /><span className="min-w-0 break-words">{nodeName(node)}</span></p>
       <p className="text-xs text-muted-foreground tnum">Node {node.node_id} · ~{apr(node)} yearly</p>
       <StakeFill n={node} />
@@ -201,19 +203,19 @@ function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: s
       </div>
       {wallet ? (
         <button className="btn mt-4 w-full" disabled={state === "busy"} onClick={() => go(false)}>
-          {state === "busy" ? `Approve in ${wallet}…` : `Update stake on mainnet with ${wallet}`}
+          {state === "busy" ? `Approve in ${wallet}…` : `Update staking node with ${wallet}`}
         </button>
       ) : hasKey ? (
         <>
           {bio && <button className="btn mt-4 w-full" disabled={state === "busy"} onClick={() => go(true)}>Update stake with Face ID / fingerprint</button>}
           <input type="password" className="field mt-4" placeholder="Device passphrase" value={pass} onChange={(e) => setPass(e.target.value)} />
           <button className="btn mt-3 w-full" disabled={!pass || state === "busy"} onClick={() => go(false)}>
-            {state === "busy" ? "Waiting for consensus…" : "Update stake on mainnet"}
+            {state === "busy" ? "Confirming on Hedera…" : "Update staking node"}
           </button>
         </>
       ) : (
         <p className="mt-4 text-sm">
-          This account is watch-only. <Link to="/wallet" className="text-signal">Connect its key</Link> to redelegate.
+          This account is watch-only. <Link to="/wallet" className="text-signal">Add its key</Link> to change staking.
         </p>
       )}
       {state === "err" && <p className="mt-3 text-sm text-destructive">{err}</p>}

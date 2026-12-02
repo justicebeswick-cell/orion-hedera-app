@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage, publicHead } from "@/components/public-site";
 
 export const Route = createFileRoute("/terms")({
-  head: () => publicHead("Terms of Service", "Orion User Agreement draft: self-custody, lost seed phrase warnings, transaction risks and user responsibilities."),
+  head: () => publicHead("Terms of Service", "Orion User Agreement draft: self-custody, lost seed phrase warnings, transaction risks and user responsibilities.", "/terms"),
   component: Terms,
 });
 

@@ -38,12 +38,14 @@ export const Route = createFileRoute("/vault")({
   head: () => ({
     meta: [
       { title: "Vault — Orion" },
-      { name: "description", content: "Your mainnet HBAR vault. Send limits and recipient checks run before value moves." },
+      { name: "description", content: "Send, receive, swap, stake, and schedule HBAR payments on Hedera. Approve every payment yourself." },
       { property: "og:title", content: "Vault — Orion" },
-      { property: "og:description", content: "Hold HBAR on Hedera mainnet. Orion cannot move it unless you sign." },
+      { property: "og:description", content: "Hold HBAR on Hedera. Nothing moves unless you approve it." },
+      { property: "og:url", content: "https://orion-hedera.app/vault" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/vault" }],
   }),
   component: Vault,
 });
@@ -61,7 +63,7 @@ function Vault() {
       <IncomingTokens accountId={id} />
       <VaultDeck activeKey={section} pages={[
         { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} scan={scan ?? false} onSent={() => acct.refetch()} /></Panel> },
-        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <Panel><Label>Your Hedera account</Label><div className="flex flex-col items-center py-5"><div className="rounded-lg bg-logo-surface p-4"><QRCodeSVG value={id} size={180} bgColor="transparent" /></div><p className="mt-6 font-mono text-xl tnum">{id}</p><Button variant="outline" className="mt-4" onClick={async () => { try { await navigator.clipboard.writeText(id); setCopied(true); toast.success("Account ID copied"); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy account ID"}</Button></div><p className="text-center text-xs text-muted-foreground">Hedera mainnet · HBAR and associated HTS tokens</p><NftReceive key={id} accountId={id} /></Panel> },
+        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <Panel><Label>Your Hedera account</Label><div className="flex flex-col items-center py-5"><div className="rounded-lg bg-logo-surface p-4"><QRCodeSVG value={id} size={180} bgColor="transparent" /></div><p className="mt-6 font-mono text-xl tnum">{id}</p><Button variant="outline" className="mt-4" onClick={async () => { try { await navigator.clipboard.writeText(id); setCopied(true); toast.success("Account ID copied"); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy account ID"}</Button></div><p className="text-center text-xs text-muted-foreground">Hedera · HBAR and allowed tokens</p><NftReceive key={id} accountId={id} /></Panel> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} onSwapped={() => acct.refetch()} /> },
         { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "stake", label: "Stake", icon: Layers, content: <ShellEmbed.Provider value={true}><StakePage /></ShellEmbed.Provider> },
@@ -565,7 +567,7 @@ function LimitsPanel() {
       </div>
       <button className="btn-ghost mt-3 w-full py-2 text-xs" disabled={!(Number(l.perSend) > 0 && Number(l.perDay) > 0)}
         onClick={() => { setLimits({ perSend: Number(l.perSend), perDay: Number(l.perDay) }); setSaved(true); }}>{saved ? "Saved" : "Save limits"}</button>
-      <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can open a new account at its 0x address; other transfers require an existing mainnet account. Deleted and blocked accounts are rejected.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can activate a new wallet at its 0x address; other transfers require an already-active Hedera account. Deleted and blocked accounts are rejected.</p>
     </Panel>
   );
 }

@@ -53,7 +53,7 @@ export async function runChecks(id: string | null): Promise<Result[]> {
   try {
     const acct = await j(`/api/v1/accounts/${id}`);
     if (acct.deleted) out.push({ name: "Account status", level: "bad", note: "This account is deleted on Hedera." });
-    else out.push({ name: "Account status", level: "ok", note: "Account is active on Hedera mainnet." });
+    else out.push({ name: "Account status", level: "ok", note: "Account is active on Hedera." });
     if (meta) {
       const chainKey: string = acct.key?.key ?? "";
       const match = chainKey && meta.publicKey.toLowerCase().endsWith(chainKey.toLowerCase().slice(-64));
@@ -62,7 +62,7 @@ export async function runChecks(id: string | null): Promise<Result[]> {
         : { name: "Account key", level: "bad", note: "The account's key on Hedera doesn't match this device. Someone else may control it." });
     }
   } catch {
-    out.push({ name: "Account status", level: "warn", note: "Couldn't reach the Hedera mirror node. Try again." });
+    out.push({ name: "Account status", level: "warn", note: "Couldn't reach the Hedera network. Try again." });
   }
 
   try {

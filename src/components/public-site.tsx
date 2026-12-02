@@ -6,15 +6,22 @@ import { OrionName } from "@/components/orion-name";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 
-export function publicHead(title: string, description: string) {
-  return { meta: [
-    { title: `${title} — Orion` },
-    { name: "description", content: description },
-    { property: "og:title", content: `${title} — Orion` },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] };
+export function publicHead(title: string, description: string, path?: string) {
+  const url = path ? `https://orion-hedera.app${path}` : undefined;
+  return {
+    meta: [
+      { title: `${title} — Orion` },
+      { name: "description", content: description },
+      { property: "og:title", content: `${title} — Orion` },
+      { property: "og:description", content: description },
+      ...(url ? [{ property: "og:url", content: url }] : []),
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: `${title} — Orion` },
+      { name: "twitter:description", content: description },
+    ],
+    ...(url ? { links: [{ rel: "canonical", href: url }] } : {}),
+  };
 }
 
 export function PublicSite({ children }: { children: ReactNode }) {

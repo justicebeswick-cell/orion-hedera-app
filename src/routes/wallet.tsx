@@ -15,12 +15,14 @@ export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
       { title: "Wallet — Orion" },
-      { name: "description", content: "Create a new Hedera mainnet wallet on this device or connect an existing one." },
+      { name: "description", content: "Create a new Hedera wallet on this device or restore an existing one." },
       { property: "og:title", content: "Wallet — Orion" },
       { property: "og:description", content: "Your key is made on your device. Orion never sees it." },
+      { property: "og:url", content: "https://orion-hedera.app/wallet" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/wallet" }],
   }),
   component: Wallet,
 });
@@ -99,9 +101,9 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
   if (!w)
     return (
       <Panel>
-        <Label>New mainnet wallet</Label>
+        <Label>New Hedera wallet</Label>
         <p className="text-sm text-muted-foreground">
-          A key is made on this device. The account appears on mainnet when it receives its first HBAR.
+          Your key is created on this device. Your Hedera account activates automatically when it receives its first HBAR.
         </p>
         <Button className="mt-4 min-h-11 w-full" disabled={busy} onClick={async () => {
           if (busy) return;
@@ -109,7 +111,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
           try { setW(await generateWallet()); }
           catch (e) { setSaveErr(e instanceof Error ? e.message : "Could not create your wallet. Please try again."); }
           finally { setBusy(false); }
-        }}>{busy ? "Creating wallet…" : "Generate key"}</Button>
+        }}>{busy ? "Creating wallet…" : "Create wallet"}</Button>
         {saveErr && <p role="alert" className="mt-3 text-sm text-destructive">{saveErr}</p>}
       </Panel>
     );
@@ -192,16 +194,16 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
 
   return (
     <Panel>
-      <Label>Fund to open on mainnet</Label>
+      <Label>Add HBAR to activate your wallet</Label>
       <div className="flex justify-center rounded-md bg-foreground p-3">
         <QRCodeSVG value={k.evm} size={150} bgColor="transparent" fgColor="oklch(0.08 0.012 310)" />
       </div>
       <p className="mt-4 break-all font-mono text-sm">{k.evm}</p>
       <button className="btn-ghost mt-2 w-full py-2 text-xs" onClick={() => navigator.clipboard.writeText(k.evm)}>Copy address</button>
       <p className="mt-4 text-xs text-muted-foreground">
-        In another Orion wallet, open Send and paste this address or scan this QR code. Send HBAR on Hedera mainnet to open this account. Other wallets and exchanges must support Hedera 0x addresses; many exchanges only accept 0.0 account IDs. The account ID appears here automatically after funding.
+        In another Orion wallet, open Send and paste this address or scan this QR code. Send HBAR on Hedera to activate this account. Other wallets and exchanges must support Hedera 0x addresses; many exchanges only accept 0.0 account numbers. Your account number appears here automatically after funding.
       </p>
-      <p className="mt-3 text-sm text-signal">{err || "Watching mainnet…"}</p>
+      <p className="mt-3 text-sm text-signal">{err || "Waiting for your first HBAR…"}</p>
     </Panel>
   );
 }
@@ -222,7 +224,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
       const hits = await Promise.all(cands.map(async (c) => ({ ...c, id: await findAccountByKey(c.publicKey) })));
       const seen = new Set<string>();
       const list = hits.filter((h): h is Found => !!h.id && !seen.has(h.id) && !!seen.add(h.id));
-      if (!list.length) setErr("No mainnet account holds this key.");
+      if (!list.length) setErr("No Hedera account was found for this recovery phrase or key.");
       else { setFound(list); setPick(new Set(list.map((l) => l.id))); }
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
@@ -237,13 +239,13 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
           <WordBoxes onChange={setInput} />
           <p className="mt-2 text-xs text-muted-foreground">Read only on this device. Never sent anywhere. Phrases are checked for up to {SCAN_INDEXES} accounts of each key type.</p>
           <button className="btn mt-4 w-full" disabled={!input.trim() || busy} onClick={lookup}>
-            {busy ? "Reading mainnet…" : "Find accounts on mainnet"}
+            {busy ? "Looking up accounts…" : "Find my Hedera accounts"}
           </button>
           {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
         </>
       ) : (
         <>
-          <p className="mb-2 text-xs text-success">{found.length === 1 ? "Found 1 account on mainnet." : `Found ${found.length} accounts on mainnet. Pick which to add.`}</p>
+          <p className="mb-2 text-xs text-success">{found.length === 1 ? "Found 1 Hedera account." : `Found ${found.length} Hedera accounts. Pick which to add.`}</p>
           <ul className="mb-3 space-y-2">
             {found.map((f) => (
               <li key={f.id}>
