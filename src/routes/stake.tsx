@@ -180,23 +180,23 @@ function Stake() {
               const details = describeNode(n);
               return (
                 <Button key={n.node_id} disabled={mine} onClick={() => setPick(n)}
-                  className="flex h-auto w-full items-center justify-between gap-0 rounded-none px-4 py-4 text-left text-sm transition-colors hover:bg-secondary disabled:opacity-100" variant="ghost">
-                  <span className="mr-4 flex shrink-0 items-center"><NodeLogo description={n.description} /></span>
+                  className="flex h-auto w-full min-w-0 items-center justify-between gap-3 whitespace-normal rounded-none px-4 py-4 text-left text-sm transition-colors hover:bg-secondary disabled:opacity-100" variant="ghost">
+                  <span className="flex shrink-0 items-center"><NodeLogo description={n.description} /></span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="whitespace-normal font-medium">{nodeName(n)}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="whitespace-normal font-medium leading-tight">{nodeName(n)}</p>
                       {isRec && (
                         <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-signal">
                           Recommended
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground tnum">
+                    <p className="mt-0.5 whitespace-normal break-words text-xs leading-snug text-muted-foreground tnum">
                       Node {n.node_id} · {details.commissionLabel} · {details.uptimeLabel}
                     </p>
                     <StakeFill n={n} />
                   </div>
-                  <span className={`ml-3 shrink-0 text-xs tnum ${mine ? "text-primary" : "text-muted-foreground"}`}>
+                  <span className={`shrink-0 text-xs tnum ${mine ? "text-primary" : "text-muted-foreground"}`}>
                     {mine ? "Current" : `~${apr(n)}`}
                   </span>
                 </Button>

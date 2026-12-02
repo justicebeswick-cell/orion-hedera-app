@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, Layers, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
@@ -19,11 +19,8 @@ import { SchedulePanel } from "@/components/schedule-panel";
 import { VaultDeck } from "@/components/vault-deck";
 import { RecipientField, ContactsPanel } from "@/components/contacts";
 import { Button } from "@/components/ui/button";
-import { ShellEmbed, Shell, Panel, Label, BindAccount, SignButton } from "@/components/aurion";
+import { Shell, Panel, Label, BindAccount, SignButton } from "@/components/aurion";
 import { HbarLogo } from "@/components/hbar";
-import { Route as StakeRoute } from "./stake";
-
-const StakePage = StakeRoute.options.component!;
 import { useAccount } from "@/lib/account";
 import { getAccount, hbar, hbarUsdLive, ACCOUNT_RE, HASHSCAN } from "@/lib/hedera";
 import { fmtAmount, fmtUsd } from "@/lib/display";
@@ -93,7 +90,6 @@ function Vault() {
         { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
         { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
-        { key: "stake", label: "Stake", icon: Layers, content: <ShellEmbed.Provider value={true}><StakePage /></ShellEmbed.Provider> },
         { key: "nfts", label: "NFTs", icon: ImageIcon, content: <><NftGallery key={id} accountId={id} /><TokenStudio key={`studio-${id}`} accountId={id} /></> },
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="divide-y divide-border"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },

@@ -86,7 +86,7 @@ export function describeNode(n: Node): {
   const fillPct = nodeStakeFillPct(n);
   const isFull = fillPct >= 99.5;
   return {
-    uptimeLabel: "Active · Hedera Council node",
+    uptimeLabel: "Active",
     commissionLabel: "0% commission",
     capacityLabel: isFull ? "At max stake" : fillPct >= 85 ? "Nearly full" : "Open for staking",
     fillPct,
