@@ -128,7 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 // Public pages anyone may read without unlocking the wallet.
-const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/fonts"];
+const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/security", "/changelog", "/fonts"];
 
 function LockGate({ children }: { children: ReactNode }) {
   const security = useSecurityPreferences();

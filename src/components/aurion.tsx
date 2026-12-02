@@ -77,7 +77,17 @@ const groups = [
   },
   { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/pact", label: "Pact" }, { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
-  { name: "About", items: [{ to: "/about", label: "About" }, { to: "/company", label: "Company" }, { to: "/privacy", label: "Privacy Policy" }, { to: "/terms", label: "User Agreement" }] },
+  {
+    name: "About",
+    items: [
+      { to: "/about", label: "About" },
+      { to: "/security", label: "Security" },
+      { to: "/changelog", label: "Changelog" },
+      { to: "/company", label: "Company" },
+      { to: "/privacy", label: "Privacy Policy" },
+      { to: "/terms", label: "Terms" },
+    ],
+  },
 ] as const;
 
 /** Inside a Vault section, a page's Shell renders only its content. */

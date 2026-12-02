@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell, Panel, Label } from "@/components/aurion";
 
 export const Route = createFileRoute("/about")({
@@ -32,6 +32,20 @@ function About() {
           Only you. Your keys are created and encrypted on your device and never leave it. Support cannot move your
           HBAR or restore a lost recovery phrase.
         </p>
+      </Panel>
+      <Panel className="mt-4">
+        <Label>Team &amp; transparency</Label>
+        {/* TODO: Fill in team/founder details, audit report link, and open-source repository link. */}
+        <p className="text-sm text-muted-foreground">
+          <strong className="text-foreground">TODO:</strong> Add team details, independent audit report link, and
+          open-source repository URL before public launch.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-4 text-xs text-signal">
+          <Link to="/security" className="underline underline-offset-4">Security</Link>
+          <Link to="/changelog" className="underline underline-offset-4">Changelog</Link>
+          <Link to="/privacy" className="underline underline-offset-4">Privacy Policy</Link>
+          <Link to="/terms" className="underline underline-offset-4">Terms</Link>
+        </div>
       </Panel>
     </Shell>
   );

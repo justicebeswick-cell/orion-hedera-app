@@ -131,6 +131,14 @@ function Home() {
           <p className="text-center text-xs text-muted-foreground">The demo shows a real public Hedera account. Nothing can be sent.</p>
         </div>
         <OrionOverview compact />
+        <footer className="mt-10 border-t border-border/60 pt-5 text-center text-xs text-muted-foreground">
+          <nav aria-label="Legal and security" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/security" className="hover:text-foreground">Security</Link>
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+            <Link to="/changelog" className="hover:text-foreground">Changelog</Link>
+          </nav>
+        </footer>
       </Shell>
     );
 

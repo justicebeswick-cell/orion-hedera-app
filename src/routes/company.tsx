@@ -32,8 +32,43 @@ function Company() {
     </section>
     <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
       <div><h2 className="text-2xl font-display">Your keys. Your responsibility.</h2><p className="mt-4 leading-7 text-muted-foreground">Orion never holds your private keys or seed phrase. Losing your seed phrase and all other recovery access can permanently mean losing your funds. Orion cannot recover them.</p></div>
-      <div><h2 className="text-2xl font-display">Policies</h2><div className="mt-4 flex flex-col items-start gap-4 text-signal"><Link to="/privacy">Privacy Policy →</Link><Link to="/terms">Terms of Service / User Agreement →</Link></div><p className="mt-4 text-sm leading-6 text-muted-foreground">Owner review drafts. Not yet effective.</p></div>
+      <div>
+        <h2 className="text-2xl font-display">Trust, security &amp; legal</h2>
+        <div className="mt-4 flex flex-col items-start gap-3 text-signal">
+          <Link to="/security">Security &amp; disclosure →</Link>
+          <Link to="/changelog">Version &amp; changelog →</Link>
+          <Link to="/privacy">Privacy Policy (template) →</Link>
+          <Link to="/terms">Terms of Service (template) →</Link>
+        </div>
+      </div>
     </section>
-    <section className="py-10"><h2 className="text-2xl font-display">Company & contact</h2><p className="mt-4 max-w-2xl leading-7 text-muted-foreground">Legal company details and an official domain-matching support email are pending confirmation. No public support mailbox is available on this page yet.</p><p className="mt-4 text-sm text-signal">Never share your seed phrase, private key or device passphrase with anyone claiming to be support.</p></section>
+    <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
+      <div>
+        <h2 className="text-2xl font-display">Team &amp; about</h2>
+        {/* TODO: Add real team/founder bio and company background before launch. Do not invent names. */}
+        <p className="mt-4 leading-7 text-muted-foreground">
+          <strong>TODO:</strong> Add your real team overview, company background, and official links here.
+        </p>
+      </div>
+      <div>
+        <h2 className="text-2xl font-display">Verification links</h2>
+        {/* TODO: Add independent audit report URL and public source repository URL when available. */}
+        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+          <li><strong>Security audit:</strong> TODO: Add audit report link once completed</li>
+          <li><strong>Open-source repository:</strong> TODO: Add public GitHub/GitLab repository link</li>
+        </ul>
+      </div>
+    </section>
+    <section className="py-10">
+      <h2 className="text-2xl font-display">Company &amp; contact</h2>
+      {/* TODO: Replace with verified company name and domain-matching support email. */}
+      <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
+        <strong>TODO:</strong> Add confirmed legal company details and an official domain-matching support email before
+        public launch.
+      </p>
+      <p className="mt-4 text-sm text-signal">
+        Never share your seed phrase, private key or device passphrase with anyone claiming to be support.
+      </p>
+    </section>
   </PublicSite>;
 }

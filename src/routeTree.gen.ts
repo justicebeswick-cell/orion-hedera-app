@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as PactRouteImport } from './routes/pact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecoveryRouteImport } from './routes/recovery'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StakeRouteImport } from './routes/stake'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -41,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompanyRoute = CompanyRouteImport.update({
@@ -71,6 +78,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RecoveryRoute = RecoveryRouteImport.update({
   id: '/recovery',
   path: '/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -152,12 +164,14 @@ const ApiPublicNftFileRoute = ApiPublicNftFileRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -177,12 +191,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -203,12 +219,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -230,12 +248,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
     | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -255,12 +275,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
     | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -280,12 +302,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
     | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -306,12 +330,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ChangelogRoute: typeof ChangelogRoute
   CompanyRoute: typeof CompanyRoute
   FontsRoute: typeof FontsRoute
   LegacyRoute: typeof LegacyRoute
   PactRoute: typeof PactRoute
   PrivacyRoute: typeof PrivacyRoute
   RecoveryRoute: typeof RecoveryRoute
+  SecurityRoute: typeof SecurityRoute
   SettingsRoute: typeof SettingsRoute
   StakeRoute: typeof StakeRoute
   TermsRoute: typeof TermsRoute
@@ -343,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/company': {
@@ -385,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/recovery'
       fullPath: '/recovery'
       preLoaderRoute: typeof RecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -498,12 +538,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ChangelogRoute: ChangelogRoute,
   CompanyRoute: CompanyRoute,
   FontsRoute: FontsRoute,
   LegacyRoute: LegacyRoute,
   PactRoute: PactRoute,
   PrivacyRoute: PrivacyRoute,
   RecoveryRoute: RecoveryRoute,
+  SecurityRoute: SecurityRoute,
   SettingsRoute: SettingsRoute,
   StakeRoute: StakeRoute,
   TermsRoute: TermsRoute,

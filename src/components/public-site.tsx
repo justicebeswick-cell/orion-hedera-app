@@ -38,8 +38,10 @@ export function PublicSite({ children }: { children: ReactNode }) {
       <p className="flex items-center gap-2"><HederaMark size={16} /> Powered by Hedera</p>
       <nav aria-label="Company and legal" className="flex flex-wrap gap-5">
         <Link to="/company" className="hover:text-foreground">Company</Link>
+        <Link to="/security" className="hover:text-foreground">Security</Link>
+        <Link to="/changelog" className="hover:text-foreground">Changelog</Link>
         <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
-        <Link to="/terms" className="hover:text-foreground">User Agreement</Link>
+        <Link to="/terms" className="hover:text-foreground">Terms</Link>
       </nav>
     </footer>
   </div>;
@@ -47,12 +49,13 @@ export function PublicSite({ children }: { children: ReactNode }) {
 
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return <PublicSite><article className="mx-auto max-w-3xl">
-    <p className="mb-4 text-sm text-signal">Owner review draft · Prepared October 23, 2026</p>
+    <p className="mb-4 text-sm text-signal">Template draft · Lawyer review required before launch</p>
     <h1 className="text-4xl font-display sm:text-5xl">{title}</h1>
     <p className="mt-5 text-base leading-7 text-muted-foreground">{intro}</p>
     <aside className="my-8 border-l-2 border-signal pl-5 text-sm leading-6">
-      Not yet effective. The legal operator, contact email and applicable jurisdiction have not been supplied.
-      These documents require owner approval and legal review before store submission.
+      Not yet effective. This is a template draft — have a qualified lawyer review it and replace every{" "}
+      <strong className="text-foreground">TODO</strong> placeholder (legal operator, contact email, and jurisdiction)
+      before publishing as final terms or submitting to app stores.
     </aside>
     <div className="space-y-9 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-medium [&_p]:leading-7 [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:text-muted-foreground">{children}</div>
   </article></PublicSite>;
