@@ -1,7 +1,8 @@
 import { fmtAmount } from "./display";
+import { NETWORK } from "./network";
 
-export const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
-export const HASHSCAN = "https://hashscan.io/mainnet";
+export const MIRROR = NETWORK.mirror;
+export const HASHSCAN = NETWORK.hashscan;
 export const TOPIC_MEMO = "aurion:v1";
 
 export const ACCOUNT_RE = /^0\.0\.\d{1,10}$/;

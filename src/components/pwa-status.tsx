@@ -1,7 +1,23 @@
 import { Download, Share, WifiOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IS_TESTNET } from "@/lib/network";
 import { usePwaStatus } from "@/lib/pwa";
 
+/** Visible banner shown only when Orion is explicitly configured for Hedera Testnet QA. */
+export function TestnetBanner() {
+  if (!IS_TESTNET) return null;
+  return (
+    <div
+      role="status"
+      aria-label="Hedera Testnet mode"
+      className="fixed inset-x-0 top-[var(--safe-top)] z-[74] flex justify-center px-3 pt-1.5 pointer-events-none"
+    >
+      <span className="rounded-full border border-amber-500/50 bg-amber-500/20 px-3 py-0.5 text-[11px] font-semibold tracking-wide text-amber-200 backdrop-blur">
+        TESTNET MODE — Test HBAR only (not real funds)
+      </span>
+    </div>
+  );
+}
 /** Global offline indicator so the shell remains clear and usable without a network connection. */
 export function OfflineBanner() {
   const { online } = usePwaStatus();

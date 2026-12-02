@@ -1,4 +1,5 @@
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
+import { createHederaClient } from "./network";
 import { connectedWallet } from "./walletconnect";
 import { preflightNft } from "./nfts";
 import { checkNftAssociation } from "./nft-receive";

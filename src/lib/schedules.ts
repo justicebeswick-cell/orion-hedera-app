@@ -1,6 +1,7 @@
 /**
  * Scheduled & recurring payment helpers, storage, reminders, and Hedera limits.
  */
+import { MIRROR } from "./hedera";
 
 export type Freq = "once" | "daily" | "weekly" | "monthly";
 export type EndMode = "none" | "count" | "until";
@@ -158,12 +159,12 @@ export function describeScheduleSummary(opts: {
 
 /** Fetch normalized status for a Hedera schedule ID from the mirror node. */
 export async function fetchScheduleStatus(scheduleId: string): Promise<ScheduleStatus> {
-  const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/schedules/${scheduleId}`);
+  const r = await fetch(`${MIRROR}/api/v1/schedules/${scheduleId}`);
   if (!r.ok) return "pending";
   const j = await r.json();
   if (j.deleted) return "canceled";
   if (j.executed_timestamp) {
-    const t = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/transactions?timestamp=${j.executed_timestamp}`)
+    const t = await fetch(`${MIRROR}/api/v1/transactions?timestamp=${j.executed_timestamp}`)
       .then((x) => x.json())
       .catch(() => null);
     return t?.transactions?.[0]?.result === "SUCCESS" || !t ? "executed" : "failed";

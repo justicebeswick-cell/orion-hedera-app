@@ -2,6 +2,7 @@
 import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connect";
 import { WC_PROJECT_ID } from "./walletconnect";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
+import { IS_TESTNET, NETWORK } from "./network";
 
 export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; raw: any };
 export type ReqPreview = {
@@ -112,7 +113,7 @@ export async function startWallet() {
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const w = await wc.Wallet.create(WC_PROJECT_ID, {
       name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}/icon-192-v26.png`],
-    }, [wc.HederaChainId.Mainnet]);
+    }, [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet]);
     w.on("session_proposal", (p: any) => {
       const m = p.params.proposer.metadata;
       const ns = { ...p.params.requiredNamespaces, ...p.params.optionalNamespaces };
@@ -144,7 +145,7 @@ export async function pair(uri: string) {
 
 export async function approveProposal(p: Proposal, accountId: string) {
   const w = await startWallet();
-  await w.buildAndApproveSession([`hedera:mainnet:${accountId}`], p.raw);
+  await w.buildAndApproveSession([`${NETWORK.caipChainId}:${accountId}`], p.raw);
   drop(p.id); refreshSessions();
 }
 export async function rejectProposal(p: Proposal) {
@@ -162,7 +163,7 @@ export async function approveRequest(r: Req, accountId: string, passphrase: stri
   const wc = await import("@hashgraph/hedera-wallet-connect");
   const sdk = await import("@hiero-ledger/sdk");
   const key = meta.kind === "ed25519" ? sdk.PrivateKey.fromStringED25519(raw) : sdk.PrivateKey.fromStringECDSA(raw);
-  const signer = w.getHederaWallet(wc.HederaChainId.Mainnet, accountId, key.toStringDer());
+  const signer = w.getHederaWallet(IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet, accountId, key.toStringDer());
   await w.executeSessionRequest(r.raw, signer);
   drop(r.id);
 }

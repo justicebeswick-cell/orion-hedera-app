@@ -1,4 +1,5 @@
 import { MIRROR } from "./hedera";
+import { createHederaClient } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { canClaimReward, paidRewardForAccount } from "./rewards";
 
@@ -139,7 +140,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
   } else {
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(accountId, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(accountId, key);
+    const client = createHederaClient(sdk).setOperator(accountId, key);
     try {
       const response = await new sdk.AccountUpdateTransaction()
         .setAccountId(accountId)
@@ -184,7 +185,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
   if (!meta || meta.accountId !== accountId) throw new Error("No key for this account on this device");
   const raw = await unlockKeystore(passphrase);
   const key = meta.kind === "ed25519" ? sdk.PrivateKey.fromStringED25519(raw) : sdk.PrivateKey.fromStringECDSA(raw);
-  const client = sdk.Client.forMainnet().setOperator(accountId, key);
+  const client = createHederaClient(sdk).setOperator(accountId, key);
   try {
     const tx = await new sdk.AccountUpdateTransaction()
       .setAccountId(accountId)
