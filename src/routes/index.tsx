@@ -17,6 +17,8 @@ import { ClaimRewards } from "@/components/claim-rewards";
 import { HelloGreeting } from "@/components/hello-greeting";
 import { OrionName } from "@/components/orion-name";
 import { OrionOverview } from "@/components/orion-overview";
+import { IncomingTokens } from "@/components/incoming-tokens";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
 import { useAccount } from "@/lib/account";
 import { MIRROR, getAccount, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
@@ -179,6 +181,15 @@ function Home() {
           </form>
         </DialogContent>
       </Dialog>
+      <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
+      {acct.data?.tinybar === 0 && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            title="Your wallet has no HBAR yet"
+            description="Buy or receive HBAR to start sending, staking, swapping, or scheduling payments."
+          />
+        </div>
+      )}
       <div className="home-overview">
       <div className="home-summary">
       {prefs.showWorth && (

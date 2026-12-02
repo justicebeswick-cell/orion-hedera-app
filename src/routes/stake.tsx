@@ -5,6 +5,8 @@ import { nodeCompany, NodeLogo } from "@/components/node-logo";
 import { Button } from "@/components/ui/button";
 import { HbarLogo } from "@/components/hbar";
 import { Shell, Panel, Label, BindAccount, SealRing } from "@/components/aurion";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
+import { FirstTimeTip } from "@/components/first-time-tip";
 import { useAccount } from "@/lib/account";
 import { readKeystoreMeta } from "@/lib/keystore";
 import { connectedWallet } from "@/lib/walletconnect";
@@ -67,9 +69,19 @@ function Stake() {
 
   const current = nodes.data?.find((n) => n.node_id === info.data?.stakedNodeId);
   const paid = rewards.data?.reduce((s, r) => s + r.amount, 0) ?? 0;
+  const noHbar = info.data?.balance === 0;
 
   return (
     <Shell title="Stake">
+      <FirstTimeTip tip="stake" />
+      {noHbar && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            title="Add HBAR to earn staking rewards"
+            description="Your wallet has no HBAR yet. Buy or receive HBAR to stake to a Hedera node and start earning daily rewards."
+          />
+        </div>
+      )}
       <section className="stake-hero">
         <p className="stake-eyebrow">Staking to</p>
         {info.isError ? (
@@ -107,10 +119,10 @@ function Stake() {
       </section>
 
       {pick ? (
-        <Redelegate accountId={id} node={pick} hasKey={hasKey} wallet={wallet} onClose={() => setPick(null)} />
+        <Redelegate accountId={id} node={pick} hasKey={hasKey} wallet={wallet} noHbar={noHbar} onClose={() => setPick(null)} />
       ) : (
         <>
-          <p className="stake-eyebrow mt-8 mb-3 px-1">Redelegate</p>
+          <p className="stake-eyebrow mt-8 mb-3 px-1">Choose a staking node</p>
           <div className="stake-list">
             {nodes.isLoading && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
             {nodes.isError && <p className="p-4 text-sm text-destructive">Hedera unreachable</p>}
@@ -150,7 +162,7 @@ function Stake() {
   );
 }
 
-function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: string; node: Node; hasKey: boolean; wallet: string | null; onClose: () => void }) {
+function Redelegate({ accountId, node, hasKey, wallet, noHbar, onClose }: { accountId: string; node: Node; hasKey: boolean; wallet: string | null; noHbar: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const [pass, setPass] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "err">("idle");
@@ -201,7 +213,15 @@ function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: s
         <p>Public: your account id and the node you stake to.</p>
         <p>Your HBAR does not move. Pending rewards are paid out with this change.</p>
       </div>
-      {wallet ? (
+      {noHbar ? (
+        <div className="mt-4">
+          <EmptyBalancePrompt
+            compact
+            title="Add HBAR before choosing a node"
+            description="Setting your staking node costs a tiny network fee (under 0.001 ℏ). Buy HBAR first."
+          />
+        </div>
+      ) : wallet ? (
         <button className="btn mt-4 w-full" disabled={state === "busy"} onClick={() => go(false)}>
           {state === "busy" ? `Approve in ${wallet}…` : `Update staking node with ${wallet}`}
         </button>

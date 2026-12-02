@@ -10,6 +10,8 @@ import {
 import { pickCheckPositions } from "@/lib/passphrase";
 import { DeviceCode } from "@/components/device-code";
 import { Button } from "@/components/ui/button";
+import { EXCHANGES } from "@/lib/exchanges";
+import { ExternalLink, Check, Copy } from "lucide-react";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -29,6 +31,40 @@ export const Route = createFileRoute("/wallet")({
 
 type Mode = "create" | "import" | "watch";
 
+const CREATE_STEPS = ["Create key", "Back up", "Protect", "Add HBAR"] as const;
+const IMPORT_STEPS = ["Find wallet", "Protect"] as const;
+
+function SetupProgress({ steps, current, note }: { steps: readonly string[]; current: number; note?: string }) {
+  const pct = Math.round(((current + 1) / steps.length) * 100);
+  return (
+    <div className="mb-4 rounded-xl border border-border/70 bg-secondary/40 p-3">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-foreground tnum">
+          Step {current + 1} of {steps.length}: {steps[current]}
+        </span>
+        {note && <span className="text-muted-foreground">{note}</span>}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Wallet setup progress"
+        aria-valuenow={current + 1}
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-graphite"
+      >
+        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      <ol className="mt-2 grid gap-1 text-[11px] text-muted-foreground" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((label, idx) => (
+          <li key={label} className={`truncate ${idx === current ? "font-medium text-primary" : idx < current ? "text-foreground" : ""}`}>
+            {idx + 1}. {label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Wallet() {
   const [mode, setMode] = useState<Mode>("create");
   const [pending, setPending] = useState<StoredKey | null>(null);
@@ -43,6 +79,7 @@ function Wallet() {
   if (pending)
     return (
       <Shell title="Wallet">
+        <SetupProgress steps={CREATE_STEPS} current={3} note="Final step" />
         <AwaitFunding k={pending} onFound={done} />
         <button className="btn-ghost mt-4 w-full" onClick={() => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
@@ -101,9 +138,13 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
   if (!w)
     return (
       <Panel>
+        <SetupProgress steps={CREATE_STEPS} current={0} note="Under 2 min" />
         <Label>New Hedera wallet</Label>
         <p className="text-sm text-muted-foreground">
-          Your key is created on this device. Your Hedera account activates automatically when it receives its first HBAR.
+          Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Your key is created on this device and never leaves it.
         </p>
         <Button className="mt-4 min-h-11 w-full" disabled={busy} onClick={async () => {
           if (busy) return;
@@ -120,6 +161,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
 
   return (
     <Panel>
+      <SetupProgress steps={CREATE_STEPS} current={wrote ? 2 : 1} note="Under 2 min" />
       <Label>Recovery phrase</Label>
       <ol className="grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3">
         {words.map((word, i) => (
@@ -178,6 +220,8 @@ function BackupCheck({ words, onPass }: { words: string[]; onPass: () => void })
 
 function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => void }) {
   const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [showBuy, setShowBuy] = useState(false);
   useEffect(() => {
     let live = true;
     const tick = async () => {
@@ -195,15 +239,62 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
   return (
     <Panel>
       <Label>Add HBAR to activate your wallet</Label>
+      <p className="mb-3 text-xs text-muted-foreground">
+        Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+      </p>
       <div className="flex justify-center rounded-md bg-foreground p-3">
         <QRCodeSVG value={k.evm} size={150} bgColor="transparent" fgColor="oklch(0.08 0.012 310)" />
       </div>
       <p className="mt-4 break-all font-mono text-sm">{k.evm}</p>
-      <button className="btn-ghost mt-2 w-full py-2 text-xs" onClick={() => navigator.clipboard.writeText(k.evm)}>Copy address</button>
+      <button
+        type="button"
+        className="btn-ghost mt-2 flex w-full items-center justify-center gap-1.5 py-2 text-xs"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(k.evm);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        {copied ? <Check size={14} /> : <Copy size={14} />}
+        {copied ? "Address copied" : "Copy address"}
+      </button>
       <p className="mt-4 text-xs text-muted-foreground">
-        In another Orion wallet, open Send and paste this address or scan this QR code. Send HBAR on Hedera to activate this account. Other wallets and exchanges must support Hedera 0x addresses; many exchanges only accept 0.0 account numbers. Your account number appears here automatically after funding.
+        Send HBAR to this address from another Hedera wallet (or an exchange that supports Hedera 0x addresses). Your 0.0 account number appears here automatically as soon as the first HBAR arrives.
       </p>
       <p className="mt-3 text-sm text-signal">{err || "Waiting for your first HBAR…"}</p>
+      <div className="mt-4 border-t border-border pt-3">
+        <button
+          type="button"
+          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          onClick={() => setShowBuy((v) => !v)}
+        >
+          {showBuy ? "Hide places to buy HBAR" : "Don't have HBAR yet? See where to buy"}
+        </button>
+        {showBuy && (
+          <div className="mt-2 space-y-2 rounded-lg bg-secondary/40 p-3 text-xs text-muted-foreground">
+            <p>Buy HBAR on an exchange or wallet that supports Hedera 0x addresses, then send it to the address above.</p>
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {EXCHANGES.slice(0, 4).map((ex) => (
+                <li key={ex.id}>
+                  <a
+                    href={ex.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-foreground transition-colors hover:border-primary"
+                  >
+                    {ex.name}
+                    <ExternalLink size={11} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </Panel>
   );
 }
@@ -233,6 +324,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
   const chosen = found?.filter((f) => pick.has(f.id)) ?? [];
   return (
     <Panel>
+      <SetupProgress steps={IMPORT_STEPS} current={found ? 1 : 0} note="Under 2 min" />
       <Label>Connect an existing wallet</Label>
       {!found ? (
         <>

@@ -14,6 +14,8 @@ import { HbarMarket } from "@/components/hbar-market";
 import { HbarEtf } from "@/components/hbar-etf";
 import { BuyHbar } from "@/components/buy-hbar";
 import { IncomingTokens } from "@/components/incoming-tokens";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
+import { FirstTimeTip } from "@/components/first-time-tip";
 import { VaultDeck } from "@/components/vault-deck";
 import { RecipientField, ContactsPanel } from "@/components/contacts";
 import { Button } from "@/components/ui/button";
@@ -60,17 +62,17 @@ function Vault() {
 
   return (
     <Shell title="Vault">
-      <IncomingTokens accountId={id} />
+      <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
       <VaultDeck activeKey={section} pages={[
-        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} scan={scan ?? false} onSent={() => acct.refetch()} /></Panel> },
+        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} onSent={() => acct.refetch()} /></Panel> },
         { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <Panel><Label>Your Hedera account</Label><div className="flex flex-col items-center py-5"><div className="rounded-lg bg-logo-surface p-4"><QRCodeSVG value={id} size={180} bgColor="transparent" /></div><p className="mt-6 font-mono text-xl tnum">{id}</p><Button variant="outline" className="mt-4" onClick={async () => { try { await navigator.clipboard.writeText(id); setCopied(true); toast.success("Account ID copied"); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy account ID"}</Button></div><p className="text-center text-xs text-muted-foreground">Hedera · HBAR and allowed tokens</p><NftReceive key={id} accountId={id} /></Panel> },
-        { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} onSwapped={() => acct.refetch()} /> },
+        { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
         { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "stake", label: "Stake", icon: Layers, content: <ShellEmbed.Provider value={true}><StakePage /></ShellEmbed.Provider> },
         { key: "nfts", label: "NFTs", icon: ImageIcon, content: <><NftGallery key={id} accountId={id} /><TokenStudio key={`studio-${id}`} accountId={id} /></> },
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="divide-y divide-border"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
-        { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} /> },
+        { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "pact", label: "Pact", icon: Handshake, content: <PactPanel /> },
         { key: "contacts", label: "Contacts", icon: BookUser, content: <ContactsPanel /> },
         { key: "limits", label: "Limits", icon: ShieldCheck, content: <LimitsPanel /> },
@@ -192,7 +194,7 @@ async function payStatus(id: string): Promise<"waiting" | "sent" | "cancelled" |
   return "waiting";
 }
 
-function SchedulePanel({ id }: { id: string }) {
+function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | null }) {
   const [to, setTo] = useState("");
   const [amt, setAmt] = useState("");
   const [memo, setMemo] = useState("");
@@ -238,7 +240,14 @@ function SchedulePanel({ id }: { id: string }) {
   return (
     <Panel className="mt-4">
       <Label>Scheduled payments</Label>
+      <FirstTimeTip tip="schedule" />
       <p className="mb-3 text-xs text-muted-foreground">Pick a date and Hedera sends the HBAR on its own — even if this app is closed. Keep enough HBAR in your account on the day.</p>
+      {tinybar === 0 ? (
+        <EmptyBalancePrompt
+          title="Add HBAR to schedule payments"
+          description="Scheduling a payment requires HBAR in your wallet for the transfer and a small network fee (~0.1 ℏ)."
+        />
+      ) : (
       <div className="space-y-3">
         <RecipientField value={to} onChange={setTo} self={id} />
         <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
@@ -267,6 +276,7 @@ function SchedulePanel({ id }: { id: string }) {
           return made[0]!.txId;
         }} done={() => <p className="font-semibold text-success">Scheduled on Hedera</p>} />
       </div>
+      )}
 
       {due.map((s) => {
         const dates = datesFrom(new Date(s.next), s.freq);
@@ -335,7 +345,7 @@ function ClprCard() {
   );
 }
 
-function SendForm({ id, onSent, scan = false }: { id: string; onSent: () => void; scan?: boolean }) {
+function SendForm({ id, tinybar, onSent, scan = false }: { id: string; tinybar: number | null; onSent: () => void; scan?: boolean }) {
   const [to, setTo] = useState("");
   const [amt, setAmt] = useState("");
   const [memo, setMemo] = useState("");
@@ -344,8 +354,20 @@ function SendForm({ id, onSent, scan = false }: { id: string; onSent: () => void
   const [hcsErr, setHcsErr] = useState("");
   const n = Number(amt);
   const ok = isHbarRecipient(to) && Number.isFinite(n) && n > 0;
+  if (tinybar === 0) {
+    return (
+      <div>
+        <FirstTimeTip tip="send" />
+        <EmptyBalancePrompt
+          title="You need HBAR to send"
+          description="Your wallet has no HBAR yet. Buy or receive HBAR first so you can send payments and cover the small network fee."
+        />
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
+      <FirstTimeTip tip="send" />
       <RecipientField value={to} onChange={setTo} self={id} allowEvm autoScan={scan} />
       {EVM_RE.test(to.trim()) && <p className="text-xs text-muted-foreground">Hedera mainnet only. If this is a new wallet address, this HBAR transfer creates its account. Network fees apply.</p>}
       <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
@@ -457,7 +479,7 @@ function TokIcon({ t, size = 20 }: { t: SwapToken; size?: number }) {
 
 const STEP_LABEL: Record<Step, string> = { approve: "Allowing the exchange to use your tokens…", associate: "Adding the token to your account…", quote: "Checking the latest price…", swap: "Swapping…", fee: "Paying the service fee…", done: "Done" };
 
-function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
+function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | null; onSwapped: () => void }) {
   const tokens = useQuery({ queryKey: ["swap-tokens"], queryFn: listTokens, staleTime: 10 * 60_000 });
   const all = tokens.data ?? [HBAR];
   const [tIn, setIn] = useState<SwapToken>(HBAR);
@@ -477,10 +499,20 @@ function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
   const over = balIn.data != null && units > balIn.data;
   const ok = !!live && !over && balIn.isSuccess && balIn.data !== null && !step;
   const flip = () => { if (!out) return; setIn(out); setOut(tIn); setAmt(""); };
+  const noHbar = tinybar === 0 || (tIn.id === "HBAR" && balIn.data === 0n);
 
   return (
     <Panel className="mt-4">
       <Label>Swap</Label>
+      {noHbar && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            compact
+            title="Add HBAR to start swapping"
+            description="You need HBAR in your wallet to swap tokens and pay the small Hedera network fee."
+          />
+        </div>
+      )}
       <div className="rounded-lg border border-border bg-background/40 p-3">
         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You pay</span>
           <span className="flex items-center gap-2"><span className="tnum">Balance {balIn.data != null ? fmtUnits(balIn.data, tIn.decimals) : "0"}</span>
@@ -507,7 +539,7 @@ function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
       </div>
 
       {q.isError && units > 0n && <p className="mt-3 text-xs text-destructive">{(q.error as Error).message}</p>}
-      {over && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
+      {over && !noHbar && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
       {balIn.isError && <p className="mt-3 text-xs text-destructive">{balIn.error.message}</p>}
       {live && out && (
         <dl className="mt-4 space-y-2 border-t border-border pt-4 text-xs tnum">
