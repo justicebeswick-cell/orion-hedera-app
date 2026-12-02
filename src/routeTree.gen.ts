@@ -16,6 +16,7 @@ import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as PactRouteImport } from './routes/pact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RecoveryRouteImport } from './routes/recovery'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StakeRouteImport } from './routes/stake'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -65,6 +66,11 @@ const PactRoute = PactRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoveryRoute = RecoveryRouteImport.update({
+  id: '/recovery',
+  path: '/recovery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -299,6 +311,7 @@ export interface RootRouteChildren {
   LegacyRoute: typeof LegacyRoute
   PactRoute: typeof PactRoute
   PrivacyRoute: typeof PrivacyRoute
+  RecoveryRoute: typeof RecoveryRoute
   SettingsRoute: typeof SettingsRoute
   StakeRoute: typeof StakeRoute
   TermsRoute: typeof TermsRoute
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recovery': {
+      id: '/recovery'
+      path: '/recovery'
+      fullPath: '/recovery'
+      preLoaderRoute: typeof RecoveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegacyRoute: LegacyRoute,
   PactRoute: PactRoute,
   PrivacyRoute: PrivacyRoute,
+  RecoveryRoute: RecoveryRoute,
   SettingsRoute: SettingsRoute,
   StakeRoute: StakeRoute,
   TermsRoute: TermsRoute,
