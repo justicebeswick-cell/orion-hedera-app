@@ -263,6 +263,14 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
             accountId={id}
             disabled={!ok}
             verb={ok ? (freq === "once" ? `Schedule ${n} ℏ` : `Start ${freq} ${n} ℏ`) : "Schedule"}
+            review={ok ? {
+              action: freq === "once" ? "Schedule HBAR payment" : `Start ${freq} recurring payment (${plan.dates.length} now)`,
+              amount: `${n} ℏ${freq !== "once" ? ` × ${plan.dates.length}` : ""}`,
+              amountHbar: n * plan.dates.length,
+              recipient: dest,
+              feeHbar: HEDERA_SCHEDULE_LIMITS.typicalFeeHbar * plan.dates.length,
+              note: memo || undefined,
+            } : undefined}
             run={async (pass) => {
               const block = await checkSend(id, dest, n);
               if (block) throw new Error(block);
@@ -331,6 +339,14 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
               <SignButton
                 accountId={id}
                 verb="Schedule next batch"
+                review={{
+                  action: `Schedule next ${batch.dates.length} recurring payment${batch.dates.length === 1 ? "" : "s"}`,
+                  amount: `${s.amount} ℏ × ${batch.dates.length}`,
+                  amountHbar: s.amount * batch.dates.length,
+                  recipient: s.to,
+                  feeHbar: HEDERA_SCHEDULE_LIMITS.typicalFeeHbar * batch.dates.length,
+                  note: s.memo || undefined,
+                }}
                 run={async (pass) => {
                   const made = await scheduleAll(batch.dates, s.to, s.amount, s.memo, pass, s.id, s.remindHours ?? 24);
                   const cur = readSched();
@@ -448,6 +464,13 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                         <SignButton
                           accountId={id}
                           verb="Cancel payment"
+                          review={{
+                            action: "Cancel scheduled payment",
+                            amount: `${p.amount} ℏ`,
+                            recipient: p.to,
+                            feeHbar: 0.001,
+                            note: `Schedule ${p.scheduleId}`,
+                          }}
                           run={async (pass) => {
                             await deleteSchedule(id, p.scheduleId, pass);
                             audit({ action: "schedule", detail: `Canceled · ${p.scheduleId}`, ok: true });
@@ -474,6 +497,14 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                             accountId={id}
                             disabled={!editOk}
                             verb="Save updated payment"
+                            review={editOk ? {
+                              action: "Update scheduled payment",
+                              amount: `${editN} ℏ`,
+                              amountHbar: editN,
+                              recipient: p.to,
+                              feeHbar: HEDERA_SCHEDULE_LIMITS.typicalFeeHbar + 0.001,
+                              note: `Replaces ${p.scheduleId}${editMemo ? ` · ${editMemo}` : ""}`,
+                            } : undefined}
                             run={async (pass) => {
                               await deleteSchedule(id, p.scheduleId, pass);
                               const days = (editAt!.getTime() - Date.now()) / 86_400_000;

@@ -360,7 +360,18 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
       <p className="mt-1 text-sm">To {draft.contact_name ? <b>{draft.contact_name} </b> : null}<span className="font-mono text-muted-foreground">{draft.to}</span></p>
       {draft.memo && <p className="mt-1 text-xs text-muted-foreground">Note: {draft.memo}</p>}
       <p className="mb-3 mt-2 text-xs text-muted-foreground">Check the account before you sign. Hedera sends can't be undone.</p>
-      <SignButton accountId={draft.from} verb={`Send ${draft.amount_hbar} ℏ`} run={async (pass) => {
+      <SignButton
+        accountId={draft.from}
+        verb={`Send ${draft.amount_hbar} ℏ`}
+        review={{
+          action: "Send HBAR",
+          amount: `${draft.amount_hbar} ℏ`,
+          amountHbar: draft.amount_hbar,
+          recipient: draft.to,
+          feeHbar: 0.0001,
+          note: draft.memo || undefined,
+        }}
+        run={async (pass) => {
         const [{ checkSend, audit }, { sendHbar }] = await Promise.all([import("@/lib/guard"), import("@/lib/signer")]);
         let hash = "";
         if (agent) {

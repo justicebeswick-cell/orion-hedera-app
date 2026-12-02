@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { BookUser, Trash2, Pencil, UserPlus, ScanLine } from "lucide-react";
+import { AlertTriangle, BookUser, Trash2, Pencil, UserPlus, ScanLine } from "lucide-react";
 import { QrScanner } from "@/components/qr-scanner";
 import { Button } from "@/components/ui/button";
 import { Panel, Label } from "@/components/aurion";
 import { ACCOUNT_RE } from "@/lib/hedera";
 import { removeContact, saveContact, useContacts, type Contact } from "@/lib/contacts";
+import { isHbarRecipient } from "@/lib/recipient";
+import { addressEdges } from "@/lib/safety";
 
 /** "To" field with saved contacts one tap away, and a quick save for new accounts. */
 export function RecipientField({ value, onChange, self, allowEvm = false, autoScan = false }: { value: string; onChange: (v: string) => void; self?: string; allowEvm?: boolean; autoScan?: boolean }) {
@@ -16,6 +18,9 @@ export function RecipientField({ value, onChange, self, allowEvm = false, autoSc
   const v = value.trim();
   const match = contacts.find((c) => c.account === v);
   const canSave = ACCOUNT_RE.test(v) && !match && v !== self;
+  const isValidAddr = allowEvm ? isHbarRecipient(v) : ACCOUNT_RE.test(v);
+  const isNewUnknown = isValidAddr && !match && v !== self;
+  const edges = isNewUnknown ? addressEdges(v) : null;
   return (
     <div className="space-y-2">
       <div className="relative">
@@ -25,6 +30,12 @@ export function RecipientField({ value, onChange, self, allowEvm = false, autoSc
       </div>
       {scan && <QrScanner allowEvm={allowEvm} onClose={() => setScan(false)} onResult={(a) => { setScan(false); onChange(a); }} />}
       {match && <p className="text-xs text-success">Sending to {match.name}</p>}
+      {isNewUnknown && edges && (
+        <p className="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-300">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>New address not in your address book ({edges.compact}). You&apos;ll confirm the start and end before signing.</span>
+        </p>
+      )}
       {contacts.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {contacts.map((c) => (

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
+import { ApprovalModal } from "@/components/approval-preview";
+import type { ApprovalSummary } from "@/lib/safety";
 import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard } from "lucide-react";
 
 /** Custom Vault mark: a vault dial — six prongs, broken outer and inner arcs,
@@ -237,8 +239,9 @@ export function Label({ children }: { children: ReactNode }) {
  * Signs with the connected wallet or the device key. `run` receives the passphrase
  * (empty for wallets) and returns a transaction id.
  */
-export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
+export function SignButton({ accountId, verb, disabled, run, done, unsigned, review }: {
   accountId: string | null; verb: string; disabled?: boolean; unsigned?: (() => Promise<string>) | undefined;
+  review?: ApprovalSummary | undefined;
   run: (pass: string) => Promise<string>; done: (txId: string) => ReactNode;
 }) {
   const [mode, setMode] = useState<import("@/lib/signer").SignMode>({ kind: "none" });
@@ -247,6 +250,7 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
   const [msg, setMsg] = useState("");
   const [bio, setBio] = useState(false);
   const [offer, setOffer] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   useEffect(() => {
     import("@/lib/signer").then((m) => setMode(m.signMode(accountId)));
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
@@ -264,16 +268,42 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
         {unsigned && accountId && <UnsignedPayload build={unsigned} />}
       </div>
     );
-  const go = async (bio = false) => {
+  const go = async (useBio = false, customPass?: string) => {
     setState("busy"); setMsg("");
     try {
       const b = await import("@/lib/biometric");
-      const p = bio ? await b.bioPassphrase() : pass;
+      const p = useBio ? await b.bioPassphrase() : (customPass ?? pass);
       const id = await run(p);
-      if (!bio && mode.kind === "device" && !b.bioEnrolled() && (await b.bioAvailable())) setOffer(p);
-      setMsg(id); setState("done"); setPass("");
+      if (!useBio && mode.kind === "device" && !b.bioEnrolled() && (await b.bioAvailable())) setOffer(p);
+      setMsg(id); setState("done"); setPass(""); setReviewOpen(false);
     } catch (e) { setMsg((e as Error).message); setState("err"); }
   };
+  if (review) {
+    return (
+      <div>
+        <button
+          type="button"
+          className="btn w-full"
+          disabled={disabled || state === "busy"}
+          onClick={() => { setMsg(""); if (state === "err") setState("idle"); setReviewOpen(true); }}
+        >
+          {verb}
+        </button>
+        <ApprovalModal
+          open={reviewOpen}
+          accountId={accountId}
+          summary={review}
+          mode={mode}
+          bio={bio}
+          busy={state === "busy"}
+          error={state === "err" ? msg : ""}
+          verb={verb}
+          onClose={() => setReviewOpen(false)}
+          onApprove={(useBio, p) => { void go(useBio, p); }}
+        />
+      </div>
+    );
+  }
   return (
     <div>
       {mode.kind === "device" && bio && (

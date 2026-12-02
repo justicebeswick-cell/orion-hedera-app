@@ -48,9 +48,25 @@ export function DappApprovals() {
             <Button disabled={busy || !account} onClick={() => act(() => mod.approveProposal(p, account!))}><ShieldCheck /> Connect</Button>
           </div>
         </>) : (<>
-          <p className="mb-1 font-medium">{p.dapp} asks you to sign</p>
-          <p className="mb-3 text-xs text-muted-foreground">From account {account} · Hedera mainnet</p>
-          <div className="mb-4 space-y-1 rounded-md border border-border bg-background p-3 font-mono text-xs break-all">{p.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-primary">Review before signing</p>
+          <h2 className="mt-1 text-lg font-semibold">What you&apos;re approving</h2>
+          <p className="mb-3 text-xs text-muted-foreground">Requested by <strong className="text-foreground">{p.dapp}</strong> · Hedera mainnet</p>
+          <dl className="mb-3 divide-y divide-border/70 rounded-xl border border-border bg-background/60 px-3 text-xs">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-muted-foreground">From account</dt>
+              <dd className="font-mono text-foreground">{account ?? "—"}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3 py-2">
+              <dt className="shrink-0 text-muted-foreground">Action</dt>
+              <dd className="text-right font-medium text-foreground">{p.lines[0] ?? "App signature request"}</dd>
+            </div>
+            {p.lines.length > 1 && (
+              <div className="py-2">
+                <dt className="mb-1 text-muted-foreground">Details</dt>
+                <dd className="space-y-1 break-words text-foreground">{p.lines.slice(1).map((l, i) => <p key={i}>{l}</p>)}</dd>
+              </div>
+            )}
+          </dl>
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
           {bio && <Button className="mb-2 w-full" disabled={busy} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
           <input type="password" inputMode="numeric" aria-label="Device code" placeholder="Device code" className="mb-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" value={code} onChange={(e) => setCode(e.target.value)} />

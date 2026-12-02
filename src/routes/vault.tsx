@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Wallet, Layers, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, Layers, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
@@ -31,6 +31,7 @@ import { fmtAmount, fmtUsd } from "@/lib/display";
 import { heldTokens } from "@/lib/portfolio";
 import { REFRESH_MS } from "@/lib/refresh";
 import { EVM_RE, isHbarRecipient } from "@/lib/recipient";
+import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
 import { audit, checkSend, getLimits, setLimits, readAudit, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
@@ -91,8 +92,12 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const held = useQuery({ queryKey: ["holdings", id], refetchInterval: REFRESH_MS, queryFn: () => heldTokens(id) });
   const [sending, setSending] = useState<string | null>(null);
+  const hiddenIds = useHiddenTokens();
+  const [showHidden, setShowHidden] = useState(false);
 
   const rows = (held.data ?? []).filter((row) => !row.nft);
+  const visibleRows = rows.filter((row) => !hiddenIds.includes(row.token_id));
+  const hiddenRows = rows.filter((row) => hiddenIds.includes(row.token_id));
   const hb = tinybar != null ? tinybar / 1e8 : null;
   const px = rate.data;
 
@@ -106,22 +111,46 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
             <div className="min-w-0 flex-1"><p className="font-semibold">HBAR</p><p className="text-xs text-muted-foreground">Hedera</p></div>
             <div className="text-right"><p className="font-semibold tnum">{tinybar != null ? hbar(tinybar) : "—"}</p><p className="text-xs text-muted-foreground tnum">{hb != null && px ? usd(hb * px) : ""}</p></div>
           </li>
-          {rows.map((h) => {
+          {visibleRows.map((h) => {
             const t = list.data?.find((x) => x.id === h.token_id);
             const tok: SwapToken = t ?? { id: h.token_id, symbol: h.symbol, name: h.name, decimals: h.decimals };
+            const risk = assessTokenSafety({ id: h.token_id, symbol: tok.symbol, name: tok.name, verified: t?.verified });
             const open = sending === h.token_id;
             return (
               <li key={h.token_id} className="py-3">
                 <div className="flex items-center gap-3">
                   <TokIcon t={tok} size={28} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{tok.symbol}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate font-semibold">{tok.symbol}</p>
+                      {risk.level === "suspicious" && (
+                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-destructive/40 bg-destructive/15 px-1.5 py-0.5 text-[10px] font-medium text-destructive">
+                          <AlertTriangle size={10} /> Suspicious
+                        </span>
+                      )}
+                      {risk.level === "unknown" && list.isSuccess && (
+                        <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                          Unverified
+                        </span>
+                      )}
+                    </div>
                     <a href={`${HASHSCAN}/token/${h.token_id}`} target="_blank" rel="noreferrer" className="font-mono text-xs text-muted-foreground">{h.token_id}</a>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold tnum">{fmtUnits(BigInt(h.balance), h.decimals)}</p>
                     <p className="text-xs text-muted-foreground tnum">{h.inHbar != null && px ? usd(h.inHbar * px) : "no price"}</p>
                   </div>
+                  {risk.level !== "verified" && (
+                    <button
+                      type="button"
+                      aria-label={`Hide ${tok.symbol}`}
+                      title="Hide spam or unknown token"
+                      onClick={() => hideToken(h.token_id)}
+                      className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    >
+                      <EyeOff size={14} />
+                    </button>
+                  )}
                   <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSending(open ? null : h.token_id)}>{open ? "Close" : "Send"}</button>
                 </div>
                 {open && <TokenSend id={id} tok={tok} balance={BigInt(h.balance)} onSent={() => held.refetch()} />}
@@ -129,6 +158,24 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
             );
           })}
         </ul>
+        {hiddenRows.length > 0 && (
+          <div className="mt-3 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
+            <button type="button" onClick={() => setShowHidden((v) => !v)} className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <Eye size={13} />
+              {showHidden ? "Hide" : "Show"} {hiddenRows.length} hidden token{hiddenRows.length === 1 ? "" : "s"}
+            </button>
+            {showHidden && (
+              <ul className="mt-2 space-y-1.5">
+                {hiddenRows.map((h) => (
+                  <li key={h.token_id} className="flex items-center justify-between gap-2 rounded-lg bg-secondary/40 px-2.5 py-1.5">
+                    <span className="min-w-0 truncate">{h.symbol} <span className="font-mono text-[11px]">{h.token_id}</span></span>
+                    <button type="button" onClick={() => unhideToken(h.token_id)} className="shrink-0 text-primary hover:underline">Unhide</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {held.isError && <p className="text-xs text-destructive">Mirror node: could not load tokens.</p>}
         {!held.isLoading && rows.length === 0 && <p className="text-xs text-muted-foreground">No tokens yet. Anything you swap into shows up here.</p>}
     </Panel>
@@ -150,7 +197,21 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
       </div>
       {over && <p className="text-xs text-destructive">Not enough {tok.symbol}.</p>}
       <p className="text-xs text-muted-foreground">The other wallet must already hold {tok.symbol} (or allow new tokens), or Hedera returns it.</p>
-      <SignButton accountId={id} disabled={!ok} verb={ok ? `Send ${amt} ${tok.symbol}` : "Send"} run={async (pass) => {
+      <div className="flex items-center justify-between rounded-lg bg-background/40 px-3 py-2 text-xs">
+        <span className="text-muted-foreground">Estimated network fee</span>
+        <span className="font-medium text-foreground tnum">~0.001 ℏ (&lt; $0.01)</span>
+      </div>
+      <SignButton
+        accountId={id}
+        disabled={!ok}
+        verb={ok ? `Send ${amt} ${tok.symbol}` : "Send"}
+        review={ok ? {
+          action: `Send ${tok.symbol}`,
+          amount: `${amt} ${tok.symbol}`,
+          recipient: to.trim(),
+          feeHbar: 0.001,
+        } : undefined}
+        run={async (pass) => {
         const dest = to.trim();
         const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/accounts/${dest}?limit=1`);
         if (!r.ok) throw new Error("Recipient does not exist on mainnet");
@@ -214,7 +275,24 @@ function SendForm({ id, tinybar, onSent, scan = false }: { id: string; tinybar: 
           <span>Write an audit record to Hedera. You pay a small extra network fee (under $0.01; the first one also opens your record topic).</span>
         </label>
       )}
-      <SignButton accountId={id} disabled={!ok} unsigned={ok ? () => unsignedHbarTransfer(id, EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(), n, memo) : undefined} verb={ok ? `Send ${n} ℏ` : "Send"} run={async (pass) => {
+      <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
+        <span className="text-muted-foreground">Estimated network fee</span>
+        <span className="font-medium text-foreground tnum">~0.0001 ℏ (&lt; $0.01)</span>
+      </div>
+      <SignButton
+        accountId={id}
+        disabled={!ok}
+        unsigned={ok ? () => unsignedHbarTransfer(id, EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(), n, memo) : undefined}
+        verb={ok ? `Send ${n} ℏ` : "Send"}
+        review={ok ? {
+          action: "Send HBAR",
+          amount: `${fmtAmount(n, { maximumFractionDigits: 8 })} ℏ`,
+          amountHbar: n,
+          recipient: EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(),
+          feeHbar: record ? 0.0002 : 0.0001,
+          note: memo || undefined,
+        } : undefined}
+        run={async (pass) => {
         const dest = EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim();
         const block = await checkSend(id, dest, n, { allowNewAccount: true });
         if (block) { audit({ action: "blocked", detail: `${id} → ${dest} ${n} ℏ · ${block}`, ok: false }); throw new Error(block); }
@@ -392,7 +470,20 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
       {step && step !== "done" && <p className="mt-3 animate-pulse text-xs text-signal">{STEP_LABEL[step]}</p>}
 
       <div className="mt-3">
-        <SignButton accountId={id} disabled={!ok} verb={ok && out ? `Swap ${amt} ${tIn.symbol} for ${out.symbol}` : "Swap"} run={async (pass) => {
+        <SignButton
+          accountId={id}
+          disabled={!ok}
+          verb={ok && out ? `Swap ${amt} ${tIn.symbol} for ${out.symbol}` : "Swap"}
+          review={ok && out && live ? {
+            action: `Swap ${tIn.symbol} for ${out.symbol}`,
+            amount: `${amt} ${tIn.symbol} → ≥ ${fmtUnits(minOut, out.decimals)} ${out.symbol}`,
+            amountHbar: Number(live.hbarValue) / 1e8,
+            feeHbar: tIn.id === "HBAR" ? 0.4 : 1.25,
+            serviceFeeHbar: Number(live.fee) / 1e8,
+            note: `Route: ${live.route.join(" → ")} on SaucerSwap`,
+            warnings: live.impact > 0.03 ? [`High price impact (${(live.impact * 100).toFixed(2)}%). Review the minimum received carefully.`] : undefined,
+          } : undefined}
+          run={async (pass) => {
           if (!live || !out) throw new Error("No price yet");
           const detail = `${amt} ${tIn.symbol} → ${fmtUnits(live.out, out.decimals)} ${out.symbol}`;
           try {
@@ -455,9 +546,21 @@ function EventsPanel() {
         <ul className="divide-y divide-border text-xs">
           {rows.filter((r) => showAuditEvent(r.action, prefs)).slice(0, 30).map((r, i) => (
             <li key={i} className="py-2">
-              <p className="flex justify-between gap-2"><span className={r.ok ? "text-success" : "text-destructive"}>{title(r.action)}</span><span className="text-muted-foreground tnum">{new Date(r.at).toLocaleString()}</span></p>
-              <p className="break-all text-muted-foreground">{r.detail}</p>
-              {r.txId && <a className="break-all text-signal" target="_blank" rel="noreferrer" href={`${HASHSCAN}/transaction/${r.txId}`}>{r.txId}</a>}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-medium text-foreground">{title(r.action)}</span>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${r.ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                    {r.ok ? "Success" : "Failed"}
+                  </span>
+                </div>
+                <span className="text-muted-foreground tnum">{new Date(r.at).toLocaleString()}</span>
+              </div>
+              <p className="mt-0.5 break-all text-muted-foreground">{r.detail}</p>
+              {r.txId && (
+                <a className="mt-0.5 inline-block break-all text-primary hover:underline" target="_blank" rel="noreferrer" href={`${HASHSCAN}/transaction/${r.txId}`}>
+                  View on HashScan ↗
+                </a>
+              )}
               {r.hcs && <AuditBadge hcs={r.hcs} />}
             </li>
           ))}

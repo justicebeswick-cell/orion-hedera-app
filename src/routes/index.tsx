@@ -264,6 +264,7 @@ function Home() {
         {txs.data?.filter((t) => showTransaction(t, id, prefs, readBlocklist(), readAudit().filter((r) => r.action === "swap fee" && r.ok).flatMap((r) => r.txId ? [r.txId] : []))).map((t) => {
           const n = netAmount(t, id);
           const received = n > 0;
+          const ok = !t.result || t.result === "SUCCESS";
           return (
             <a key={t.transaction_id + t.consensus_timestamp} href={`${HASHSCAN}/transaction/${t.consensus_timestamp}`} target="_blank" rel="noreferrer"
               className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-secondary/40">
@@ -271,8 +272,15 @@ function Home() {
                 {received ? <ArrowDownLeft size={20} strokeWidth={1.8} /> : <ArrowUpRight size={20} strokeWidth={1.8} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="home-receipt-title font-sans text-sm font-medium leading-tight text-foreground">{received ? "Received" : n < 0 ? "Sent" : txLabel(t.name)}</p>
-                <p className="mt-1 break-words font-sans text-[11px] text-muted-foreground tnum">{fmtTs(t.consensus_timestamp)}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="home-receipt-title font-sans text-sm font-medium leading-tight text-foreground">{received ? "Received" : n < 0 ? "Sent" : txLabel(t.name)}</p>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                    {ok ? "Success" : "Failed"}
+                  </span>
+                </div>
+                <p className="mt-1 break-words font-sans text-[11px] text-muted-foreground tnum">
+                  {fmtTs(t.consensus_timestamp)} · <span className="text-primary">HashScan ↗</span>
+                </p>
               </div>
               <span className={`home-receipt-amount shrink-0 whitespace-nowrap text-right font-sans text-sm font-medium tnum ${received ? "text-success" : "text-muted-foreground"}`}>
                 {received ? "+" : ""}{hbar(n)} ℏ
