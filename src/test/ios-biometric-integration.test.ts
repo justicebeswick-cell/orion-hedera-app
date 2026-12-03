@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const projectFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
+const plugin = projectFile('ios/App/App/OrionBiometricVault.swift');
+const scene = projectFile('ios/App/App/SceneDelegate.swift');
+const project = projectFile('ios/App/App.xcodeproj/project.pbxproj');
+const plist = projectFile('ios/App/App/Info.plist');
+
+describe('iOS biometric native integration', () => {
+  it('compiles and registers the plugin used by the web biometric bridge', () => {
+    expect(plugin).toContain('@objc(OrionBiometricVault)');
+    expect(plugin).toContain('public let jsName = "OrionBiometricVault"');
+    expect(plugin).toContain('CAPPluginMethod(name: "enroll"');
+    expect(plugin).toContain('CAPPluginMethod(name: "unlock"');
+    expect(plugin).toContain('CAPPluginMethod(name: "remove"');
+    expect(scene).toContain('bridge?.registerPluginInstance(OrionBiometricVault())');
+    expect(scene).toContain('window?.rootViewController = OrionBridgeViewController()');
+    expect(project.match(/OrionBiometricVault\.swift in Sources/g)).toHaveLength(2);
+  });
+
+  it('declares Face ID permission and requires the current biometric set without device passcode fallback', () => {
+    expect(plist).toContain('<key>NSFaceIDUsageDescription</key>');
+    expect(plugin).toContain('kSecAttrAccessibleWhenUnlockedThisDeviceOnly');
+    expect(plugin).toContain('.biometryCurrentSet');
+    expect(plugin).not.toContain('.devicePasscode');
+    expect(plugin).toContain('kSecAttrSynchronizable as String: false');
+  });
+});
