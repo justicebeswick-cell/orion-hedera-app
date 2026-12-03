@@ -1,5 +1,14 @@
 # Orion Improvement Roadmap
 
+## Public readiness cleanup
+- [x] Replace visible unfinished copy with accurate product information and remove unavailable cross-chain advertising.
+- [x] Add shared optional company/contact/link details so verified information can be added later without redesigning pages.
+- [x] Replace placeholder release history with verified dated updates; polish legal drafts while retaining their review status.
+- [x] Verify public pages at 360px, 538px and desktop, real public-account Vault navigation, and all 223 existing tests.
+- [ ] Publish verified contact, founder biography, and official links — awaiting owner details.
+- [ ] Finalize legal documents — awaiting operator identity, jurisdiction, and qualified legal review; company creation deferred by owner.
+- [ ] Publish an independent audit report — awaiting a completed independent audit, not an automated scan.
+
 - [x] **Phase 1: Positioning and Copy** — Outcome-focused headline, plain-English landing & meta copy, 3-step How it works, short FAQ, jargon cleanup
 - [x] **Phase 2: Onboarding** — Under-2-minute guided setup, progress indicator, automatic token association prompts with fee preview, empty-balance buy routing, skippable interactive tooltips
 - [x] **Phase 3: Fiat On-Ramp** — Swappable on-ramp providers (Banxa default, Transak, Alchemy Pay), prefilled wallet address, fees/estimated HBAR/KYC disclaimer, prominent header & menu placement

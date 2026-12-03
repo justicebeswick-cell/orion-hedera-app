@@ -4,6 +4,8 @@ import { AurionLogo } from "@/components/aurion";
 import { OrionOverview } from "@/components/orion-overview";
 import { PublicSite, publicHead } from "@/components/public-site";
 import { Button } from "@/components/ui/button";
+import { PublicContact, PublicIdentity, VerificationDetails } from "@/components/public-details";
+import { PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/company")({
   head: () =>
@@ -37,53 +39,29 @@ function Company() {
         <div className="mt-4 flex flex-col items-start gap-3 text-signal">
           <Link to="/security">Security &amp; disclosure →</Link>
           <Link to="/changelog">Version &amp; changelog →</Link>
-          <Link to="/privacy">Privacy Policy (template) →</Link>
-          <Link to="/terms">Terms of Service (template) →</Link>
+          <Link to="/privacy">Privacy Policy →</Link>
+          <Link to="/terms">Terms of Service →</Link>
         </div>
       </div>
     </section>
-    <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
-      <div>
-        <h2 className="text-2xl font-display">Team &amp; about</h2>
-        {/* TODO: Add real team/founder bio and company background before launch. Do not invent names. */}
-        <p className="mt-4 leading-7 text-muted-foreground">
-          <strong>TODO:</strong> Add your real team overview, company background, and official links here.
-        </p>
-      </div>
-      <div>
-        <h2 className="text-2xl font-display">Verification links</h2>
-        {/* TODO: Add independent audit report URL and public source repository URL when available. */}
-        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-          <li><strong>Security audit:</strong> TODO: Add audit report link once completed</li>
-          <li><strong>Open-source repository:</strong> TODO: Add public GitHub/GitLab repository link</li>
-        </ul>
-      </div>
+    {(PUBLIC_PROFILE.company || PUBLIC_PROFILE.founder) && <section className="border-b py-10"><PublicIdentity /></section>}
+    <section className="border-b py-10">
+      <h2 className="mb-4 text-2xl font-display">Security transparency</h2>
+      <VerificationDetails />
     </section>
-    <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
-      <div>
+    {(PUBLIC_PROFILE.listings.length > 0 || PUBLIC_PROFILE.community.length > 0) && <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
+      {PUBLIC_PROFILE.listings.length > 0 && <div>
         <h2 className="text-2xl font-display">Listed on</h2>
-        {/* TODO: Add verified Hedera ecosystem directory links once Orion is listed. Do not invent listings or partnerships. */}
-        <p className="mt-4 text-sm leading-7 text-muted-foreground">
-          <strong>TODO:</strong> Add official directory links once submitted and approved (for example Hedera Ecosystem Directory, WalletConnect Explorer, or community wallet lists).
-        </p>
-      </div>
-      <div>
+        <ul className="mt-4 space-y-3 text-sm text-signal">{PUBLIC_PROFILE.listings.map((link) => <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a></li>)}</ul>
+      </div>}
+      {PUBLIC_PROFILE.community.length > 0 && <div>
         <h2 className="text-2xl font-display">Community</h2>
-        {/* TODO: Replace with verified official community channels before launch. */}
-        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-          <li><strong>X / Twitter:</strong> TODO: Add official handle</li>
-          <li><strong>Discord / Telegram:</strong> TODO: Add official invite link</li>
-          <li><strong>GitHub Discussions / Issues:</strong> TODO: Add official repository link</li>
-        </ul>
-      </div>
-    </section>
+        <ul className="mt-4 space-y-3 text-sm text-signal">{PUBLIC_PROFILE.community.map((link) => <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a></li>)}</ul>
+      </div>}
+    </section>}
     <section className="py-10">
-      <h2 className="text-2xl font-display">Company &amp; contact</h2>
-      {/* TODO: Replace with verified company name and domain-matching support email. */}
-      <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
-        <strong>TODO:</strong> Add confirmed legal company details and an official domain-matching support email before
-        public launch.
-      </p>
+      <h2 className="text-2xl font-display">Protect your wallet</h2>
+      {PUBLIC_PROFILE.supportEmail && <p className="mt-4 leading-7"><PublicContact purpose="support" /></p>}
       <p className="mt-4 text-sm text-signal">
         Never share your seed phrase, private key or device passphrase with anyone claiming to be support.
       </p>

@@ -49,3 +49,4 @@
 - Dock previews use shared motion layout IDs; hover never navigates.
 
 - Branding changes preserve domain, bundle IDs, local storage keys and keystore authenticated context to retain installed identity and existing wallet access.
+- Public identity and verified links use public-profile.ts; null fields stay hidden and adding a company never finalizes legal drafts, preventing invented credentials.

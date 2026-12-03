@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage, publicHead } from "@/components/public-site";
+import { PublicContact, PublicIdentity } from "@/components/public-details";
+import { PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/privacy")({
   head: () => publicHead("Privacy Policy", "Orion Privacy Policy draft covering wallet data, public blockchain records, AI features and external services.", "/privacy"),
@@ -10,16 +12,13 @@ function Privacy() {
   return (
     <PolicyPage
       title="Privacy Policy"
-      intro="This lawyer-review template describes Orion's wallet data flows, visitor analytics, hosting cookie, and external services. Replace all TODO placeholders and obtain legal review before publishing as final."
+      intro="How Orion handles device-local wallet information, public blockchain records, optional AI features, and website services. This notice remains a draft pending operator confirmation and legal review."
     >
       <section>
-        <h2>1. Who is responsible</h2>
-        {/* TODO: Insert legal operator name, registered business address, and verified privacy contact email. */}
-        <p>
-          <strong>TODO:</strong> Insert legal operator name, business location, and privacy contact email (for example,
-          privacy@orion-hedera.app). This template is not a statement that Orion has received any privacy certification
-          or regulatory approval.
-        </p>
+        <h2>1. About this notice</h2>
+        <p>This notice describes the Orion wallet and its online services. It does not represent privacy certification or regulatory approval.</p>
+        {PUBLIC_PROFILE.company && <PublicIdentity />}
+        {PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail ? <p>Privacy contact: <PublicContact purpose="privacy" /></p> : null}
       </section>
       <section>
         <h2>2. Keys and device data</h2>
@@ -30,6 +29,7 @@ function Privacy() {
           remove locally stored information. Keep an independent recovery backup.
         </p>
         <p>Never enter a recovery phrase, private key, or passphrase into an AI prompt or send one to support.</p>
+        <p>Studio conversations, generated images, payment plans, portfolio observations, and app preferences are also saved on your device. These remain until removed through the app or browser controls; browser storage limits can also affect availability.</p>
       </section>
       <section>
         <h2>3. Public blockchain information</h2>
@@ -69,6 +69,8 @@ function Privacy() {
           Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same
           version of the site. It holds no information about you and expires within 7 days.
         </p>
+        <p>Separately, Orion records up to 100 recent, allowlisted feature events in local device storage, such as opening a feature or sharing a payment link. These records do not include wallet addresses, keys, balances, or payment amounts. Settings → General lets you disable this product tracking or clear its local records. That control is separate from the website visit statistics described above.</p>
+        <p>If an external product-analytics destination is configured, Orion sends only the event name and an optional fixed step label to that service. The receiving service also receives standard connection information. Provider-specific processing and retention must be disclosed before enabling such a destination.</p>
       </section>
       <section>
         <h2>5. Optional AI features</h2>
@@ -111,12 +113,8 @@ function Privacy() {
           You can remove locally stored wallet data through app settings or browser controls after securing your
           recovery backup. This does not delete public blockchain records or data held by third-party services.
         </p>
-        {/* TODO: Add privacy rights request process, jurisdiction-specific disclosures (GDPR/CCPA), and effective date. */}
-        <p>
-          <strong>TODO:</strong> Have legal counsel complete applicable regional rights (such as GDPR/CCPA), age
-          requirements, international transfer terms, policy update notice procedures, and the effective date before
-          publishing.
-        </p>
+        <p>Privacy rights depend on your location and the applicable law. Operator-specific request procedures, regional disclosures, international transfer terms, age requirements, and an effective date remain subject to legal review. This draft does not limit rights granted by applicable law.</p>
+        {(PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail) && <p>For privacy requests, contact <PublicContact purpose="privacy" />. Do not include recovery information or passwords.</p>}
       </section>
     </PolicyPage>
   );

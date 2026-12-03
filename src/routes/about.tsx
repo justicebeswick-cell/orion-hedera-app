@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell, Panel, Label } from "@/components/aurion";
+import { PublicIdentity, VerificationDetails } from "@/components/public-details";
+import { PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -33,13 +35,10 @@ function About() {
           HBAR or restore a lost recovery phrase.
         </p>
       </Panel>
+      {(PUBLIC_PROFILE.company || PUBLIC_PROFILE.founder) && <Panel className="mt-4"><PublicIdentity /></Panel>}
       <Panel className="mt-4">
-        <Label>Team &amp; transparency</Label>
-        {/* TODO: Fill in team/founder details, audit report link, and open-source repository link. */}
-        <p className="text-sm text-muted-foreground">
-          <strong className="text-foreground">TODO:</strong> Add team details, independent audit report link, and
-          open-source repository URL before public launch.
-        </p>
+        <Label>Transparency</Label>
+        <VerificationDetails />
         <div className="mt-4 flex flex-wrap gap-4 text-xs text-signal">
           <Link to="/security" className="underline underline-offset-4">Security</Link>
           <Link to="/changelog" className="underline underline-offset-4">Changelog</Link>
