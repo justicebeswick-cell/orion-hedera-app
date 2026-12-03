@@ -23,9 +23,9 @@ export type PublicProfile = {
 export const PUBLIC_PROFILE: PublicProfile = {
   company: null,
   founder: null,
-  supportEmail: null,
-  privacyEmail: null,
-  securityEmail: null,
+  supportEmail: "Orion-Labs@Outlook.com",
+  privacyEmail: "Orion-Labs@Outlook.com",
+  securityEmail: "Orion-Labs@Outlook.com",
   audit: null,
   repository: null,
   community: [],
