@@ -3,7 +3,8 @@
 ## iPhone biometric unlock
 - [x] Add and register the missing native Face ID/Touch ID Keychain component for TestFlight builds.
 - [x] Verify project integration and automated checks; iOS build number incremented to 17.
-- [ ] Build, upload and install iOS build 17, then confirm real Face ID enrollment and unlock — requires Mac/Xcode and TestFlight distribution.
+- [x] Confirm the implementation accepts Touch ID as well as Face ID without a Face-ID-only restriction.
+- [ ] Build, upload and install iOS build 17, then confirm real Face ID/Touch ID enrollment and unlock — requires Mac/Xcode and TestFlight distribution.
 
 ## Public readiness cleanup
 - [x] Recommend a company name after preliminary web checks: Beswick Labs; registry/trademark clearance still needed before adoption, and the Orion app remains unchanged.

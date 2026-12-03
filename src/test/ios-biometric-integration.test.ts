@@ -27,4 +27,10 @@ describe('iOS biometric native integration', () => {
     expect(plugin).not.toContain('.devicePasscode');
     expect(plugin).toContain('kSecAttrSynchronizable as String: false');
   });
+
+  it('uses Apple biometric authentication for Touch ID as well as Face ID', () => {
+    expect(plugin).toContain('.deviceOwnerAuthenticationWithBiometrics');
+    expect(plugin).not.toContain('.faceID');
+    expect(plugin).toContain('Use Face ID or Touch ID to unlock Orion');
+  });
 });
