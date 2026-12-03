@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LaunchScreen } from "@/components/launch-screen";
 import { DappApprovals } from "@/components/dapp-approvals";
+import { OfflineBanner, TestnetBanner } from "@/components/pwa-status";
 import { LockScreen } from "@/components/lock-screen";
 import { needsUnlock } from "@/lib/lock";
 import { Toaster } from "@/components/ui/sonner";
@@ -97,14 +98,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@300;400&family=Montserrat:wght@400;500;600;700&family=Sora:wght@400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@300;400&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@100;200;300;400;500&family=Sora:wght@400;500;600&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/theme-icons/v42/default-64.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/theme-icons/v42/default-180.png" },
-      { rel: "manifest", href: "/orion-refined/manifest-v42.webmanifest" },
+      { rel: "icon", href: "/theme-icons/v48/default-64.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/theme-icons/v48/default-180.png" },
+      { rel: "manifest", href: "/orion-refined/manifest-v48.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -128,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 // Public pages anyone may read without unlocking the wallet.
-const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/fonts"];
+const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/security", "/changelog", "/fonts"];
 
 function LockGate({ children }: { children: ReactNode }) {
   const security = useSecurityPreferences();
@@ -172,6 +173,8 @@ function RootComponent() {
       <Toaster theme="dark" position="top-center" />
       <LaunchScreen />
       <DappApprovals />
+      <TestnetBanner />
+      <OfflineBanner />
     </QueryClientProvider>
   );
 }

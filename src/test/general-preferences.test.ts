@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { DEFAULT_PREFERENCES, getPreferences, savePreferences, resolvedTheme, showAuditEvent } from "@/lib/preferences";
+import { DEFAULT_PREFERENCES, THEME_OPTIONS, getPreferences, savePreferences, resolvedTheme, showAuditEvent } from "@/lib/preferences";
 import { saveSecurityPreferences, getSecurityPreferences } from "@/lib/security-preferences";
 import { showTransaction } from "@/lib/event-display";
 import { fmtAmount, fmtUsd } from "@/lib/display";
@@ -9,10 +9,14 @@ import { saveContact, readContacts } from "@/lib/contacts";
 
 afterEach(() => { localStorage.clear(); setCurrencyRates({ USD: 1 }); vi.unstubAllGlobals(); });
 it("keeps black Dark mode and home worth and prices by default", () => { expect(getPreferences().theme).toBe("dark"); expect(getPreferences().showWorth).toBe(true); expect(getPreferences().showPrices).toBe(true); });
+it("offers exactly dark, light, lavender and custom colorways", () => { expect(THEME_OPTIONS.map((theme) => theme.id)).toEqual(["dark", "default", "lavender", "custom"]); });
+it("retains the selected lavender colorway after reload", () => { savePreferences({ theme: "lavender" }); expect(getPreferences().theme).toBe("lavender"); expect(resolvedTheme(getPreferences(), true)).toBe("lavender"); });
 it("stores independently configurable Home visibility", () => { savePreferences({ showWorth: false, showPrices: false, showReserve: true }); expect(getPreferences()).toMatchObject({ showWorth: false, showPrices: false, showReserve: true }); });
+it("saves chart visibility without hiding the portfolio balance", () => { expect(getPreferences().showChart).toBe(true); savePreferences({ showChart: false }); expect(getPreferences()).toMatchObject({ showChart: false, showWorth: true }); savePreferences({ showChart: true }); expect(getPreferences().showChart).toBe(true); });
 it("honors selected themes and system light/dark only when automatic is on", () => { expect(resolvedTheme({ ...DEFAULT_PREFERENCES, theme: "royal" }, true)).toBe("royal"); expect(resolvedTheme({ ...DEFAULT_PREFERENCES, autoTheme: true }, true)).toBe("default"); expect(resolvedTheme({ ...DEFAULT_PREFERENCES, autoTheme: true }, false)).toBe("dark"); });
 it("persists each additional purple shade", () => { for (const theme of ["amethyst", "lavender", "plum"]) { savePreferences({ theme }); expect(getPreferences().theme).toBe(theme); } });
 it("persists a blue theme", () => { savePreferences({ theme: "blue" }); expect(getPreferences().theme).toBe("blue"); });
+it("starts in the reference dark colorway without overriding a chosen theme", () => { expect(getPreferences().theme).toBe("dark"); savePreferences({ theme: "blue" }); expect(getPreferences().theme).toBe("blue"); expect(getPreferences().autoTheme).toBe(false); });
 it("persists any valid custom color", () => { for (const customColor of ["#ff0000", "#00ff00", "#000000", "#ffffff"]) { savePreferences({ theme: "custom", customColor }); expect(getPreferences()).toMatchObject({ theme: "custom", customColor }); } });
 it("rejects invalid color values without overwriting saved preferences", () => { savePreferences({ theme: "custom", customColor: "#123456" }); expect(() => savePreferences({ customColor: "url(https://example.com)" })).toThrow(); expect(getPreferences().customColor).toBe("#123456"); });
 it("migrates old preferences without resetting the chosen theme", () => { localStorage.setItem("aurion.general", JSON.stringify({ ...DEFAULT_PREFERENCES, customColor: undefined, theme: "royal" })); expect(getPreferences()).toMatchObject({ theme: "royal", customColor: "#7a3fd6" }); });

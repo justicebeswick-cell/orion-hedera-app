@@ -11,7 +11,7 @@ const DOMAINS: [RegExp, string][] = [
   [/BitGo/, "bitgo.com"], [/Arrow/, "arrow.com"], [/Nairobi Securities/, "nse.co.ke"],
   [/Blockchain for Energy/, "blockchainforenergy.net"], [/Repsol/, "repsol.com"], [/McLaren/, "mclaren.com"],
   [/FedEx/, "fedex.com"], [/Accenture/, "accenture.com"], [/Dell/, "dell.com"], [/Standard Bank/, "standardbank.com"],
-  [/Boeing/, "boeing.com"], [/Wipro/, "wipro.com"], [/Ubs|UBS/, "ubs.com"], [/Hitachi/, "hitachi.com"],
+  [/Boeing/, "boeing.com"], [/Wipro/, "wipro.com"], [/Ubs|UBS/, "ubs.com"], [/Hitachi/, "hitachi.com"], [/Apex/i, "apexgroup.com"],
 ];
 
 /** Chain node records still carry older brand names; show the company's current one. */

@@ -1,4 +1,5 @@
 import { MIRROR } from "./hedera";
+import { createHederaClient } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { canClaimReward, paidRewardForAccount } from "./rewards";
 
@@ -57,6 +58,58 @@ export async function getNodes(): Promise<Node[]> {
 /** Approx annual reward rate from tinybar-per-hbar-per-day. */
 export const apr = (n: Node) => ((n.reward_rate_start / 1e8) * 365 * 100).toFixed(2) + "%";
 
+/** Numeric annual reward rate (e.g. 0.025 for 2.5%). */
+export function aprRate(n: Node | undefined): number {
+  if (!n || !Number.isFinite(n.reward_rate_start) || n.reward_rate_start <= 0) return 0;
+  return (n.reward_rate_start / 1e8) * 365;
+}
+
+/** Estimated annual staking rewards in HBAR for a balance in tinybar. */
+export function estimateAnnualRewardHbar(balanceTinybar: number | undefined, node: Node | undefined): number {
+  if (!balanceTinybar || balanceTinybar <= 0 || !node) return 0;
+  return (balanceTinybar / 1e8) * aprRate(node);
+}
+
+/** Node stake fill percentage (0–100). */
+export function nodeStakeFillPct(n: Node): number {
+  return n.max_stake > 0 ? Math.min(100, (n.stake / n.max_stake) * 100) : 0;
+}
+
+/** Plain-language node details for display. */
+export function describeNode(n: Node): {
+  uptimeLabel: string;
+  commissionLabel: string;
+  capacityLabel: string;
+  fillPct: number;
+  isFull: boolean;
+} {
+  const fillPct = nodeStakeFillPct(n);
+  const isFull = fillPct >= 99.5;
+  return {
+    uptimeLabel: "Active",
+    commissionLabel: "0% commission",
+    capacityLabel: isFull ? "At max stake" : fillPct >= 85 ? "Nearly full" : "Open for staking",
+    fillPct,
+    isFull,
+  };
+}
+
+/**
+ * Pick a sensible default node: highest reward rate among nodes comfortably
+ * below max stake (< 85% full), breaking ties by lowest stake fill.
+ */
+export function pickRecommendedNode(nodes: Node[]): Node | null {
+  if (!nodes.length) return null;
+  const open = nodes.filter((n) => nodeStakeFillPct(n) < 85);
+  const pool = open.length ? open : nodes;
+  return (
+    [...pool].sort((a, b) => {
+      if (b.reward_rate_start !== a.reward_rate_start) return b.reward_rate_start - a.reward_rate_start;
+      return nodeStakeFillPct(a) - nodeStakeFillPct(b);
+    })[0] ?? null
+  );
+}
+
 export const MAX_FEE_HBAR = 2;
 
 /** Trigger native staking payout without changing the staking target or reward preference. */
@@ -87,7 +140,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
   } else {
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(accountId, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(accountId, key);
+    const client = createHederaClient(sdk).setOperator(accountId, key);
     try {
       const response = await new sdk.AccountUpdateTransaction()
         .setAccountId(accountId)
@@ -132,7 +185,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
   if (!meta || meta.accountId !== accountId) throw new Error("No key for this account on this device");
   const raw = await unlockKeystore(passphrase);
   const key = meta.kind === "ed25519" ? sdk.PrivateKey.fromStringED25519(raw) : sdk.PrivateKey.fromStringECDSA(raw);
-  const client = sdk.Client.forMainnet().setOperator(accountId, key);
+  const client = createHederaClient(sdk).setOperator(accountId, key);
   try {
     const tx = await new sdk.AccountUpdateTransaction()
       .setAccountId(accountId)

@@ -5,23 +5,42 @@ import { nodeCompany, NodeLogo } from "@/components/node-logo";
 import { Button } from "@/components/ui/button";
 import { HbarLogo } from "@/components/hbar";
 import { Shell, Panel, Label, BindAccount, SealRing } from "@/components/aurion";
+import { ClaimRewards } from "@/components/claim-rewards";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
+import { FirstTimeTip } from "@/components/first-time-tip";
 import { useAccount } from "@/lib/account";
 import { readKeystoreMeta } from "@/lib/keystore";
 import { connectedWallet } from "@/lib/walletconnect";
-import { hbar, fmtTs, HASHSCAN } from "@/lib/hedera";
+import { hbar, hbarUsdLive, fmtTs, HASHSCAN } from "@/lib/hedera";
+import { fmtAmount, fmtUsd } from "@/lib/display";
+import { usePreferences } from "@/lib/preferences";
 import { REFRESH_MS } from "@/lib/refresh";
-import { getStakeInfo, getRewards, getNodes, apr, redelegate, waitForConsensus, MAX_FEE_HBAR, type Node } from "@/lib/staking";
+import {
+  getStakeInfo,
+  getRewards,
+  getNodes,
+  apr,
+  describeNode,
+  estimateAnnualRewardHbar,
+  pickRecommendedNode,
+  redelegate,
+  waitForConsensus,
+  MAX_FEE_HBAR,
+  type Node,
+} from "@/lib/staking";
 
 export const Route = createFileRoute("/stake")({
   head: () => ({
     meta: [
       { title: "Stake — Orion" },
-      { name: "description", content: "See which Hedera node you stake to, track rewards, and redelegate on mainnet." },
+      { name: "description", content: "See which Hedera node you stake to, track your rewards, and switch nodes anytime without locking your HBAR." },
       { property: "og:title", content: "Stake — Orion" },
-      { property: "og:description", content: "Stake HBAR to a mainnet node. Your HBAR never leaves your account." },
+      { property: "og:description", content: "Earn rewards on your HBAR while keeping full control of your wallet." },
+      { property: "og:url", content: "https://orion-hedera.app/stake" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/stake" }],
   }),
   component: Stake,
 });
@@ -47,6 +66,7 @@ function StakeFill({ n }: { n: Node }) {
 const nodeName = (n?: Node) => nodeCompany(n?.description) || n?.description?.trim() || (n ? `Node ${n.node_id}` : "");
 
 function Stake() {
+  usePreferences();
   const { id, ready, bind } = useAccount();
   const [hasKey, setHasKey] = useState(false);
   const [wallet, setWallet] = useState<string | null>(null);
@@ -58,27 +78,50 @@ function Stake() {
   const info = useQuery({ queryKey: ["stake", id], queryFn: () => getStakeInfo(id!), enabled: !!id, refetchInterval: REFRESH_MS });
   const rewards = useQuery({ queryKey: ["rewards", id], queryFn: () => getRewards(id!), enabled: !!id, refetchInterval: 30_000 });
   const nodes = useQuery({ queryKey: ["nodes"], queryFn: getNodes, staleTime: 600_000 });
+  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const [pick, setPick] = useState<Node | null>(null);
 
   if (!ready) return <Shell title="Stake"><div /></Shell>;
   if (!id) return <Shell title="Stake"><BindAccount onBind={bind} /></Shell>;
 
   const current = nodes.data?.find((n) => n.node_id === info.data?.stakedNodeId);
+  const recommended = nodes.data ? pickRecommendedNode(nodes.data) : null;
+  const targetNode = current ?? recommended ?? undefined;
+  const estAnnualHbar = estimateAnnualRewardHbar(info.data?.balance, targetNode);
+  const estAnnualLocal = rate.data && estAnnualHbar > 0 ? fmtUsd(estAnnualHbar * rate.data) : null;
   const paid = rewards.data?.reduce((s, r) => s + r.amount, 0) ?? 0;
+  const noHbar = info.data?.balance === 0;
+  const sortedNodes = nodes.data
+    ? [...nodes.data].sort((a, b) => {
+        if (a.node_id === recommended?.node_id) return -1;
+        if (b.node_id === recommended?.node_id) return 1;
+        return a.node_id - b.node_id;
+      })
+    : [];
 
   return (
     <Shell title="Stake">
-      <Panel>
-        <Label>Staking to</Label>
+      <FirstTimeTip tip="stake" />
+      {noHbar && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            title="Add HBAR to earn staking rewards"
+            description="Your wallet has no HBAR yet. Buy or receive HBAR to stake to a Hedera node and start earning daily rewards."
+          />
+        </div>
+      )}
+      <section className="stake-hero">
+        <p className="stake-eyebrow">Staking to</p>
         {info.isError ? (
           <p className="text-sm text-destructive">{(info.error as Error).message}</p>
         ) : info.data?.stakedNodeId != null ? (
-          <div className="flex flex-col items-center gap-2 text-center">
-            <NodeLogo description={current?.description} size={64} />
-            <p className="text-2xl font-semibold break-words">{nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
-            <p className="text-xs text-muted-foreground tnum">
-              Node {info.data.stakedNodeId}{current && ` · ~${apr(current)} yearly`}
-            </p>
+          <div className="flex items-center gap-4">
+            <span className="stake-logo"><NodeLogo description={current?.description} size={44} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xl font-medium tracking-tight">{nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
+              <p className="text-xs text-muted-foreground tnum">Node {info.data.stakedNodeId}</p>
+            </div>
+            {current && <span className="stake-apr tnum">~{apr(current)}</span>}
           </div>
         ) : info.data?.stakedAccountId ? (
           <p className="text-lg">Account {info.data.stakedAccountId}</p>
@@ -87,44 +130,73 @@ function Stake() {
         )}
         {info.data?.declineReward && <p className="mt-2 text-xs text-destructive">Rewards are declined on this account.</p>}
 
-        <div className="mt-5 grid grid-cols-2 gap-4 border-t pt-4">
+        <div className="stake-stats">
           <div>
-            <p className="text-xs text-muted-foreground">Pending reward</p>
-            <p className="flex items-center gap-1.5 text-lg font-semibold text-flare tnum">{info.data ? hbar(info.data.pendingReward) : "—"} <HbarLogo size={16} /></p>
+            <p>{current ? "Est. yearly rewards" : "Est. yearly (recommended)"}</p>
+            <strong className="tnum">
+              {targetNode && info.data ? `~${fmtAmount(estAnnualHbar, { maximumFractionDigits: 2 })}` : "—"} <HbarLogo size={13} />
+            </strong>
+            {estAnnualLocal && <span className="mt-0.5 block text-xs text-muted-foreground tnum">≈ {estAnnualLocal} / yr</span>}
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Paid (last 25)</p>
-            <p className="flex items-center gap-1.5 text-lg font-semibold tnum">{hbar(paid)} <HbarLogo size={16} /></p>
+            <p>Pending reward</p>
+            <strong className="text-flare tnum">{info.data ? hbar(info.data.pendingReward) : "—"} <HbarLogo size={13} /></strong>
+            {rate.data && info.data && info.data.pendingReward > 0 && (
+              <span className="mt-0.5 block text-xs text-muted-foreground tnum">≈ {fmtUsd((info.data.pendingReward / 1e8) * rate.data)}</span>
+            )}
+          </div>
+          <div>
+            <p>Paid (last 25)</p>
+            <strong className="tnum">{hbar(paid)} <HbarLogo size={13} /></strong>
           </div>
         </div>
-        {info.data?.stakePeriodStart && (
-          <p className="mt-3 text-xs text-muted-foreground tnum">Staking since {fmtTs(info.data.stakePeriodStart)}</p>
+        {info.data?.stakedNodeId != null && (
+          <div className="mt-3 border-t border-border/60 pt-2">
+            <ClaimRewards accountId={id} pendingReward={info.data.pendingReward} compact />
+          </div>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          Your HBAR stays in your account. Rewards are paid on your next transaction after each 24-hour period.
+        {info.data && info.data.stakedNodeId == null && recommended && !noHbar && (
+          <Button className="mt-4 w-full" onClick={() => setPick(recommended)}>
+            Stake with recommended ({nodeName(recommended)})
+          </Button>
+        )}
+        <p className="stake-note tnum">
+          {info.data?.stakePeriodStart && <>Since {fmtTs(info.data.stakePeriodStart).replace(" 00:00:00 UTC", "")} · </>}
+          Your HBAR never leaves your account. Rewards arrive with your next transaction each day.
         </p>
-      </Panel>
+      </section>
 
       {pick ? (
-        <Redelegate accountId={id} node={pick} hasKey={hasKey} wallet={wallet} onClose={() => setPick(null)} />
+        <Redelegate accountId={id} node={pick} balanceTinybar={info.data?.balance} usdRate={rate.data} hasKey={hasKey} wallet={wallet} noHbar={noHbar} onClose={() => setPick(null)} />
       ) : (
         <>
-          <Label><span className="mt-8 block">Redelegate to a node</span></Label>
-          <div className="panel divide-y">
+          <p className="stake-eyebrow mt-8 mb-3 px-1">Choose a staking node</p>
+          <div className="stake-list">
             {nodes.isLoading && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
             {nodes.isError && <p className="p-4 text-sm text-destructive">Hedera unreachable</p>}
-            {nodes.data?.map((n) => {
+            {sortedNodes.map((n) => {
               const mine = n.node_id === info.data?.stakedNodeId;
+              const isRec = n.node_id === recommended?.node_id;
+              const details = describeNode(n);
               return (
                 <Button key={n.node_id} disabled={mine} onClick={() => setPick(n)}
-                  className="flex h-auto w-full items-center justify-between gap-0 rounded-none px-4 py-4 text-left text-sm transition-colors hover:bg-secondary disabled:opacity-100" variant="ghost">
-                  <span className="mr-4 flex shrink-0 items-center"><NodeLogo description={n.description} /></span>
+                  className="flex h-auto w-full min-w-0 items-center justify-between gap-3 whitespace-normal rounded-none px-4 py-4 text-left text-sm transition-colors hover:bg-secondary disabled:opacity-100" variant="ghost">
+                  <span className="flex shrink-0 items-center"><NodeLogo description={n.description} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="whitespace-normal font-medium">{nodeName(n)}</p>
-                    <p className="text-xs text-muted-foreground tnum">Node {n.node_id}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="whitespace-normal font-medium leading-tight">{nodeName(n)}</p>
+                      {isRec && (
+                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-signal">
+                          Recommended
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 whitespace-normal break-words text-xs leading-snug text-muted-foreground tnum">
+                      Node {n.node_id} · {details.commissionLabel} · {details.uptimeLabel}
+                    </p>
                     <StakeFill n={n} />
                   </div>
-                  <span className={`ml-3 shrink-0 text-xs tnum ${mine ? "text-primary" : "text-muted-foreground"}`}>
+                  <span className={`shrink-0 text-xs tnum ${mine ? "text-primary" : "text-muted-foreground"}`}>
                     {mine ? "Current" : `~${apr(n)}`}
                   </span>
                 </Button>
@@ -149,7 +221,7 @@ function Stake() {
   );
 }
 
-function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: string; node: Node; hasKey: boolean; wallet: string | null; onClose: () => void }) {
+function Redelegate({ accountId, node, balanceTinybar, usdRate, hasKey, wallet, noHbar, onClose }: { accountId: string; node: Node; balanceTinybar: number | undefined; usdRate: number | undefined; hasKey: boolean; wallet: string | null; noHbar: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const [pass, setPass] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "err">("idle");
@@ -190,9 +262,17 @@ function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: s
 
   return (
     <Panel className="mt-6">
-      <Label>Redelegate</Label>
+      <Label>Change staking node</Label>
       <p className="flex items-center gap-4 text-lg font-semibold"><NodeLogo description={node.description} size={56} /><span className="min-w-0 break-words">{nodeName(node)}</span></p>
-      <p className="text-xs text-muted-foreground tnum">Node {node.node_id} · ~{apr(node)} yearly</p>
+      <p className="text-xs text-muted-foreground tnum">
+        Node {node.node_id} · ~{apr(node)} yearly · {describeNode(node).commissionLabel} · {describeNode(node).uptimeLabel}
+      </p>
+      {balanceTinybar != null && balanceTinybar > 0 && (
+        <p className="mt-2 text-xs text-foreground tnum">
+          Est. yearly reward: ~{fmtAmount(estimateAnnualRewardHbar(balanceTinybar, node), { maximumFractionDigits: 2 })} ℏ
+          {usdRate ? ` (≈ ${fmtUsd(estimateAnnualRewardHbar(balanceTinybar, node) * usdRate)} / yr)` : ""}
+        </p>
+      )}
       <StakeFill n={node} />
       {fill(node) >= 99.5 && <p className="mt-2 text-xs text-destructive">This node is at its max stake. Stake above the max earns no extra rewards.</p>}
       <div className="mt-4 space-y-1 rounded-md bg-graphite p-3 text-xs text-muted-foreground">
@@ -200,21 +280,29 @@ function Redelegate({ accountId, node, hasKey, wallet, onClose }: { accountId: s
         <p>Public: your account id and the node you stake to.</p>
         <p>Your HBAR does not move. Pending rewards are paid out with this change.</p>
       </div>
-      {wallet ? (
+      {noHbar ? (
+        <div className="mt-4">
+          <EmptyBalancePrompt
+            compact
+            title="Add HBAR before choosing a node"
+            description="Setting your staking node costs a tiny network fee (under 0.001 ℏ). Buy HBAR first."
+          />
+        </div>
+      ) : wallet ? (
         <button className="btn mt-4 w-full" disabled={state === "busy"} onClick={() => go(false)}>
-          {state === "busy" ? `Approve in ${wallet}…` : `Update stake on mainnet with ${wallet}`}
+          {state === "busy" ? `Approve in ${wallet}…` : `Update staking node with ${wallet}`}
         </button>
       ) : hasKey ? (
         <>
           {bio && <button className="btn mt-4 w-full" disabled={state === "busy"} onClick={() => go(true)}>Update stake with Face ID / fingerprint</button>}
           <input type="password" className="field mt-4" placeholder="Device passphrase" value={pass} onChange={(e) => setPass(e.target.value)} />
           <button className="btn mt-3 w-full" disabled={!pass || state === "busy"} onClick={() => go(false)}>
-            {state === "busy" ? "Waiting for consensus…" : "Update stake on mainnet"}
+            {state === "busy" ? "Confirming on Hedera…" : "Update staking node"}
           </button>
         </>
       ) : (
         <p className="mt-4 text-sm">
-          This account is watch-only. <Link to="/wallet" className="text-signal">Connect its key</Link> to redelegate.
+          This account is watch-only. <Link to="/wallet" className="text-signal">Add its key</Link> to change staking.
         </p>
       )}
       {state === "err" && <p className="mt-3 text-sm text-destructive">{err}</p>}

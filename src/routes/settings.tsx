@@ -65,6 +65,7 @@ function Settings() {
         <div className="py-3">
           <SettingsItem icon={Activity} label="Advanced" onClick={() => setCategory("Advanced")} />
           <SettingsItem icon={Shield} label="Security" onClick={() => setCategory("Security")} />
+          <SettingsLink icon={ShieldAlert} label="Recovery & backup" to="/recovery" />
         </div>
         <div className="pt-3">
           <SettingsLink icon={CircleHelp} label="About Orion" to="/about" />
@@ -113,6 +114,13 @@ function Settings() {
         </Panel>}
 
         {category === "Security" && <SecurityOptions />}
+        {category === "Security" && <Panel>
+          <Label>Recovery & backup</Label>
+          <p className="text-xs text-muted-foreground">See what happens if you lose your phone, check your backup status, or download an encrypted backup file.</p>
+          <Button asChild variant="secondary" size="sm" className="mt-3">
+            <Link to="/recovery">Open recovery guide</Link>
+          </Button>
+        </Panel>}
         {category === "Security" && <SecurityCheck id={id} />}
         {category === "Security" && meta && <RevealKey />}
 
@@ -149,11 +157,11 @@ function Settings() {
 
 
 function SettingsItem({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
-  return <Button variant="ghost" onClick={onClick} className="h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-medium"><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Button>;
+  return <Button variant="ghost" onClick={onClick} className="settings-row h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-normal"><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Button>;
 }
 
-function SettingsLink({ icon: Icon, label, to, section }: { icon: LucideIcon; label: string; to: "/vault" | "/about" | "/company" | "/privacy" | "/terms"; section?: string }) {
-  return <Button asChild variant="ghost" className="h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-medium"><Link to={to} search={section ? { section } : {}}><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Link></Button>;
+function SettingsLink({ icon: Icon, label, to, section }: { icon: LucideIcon; label: string; to: "/vault" | "/about" | "/company" | "/privacy" | "/terms" | "/recovery"; section?: string }) {
+  return <Button asChild variant="ghost" className="settings-row h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-normal"><Link to={to} search={section ? { section } : {}}><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Link></Button>;
 }
 
 function ChangeCode({ onChanged }: { onChanged: () => void }) {

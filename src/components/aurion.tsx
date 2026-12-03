@@ -1,54 +1,134 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useId, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent } from "react";
 import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
-import { Home, Wallet, Layers, Handshake, X, Bot, Settings } from "lucide-react";
+import { PortfolioTracker } from "@/components/portfolio-tracker";
+import { useAccount } from "@/lib/account";
+import { ApprovalModal } from "@/components/approval-preview";
+import type { ApprovalSummary } from "@/lib/safety";
+import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard } from "lucide-react";
 
-export function AurionLogo({ className = "", sizes = "48px", orbit = false, crisp = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
-  if (crisp) return <span className={`orion-logo-frame orion-home-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    <svg viewBox="0 0 1024 1024" className="relative h-full w-full" aria-hidden="true">
-      <image href="/orion-refined/launch-sphere-v39.png" width="1024" height="1024" />
-      <g className="orion-home-rings" fill="none" strokeWidth="16">
-        <circle cx="512" cy="512" r="381" />
-        <circle cx="512" cy="512" r="320" />
+/** Custom Vault mark: a vault dial — six prongs, broken outer and inner arcs,
+ *  and a solid keyhole at the centre. Drawn to match the lucide stroke style. */
+function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: number }) {
+  // The bottom tab bar draws this at ~20px, where the arc gaps need extra air.
+  // The dial's arc gaps need more air than the neighbouring icons, so the
+  // stroke stays at or below this icon's own cap whatever the caller passes.
+  const cap = size <= 20 ? 0.85 : 0.9;
+  const sw = Math.min(strokeWidth ?? cap, cap);
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={sw} strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
+      <path d="M12 7.6V1M15.81 9.8 21.53 6.5M15.81 14.2 21.53 17.5M12 16.4V23M8.19 14.2 2.47 17.5M8.19 9.8 2.47 6.5" />
+      <path d="M12 3.8A8.2 8.2 0 0 1 17.49 5.91M19.1 7.9A8.2 8.2 0 0 1 20.02 13.7M19.1 16.1A8.2 8.2 0 0 1 14.53 19.8M12 20.2A8.2 8.2 0 0 1 6.51 18.09M4.9 16.1A8.2 8.2 0 0 1 3.98 10.3M4.9 7.9A8.2 8.2 0 0 1 9.47 4.2" />
+      <path d="M12 7A5 5 0 0 0 8.65 8.28M16.33 9.5A5 5 0 0 0 13.55 7.24M16.33 14.5A5 5 0 0 0 16.89 10.96M12 17A5 5 0 0 0 15.35 15.72M7.67 14.5A5 5 0 0 0 10.45 16.76M7.67 9.5A5 5 0 0 0 7.11 13.04" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="12" cy="10.6" r="0.95" />
+        <path d="M11.45 11.3h1.1l0.9 2.9h-2.9z" />
       </g>
-      <circle className="orion-home-node" cx="512" cy="131" r="29" />
     </svg>
-  </span>;
-  return <span className={`orion-logo-frame relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    <img src={orbit ? "/orion-refined/launch-sphere-v39.png" : "/orion-refined/sphere-v38.png"} sizes={sizes} alt="" aria-hidden="true" width={1024} height={1024} className={`h-full w-full object-contain ${orbit ? "" : "orion-static-sphere"}`} />
-    <img src={orbit ? "/orion-refined/launch-rings-v39.png" : "/orion-refined/rings-v38.png"} sizes={sizes} alt="" aria-hidden="true" width={1024} height={1024} className={`absolute inset-0 h-full w-full object-contain ${orbit ? "launch-orbit" : "orion-orbit-rings"}`} />
+  );
+}
+
+export function AurionLogo({ className = "", orbit = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
+  const id = useId().replace(/:/g, "");
+  return <span className={`orion-logo-frame ${orbit ? "" : "orion-home-logo"} relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
+    <svg viewBox="0 0 1024 1024" className="relative h-full w-full" aria-hidden="true" shapeRendering="geometricPrecision">
+      <defs>
+        <radialGradient id={`${id}s`} cx="0.5" cy="0.55" r="0.5"><stop offset="0" stopColor="#141417" /><stop offset="0.8" stopColor="#08080a" /><stop offset="1" stopColor="#020203" /></radialGradient>
+        <radialGradient id={`${id}h`} cx="0.3" cy="0.24" r="0.24"><stop offset="0" stopColor="#ffffff" stopOpacity="0.5" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#f2f0fb" /></linearGradient>
+        <radialGradient id={`${id}n`}><stop offset="0" stopColor="#cfc2ff" stopOpacity="0.9" /><stop offset="0.45" stopColor="#a78bff" stopOpacity="0.45" /><stop offset="1" stopColor="#a78bff" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}e`} cx="0.5" cy="0.5" r="0.5"><stop offset="0.66" stopColor="#7b5af0" stopOpacity="0" /><stop offset="0.72" stopColor="#7b5af0" stopOpacity="0.6" /><stop offset="0.8" stopColor="#7b5af0" stopOpacity="0.22" /><stop offset="1" stopColor="#7b5af0" stopOpacity="0" /></radialGradient>
+      </defs>
+      <circle cx="512" cy="512" r="360" fill={`url(#${id}e)`} />
+      <circle cx="512" cy="512" r="313" fill="#141417" fillOpacity="0.9" />
+      <circle cx="512" cy="512" r="256" fill={`url(#${id}s)`} />
+      <circle cx="512" cy="512" r="256" fill={`url(#${id}h)`} />
+      <circle cx="512" cy="512" r="256" fill="none" stroke="#7b5af0" strokeOpacity="0.85" strokeWidth={orbit ? 5 : 1.6} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
+      <circle cx="512" cy="512" r="313" fill="none" stroke={orbit ? `url(#${id}r)` : "#ffffff"} strokeOpacity={orbit ? 1 : 0.95} strokeWidth={orbit ? 7 : 1.3} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
+      <g className={orbit ? "launch-orbit" : undefined}>
+        <circle cx="512" cy="512" r="374" fill="none" stroke={orbit ? `url(#${id}r)` : "#ffffff"} strokeOpacity={orbit ? 1 : 0.95} strokeWidth={orbit ? 8 : 1.5} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
+        <circle cx="512" cy="138" r="110" fill={`url(#${id}n)`} />
+        <circle cx="512" cy="138" r="30" fill="#ffffff" />
+      </g>
+    </svg>
   </span>;
 }
 
 const dock = [
   { to: "/", label: "Home", icon: Home },
-  { to: "/vault", label: "Vault", icon: Wallet },
+  { to: "/vault", label: "Vault", icon: VaultGlyph },
   { to: "/stake", label: "Stake", icon: Layers },
-  { to: "/studio", label: "Studio", icon: Bot },
+  { to: "/studio", label: "Studio", icon: Sparkles },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const groups = [
-  { name: "Money", items: [{ to: "/", label: "Home" }, { to: "/vault", label: "Vault" }, { to: "/stake", label: "Stake" }] },
+  {
+    name: "Money",
+    items: [
+      { to: "/", label: "Home" },
+      { to: "/vault", label: "Vault" },
+      { to: "/vault", search: { section: "buy" }, label: "Buy HBAR" },
+      { to: "/stake", label: "Stake" },
+    ],
+  },
   { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/pact", label: "Pact" }, { to: "/legacy", label: "Legacy" }] },
-  { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/settings", label: "Settings" }] },
-  { name: "About", items: [{ to: "/about", label: "About" }, { to: "/company", label: "Company" }, { to: "/privacy", label: "Privacy Policy" }, { to: "/terms", label: "User Agreement" }] },
+  { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
+  {
+    name: "About",
+    items: [
+      { to: "/about", label: "About" },
+      { to: "/security", label: "Security" },
+      { to: "/changelog", label: "Changelog" },
+      { to: "/company", label: "Company" },
+      { to: "/privacy", label: "Privacy Policy" },
+      { to: "/terms", label: "Terms" },
+    ],
+  },
 ] as const;
 
-export function Shell({ title, children, hideBranding = false }: { title: string; children: ReactNode; hideBranding?: boolean }) {
+/** Inside a Vault section, a page's Shell renders only its content. */
+export const ShellEmbed = createContext(false);
+
+export function Shell({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
+  if (useContext(ShellEmbed)) return <>{children}</>;
+  return <ShellFrame title={title} hideBranding={hideBranding} className={className}>{children}</ShellFrame>;
+}
+
+function ShellFrame({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
+  const { id } = useAccount();
   const [open, setOpen] = useState(false);
+  const [dockPreview, setDockPreview] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const previewDock = (event: PointerEvent<HTMLElement>) => {
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLAnchorElement>("a[data-dock-preview]");
+    setDockPreview(target && event.currentTarget.contains(target) ? target.dataset["dockPreview"] ?? null : null);
+  };
+  const dockFeedback = {
+    onPointerMove: previewDock,
+    onPointerDown: previewDock,
+    onPointerLeave: () => setDockPreview(null),
+    onPointerUp: () => setDockPreview(null),
+    onPointerCancel: () => setDockPreview(null),
+  };
+  const glide = (key: string, group: string) => dockPreview === key ? <motion.span
+    className="dock-glide" layoutId={`dock-glide-${group}`} aria-hidden="true"
+    transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 430, damping: 34 }}
+  /> : null;
   const timer = useRef<number>(undefined);
   const nav = useNavigate();
   return (
-    <div className="app-shell min-h-dvh w-full max-w-full bg-background">
-      <header className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+    <div className={`app-shell min-h-dvh w-full max-w-full bg-background ${className}`}>
+      {id && title !== "Home" && <PortfolioTracker key={id} accountId={id} />}
+      <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         {!hideBranding && <div className="flex min-w-0 items-center gap-3">
-          <AurionLogo className="h-12 w-12" crisp />
-          <div>
+          <AurionLogo className="shell-logo h-9 w-9" crisp />
+          <div className="leading-none">
           <Button variant="ghost"
             onPointerDown={() => (timer.current = window.setTimeout(() => setOpen(true), 450))}
             onPointerUp={() => clearTimeout(timer.current)}
@@ -58,34 +138,59 @@ export function Shell({ title, children, hideBranding = false }: { title: string
             onClick={() => setOpen(true)}
             aria-label="Orion — open menu"
           >
-            <OrionName className={["Home", "Vault", "Stake", "Studio", "Settings"].includes(title) ? "w-16" : "w-28"} />
+            <OrionName className="shell-wordmark w-[88px]" />
           </Button>
-          <p className="mt-1 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            A Hashgraph Wallet
-          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-light leading-[1.2] tracking-[0.08em] text-muted-foreground pointer-events-none"><HederaMark size={10} /> Powered by Hedera</p>
           </div>
         </div>}
+        {!hideBranding && id && (
+          <Button asChild size="sm" variant="secondary" className="h-9 rounded-full px-3 text-xs font-medium">
+            <Link to="/vault" search={{ section: "buy" }} aria-label="Buy HBAR">
+              <CreditCard size={14} />
+              <span>Buy HBAR</span>
+            </Link>
+          </Button>
+        )}
       </header>
       <main key={title} className="shell-content w-full min-w-0 max-w-full">{children}</main>
-      <footer className="mt-10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
+      <footer className="shell-footer mt-10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
         <Link to="/company" className="hover:text-foreground">Company</Link>
         <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
         <Link to="/terms" className="hover:text-foreground">User Agreement</Link>
       </footer>
-      <nav aria-label="Main" className="app-dock-nav fixed inset-x-0 bottom-0 z-40">
+      <nav aria-label="Main" className="app-dock-nav fixed inset-x-0 bottom-0 z-40" {...dockFeedback}>
         <div className="app-dock grid w-full max-w-full grid-cols-5">
           {dock.map((d) => (
             <Link
               key={d.to}
               to={d.to}
+              data-dock-preview={`bottom-${d.to}`}
+              data-preview={dockPreview === `bottom-${d.to}` ? "true" : undefined}
+              onFocus={() => setDockPreview(`bottom-${d.to}`)}
+              onBlur={() => setDockPreview(null)}
               className="dock-link relative flex flex-col items-center gap-1.5 pb-1 pt-4 text-center text-[11px] text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "dock-active text-primary font-medium", "aria-current": "page" }}
               activeOptions={{ exact: true }}
             >
-              <d.icon size={20} strokeWidth={1.6} />{d.label}
+              {glide(`bottom-${d.to}`, "bottom")}
+              <d.icon size={20} strokeWidth={1.6} /><span className="dock-label">{d.label}</span>
             </Link>
           ))}
         </div>
+      </nav>
+      <nav aria-label="Main" className="side-orbs" {...dockFeedback}>
+        {dock.filter((d) => d.to !== "/stake" && d.to !== "/settings").map((d) => (
+          <Link key={d.to} to={d.to} aria-label={d.label} title={d.label} className="side-orb" data-dock-preview={`side-${d.to}`} data-preview={dockPreview === `side-${d.to}` ? "true" : undefined} onFocus={() => setDockPreview(`side-${d.to}`)} onBlur={() => setDockPreview(null)} activeProps={{ className: "side-orb-active", "aria-current": "page" }} activeOptions={{ exact: true }}>
+            {glide(`side-${d.to}`, "side")}
+            <d.icon size={24} strokeWidth={1.7} />
+          </Link>
+        ))}
+      </nav>
+      <nav aria-label="Settings" className="side-orb-solo" {...dockFeedback}>
+        <Link to="/settings" aria-label="Settings" title="Settings" className="side-orb" data-dock-preview="solo-settings" data-preview={dockPreview === "solo-settings" ? "true" : undefined} onFocus={() => setDockPreview("solo-settings")} onBlur={() => setDockPreview(null)} activeProps={{ className: "side-orb-active", "aria-current": "page" }} activeOptions={{ exact: true }}>
+          {glide("solo-settings", "solo")}
+          <Settings size={24} strokeWidth={1.7} />
+        </Link>
       </nav>
       {open && (
         <div className="app-safe-screen fixed inset-0 z-50 overflow-y-auto bg-background/80 p-5 backdrop-blur" onClick={() => setOpen(false)}>
@@ -101,14 +206,17 @@ export function Shell({ title, children, hideBranding = false }: { title: string
               <div key={g.name} className="mt-1 border-t border-border/60 px-1 pt-2 first:mt-0 first:border-t-0 first:pt-0">
                 <p className="px-3 pb-1 text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{g.name}</p>
                 <div className="grid grid-cols-2 gap-1 pb-2">
-                  {g.items.map((p) => (
-                    <Button variant="ghost" key={p.to}
-                      onClick={() => { setOpen(false); nav({ to: p.to }); }}
+                  {g.items.map((p) => {
+                    const search = "search" in p ? p.search : undefined;
+                    return (
+                    <Button variant="ghost" key={`${p.to}:${p.label}`}
+                      onClick={() => { setOpen(false); nav(search ? { to: p.to, search } : { to: p.to }); }}
                       className="h-auto min-h-11 w-full justify-start rounded-md px-3 py-2.5 text-left text-sm hover:bg-graphite"
                     >
                       {p.label}
                     </Button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -131,8 +239,9 @@ export function Label({ children }: { children: ReactNode }) {
  * Signs with the connected wallet or the device key. `run` receives the passphrase
  * (empty for wallets) and returns a transaction id.
  */
-export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
+export function SignButton({ accountId, verb, disabled, run, done, unsigned, review }: {
   accountId: string | null; verb: string; disabled?: boolean; unsigned?: (() => Promise<string>) | undefined;
+  review?: ApprovalSummary | undefined;
   run: (pass: string) => Promise<string>; done: (txId: string) => ReactNode;
 }) {
   const [mode, setMode] = useState<import("@/lib/signer").SignMode>({ kind: "none" });
@@ -141,6 +250,7 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
   const [msg, setMsg] = useState("");
   const [bio, setBio] = useState(false);
   const [offer, setOffer] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   useEffect(() => {
     import("@/lib/signer").then((m) => setMode(m.signMode(accountId)));
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
@@ -158,16 +268,42 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned }: {
         {unsigned && accountId && <UnsignedPayload build={unsigned} />}
       </div>
     );
-  const go = async (bio = false) => {
+  const go = async (useBio = false, customPass?: string) => {
     setState("busy"); setMsg("");
     try {
       const b = await import("@/lib/biometric");
-      const p = bio ? await b.bioPassphrase() : pass;
+      const p = useBio ? await b.bioPassphrase() : (customPass ?? pass);
       const id = await run(p);
-      if (!bio && mode.kind === "device" && !b.bioEnrolled() && (await b.bioAvailable())) setOffer(p);
-      setMsg(id); setState("done"); setPass("");
+      if (!useBio && mode.kind === "device" && !b.bioEnrolled() && (await b.bioAvailable())) setOffer(p);
+      setMsg(id); setState("done"); setPass(""); setReviewOpen(false);
     } catch (e) { setMsg((e as Error).message); setState("err"); }
   };
+  if (review) {
+    return (
+      <div>
+        <button
+          type="button"
+          className="btn w-full"
+          disabled={disabled || state === "busy"}
+          onClick={() => { setMsg(""); if (state === "err") setState("idle"); setReviewOpen(true); }}
+        >
+          {verb}
+        </button>
+        <ApprovalModal
+          open={reviewOpen}
+          accountId={accountId}
+          summary={review}
+          mode={mode}
+          bio={bio}
+          busy={state === "busy"}
+          error={state === "err" ? msg : ""}
+          verb={verb}
+          onClose={() => setReviewOpen(false)}
+          onApprove={(useBio, p) => { void go(useBio, p); }}
+        />
+      </div>
+    );
+  }
   return (
     <div>
       {mode.kind === "device" && bio && (
@@ -210,23 +346,23 @@ export function BindAccount({ onBind }: { onBind: (id: string) => void }) {
     setErr(""); setBusy(true);
     try {
       const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/accounts/${t}`);
-      if (r.status === 404) { setErr(`No account ${t} exists on Hedera mainnet. Check the number.`); return; }
-      if (!r.ok) { setErr(`Hedera mirror node returned ${r.status}. Try again.`); return; }
+      if (r.status === 404) { setErr(`No Hedera account ${t} was found. Check the account number.`); return; }
+      if (!r.ok) { setErr(`Hedera network returned ${r.status}. Please try again.`); return; }
       onBind(t);
-    } catch { setErr("Hedera mirror node unreachable. Check your connection."); }
+    } catch { setErr("Couldn't reach the Hedera network. Check your connection."); }
     finally { setBusy(false); }
   };
   return (
     <Panel>
-      <Label>Watch a mainnet account</Label>
+      <Label>Watch an existing account</Label>
       <p className="mb-4 text-sm text-muted-foreground">
-        Reads need no signature. Enter a Hedera account id.
+        View balances and activity without importing a key. Enter a Hedera account number.
       </p>
       <input className="field tnum font-mono" placeholder="0.0.123456" value={v} onChange={(e) => { setV(e.target.value); setErr(""); }} />
       {t && !ok && <p className="mt-2 text-xs text-destructive">Account ids look like 0.0.123456.</p>}
       {err && <p className="mt-2 text-xs text-destructive">{err}</p>}
       <button className="btn mt-3 w-full" disabled={!ok || busy} onClick={go}>
-        {busy ? "Checking mainnet…" : "Read from mainnet"}
+        {busy ? "Checking Hedera…" : "Watch account"}
       </button>
     </Panel>
   );

@@ -1,12 +1,49 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, tool, type UIMessage } from "ai";
-import { z } from "zod";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "./run-id.server";
+import { editImage, generateImage } from "@lovable.dev/ai-gateway";
+import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
+import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
+import { runStudioModel, type ToolDef } from "./studio-providers.server";
 
 const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
-const GATEWAY = "https://ai.gateway.lovable.dev/v1";
-const MODEL = "openai/gpt-6-astra";
 const ACCT = /^0\.0\.\d{1,10}$/;
+const IMAGE_MODEL = "openai/gpt-image-2.5-sunburst" as const;
+
+function dataUrlToFile(dataUrl: string, index: number): File {
+  const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
+  if (!match?.[1] || !match[2]) throw new Error("Unsupported image format.");
+  const mime = match[1].toLowerCase();
+  const ext = mime === "image/jpeg" || mime === "image/jpg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+  const bin = atob(match[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], `image-${index}.${ext}`, { type: mime });
+}
+
+function findLatestConversationImages(messages: UIMessage[]): string[] {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (!m?.parts?.length) continue;
+    if (m.role === "user") {
+      const urls: string[] = [];
+      for (const p of m.parts) {
+        if (p.type === "file" && p.mediaType?.startsWith("image/") && typeof p.url === "string" && p.url.startsWith("data:image/")) {
+          urls.push(p.url);
+        }
+      }
+      if (urls.length) return urls.slice(0, 4);
+    } else if (m.role === "assistant") {
+      for (let j = m.parts.length - 1; j >= 0; j--) {
+        const p = m.parts[j] as Record<string, unknown> | undefined;
+        if (!p) continue;
+        const isGen = p["toolName"] === "generate_image" || p["type"] === "tool-generate_image";
+        const out = p["output"] as Record<string, unknown> | undefined;
+        if (isGen && p["state"] === "output-available" && typeof out?.["imageUrl"] === "string" && out["imageUrl"].startsWith("data:image/")) {
+          return [out["imageUrl"]];
+        }
+      }
+    }
+  }
+  return [];
+}
 
 async function mirror(path: string) {
   const r = await fetch(MIRROR + path);
@@ -38,19 +75,28 @@ async function history(id: string, limit: number) {
   }));
 }
 
-const instructions = (account: string | null, contacts: { name: string; account: string }[]) => `You are Orion Studio, the built-in assistant of the Orion Hedera mainnet wallet.
-You can: explain the user's balance, tokens, staking and history (use the tools, never invent numbers, prices or USD values); draft HBAR sends with draft_send (the user reviews and signs in the app — you never move money yourself); read photos, PDFs and text files the user attaches; write memos, Pact terms, messages and other text; and brainstorm. Image creation is inside Chat: direct image-generation requests to the Create image control beside the composer. Never claim you generated an image through your text tools. You can discuss any image the user attaches, including a generated image.
-${account ? `The user's account is ${account}.` : "No account is set up on this device yet; reads and drafts need one."}
-Saved contacts (name → account): ${contacts.length ? contacts.map((c) => `${c.name} → ${c.account}`).join("; ") : "none"}. Resolve names to these accounts for drafts. If a name isn't saved, ask for the account id.
-Accounts 0.0.3–0.0.39 are network nodes; 0.0.98 is the fee account; 0.0.800/0.0.801 pay staking rewards.
-Use short, plain sentences and markdown. No financial or legal advice.`;
+const instructions = (account: string | null, contacts: { name: string; account: string }[]) => `You are Orion Studio, a world-class, deeply knowledgeable AI assistant built into Orion.
+You can help with ANYTHING the user asks — science, history, coding, business, writing, travel, math, everyday questions, brainstorming, research, and analyzing any photos, screenshots, PDFs, or files the user attaches. Give thorough, clear, well-structured, genuinely helpful answers using clean markdown when it improves readability (headings, lists, code blocks, or concise prose depending on the question).
+
+In addition to general knowledge, you also have live Hedera mainnet wallet tools when the user asks about their wallet:
+- Explain their balance, tokens, staking, and recent activity using the wallet tools (never invent balances, prices, or USD values).
+- Prepare HBAR sends with draft_send so the user can review and sign in-app (you never move funds yourself).
+- Only call wallet tools when the user asks about their wallet, account, activity, or sending HBAR; for general questions, answer directly without calling wallet tools.
+- You can create new images and edit photos directly inside the chat using the generate_image tool.
+  - Whenever the user asks to create, draw, design, or generate a picture, call generate_image with mode "create" and a vivid, detailed prompt.
+  - Whenever the user attaches or takes a photo (or refers to a previously generated or attached image in this chat) and asks you to edit, modify, restyle, retouch, add to, remove from, or transform it in any way, immediately call generate_image with mode "edit" and clear edit instructions — the server automatically feeds that image into the editor and displays the new image right in your response.
+  - Only skip generate_image when the user is solely asking a question about a photo without wanting a new or edited image.
+  - After generate_image succeeds, write a short, natural one-line reply (never describe a fake image or paste image URLs).
+${account ? `Connected Hedera account: ${account}.` : "No Hedera account is set up on this device yet (wallet reads and send drafts require one, but general questions work normally)."}
+Saved contacts (name → account): ${contacts.length ? contacts.map((c) => `${c.name} → ${c.account}`).join("; ") : "none"}. Resolve saved names to these accounts for send drafts; if a name isn't saved, ask for the account ID.
+Hedera network reference: 0.0.3–0.0.39 are council nodes; 0.0.98 is the fee account; 0.0.800/0.0.801 pay staking rewards.
+Never give personalized financial or legal advice.`;
 
 export async function handleStudio(request: Request) {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) return Response.json({ error: "AI is not configured" }, { status: 500 });
-  let body: { messages?: UIMessage[]; accountId?: unknown; contacts?: unknown; agent?: unknown };
+  let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!Array.isArray(body.messages) || body.messages.length === 0) return Response.json({ error: "Messages required" }, { status: 400 });
+  const model: StudioModelId = isStudioModelId(body.model) ? body.model : DEFAULT_STUDIO_MODEL;
   const account = typeof body.accountId === "string" && ACCT.test(body.accountId) ? body.accountId : null;
   const contacts = (Array.isArray(body.contacts) ? body.contacts : [])
     .filter((c: any) => c && typeof c.name === "string" && typeof c.account === "string" && ACCT.test(c.account))
@@ -59,45 +105,141 @@ export async function handleStudio(request: Request) {
   const ag = parseAgent(body.agent);
   const contactSet = new Set(contacts.map((c) => c.account));
   const need = () => { if (!account) throw new Error("No account set up on this device"); return account; };
-  const tools = {
-    get_wallet_overview: tool({
-      description: "Current HBAR balance, held HTS tokens, staking node and pending rewards for the user's account.",
-      inputSchema: z.object({}),
-      execute: async () => overview(need()),
-    }),
-    get_recent_activity: tool({
-      description: "Recent transactions for the user's account, newest first.",
-      inputSchema: z.object({ limit: z.number().describe("How many, 1 to 50") }),
-      execute: async ({ limit }) => history(need(), Math.min(50, Math.max(1, Math.round(limit || 20)))),
-    }),
-    ...(ag && !ag.perms.draftSends ? {} : { draft_send: tool({
-      description: "Prepare an HBAR send for the user to review and sign in the app. Does not send anything.",
-      inputSchema: z.object({ to: z.string().describe("Recipient account id like 0.0.1234"), amount_hbar: z.number(), memo: z.string().describe("Public note, empty if none"), contact_name: z.string().describe("Contact name if one was used, else empty") }),
-      execute: async ({ to, amount_hbar, memo, contact_name }) => {
-        const from = need();
-        if (!ACCT.test(to.trim())) return { ok: false, error: "Recipient must be an account id like 0.0.1234" };
-        if (!(amount_hbar > 0)) return { ok: false, error: "Amount must be above zero" };
-        if (to.trim() === from) return { ok: false, error: "Cannot send to yourself" };
-        if (ag && amount_hbar > ag.perms.maxPerSend) return { ok: false, error: `Agent limit: ${ag.name} may draft at most ${ag.perms.maxPerSend} HBAR per send` };
-        if (ag && ag.perms.contactsOnly && !contactSet.has(to.trim())) return { ok: false, error: `Agent limit: ${ag.name} may only pay saved contacts` };
-        return { ok: true, from, to: to.trim(), amount_hbar, memo: memo.slice(0, 100), contact_name };
-      },
-    }) }),
-  };
-  if (ag && !ag.perms.readWallet) { delete (tools as any).get_wallet_overview; delete (tools as any).get_recent_activity; }
 
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
-  const provider = createOpenAI({ baseURL: GATEWAY, apiKey, headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" }, fetch: runIdFetch.fetch });
-  const result = streamText({
-    model: provider.responses(MODEL),
-    instructions: instructions(account, contacts) + (ag ? agentBlock(ag) : ""),
-    messages: await convertToModelMessages(body.messages),
-    tools,
-    stopWhen: stepCountIs(50),
-    abortSignal: request.signal,
-    providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "high", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
+  const tools: ToolDef[] = [];
+  tools.push({
+    name: "generate_image",
+    description:
+      "Generate a brand-new image or edit a photo attached by the user or generated earlier in this chat. The image is automatically rendered inline in the chat response.",
+    parameters: {
+      type: "object",
+      properties: {
+        prompt: {
+          type: "string",
+          description: "Detailed visual prompt for creating the image, or exact instructions describing how to edit the user's photo.",
+        },
+        mode: {
+          type: "string",
+          enum: ["create", "edit"],
+          description: "Use 'edit' when modifying an attached photo or earlier chat image; use 'create' for a brand-new image.",
+        },
+      },
+      required: ["prompt", "mode"],
+    },
   });
-  return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse({ originalMessages: body.messages, sendReasoning: true }), runIdFetch);
+  if (!ag || ag.perms.readWallet) {
+    tools.push(
+      {
+        name: "get_wallet_overview",
+        description: "Current HBAR balance, held HTS tokens, staking node and pending rewards for the user's account.",
+        parameters: { type: "object", properties: {}, required: [] },
+      },
+      {
+        name: "get_recent_activity",
+        description: "Recent transactions for the user's account, newest first.",
+        parameters: {
+          type: "object",
+          properties: { limit: { type: "number", description: "How many, 1 to 50" } },
+          required: ["limit"],
+        },
+      },
+    );
+  }
+  if (!ag || ag.perms.draftSends) {
+    tools.push({
+      name: "draft_send",
+      description: "Prepare an HBAR send for the user to review and sign in the app. Does not send anything.",
+      parameters: {
+        type: "object",
+        properties: {
+          to: { type: "string", description: "Recipient account id like 0.0.1234" },
+          amount_hbar: { type: "number", description: "Amount of HBAR to send" },
+          memo: { type: "string", description: "Public note, empty if none" },
+          contact_name: { type: "string", description: "Contact name if one was used, else empty" },
+        },
+        required: ["to", "amount_hbar", "memo", "contact_name"],
+      },
+    });
+  }
+
+  const runTool = async (name: string, args: Record<string, unknown>) => {
+    if (name === "generate_image") {
+      const prompt = String(args["prompt"] ?? "").trim().slice(0, 2000);
+      if (!prompt) return { ok: false, error: "Describe the image or edit you want." };
+      const requestedMode = args["mode"] === "edit" ? "edit" : "create";
+      const sources = requestedMode === "edit" ? findLatestConversationImages(body.messages!) : [];
+      const usedEdit = requestedMode === "edit" && sources.length > 0;
+      const result = usedEdit
+        ? await editImage(
+            {
+              model: IMAGE_MODEL,
+              image: sources.length === 1 ? dataUrlToFile(sources[0]!, 0) : sources.map((u, idx) => dataUrlToFile(u, idx)),
+              prompt,
+              output_format: "png",
+            },
+            { signal: request.signal },
+          )
+        : await generateImage(
+            {
+              model: IMAGE_MODEL,
+              prompt,
+              output_format: "png",
+            },
+            { signal: request.signal },
+          );
+      const first = result.data?.[0];
+      const imageUrl = first?.b64_json
+        ? `data:image/png;base64,${first.b64_json}`
+        : typeof first?.url === "string"
+          ? first.url
+          : "";
+      if (!imageUrl) throw new Error("Image generation returned no image.");
+      const imageId = crypto.randomUUID();
+      const mode = usedEdit ? "edit" : "create";
+      return {
+        __studioSplit: true as const,
+        ui: { ok: true, imageId, imageUrl, prompt, mode },
+        model: { ok: true, imageId, mode, prompt, status: "Image generated and displayed inline in the chat." },
+      };
+    }
+    if (name === "get_wallet_overview") return overview(need());
+    if (name === "get_recent_activity") {
+      const lim = Math.min(50, Math.max(1, Math.round(Number(args["limit"]) || 20)));
+      return history(need(), lim);
+    }
+    if (name === "draft_send") {
+      const from = need();
+      const to = String(args["to"] ?? "").trim();
+      const amount_hbar = Number(args["amount_hbar"]);
+      const memo = String(args["memo"] ?? "").slice(0, 100);
+      const contact_name = String(args["contact_name"] ?? "");
+      if (!ACCT.test(to)) return { ok: false, error: "Recipient must be an account id like 0.0.1234" };
+      if (!(amount_hbar > 0)) return { ok: false, error: "Amount must be above zero" };
+      if (to === from) return { ok: false, error: "Cannot send to yourself" };
+      if (ag && amount_hbar > ag.perms.maxPerSend) return { ok: false, error: `Agent limit: ${ag.name} may draft at most ${ag.perms.maxPerSend} HBAR per send` };
+      if (ag && ag.perms.contactsOnly && !contactSet.has(to)) return { ok: false, error: `Agent limit: ${ag.name} may only pay saved contacts` };
+      return { ok: true, from, to, amount_hbar, memo, contact_name };
+    }
+    throw new Error(`Unknown tool: ${name}`);
+  };
+
+  const system = instructions(account, contacts) + (ag ? agentBlock(ag) : "");
+  const stream = createUIMessageStream({
+    originalMessages: body.messages,
+    execute: async ({ writer }) => {
+      await runStudioModel({
+        model,
+        system,
+        messages: body.messages!,
+        tools,
+        runTool,
+        writer,
+        signal: request.signal,
+      });
+    },
+    onError: (err) => (err instanceof Error ? err.message : "Something went wrong. Please try again."),
+  });
+  return createUIMessageStreamResponse({ stream });
 }
 
 type ParsedAgent = { name: string; instructions: string; perms: { readWallet: boolean; draftSends: boolean; maxPerSend: number; contactsOnly: boolean } };

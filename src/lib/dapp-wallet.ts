@@ -2,9 +2,18 @@
 import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connect";
 import { WC_PROJECT_ID } from "./walletconnect";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
+import { IS_TESTNET, NETWORK } from "./network";
 
 export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; raw: any };
-export type Req = { kind: "request"; id: number; topic: string; dapp: string; method: string; lines: string[]; raw: any };
+export type ReqPreview = {
+  action: string;
+  amountHbar?: number;
+  recipient?: string;
+  feeHbar?: number;
+  memo?: string;
+  warnings: string[];
+};
+export type Req = { kind: "request"; id: number; topic: string; dapp: string; method: string; lines: string[]; preview: ReqPreview; raw: any };
 export type Session = { topic: string; name: string; url: string; icon?: string };
 export type State = { ready: boolean; error: string; pending: (Proposal | Req)[]; sessions: Session[] };
 
@@ -22,22 +31,79 @@ function refreshSessions() {
   set({ sessions: Object.values(wallet.getActiveSessions()).map((s: any) => ({ topic: s.topic, name: s.peer.metadata.name, url: s.peer.metadata.url, icon: s.peer.metadata.icons?.[0] })) });
 }
 
-function describe(body: any, method: string): string[] {
-  if (!body) return [method.replace("hedera_", "")];
-  if (typeof body === "string") return ["Sign a message:", body.length > 200 ? body.slice(0, 200) + "…" : body];
-  if (body instanceof Uint8Array) return ["Sign transaction bytes (not submitted by Orion)"];
+function describe(body: any, method: string): { lines: string[]; preview: ReqPreview } {
+  const fallbackAction = method.replace("hedera_", "").replace(/([A-Z])/g, " $1").trim() || "App signature request";
+  if (!body) return { lines: [fallbackAction], preview: { action: fallbackAction, warnings: [] } };
+  if (typeof body === "string") {
+    const text = body.length > 200 ? body.slice(0, 200) + "…" : body;
+    return {
+      lines: ["Sign a message", text],
+      preview: { action: "Sign a text message", memo: text, warnings: ["Only sign messages from apps you trust."] },
+    };
+  }
+  if (body instanceof Uint8Array) {
+    return {
+      lines: ["Sign transaction bytes (not submitted by Orion)"],
+      preview: {
+        action: "Sign raw transaction bytes",
+        warnings: ["This dApp asked to sign raw transaction bytes. Only approve if you trust the app."],
+      },
+    };
+  }
   const name = body.constructor?.name?.replace("Transaction", "") ?? "Transaction";
-  const out = [`Action: ${name}`];
+  const action = name.replace(/([a-z])([A-Z])/g, "$1 $2");
+  const out = [`Action: ${action}`];
+  let amountHbar: number | undefined;
+  let recipient: string | undefined;
+  let feeHbar: number | undefined;
+  let memo: string | undefined;
+  const warnings: string[] = [];
   try {
-    const t = body.hbarTransfers; if (t?.size) t.forEach((v: any, k: any) => out.push(`${k.toString()}: ${v.toString()}`));
+    const t = body.hbarTransfers;
+    if (t?.size) {
+      t.forEach((v: any, k: any) => {
+        const addr = k.toString();
+        out.push(`${addr}: ${v.toString()}`);
+        const num = typeof v.toBigNumber === "function" ? Number(v.toBigNumber().toString()) : Number.parseFloat(v.toString());
+        if (Number.isFinite(num) && num > 0) {
+          recipient = recipient ?? addr;
+          amountHbar = (amountHbar ?? 0) + num;
+        }
+      });
+    }
     if (body.contractId) out.push(`Contract: ${body.contractId.toString()}`);
     if (body.gas) out.push(`Gas limit: ${body.gas.toString()}`);
-    if (body.payableAmount && !body.payableAmount.isZero?.()) out.push(`Pays: ${body.payableAmount.toString()}`);
+    if (body.payableAmount && !body.payableAmount.isZero?.()) {
+      out.push(`Pays: ${body.payableAmount.toString()}`);
+      const num = typeof body.payableAmount.toBigNumber === "function"
+        ? Number(body.payableAmount.toBigNumber().toString())
+        : Number.parseFloat(body.payableAmount.toString());
+      if (Number.isFinite(num) && num > 0) amountHbar = (amountHbar ?? 0) + num;
+    }
     if (body.tokenIds?.length) out.push(`Tokens: ${body.tokenIds.map((x: any) => x.toString()).join(", ")}`);
-    if (body.maxTransactionFee) out.push(`Max network fee: ${body.maxTransactionFee.toString()}`);
-    if (body.transactionMemo) out.push(`Memo: ${body.transactionMemo}`);
+    if (body.maxTransactionFee) {
+      out.push(`Max network fee: ${body.maxTransactionFee.toString()}`);
+      const f = typeof body.maxTransactionFee.toBigNumber === "function"
+        ? Number(body.maxTransactionFee.toBigNumber().toString())
+        : Number.parseFloat(body.maxTransactionFee.toString());
+      if (Number.isFinite(f) && f > 0) feeHbar = f;
+    }
+    if (body.transactionMemo) {
+      memo = String(body.transactionMemo);
+      out.push(`Memo: ${memo}`);
+    }
   } catch { /* best-effort summary */ }
-  return out;
+  return {
+    lines: out,
+    preview: {
+      action,
+      ...(amountHbar !== undefined ? { amountHbar } : {}),
+      ...(recipient ? { recipient } : {}),
+      ...(feeHbar !== undefined ? { feeHbar } : {}),
+      ...(memo ? { memo } : {}),
+      warnings,
+    },
+  };
 }
 
 export async function startWallet() {
@@ -47,7 +113,7 @@ export async function startWallet() {
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const w = await wc.Wallet.create(WC_PROJECT_ID, {
       name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}/icon-192-v26.png`],
-    }, [wc.HederaChainId.Mainnet]);
+    }, [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet]);
     w.on("session_proposal", (p: any) => {
       const m = p.params.proposer.metadata;
       const ns = { ...p.params.requiredNamespaces, ...p.params.optionalNamespaces };
@@ -58,7 +124,8 @@ export async function startWallet() {
       try {
         const parsed = w.parseSessionRequest(e);
         const s = w.getActiveSessions()[e.topic];
-        set({ pending: [...state.pending, { kind: "request", id: e.id, topic: e.topic, dapp: s?.peer.metadata.name ?? "dApp", method: parsed.method, lines: describe(parsed.body, parsed.method), raw: e }] });
+        const described = describe(parsed.body, parsed.method);
+        set({ pending: [...state.pending, { kind: "request", id: e.id, topic: e.topic, dapp: s?.peer.metadata.name ?? "dApp", method: parsed.method, lines: described.lines, preview: described.preview, raw: e }] });
       } catch (err) { void w.rejectSessionRequest(e, { code: 5100, message: (err as Error).message }); }
     });
     w.on("session_delete", refreshSessions);
@@ -78,7 +145,7 @@ export async function pair(uri: string) {
 
 export async function approveProposal(p: Proposal, accountId: string) {
   const w = await startWallet();
-  await w.buildAndApproveSession([`hedera:mainnet:${accountId}`], p.raw);
+  await w.buildAndApproveSession([`${NETWORK.caipChainId}:${accountId}`], p.raw);
   drop(p.id); refreshSessions();
 }
 export async function rejectProposal(p: Proposal) {
@@ -96,7 +163,7 @@ export async function approveRequest(r: Req, accountId: string, passphrase: stri
   const wc = await import("@hashgraph/hedera-wallet-connect");
   const sdk = await import("@hiero-ledger/sdk");
   const key = meta.kind === "ed25519" ? sdk.PrivateKey.fromStringED25519(raw) : sdk.PrivateKey.fromStringECDSA(raw);
-  const signer = w.getHederaWallet(wc.HederaChainId.Mainnet, accountId, key.toStringDer());
+  const signer = w.getHederaWallet(IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet, accountId, key.toStringDer());
   await w.executeSessionRequest(r.raw, signer);
   drop(r.id);
 }

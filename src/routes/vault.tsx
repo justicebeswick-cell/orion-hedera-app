@@ -1,19 +1,21 @@
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
-import { NftReceive } from "@/components/nft-receive";
+import { ReceivePanel } from "@/components/receive-panel";
 import { TokenStudio } from "@/components/token-studio";
 import { HbarMarket } from "@/components/hbar-market";
 import { HbarEtf } from "@/components/hbar-etf";
 import { BuyHbar } from "@/components/buy-hbar";
 import { IncomingTokens } from "@/components/incoming-tokens";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
+import { FirstTimeTip } from "@/components/first-time-tip";
+import { SchedulePanel } from "@/components/schedule-panel";
 import { VaultDeck } from "@/components/vault-deck";
 import { RecipientField, ContactsPanel } from "@/components/contacts";
 import { Button } from "@/components/ui/button";
@@ -25,46 +27,73 @@ import { fmtAmount, fmtUsd } from "@/lib/display";
 import { heldTokens } from "@/lib/portfolio";
 import { REFRESH_MS } from "@/lib/refresh";
 import { EVM_RE, isHbarRecipient } from "@/lib/recipient";
-import { sendHbar, sendToken, armSwitch, deleteSchedule, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
+import { parsePaymentRequest } from "@/lib/payment-links";
+import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
+import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
 import { audit, checkSend, getLimits, setLimits, readAudit, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
 import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
 export const Route = createFileRoute("/vault")({
-  validateSearch: (search: Record<string, unknown>): { section?: string | undefined; scan?: boolean | undefined } => ({ section: typeof search["section"] === "string" ? search["section"] : undefined, scan: search["scan"] === true || search["scan"] === "true" ? true : undefined }),
+  validateSearch: (search: Record<string, unknown>): {
+    section?: string | undefined;
+    scan?: boolean | undefined;
+    to?: string | undefined;
+    amount?: string | undefined;
+    memo?: string | undefined;
+    uri?: string | undefined;
+  } => ({
+    section: typeof search["section"] === "string" ? search["section"] : undefined,
+    scan: search["scan"] === true || search["scan"] === "true" ? true : undefined,
+    to: typeof search["to"] === "string" ? search["to"] : undefined,
+    amount:
+      typeof search["amount"] === "string"
+        ? search["amount"]
+        : typeof search["amount"] === "number" && Number.isFinite(search["amount"])
+          ? String(search["amount"])
+          : undefined,
+    memo: typeof search["memo"] === "string" ? search["memo"] : undefined,
+    uri: typeof search["uri"] === "string" ? search["uri"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Vault — Orion" },
-      { name: "description", content: "Your mainnet HBAR vault. Send limits and recipient checks run before value moves." },
+      { name: "description", content: "Send, receive, swap, stake, and schedule HBAR payments on Hedera. Approve every payment yourself." },
       { property: "og:title", content: "Vault — Orion" },
-      { property: "og:description", content: "Hold HBAR on Hedera mainnet. Orion cannot move it unless you sign." },
+      { property: "og:description", content: "Hold HBAR on Hedera. Nothing moves unless you approve it." },
+      { property: "og:url", content: "https://orion-hedera.app/vault" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/vault" }],
   }),
   component: Vault,
 });
 
 function Vault() {
-  const { section, scan } = Route.useSearch();
+  const { section, scan, to, amount, memo, uri } = Route.useSearch();
   const { id, ready, bind } = useAccount();
-  const [copied, setCopied] = useState(false);
+  const parsedUri = uri ? parsePaymentRequest(uri, true) : null;
+  const initialTo = parsedUri?.to ?? to;
+  const initialAmount = parsedUri?.amount ?? amount;
+  const initialMemo = parsedUri?.memo ?? memo;
+  const activeSection = section ?? (initialTo ? "send" : undefined);
   const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
 
   return (
     <Shell title="Vault">
-      <IncomingTokens accountId={id} />
-      <VaultDeck activeKey={section} pages={[
-        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} scan={scan ?? false} onSent={() => acct.refetch()} /></Panel> },
-        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <Panel><Label>Your Hedera account</Label><div className="flex flex-col items-center py-5"><div className="rounded-lg bg-logo-surface p-4"><QRCodeSVG value={id} size={180} bgColor="transparent" /></div><p className="mt-6 font-mono text-xl tnum">{id}</p><Button variant="outline" className="mt-4" onClick={async () => { try { await navigator.clipboard.writeText(id); setCopied(true); toast.success("Account ID copied"); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy account ID"}</Button></div><p className="text-center text-xs text-muted-foreground">Hedera mainnet · HBAR and associated HTS tokens</p><NftReceive key={id} accountId={id} /></Panel> },
-        { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} onSwapped={() => acct.refetch()} /> },
+      <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
+      <VaultDeck activeKey={activeSection} pages={[
+        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
+        { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
+        { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
         { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "nfts", label: "NFTs", icon: ImageIcon, content: <><NftGallery key={id} accountId={id} /><TokenStudio key={`studio-${id}`} accountId={id} /></> },
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="divide-y divide-border"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
-        { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} /> },
+        { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "pact", label: "Pact", icon: Handshake, content: <PactPanel /> },
         { key: "contacts", label: "Contacts", icon: BookUser, content: <ContactsPanel /> },
         { key: "limits", label: "Limits", icon: ShieldCheck, content: <LimitsPanel /> },
@@ -82,8 +111,12 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const held = useQuery({ queryKey: ["holdings", id], refetchInterval: REFRESH_MS, queryFn: () => heldTokens(id) });
   const [sending, setSending] = useState<string | null>(null);
+  const hiddenIds = useHiddenTokens();
+  const [showHidden, setShowHidden] = useState(false);
 
   const rows = (held.data ?? []).filter((row) => !row.nft);
+  const visibleRows = rows.filter((row) => !hiddenIds.includes(row.token_id));
+  const hiddenRows = rows.filter((row) => hiddenIds.includes(row.token_id));
   const hb = tinybar != null ? tinybar / 1e8 : null;
   const px = rate.data;
 
@@ -97,22 +130,46 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
             <div className="min-w-0 flex-1"><p className="font-semibold">HBAR</p><p className="text-xs text-muted-foreground">Hedera</p></div>
             <div className="text-right"><p className="font-semibold tnum">{tinybar != null ? hbar(tinybar) : "—"}</p><p className="text-xs text-muted-foreground tnum">{hb != null && px ? usd(hb * px) : ""}</p></div>
           </li>
-          {rows.map((h) => {
+          {visibleRows.map((h) => {
             const t = list.data?.find((x) => x.id === h.token_id);
             const tok: SwapToken = t ?? { id: h.token_id, symbol: h.symbol, name: h.name, decimals: h.decimals };
+            const risk = assessTokenSafety({ id: h.token_id, symbol: tok.symbol, name: tok.name, verified: t?.verified });
             const open = sending === h.token_id;
             return (
               <li key={h.token_id} className="py-3">
                 <div className="flex items-center gap-3">
                   <TokIcon t={tok} size={28} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{tok.symbol}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate font-semibold">{tok.symbol}</p>
+                      {risk.level === "suspicious" && (
+                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-destructive/40 bg-destructive/15 px-1.5 py-0.5 text-[10px] font-medium text-destructive">
+                          <AlertTriangle size={10} /> Suspicious
+                        </span>
+                      )}
+                      {risk.level === "unknown" && list.isSuccess && (
+                        <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                          Unverified
+                        </span>
+                      )}
+                    </div>
                     <a href={`${HASHSCAN}/token/${h.token_id}`} target="_blank" rel="noreferrer" className="font-mono text-xs text-muted-foreground">{h.token_id}</a>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold tnum">{fmtUnits(BigInt(h.balance), h.decimals)}</p>
                     <p className="text-xs text-muted-foreground tnum">{h.inHbar != null && px ? usd(h.inHbar * px) : "no price"}</p>
                   </div>
+                  {risk.level !== "verified" && (
+                    <button
+                      type="button"
+                      aria-label={`Hide ${tok.symbol}`}
+                      title="Hide spam or unknown token"
+                      onClick={() => hideToken(h.token_id)}
+                      className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    >
+                      <EyeOff size={14} />
+                    </button>
+                  )}
                   <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSending(open ? null : h.token_id)}>{open ? "Close" : "Send"}</button>
                 </div>
                 {open && <TokenSend id={id} tok={tok} balance={BigInt(h.balance)} onSent={() => held.refetch()} />}
@@ -120,6 +177,24 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
             );
           })}
         </ul>
+        {hiddenRows.length > 0 && (
+          <div className="mt-3 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
+            <button type="button" onClick={() => setShowHidden((v) => !v)} className="inline-flex items-center gap-1.5 hover:text-foreground">
+              <Eye size={13} />
+              {showHidden ? "Hide" : "Show"} {hiddenRows.length} hidden token{hiddenRows.length === 1 ? "" : "s"}
+            </button>
+            {showHidden && (
+              <ul className="mt-2 space-y-1.5">
+                {hiddenRows.map((h) => (
+                  <li key={h.token_id} className="flex items-center justify-between gap-2 rounded-lg bg-secondary/40 px-2.5 py-1.5">
+                    <span className="min-w-0 truncate">{h.symbol} <span className="font-mono text-[11px]">{h.token_id}</span></span>
+                    <button type="button" onClick={() => unhideToken(h.token_id)} className="shrink-0 text-primary hover:underline">Unhide</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {held.isError && <p className="text-xs text-destructive">Mirror node: could not load tokens.</p>}
         {!held.isLoading && rows.length === 0 && <p className="text-xs text-muted-foreground">No tokens yet. Anything you swap into shows up here.</p>}
     </Panel>
@@ -141,7 +216,21 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
       </div>
       {over && <p className="text-xs text-destructive">Not enough {tok.symbol}.</p>}
       <p className="text-xs text-muted-foreground">The other wallet must already hold {tok.symbol} (or allow new tokens), or Hedera returns it.</p>
-      <SignButton accountId={id} disabled={!ok} verb={ok ? `Send ${amt} ${tok.symbol}` : "Send"} run={async (pass) => {
+      <div className="flex items-center justify-between rounded-lg bg-background/40 px-3 py-2 text-xs">
+        <span className="text-muted-foreground">Estimated network fee</span>
+        <span className="font-medium text-foreground tnum">~0.001 ℏ (&lt; $0.01)</span>
+      </div>
+      <SignButton
+        accountId={id}
+        disabled={!ok}
+        verb={ok ? `Send ${amt} ${tok.symbol}` : "Send"}
+        review={ok ? {
+          action: `Send ${tok.symbol}`,
+          amount: `${amt} ${tok.symbol}`,
+          recipient: to.trim(),
+          feeHbar: 0.001,
+        } : undefined}
+        run={async (pass) => {
         const dest = to.trim();
         const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/accounts/${dest}?limit=1`);
         if (!r.ok) throw new Error("Recipient does not exist on mainnet");
@@ -162,163 +251,6 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
   );
 }
 
-// Hedera holds a scheduled transfer for at most ~62 days, so repeats are scheduled ahead inside that window
-// and topped up with "Schedule the next ones" when the user returns.
-const SCHED_KEY = "aurion.scheduled";
-const WINDOW_DAYS = 60;
-type Freq = "once" | "daily" | "weekly" | "monthly";
-type SchedPay = { scheduleId: string; to: string; amount: number; at: string; memo: string; series?: string | undefined; txId: string };
-type Series = { id: string; to: string; amount: number; memo: string; freq: Exclude<Freq, "once">; next: string };
-const readSched = (): { pays: SchedPay[]; series: Series[] } => { try { return { pays: [], series: [], ...JSON.parse(localStorage.getItem(SCHED_KEY) ?? "{}") }; } catch { return { pays: [], series: [] }; } };
-const writeSched = (v: { pays: SchedPay[]; series: Series[] }) => localStorage.setItem(SCHED_KEY, JSON.stringify(v));
-const step = (d: Date, f: Exclude<Freq, "once">) => { const n = new Date(d); if (f === "daily") n.setDate(n.getDate() + 1); else if (f === "weekly") n.setDate(n.getDate() + 7); else n.setMonth(n.getMonth() + 1); return n; };
-const horizon = () => Date.now() + WINDOW_DAYS * 86_400_000;
-
-async function payStatus(id: string): Promise<"waiting" | "sent" | "cancelled" | "failed"> {
-  const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/schedules/${id}`);
-  if (!r.ok) return "waiting";
-  const j = await r.json();
-  if (j.deleted) return "cancelled";
-  if (j.executed_timestamp) {
-    const t = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/transactions?timestamp=${j.executed_timestamp}`).then((x) => x.json()).catch(() => null);
-    return t?.transactions?.[0]?.result === "SUCCESS" || !t ? "sent" : "failed";
-  }
-  return "waiting";
-}
-
-function SchedulePanel({ id }: { id: string }) {
-  const [to, setTo] = useState("");
-  const [amt, setAmt] = useState("");
-  const [memo, setMemo] = useState("");
-  const [freq, setFreq] = useState<Freq>("once");
-  const [when, setWhen] = useState("");
-  const [data, setData] = useState<{ pays: SchedPay[]; series: Series[] }>({ pays: [], series: [] });
-  const [progress, setProgress] = useState("");
-  useEffect(() => { setData(readSched()); }, []);
-  const save = (v: typeof data) => { writeSched(v); setData(v); };
-  const statuses = useQuery({
-    queryKey: ["sched-status", data.pays.map((p) => p.scheduleId).join()],
-    queryFn: async () => Object.fromEntries(await Promise.all(data.pays.map(async (p) => [p.scheduleId, await payStatus(p.scheduleId)] as const))),
-    enabled: data.pays.length > 0, refetchInterval: 30_000,
-  });
-
-  const min = new Date(Date.now() + 10 * 60_000), max = new Date(horizon());
-  const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-  const at = when ? new Date(when) : null;
-  const n = Number(amt);
-  const dest = to.trim();
-  const ok = ACCOUNT_RE.test(dest) && dest !== id && n > 0 && !!at && at >= min && at <= max;
-
-  // Every date from `first` up to the 60-day window.
-  const datesFrom = (first: Date, f: Freq) => { const out: Date[] = []; let d = first; while (d.getTime() <= horizon() && out.length < 12) { out.push(d); if (f === "once") break; d = step(d, f); } return out; };
-  const scheduleAll = async (dates: Date[], payTo: string, amount: number, note: string, pass: string, series?: string) => {
-    const made: SchedPay[] = [];
-    for (const [i, d] of dates.entries()) {
-      setProgress(`Scheduling payment ${i + 1} of ${dates.length}…`);
-      const days = (d.getTime() - Date.now()) / 86_400_000;
-      const r = await armSwitch(id, payTo, amount, days, pass, `aurion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
-      made.push({ scheduleId: r.scheduleId, to: payTo, amount, at: r.expiry, memo: note, series, txId: r.txId });
-      audit({ action: "schedule", detail: `${amount} ℏ → ${payTo} on ${new Date(r.expiry).toLocaleString()} · ${r.scheduleId}`, ok: true, txId: r.txId });
-    }
-    setProgress("");
-    return made;
-  };
-
-  const now = Date.now();
-  const upcoming = data.pays.filter((p) => new Date(p.at).getTime() > now - 86_400_000 * 7).sort((a, b) => a.at.localeCompare(b.at));
-  const due = data.series.filter((s) => new Date(s.next).getTime() <= horizon());
-  const total = n > 0 && at ? datesFrom(at, freq).length : 0;
-
-  return (
-    <Panel className="mt-4">
-      <Label>Scheduled payments</Label>
-      <p className="mb-3 text-xs text-muted-foreground">Pick a date and Hedera sends the HBAR on its own — even if this app is closed. Keep enough HBAR in your account on the day.</p>
-      <div className="space-y-3">
-        <RecipientField value={to} onChange={setTo} self={id} />
-        <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
-        <div className="grid grid-cols-4 gap-2">
-          {(["once", "daily", "weekly", "monthly"] as const).map((f) => (
-            <button key={f} type="button" onClick={() => setFreq(f)} className={`rounded-xl border px-3 py-2 text-sm capitalize ${freq === f ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"}`}>{f === "once" ? "One time" : f}</button>
-          ))}
-        </div>
-        <div><p className="mb-1 text-xs text-muted-foreground">{freq === "once" ? "Send on" : "First payment on"}</p>
-          <input type="datetime-local" className="field tnum" min={local(min)} max={local(max)} value={when} onChange={(e) => setWhen(e.target.value)} /></div>
-        <input className="field" maxLength={60} placeholder="Note, like Rent (optional)" value={memo} onChange={(e) => setMemo(e.target.value)} />
-        {at && (at < min || at > max) && <p className="text-xs text-destructive">Pick a time between 10 minutes and {WINDOW_DAYS} days from now. Hedera can only hold a payment that long.</p>}
-        {freq !== "once" && total > 0 && <p className="text-xs text-muted-foreground">This signs the next {total} {freq} payment{total === 1 ? "" : "s"} now, up to the {WINDOW_DAYS}-day window (capped at 12). Open the Vault now and then and tap "Schedule the next ones" to keep it going. Network fee ≈ 0.1 ℏ each.</p>}
-        {freq === "once" && <p className="text-xs text-muted-foreground">Network fee ≈ 0.1 ℏ. You can cancel any time before it sends.</p>}
-        {progress && <p className="animate-pulse text-xs text-signal">{progress}</p>}
-        <SignButton accountId={id} disabled={!ok} verb={ok ? (freq === "once" ? `Schedule ${n} ℏ` : `Start ${freq} ${n} ℏ`) : "Schedule"} run={async (pass) => {
-          const block = await checkSend(id, dest, n);
-          if (block) throw new Error(block);
-          const dates = datesFrom(at!, freq);
-          const sid = freq === "once" ? undefined : crypto.randomUUID();
-          const made = await scheduleAll(dates, dest, n, memo, pass, sid);
-          const cur = readSched();
-          const series = sid && freq !== "once" ? [...cur.series, { id: sid, to: dest, amount: n, memo, freq, next: step(dates[dates.length - 1]!, freq).toISOString() }] : cur.series;
-          save({ pays: [...cur.pays, ...made], series });
-          setAmt(""); setWhen(""); setMemo("");
-          return made[0]!.txId;
-        }} done={() => <p className="font-semibold text-success">Scheduled on Hedera</p>} />
-      </div>
-
-      {due.map((s) => {
-        const dates = datesFrom(new Date(s.next), s.freq);
-        return (
-          <div key={s.id} className="card-surface mt-4 p-3">
-            <p className="text-sm">Your {s.freq} {s.amount} ℏ to <span className="font-mono">{s.to}</span> has {dates.length} more payment{dates.length === 1 ? "" : "s"} ready to schedule.</p>
-            <div className="mt-2"><SignButton accountId={id} verb="Schedule the next ones" run={async (pass) => {
-              const made = await scheduleAll(dates, s.to, s.amount, s.memo, pass, s.id);
-              const cur = readSched();
-              save({ pays: [...cur.pays, ...made], series: cur.series.map((x) => x.id === s.id ? { ...x, next: step(dates[dates.length - 1]!, s.freq).toISOString() } : x) });
-              return made[0]!.txId;
-            }} done={() => <p className="font-semibold text-success">Scheduled.</p>} /></div>
-          </div>
-        );
-      })}
-
-      {data.series.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-1 text-xs uppercase tracking-widest text-muted-foreground">Repeating</p>
-          {data.series.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
-              <span className="tnum">{s.amount} ℏ {s.freq} → <span className="font-mono">{s.to}</span>{s.memo && <span className="text-muted-foreground"> · {s.memo}</span>}</span>
-              <button className="text-xs text-destructive" onClick={() => { if (confirm("Stop repeating? Payments already scheduled stay until you cancel them below.")) { const cur = readSched(); save({ ...cur, series: cur.series.filter((x) => x.id !== s.id) }); } }}>Stop</button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {upcoming.length > 0 && (
-        <ul className="mt-4 divide-y divide-border text-sm">
-          {upcoming.map((p) => {
-            const st = statuses.data?.[p.scheduleId] ?? "waiting";
-            return (
-              <li key={p.scheduleId} className="py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="tnum">{p.amount} ℏ → <span className="font-mono">{p.to}</span>{p.memo && <span className="text-muted-foreground"> · {p.memo}</span>}</p>
-                    <p className="text-xs text-muted-foreground tnum">{new Date(p.at).toLocaleString()} · <a className="text-signal" target="_blank" rel="noreferrer" href={`${HASHSCAN}/schedule/${p.scheduleId}`}>{p.scheduleId}</a></p>
-                  </div>
-                  <span className={`shrink-0 text-xs ${st === "sent" ? "text-success" : st === "waiting" ? "text-signal" : "text-destructive"}`}>{st === "waiting" ? "Waiting" : st === "sent" ? "Sent" : st === "cancelled" ? "Cancelled" : "Failed"}</span>
-                </div>
-                {st === "waiting" && (
-                  <div className="mt-2"><SignButton accountId={id} verb="Cancel this payment" run={async (pass) => {
-                    await deleteSchedule(id, p.scheduleId, pass);
-                    audit({ action: "schedule", detail: `Cancelled · ${p.scheduleId}`, ok: true });
-                    statuses.refetch();
-                    return p.scheduleId;
-                  }} done={() => <p className="text-sm">Cancelled. Nothing will be sent.</p>} /></div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
 function ClprCard() {
   return (
     <Panel className="mt-4">
@@ -329,18 +261,46 @@ function ClprCard() {
   );
 }
 
-function SendForm({ id, onSent, scan = false }: { id: string; onSent: () => void; scan?: boolean }) {
-  const [to, setTo] = useState("");
-  const [amt, setAmt] = useState("");
-  const [memo, setMemo] = useState("");
+function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount, initialMemo }: { id: string; tinybar: number | null; onSent: () => void; scan?: boolean; initialTo?: string | undefined; initialAmount?: string | undefined; initialMemo?: string | undefined }) {
+  const [to, setTo] = useState(initialTo ?? "");
+  const [amt, setAmt] = useState(initialAmount ?? "");
+  const [memo, setMemo] = useState(initialMemo ?? "");
+  useEffect(() => {
+    if (initialTo) setTo(initialTo);
+    if (initialAmount) setAmt(initialAmount);
+    if (initialMemo) setMemo(initialMemo);
+  }, [initialTo, initialAmount, initialMemo]);
   const [record, setRecord] = useState(false);
   const [hcs, setHcs] = useState<{ topic: string; seq: string } | null>(null);
   const [hcsErr, setHcsErr] = useState("");
   const n = Number(amt);
   const ok = isHbarRecipient(to) && Number.isFinite(n) && n > 0;
+  if (tinybar === 0) {
+    return (
+      <div>
+        <FirstTimeTip tip="send" />
+        <EmptyBalancePrompt
+          title="You need HBAR to send"
+          description="Your wallet has no HBAR yet. Buy or receive HBAR first so you can send payments and cover the small network fee."
+        />
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
-      <RecipientField value={to} onChange={setTo} self={id} allowEvm autoScan={scan} />
+      <FirstTimeTip tip="send" />
+      <RecipientField
+        value={to}
+        onChange={setTo}
+        onPaymentRequest={(req) => {
+          setTo(req.to);
+          if (req.amount) setAmt(req.amount);
+          if (req.memo) setMemo(req.memo);
+        }}
+        self={id}
+        allowEvm
+        autoScan={scan}
+      />
       {EVM_RE.test(to.trim()) && <p className="text-xs text-muted-foreground">Hedera mainnet only. If this is a new wallet address, this HBAR transfer creates its account. Network fees apply.</p>}
       <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
       <input className="field" maxLength={100} placeholder="Note (public, optional)" value={memo} onChange={(e) => setMemo(e.target.value)} />
@@ -350,7 +310,24 @@ function SendForm({ id, onSent, scan = false }: { id: string; onSent: () => void
           <span>Write an audit record to Hedera. You pay a small extra network fee (under $0.01; the first one also opens your record topic).</span>
         </label>
       )}
-      <SignButton accountId={id} disabled={!ok} unsigned={ok ? () => unsignedHbarTransfer(id, EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(), n, memo) : undefined} verb={ok ? `Send ${n} ℏ` : "Send"} run={async (pass) => {
+      <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
+        <span className="text-muted-foreground">Estimated network fee</span>
+        <span className="font-medium text-foreground tnum">~0.0001 ℏ (&lt; $0.01)</span>
+      </div>
+      <SignButton
+        accountId={id}
+        disabled={!ok}
+        unsigned={ok ? () => unsignedHbarTransfer(id, EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(), n, memo) : undefined}
+        verb={ok ? `Send ${n} ℏ` : "Send"}
+        review={ok ? {
+          action: "Send HBAR",
+          amount: `${fmtAmount(n, { maximumFractionDigits: 8 })} ℏ`,
+          amountHbar: n,
+          recipient: EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(),
+          feeHbar: record ? 0.0002 : 0.0001,
+          note: memo || undefined,
+        } : undefined}
+        run={async (pass) => {
         const dest = EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim();
         const block = await checkSend(id, dest, n, { allowNewAccount: true });
         if (block) { audit({ action: "blocked", detail: `${id} → ${dest} ${n} ℏ · ${block}`, ok: false }); throw new Error(block); }
@@ -451,7 +428,7 @@ function TokIcon({ t, size = 20 }: { t: SwapToken; size?: number }) {
 
 const STEP_LABEL: Record<Step, string> = { approve: "Allowing the exchange to use your tokens…", associate: "Adding the token to your account…", quote: "Checking the latest price…", swap: "Swapping…", fee: "Paying the service fee…", done: "Done" };
 
-function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
+function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | null; onSwapped: () => void }) {
   const tokens = useQuery({ queryKey: ["swap-tokens"], queryFn: listTokens, staleTime: 10 * 60_000 });
   const all = tokens.data ?? [HBAR];
   const [tIn, setIn] = useState<SwapToken>(HBAR);
@@ -471,10 +448,20 @@ function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
   const over = balIn.data != null && units > balIn.data;
   const ok = !!live && !over && balIn.isSuccess && balIn.data !== null && !step;
   const flip = () => { if (!out) return; setIn(out); setOut(tIn); setAmt(""); };
+  const noHbar = tinybar === 0 || (tIn.id === "HBAR" && balIn.data === 0n);
 
   return (
     <Panel className="mt-4">
       <Label>Swap</Label>
+      {noHbar && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            compact
+            title="Add HBAR to start swapping"
+            description="You need HBAR in your wallet to swap tokens and pay the small Hedera network fee."
+          />
+        </div>
+      )}
       <div className="rounded-lg border border-border bg-background/40 p-3">
         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You pay</span>
           <span className="flex items-center gap-2"><span className="tnum">Balance {balIn.data != null ? fmtUnits(balIn.data, tIn.decimals) : "0"}</span>
@@ -501,7 +488,7 @@ function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
       </div>
 
       {q.isError && units > 0n && <p className="mt-3 text-xs text-destructive">{(q.error as Error).message}</p>}
-      {over && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
+      {over && !noHbar && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
       {balIn.isError && <p className="mt-3 text-xs text-destructive">{balIn.error.message}</p>}
       {live && out && (
         <dl className="mt-4 space-y-2 border-t border-border pt-4 text-xs tnum">
@@ -518,7 +505,20 @@ function SwapPanel({ id, onSwapped }: { id: string; onSwapped: () => void }) {
       {step && step !== "done" && <p className="mt-3 animate-pulse text-xs text-signal">{STEP_LABEL[step]}</p>}
 
       <div className="mt-3">
-        <SignButton accountId={id} disabled={!ok} verb={ok && out ? `Swap ${amt} ${tIn.symbol} for ${out.symbol}` : "Swap"} run={async (pass) => {
+        <SignButton
+          accountId={id}
+          disabled={!ok}
+          verb={ok && out ? `Swap ${amt} ${tIn.symbol} for ${out.symbol}` : "Swap"}
+          review={ok && out && live ? {
+            action: `Swap ${tIn.symbol} for ${out.symbol}`,
+            amount: `${amt} ${tIn.symbol} → ≥ ${fmtUnits(minOut, out.decimals)} ${out.symbol}`,
+            amountHbar: Number(live.hbarValue) / 1e8,
+            feeHbar: tIn.id === "HBAR" ? 0.4 : 1.25,
+            serviceFeeHbar: Number(live.fee) / 1e8,
+            note: `Route: ${live.route.join(" → ")} on SaucerSwap`,
+            warnings: live.impact > 0.03 ? [`High price impact (${(live.impact * 100).toFixed(2)}%). Review the minimum received carefully.`] : undefined,
+          } : undefined}
+          run={async (pass) => {
           if (!live || !out) throw new Error("No price yet");
           const detail = `${amt} ${tIn.symbol} → ${fmtUnits(live.out, out.decimals)} ${out.symbol}`;
           try {
@@ -561,7 +561,7 @@ function LimitsPanel() {
       </div>
       <button className="btn-ghost mt-3 w-full py-2 text-xs" disabled={!(Number(l.perSend) > 0 && Number(l.perDay) > 0)}
         onClick={() => { setLimits({ perSend: Number(l.perSend), perDay: Number(l.perDay) }); setSaved(true); }}>{saved ? "Saved" : "Save limits"}</button>
-      <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can open a new account at its 0x address; other transfers require an existing mainnet account. Deleted and blocked accounts are rejected.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can activate a new wallet at its 0x address; other transfers require an already-active Hedera account. Deleted and blocked accounts are rejected.</p>
     </Panel>
   );
 }
@@ -581,9 +581,21 @@ function EventsPanel() {
         <ul className="divide-y divide-border text-xs">
           {rows.filter((r) => showAuditEvent(r.action, prefs)).slice(0, 30).map((r, i) => (
             <li key={i} className="py-2">
-              <p className="flex justify-between gap-2"><span className={r.ok ? "text-success" : "text-destructive"}>{title(r.action)}</span><span className="text-muted-foreground tnum">{new Date(r.at).toLocaleString()}</span></p>
-              <p className="break-all text-muted-foreground">{r.detail}</p>
-              {r.txId && <a className="break-all text-signal" target="_blank" rel="noreferrer" href={`${HASHSCAN}/transaction/${r.txId}`}>{r.txId}</a>}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-medium text-foreground">{title(r.action)}</span>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${r.ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                    {r.ok ? "Success" : "Failed"}
+                  </span>
+                </div>
+                <span className="text-muted-foreground tnum">{new Date(r.at).toLocaleString()}</span>
+              </div>
+              <p className="mt-0.5 break-all text-muted-foreground">{r.detail}</p>
+              {r.txId && (
+                <a className="mt-0.5 inline-block break-all text-primary hover:underline" target="_blank" rel="noreferrer" href={`${HASHSCAN}/transaction/${r.txId}`}>
+                  View on HashScan ↗
+                </a>
+              )}
               {r.hcs && <AuditBadge hcs={r.hcs} />}
             </li>
           ))}

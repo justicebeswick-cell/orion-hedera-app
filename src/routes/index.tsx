@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
+import { PortfolioPerformance } from "@/components/portfolio-performance";
+import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -14,10 +16,17 @@ import { SignBackIn } from "@/components/signin";
 import { ClaimRewards } from "@/components/claim-rewards";
 import { HelloGreeting } from "@/components/hello-greeting";
 import { OrionName } from "@/components/orion-name";
+import { OrionOverview } from "@/components/orion-overview";
+import { IncomingTokens } from "@/components/incoming-tokens";
+import { EmptyBalancePrompt } from "@/components/empty-balance";
+import { BackupReminder } from "@/components/backup-reminder";
+import { PwaInstallBanner } from "@/components/pwa-status";
 import { useAccount } from "@/lib/account";
 import { MIRROR, getAccount, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
 import { heldTokens, totalInHbar } from "@/lib/portfolio";
+import { balanceChange, rangePoints, type PortfolioRange } from "@/lib/portfolio-history";
+import { usePortfolioHistory } from "@/lib/use-portfolio-history";
 
 /** Last balance seen on this device, shown while a fresh read is retried. */
 function cachedAcct(id: string | null) {
@@ -33,21 +42,29 @@ import { REFRESH_MS } from "@/lib/refresh";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Orion — A future proof HBAR wallet on Hedera" },
+      { title: "Orion — Earn on your HBAR without giving up your keys" },
       {
         name: "description",
         content:
-          "A future proof HBAR wallet native to the Hedera network where you can safely store, stake, swap and agree on secure transactions. Keys stay on your device; every move needs your approval.",
+          "Earn on your HBAR and schedule payments, without giving anyone your keys. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
       },
-      { property: "og:title", content: "Orion — A future proof HBAR wallet on Hedera" },
+      { property: "og:title", content: "Orion — Earn on your HBAR without giving up your keys" },
       {
         property: "og:description",
         content:
-          "A future proof HBAR wallet native to the Hedera network where you can safely store, stake, swap and agree on secure transactions. Your keys never leave your device. Stake with any node and claim rewards on demand, swap across Hedera tokens, schedule payments up to 60 days ahead, and sign every move with a fingerprint or passphrase. No company holds your funds — you do.",
+          "Earn on your HBAR and schedule payments, without giving anyone your keys. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with a fingerprint or passphrase.",
       },
+      { property: "og:url", content: "https://orion-hedera.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Orion — Earn on your HBAR without giving up your keys" },
+      {
+        name: "twitter:description",
+        content:
+          "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with a fingerprint or passphrase.",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/" }],
   }),
   component: Home,
 });
@@ -74,6 +91,8 @@ function Home() {
       return ((j.tokens ?? []) as { balance: number }[]).filter((t) => t.balance > 0).length;
     },
   });
+  const [range, setRange] = useState<PortfolioRange>("1M");
+  const historyPoints = usePortfolioHistory(id ?? "");
   const [watchOnly, setWatchOnly] = useState(false);
   const [walletName, setWalletName] = useState("");
   const [nameDraft, setNameDraft] = useState("");
@@ -96,7 +115,12 @@ function Home() {
               <AurionLogo className="h-28 w-28" sizes="112px" crisp />
             </div>
             <HelloGreeting />
-            <p className="mt-5 text-sm text-muted-foreground">Prove it. Agree it. Hold it. On Hedera.</p>
+            <h1 className="mx-auto mt-5 max-w-md text-lg font-medium leading-snug text-foreground">
+              Earn on your HBAR and schedule payments, without giving anyone your keys.
+            </h1>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              Approve every payment yourself, with a fingerprint or passphrase.
+            </p>
           </div>
         </div>
         <div className="space-y-3">
@@ -105,8 +129,17 @@ function Home() {
           <button type="button" className="btn-ghost w-full text-sm" onClick={() => { bind("0.0.800"); toast("Demo: watching Hedera's public reward account. Read-only.") }}>
             Try a demo first
           </button>
-          <p className="text-center text-xs text-muted-foreground">The demo shows a real public mainnet account. Nothing can be sent.</p>
+          <p className="text-center text-xs text-muted-foreground">The demo shows a real public Hedera account. Nothing can be sent.</p>
         </div>
+        <OrionOverview compact />
+        <footer className="mt-10 border-t border-border/60 pt-5 text-center text-xs text-muted-foreground">
+          <nav aria-label="Legal and security" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/security" className="hover:text-foreground">Security</Link>
+            <Link to="/terms" className="hover:text-foreground">Terms</Link>
+            <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+            <Link to="/changelog" className="hover:text-foreground">Changelog</Link>
+          </nav>
+        </footer>
       </Shell>
     );
 
@@ -118,13 +151,15 @@ function Home() {
   const parts = total !== null && rate.data ? fmtUsdParts(total * rate.data) : null;
   const hbarText = total !== null ? fmtAmount(total, { maximumFractionDigits: 2 }) : "—";
   const effChars = (parts ? parts.main.length : 1) + (parts ? parts.frac.length * 0.6 : 0) + hbarText.length;
-  const numSize = effChars <= 18 ? "text-[clamp(1.1rem,5.2vw,1.85rem)]" : effChars <= 22 ? "text-[clamp(1rem,4.6vw,1.6rem)]" : effChars <= 26 ? "text-[clamp(0.9rem,4vw,1.35rem)]" : "text-[clamp(0.8rem,3.4vw,1.15rem)]";
+  const numberDensity = effChars <= 18 ? "regular" : effChars <= 22 ? "compact" : effChars <= 26 ? "dense" : "small";
+  const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
-    <Shell title="Home">
+    <Shell title="Home" className="home-classic">
+      <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
-          Mirror node is {Math.round(lag.data / 60)} minutes behind. Balances may be stale.
+          Hedera network data is {Math.round(lag.data / 60)} minutes behind. Balances may take a moment to update.
         </p>
       )}
       {lag.isError && <p className="mb-4 text-xs text-destructive">Hedera unreachable.</p>}
@@ -132,11 +167,11 @@ function Home() {
       <div className="home-account mb-2 flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-2">
         <Link to="/wallet" className="min-w-0 flex-1" aria-label="Switch account">
           <span className="block break-words text-base font-semibold leading-tight">{walletName || id}</span>
-          <span className="mt-0.5 block text-[11px] text-muted-foreground">{walletName ? (watchOnly ? `${id} · Cold storage` : id) : watchOnly ? "Cold storage · watch-only" : "My Hedera wallet"}</span>
+          <span className="mt-0.5 block text-[11px] text-muted-foreground">{walletName ? (watchOnly ? `${id} · Watch-only` : id) : watchOnly ? "Watch-only wallet" : "My Hedera wallet"}</span>
         </Link>
-        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={13} /></Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={13} /></Button>
-        <Button asChild variant="ghost" size="icon" className="h-7 w-7" aria-label="Choose wallet"><Link to="/wallet"><ChevronDown size={14} /></Link></Button>
+        <Button variant="ghost" size="icon" className="h-9 w-9" title="Name wallet" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={13} /></Button>
+        <Button variant="ghost" size="icon" className="h-9 w-9" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={13} /></Button>
+        <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Choose wallet" aria-label="Choose wallet"><Link to="/wallet"><ChevronDown size={14} /></Link></Button>
       </div>
       <Dialog open={editingName} onOpenChange={setEditingName}>
         <DialogContent>
@@ -156,34 +191,47 @@ function Home() {
           </form>
         </DialogContent>
       </Dialog>
+      <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
+      <BackupReminder accountId={id} />
+      <PwaInstallBanner />
+      {acct.data?.tinybar === 0 && (
+        <div className="mb-4">
+          <EmptyBalancePrompt
+            title="Your wallet has no HBAR yet"
+            description="Buy or receive HBAR to start sending, staking, swapping, or scheduling payments."
+          />
+        </div>
+      )}
+      <div className="home-overview">
+      <div className="home-summary">
       {prefs.showWorth && (
-        <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-5 block overflow-hidden rounded-[var(--card-radius)] border border-primary/15 px-5 pb-3 pt-2 transition-transform duration-300 active:scale-[0.99]" style={{ background: "radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 72%)" }}>
-          <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
-          <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full bg-primary/30 blur-3xl transition-opacity duration-500 group-hover:opacity-80" />
-          <span className="relative block">
-            <span className="flex items-end justify-between gap-5">
-              <span className="min-w-0 text-left">
-                <span className={`block truncate bg-gradient-to-b from-foreground to-foreground/60 bg-clip-text font-light leading-none tracking-tight text-transparent tnum ${numSize}`}>
-                  {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.6em] font-extralight">{parts.frac}</span> : null}</> : "—"}
-                </span>
-                <span className="mt-1 block text-[10px] uppercase tracking-[0.28em] text-muted-foreground">US dollars</span>
-              </span>
-              <span className="min-w-0 text-right">
-                <span className={`flex items-center justify-end gap-2 leading-none tnum ${numSize}`}>
-                  <HbarLogo size={16} /><span className="truncate bg-gradient-to-b from-foreground to-foreground/60 bg-clip-text font-light text-transparent">{hbarText.split(".")[0]}{hbarText.includes(".") ? <span className="text-[0.6em] font-extralight">.{hbarText.split(".")[1]}</span> : null}</span>
-                </span>
-                <span className="mt-1 block text-[10px] uppercase tracking-[0.28em] text-muted-foreground">HBAR + tokens</span>
-              </span>
+        <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-1 block transition-opacity duration-300 active:opacity-80">
+          <span className="home-balance-main min-w-0">
+            <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
+            <span data-density={numberDensity} className="home-balance-number mt-2 block truncate leading-none text-foreground tnum">
+              {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
+            </span>
+          </span>
+          <span className="home-balance-side">
+            <span className="flex items-center justify-end gap-1.5 text-sm font-light text-muted-foreground tnum">
+              <HbarLogo size={13} /><span className="truncate">{hbarText.split(".")[0]}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
+            </span>
+            <span className="mt-1.5 flex items-center justify-end gap-1.5 text-xs tnum">
+              {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
+              <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
             </span>
           </span>
         </Link>
       )}
 
-      <div className="mb-6 grid grid-cols-3 gap-2">
+      {prefs.showChart && <div className="home-chart"><PortfolioPerformance key={id} accountId={id} hidden={security.hideBalance} range={range} onRangeChange={setRange} hideCaption={prefs.showWorth} /></div>}
+      <div className="home-actions mb-6 grid grid-cols-3 gap-2">
         <Button asChild variant="send" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "send" }}><ArrowUpRight />Send</Link></Button>
         <Button asChild variant="swap" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "swap" }}><ArrowLeftRight />Swap</Link></Button>
         <Button asChild variant="receive" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "receive" }}><ArrowDownLeft />Receive</Link></Button>
       </div>
+      </div>
+      <div className="home-holdings">
       <div className="mb-2 flex items-center justify-between">
         <div className="flex gap-1"><Button asChild variant="secondary" size="sm" className="rounded-lg"><Link to="/vault" search={{ section: "holdings" }}><Coins size={16} />Tokens{tokenCount.data ? <span className="tnum text-muted-foreground">{tokenCount.data}</span> : null}</Link></Button>
         <Button asChild variant="ghost" size="sm"><Link to="/vault" search={{ section: "nfts" }}><ImageIcon size={16} />NFTs</Link></Button></div>
@@ -198,9 +246,11 @@ function Home() {
       </Link>
       <HomeAssets accountId={id} />
       {prefs.showReserve && <div className="flex justify-between border-b border-border py-4 text-sm"><span className="text-muted-foreground">Required HBAR reserve</span><span className="text-xs text-muted-foreground">Not applicable on Hedera</span></div>}
-      <div className="mt-4 border-t border-border">
+      <div className="home-staking mt-4 border-t border-border">
         <Link to="/stake" className="flex items-center gap-3 py-3 text-sm"><Network size={16} className="text-primary" /><span className="flex-1">{acct.data?.stakedNode != null ? `Staked to node ${acct.data.stakedNode}` : "Choose a staking node"}</span><ChevronRight size={15} className="text-muted-foreground" /></Link>
         <ClaimRewards key={id} compact accountId={id} pendingReward={acct.isError ? undefined : acct.data?.pendingReward} />
+      </div>
+      </div>
       </div>
       <Updated at={acct.dataUpdatedAt} fetching={acct.isFetching} />
       <div className="mb-3 mt-9 flex items-center justify-between">
@@ -209,13 +259,14 @@ function Home() {
           <RefreshCw size={16} className={txs.isFetching ? "animate-spin" : ""} />
         </Button>
       </div>
-      <div className="panel divide-y divide-border overflow-hidden">
+      <div className="home-receipts panel divide-y divide-border overflow-hidden">
         {txs.isPending && <p className="px-5 py-5 text-sm text-muted-foreground">Loading receipts…</p>}
         {txs.isError && <p className="px-5 py-5 text-sm text-destructive">{(txs.error as Error).message}</p>}
-        {txs.data?.length === 0 && <p className="px-5 py-5 font-receipt receipt-label text-lg text-muted-foreground">No receipts yet.</p>}
+        {txs.data?.length === 0 && <p className="px-5 py-5 font-sans text-sm text-muted-foreground">No receipts yet.</p>}
         {txs.data?.filter((t) => showTransaction(t, id, prefs, readBlocklist(), readAudit().filter((r) => r.action === "swap fee" && r.ok).flatMap((r) => r.txId ? [r.txId] : []))).map((t) => {
           const n = netAmount(t, id);
           const received = n > 0;
+          const ok = !t.result || t.result === "SUCCESS";
           return (
             <a key={t.transaction_id + t.consensus_timestamp} href={`${HASHSCAN}/transaction/${t.consensus_timestamp}`} target="_blank" rel="noreferrer"
               className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-secondary/40">
@@ -223,10 +274,17 @@ function Home() {
                 {received ? <ArrowDownLeft size={20} strokeWidth={1.8} /> : <ArrowUpRight size={20} strokeWidth={1.8} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-receipt receipt-label text-lg leading-tight text-foreground">{received ? "Received" : n < 0 ? "Sent" : txLabel(t.name)}</p>
-                <p className="mt-1 break-words font-mono text-[10px] text-muted-foreground tnum">{fmtTs(t.consensus_timestamp)}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="home-receipt-title font-sans text-sm font-medium leading-tight text-foreground">{received ? "Received" : n < 0 ? "Sent" : txLabel(t.name)}</p>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
+                    {ok ? "Success" : "Failed"}
+                  </span>
+                </div>
+                <p className="mt-1 break-words font-sans text-[11px] text-muted-foreground tnum">
+                  {fmtTs(t.consensus_timestamp)} · <span className="text-primary">HashScan ↗</span>
+                </p>
               </div>
-              <span className={`shrink-0 whitespace-nowrap text-right font-sans text-sm font-medium tnum sm:text-lg ${received ? "text-success" : "text-muted-foreground"}`}>
+              <span className={`home-receipt-amount shrink-0 whitespace-nowrap text-right font-sans text-sm font-medium tnum ${received ? "text-success" : "text-muted-foreground"}`}>
                 {received ? "+" : ""}{hbar(n)} ℏ
               </span>
             </a>

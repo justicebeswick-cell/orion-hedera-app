@@ -12,10 +12,12 @@ export const Route = createFileRoute("/legacy")({
       { title: "Legacy — Orion" },
       { name: "description", content: "Pick one person to receive your HBAR if you stop checking in for 30 days." },
       { property: "og:title", content: "Legacy — Orion" },
-      { property: "og:description", content: "Hold it. A 30-day check-in switch for one heir on Hedera mainnet." },
+      { property: "og:description", content: "Set a 30-day check-in backup transfer for someone you trust on Hedera." },
+      { property: "og:url", content: "https://orion-hedera.app/legacy" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/legacy" }],
   }),
   component: Legacy,
 });

@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as PactRouteImport } from './routes/pact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RecoveryRouteImport } from './routes/recovery'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StakeRouteImport } from './routes/stake'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -26,6 +29,7 @@ import { Route as ApiGenerateImageRouteImport } from './routes/api/generate-imag
 import { Route as ApiHbarEtfRouteImport } from './routes/api/hbar-etf'
 import { Route as ApiHbarRatesRouteImport } from './routes/api/hbar-rates'
 import { Route as ApiMoonpaySignRouteImport } from './routes/api/moonpay-sign'
+import { Route as ApiPortfolioHistoryRouteImport } from './routes/api/portfolio-history'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
 import { Route as StudioThreadIdRouteImport } from './routes/studio.$threadId'
@@ -39,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompanyRoute = CompanyRouteImport.update({
@@ -64,6 +73,16 @@ const PactRoute = PactRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoveryRoute = RecoveryRouteImport.update({
+  id: '/recovery',
+  path: '/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -116,6 +135,11 @@ const ApiMoonpaySignRoute = ApiMoonpaySignRouteImport.update({
   path: '/api/moonpay-sign',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPortfolioHistoryRoute = ApiPortfolioHistoryRouteImport.update({
+  id: '/api/portfolio-history',
+  path: '/api/portfolio-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStudioRoute = ApiStudioRouteImport.update({
   id: '/api/studio',
   path: '/api/studio',
@@ -140,11 +164,14 @@ const ApiPublicNftFileRoute = ApiPublicNftFileRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -155,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/moonpay-sign': typeof ApiMoonpaySignRoute
+  '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
   '/studio/': typeof StudioIndexRoute
@@ -163,11 +191,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -178,6 +209,7 @@ export interface FileRoutesByTo {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/moonpay-sign': typeof ApiMoonpaySignRoute
+  '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
   '/studio': typeof StudioIndexRoute
@@ -187,11 +219,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/pact': typeof PactRoute
   '/privacy': typeof PrivacyRoute
+  '/recovery': typeof RecoveryRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/stake': typeof StakeRoute
   '/terms': typeof TermsRoute
@@ -202,6 +237,7 @@ export interface FileRoutesById {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/moonpay-sign': typeof ApiMoonpaySignRoute
+  '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
   '/studio/': typeof StudioIndexRoute
@@ -212,11 +248,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -227,6 +266,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/moonpay-sign'
+    | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
     | '/studio/'
@@ -235,11 +275,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -250,6 +293,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/moonpay-sign'
+    | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
     | '/studio'
@@ -258,11 +302,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/changelog'
     | '/company'
     | '/fonts'
     | '/legacy'
     | '/pact'
     | '/privacy'
+    | '/recovery'
+    | '/security'
     | '/settings'
     | '/stake'
     | '/terms'
@@ -273,6 +320,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/moonpay-sign'
+    | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
     | '/studio/'
@@ -282,11 +330,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ChangelogRoute: typeof ChangelogRoute
   CompanyRoute: typeof CompanyRoute
   FontsRoute: typeof FontsRoute
   LegacyRoute: typeof LegacyRoute
   PactRoute: typeof PactRoute
   PrivacyRoute: typeof PrivacyRoute
+  RecoveryRoute: typeof RecoveryRoute
+  SecurityRoute: typeof SecurityRoute
   SettingsRoute: typeof SettingsRoute
   StakeRoute: typeof StakeRoute
   TermsRoute: typeof TermsRoute
@@ -297,6 +348,7 @@ export interface RootRouteChildren {
   ApiHbarEtfRoute: typeof ApiHbarEtfRoute
   ApiHbarRatesRoute: typeof ApiHbarRatesRoute
   ApiMoonpaySignRoute: typeof ApiMoonpaySignRoute
+  ApiPortfolioHistoryRoute: typeof ApiPortfolioHistoryRoute
   ApiStudioRoute: typeof ApiStudioRoute
   StudioThreadIdRoute: typeof StudioThreadIdRoute
   StudioIndexRoute: typeof StudioIndexRoute
@@ -317,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/company': {
@@ -352,6 +411,20 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recovery': {
+      id: '/recovery'
+      path: '/recovery'
+      fullPath: '/recovery'
+      preLoaderRoute: typeof RecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -424,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMoonpaySignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/portfolio-history': {
+      id: '/api/portfolio-history'
+      path: '/api/portfolio-history'
+      fullPath: '/api/portfolio-history'
+      preLoaderRoute: typeof ApiPortfolioHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/studio': {
       id: '/api/studio'
       path: '/api/studio'
@@ -458,11 +538,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ChangelogRoute: ChangelogRoute,
   CompanyRoute: CompanyRoute,
   FontsRoute: FontsRoute,
   LegacyRoute: LegacyRoute,
   PactRoute: PactRoute,
   PrivacyRoute: PrivacyRoute,
+  RecoveryRoute: RecoveryRoute,
+  SecurityRoute: SecurityRoute,
   SettingsRoute: SettingsRoute,
   StakeRoute: StakeRoute,
   TermsRoute: TermsRoute,
@@ -473,6 +556,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHbarEtfRoute: ApiHbarEtfRoute,
   ApiHbarRatesRoute: ApiHbarRatesRoute,
   ApiMoonpaySignRoute: ApiMoonpaySignRoute,
+  ApiPortfolioHistoryRoute: ApiPortfolioHistoryRoute,
   ApiStudioRoute: ApiStudioRoute,
   StudioThreadIdRoute: StudioThreadIdRoute,
   StudioIndexRoute: StudioIndexRoute,

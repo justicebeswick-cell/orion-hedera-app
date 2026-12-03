@@ -1,5 +1,6 @@
-// Browser-only. HashPack and Blade via WalletConnect on Hedera mainnet.
+// Browser-only. HashPack and Blade via WalletConnect on the configured Hedera network.
 import type { DAppConnector, DAppSigner } from "@hashgraph/hedera-wallet-connect";
+import { IS_TESTNET, NETWORK } from "./network";
 
 // Reown project IDs are public identifiers, not signing keys or credentials.
 export const WC_PROJECT_ID = (import.meta.env['VITE_WALLETCONNECT_PROJECT_ID'] as string | undefined)
@@ -17,12 +18,12 @@ export async function getConnector() {
     const sdk = await import("@hiero-ledger/sdk");
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const c = new wc.DAppConnector(
-      { name: "Orion", description: "A Hashgraph Wallet on Hedera mainnet", url: window.location.origin, icons: [`${window.location.origin}/theme-icons/v42/default-192.png`] },
-      sdk.LedgerId.MAINNET,
+      { name: "Orion", description: `A Hashgraph Wallet on ${NETWORK.label}`, url: window.location.origin, icons: [`${window.location.origin}/theme-icons/v48/default-192.png`] },
+      IS_TESTNET ? sdk.LedgerId.TESTNET : sdk.LedgerId.MAINNET,
       projectId,
       Object.values(wc.HederaJsonRpcMethod),
       [wc.HederaSessionEvent.ChainChanged, wc.HederaSessionEvent.AccountsChanged],
-      [wc.HederaChainId.Mainnet],
+      [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet],
     );
     await c.init({ logger: "error" });
     connector = c;
@@ -49,10 +50,11 @@ export async function walletOptions(): Promise<WalletOption[]> {
 export async function connectWallet(opt: WalletOption): Promise<string> {
   const c = await getConnector();
   const session = opt.installed ? await c.connectExtension(opt.id) : await c.openModal();
-  const acct = session.namespaces['hedera']?.accounts?.[0]; // "hedera:mainnet:0.0.x"
-  if (!acct || !acct.startsWith("hedera:mainnet:")) throw new Error("Wallet is not on Hedera mainnet");
+  const prefix = `${NETWORK.caipChainId}:`;
+  const acct = session.namespaces['hedera']?.accounts?.[0];
+  if (!acct || !acct.startsWith(prefix)) throw new Error(`Wallet is not on ${NETWORK.label}`);
   const id = acct.split(":")[2];
-  if (!id || !/^0\.0\.\d{1,10}$/.test(id)) throw new Error("Wallet returned an invalid mainnet account");
+  if (!id || !/^0\.0\.\d{1,10}$/.test(id)) throw new Error(`Wallet returned an invalid ${NETWORK.network} account`);
   localStorage.setItem(WC_KEY, JSON.stringify({ id, wallet: opt.name }));
   return id;
 }

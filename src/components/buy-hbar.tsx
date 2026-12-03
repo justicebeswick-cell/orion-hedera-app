@@ -1,15 +1,179 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Copy, ExternalLink } from "lucide-react";
+import { RefreshCw, Copy, Check, ExternalLink, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RateFeed } from "@/lib/exchange-rates";
 import { EXCHANGES } from "@/lib/exchanges";
+import { hbarUsdLive } from "@/lib/hedera";
+import { fmtAmount } from "@/lib/display";
+import {
+  DEFAULT_ONRAMP_ID,
+  ONRAMP_PROVIDERS,
+  estimatePurchase,
+  getOnRampProvider,
+  validateBuyAmount,
+  type OnRampProviderId,
+} from "@/lib/onramp";
 import { Panel, Label } from "@/components/aurion";
 
-/** Buy HBAR on an exchange, then send it to this wallet. Live prices from each exchange's public market data. */
+const PRESET_USD = [50, 100, 250, 500] as const;
 
+/** Buy HBAR via a swappable fiat on-ramp provider (prefilled with your wallet address) or compare exchange rates. */
 export function BuyHbar({ id }: { id: string }) {
-  return <BuyOnExchange id={id} />;
+  return (
+    <div className="space-y-4">
+      <DirectOnRamp id={id} />
+      <BuyOnExchange id={id} />
+    </div>
+  );
+}
+
+function DirectOnRamp({ id }: { id: string }) {
+  const [providerId, setProviderId] = useState<OnRampProviderId>(DEFAULT_ONRAMP_ID);
+  const [rawAmount, setRawAmount] = useState("100");
+  const [copied, setCopied] = useState(false);
+
+  const priceQuery = useQuery({
+    queryKey: ["hbar-usd"],
+    queryFn: hbarUsdLive,
+    refetchInterval: 30_000,
+    retry: 2,
+  });
+
+  const provider = getOnRampProvider(providerId);
+  const check = validateBuyAmount(rawAmount, provider);
+  const estimate = check.ok ? estimatePurchase(check.amount, priceQuery.data ?? null, provider) : null;
+  const checkoutUrl = check.ok ? provider.buildUrl({ accountId: id, fiatAmount: check.amount, fiatCurrency: "USD" }) : null;
+
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <Panel>
+      <Label>Buy HBAR</Label>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Buy HBAR with Apple Pay, Google Pay, card, or bank transfer. Your Hedera address is prefilled automatically.
+      </p>
+
+      <div className="mb-3">
+        <p className="mb-1.5 text-xs text-muted-foreground">Amount (USD)</p>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+          <input
+            aria-label="Purchase amount in USD"
+            className="field pl-7 tnum"
+            inputMode="decimal"
+            placeholder="100"
+            value={rawAmount}
+            onChange={(e) => setRawAmount(e.target.value.replace(",", "."))}
+          />
+        </div>
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {PRESET_USD.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              data-no-swipe
+              onClick={() => setRawAmount(String(preset))}
+              className={`rounded-lg border py-1.5 text-xs font-medium tnum transition-colors ${
+                rawAmount === String(preset) ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              ${preset}
+            </button>
+          ))}
+        </div>
+        {!check.ok && <p role="alert" className="mt-2 text-xs text-destructive">{check.error}</p>}
+      </div>
+
+      <div className="mb-4">
+        <p className="mb-1.5 text-xs text-muted-foreground">Payment provider</p>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Choose a payment provider">
+          {ONRAMP_PROVIDERS.map((p) => {
+            const active = p.id === provider.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                data-no-swipe
+                onClick={() => setProviderId(p.id)}
+                className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                  active ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span className="block text-xs font-semibold">{p.name}</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">{p.badge}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          {provider.paymentMethods.join(" · ")} — {provider.tradeoff}
+        </p>
+      </div>
+
+      <div className="mb-4 rounded-xl border border-border/80 bg-secondary/40 p-3 text-xs">
+        <div className="flex items-center justify-between gap-2 pb-2">
+          <span className="text-muted-foreground">Delivering to</span>
+          <button type="button" data-no-swipe onClick={copyAddress} className="inline-flex items-center gap-1 font-mono text-foreground hover:text-primary">
+            <span>{id}</span>
+            {copied ? <Check size={12} /> : <Copy size={12} />}
+          </button>
+        </div>
+        {estimate && (
+          <dl className="space-y-1.5 border-t border-border/60 pt-2 tnum">
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Estimated provider fee (~{(provider.estimatedFeePct * 100).toFixed(1)}%)</dt>
+              <dd>${estimate.estimatedFeeUsd.toFixed(2)}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Estimated Hedera network fee</dt>
+              <dd>&lt; $0.01</dd>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-border/60 pt-2 text-sm font-semibold">
+              <dt>Estimated HBAR received</dt>
+              <dd className="text-primary">
+                {priceQuery.isPending
+                  ? "Loading…"
+                  : estimate.estimatedHbar !== null
+                    ? `~${fmtAmount(estimate.estimatedHbar, { maximumFractionDigits: 2 })} ℏ`
+                    : "Calculated at checkout"}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </div>
+
+      {checkoutUrl ? (
+        <Button asChild className="h-11 w-full">
+          <a data-no-swipe href={checkoutUrl} target="_blank" rel="noopener noreferrer">
+            Continue to {provider.name}
+            <ExternalLink size={15} />
+          </a>
+        </Button>
+      ) : (
+        <Button className="h-11 w-full" disabled>
+          Enter a valid amount to continue
+        </Button>
+      )}
+
+      <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/70 bg-background/40 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
+        <ShieldAlert size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+        <p>
+          Payment, identity verification (KYC), and HBAR delivery are handled by <strong className="font-medium text-foreground">{provider.name}</strong>, not Orion. Final fees and exchange rate are confirmed on {provider.name}&apos;s checkout screen before you pay.
+        </p>
+      </div>
+    </Panel>
+  );
 }
 
 function BuyOnExchange({ id }: { id: string }) {
@@ -42,8 +206,8 @@ function BuyOnExchange({ id }: { id: string }) {
 
   return (
     <Panel>
-      <Label>Buy HBAR</Label>
-      <p className="mb-4 text-sm text-muted-foreground">Compare HBAR prices. Buying and sending through connected exchange accounts is not available yet.</p>
+      <Label>Or compare exchange prices</Label>
+      <p className="mb-4 text-sm text-muted-foreground">Prefer your own exchange? Copy your wallet address and compare live HBAR market prices below.</p>
 
       <Button variant="outline" data-no-swipe onClick={copy} className="mb-4 flex h-auto w-full items-center justify-between px-3 py-3 text-left">
         <span className="font-mono text-sm">{id}</span>

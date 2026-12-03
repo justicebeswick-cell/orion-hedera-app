@@ -1,7 +1,7 @@
 import { useReducedMotion } from "framer-motion";
 
 /** Grok-style creation effect: living light field, grain and a scan line, then the image develops in. */
-export function GenerationCanvas({ src, final, busy, alt }: { src: string | null; final: boolean; busy: boolean; alt: string }) {
+export function GenerationCanvas({ src, final, busy, alt, label }: { src: string | null; final: boolean; busy: boolean; alt: string; label?: string }) {
   const reduce = useReducedMotion();
   const developing = busy || !final;
   return (
@@ -10,7 +10,7 @@ export function GenerationCanvas({ src, final, busy, alt }: { src: string | null
       <div className="gen-grain" aria-hidden />
       {src && <img src={src} alt={alt} className={`gen-img ${final ? "gen-img-final" : ""}`} />}
       {developing && <div className="gen-scan" aria-hidden />}
-      {developing && <p className="gen-label">{src ? "Refining…" : "Imagining…"}</p>}
+      {developing && <p className="gen-label">{label ?? (src ? "Refining…" : "Imagining…")}</p>}
     </div>
   );
 }

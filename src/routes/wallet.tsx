@@ -10,22 +10,61 @@ import {
 import { pickCheckPositions } from "@/lib/passphrase";
 import { DeviceCode } from "@/components/device-code";
 import { Button } from "@/components/ui/button";
+import { EXCHANGES } from "@/lib/exchanges";
+import { decryptEncryptedBackup, markEncryptedBackupSaved, markPhraseVerified } from "@/lib/recovery";
+import { ExternalLink, Check, Copy } from "lucide-react";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
       { title: "Wallet — Orion" },
-      { name: "description", content: "Create a new Hedera mainnet wallet on this device or connect an existing one." },
+      { name: "description", content: "Create a new Hedera wallet on this device or restore an existing one." },
       { property: "og:title", content: "Wallet — Orion" },
       { property: "og:description", content: "Your key is made on your device. Orion never sees it." },
+      { property: "og:url", content: "https://orion-hedera.app/wallet" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://orion-hedera.app/wallet" }],
   }),
   component: Wallet,
 });
 
 type Mode = "create" | "import" | "watch";
+
+const CREATE_STEPS = ["Create key", "Back up", "Protect", "Add HBAR"] as const;
+const IMPORT_STEPS = ["Find wallet", "Protect"] as const;
+
+function SetupProgress({ steps, current, note }: { steps: readonly string[]; current: number; note?: string }) {
+  const pct = Math.round(((current + 1) / steps.length) * 100);
+  return (
+    <div className="mb-4 rounded-xl border border-border/70 bg-secondary/40 p-3">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-foreground tnum">
+          Step {current + 1} of {steps.length}: {steps[current]}
+        </span>
+        {note && <span className="text-muted-foreground">{note}</span>}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Wallet setup progress"
+        aria-valuenow={current + 1}
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-graphite"
+      >
+        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      <ol className="mt-2 grid gap-1 text-[11px] text-muted-foreground" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((label, idx) => (
+          <li key={label} className={`truncate ${idx === current ? "font-medium text-primary" : idx < current ? "text-foreground" : ""}`}>
+            {idx + 1}. {label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 function Wallet() {
   const [mode, setMode] = useState<Mode>("create");
@@ -41,6 +80,7 @@ function Wallet() {
   if (pending)
     return (
       <Shell title="Wallet">
+        <SetupProgress steps={CREATE_STEPS} current={3} note="Final step" />
         <AwaitFunding k={pending} onFound={done} />
         <button className="btn-ghost mt-4 w-full" onClick={() => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
@@ -99,9 +139,13 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
   if (!w)
     return (
       <Panel>
-        <Label>New mainnet wallet</Label>
+        <SetupProgress steps={CREATE_STEPS} current={0} note="Under 2 min" />
+        <Label>New Hedera wallet</Label>
         <p className="text-sm text-muted-foreground">
-          A key is made on this device. The account appears on mainnet when it receives its first HBAR.
+          Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Your key is created on this device and never leaves it.
         </p>
         <Button className="mt-4 min-h-11 w-full" disabled={busy} onClick={async () => {
           if (busy) return;
@@ -109,7 +153,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
           try { setW(await generateWallet()); }
           catch (e) { setSaveErr(e instanceof Error ? e.message : "Could not create your wallet. Please try again."); }
           finally { setBusy(false); }
-        }}>{busy ? "Creating wallet…" : "Generate key"}</Button>
+        }}>{busy ? "Creating wallet…" : "Create wallet"}</Button>
         {saveErr && <p role="alert" className="mt-3 text-sm text-destructive">{saveErr}</p>}
       </Panel>
     );
@@ -118,6 +162,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
 
   return (
     <Panel>
+      <SetupProgress steps={CREATE_STEPS} current={wrote ? 2 : 1} note="Under 2 min" />
       <Label>Recovery phrase</Label>
       <ol className="grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3">
         {words.map((word, i) => (
@@ -136,6 +181,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
           try {
             const meta = { publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa" as const, codeLength: p.length as 4 | 6 | 8 };
             await saveKeystore(w.privHex, p, meta);
+            markPhraseVerified(w.publicKey);
             return () => onPending(meta);
           } catch (e) {
             setSaveErr(`Key not saved: ${(e as Error).message}`);
@@ -176,6 +222,8 @@ function BackupCheck({ words, onPass }: { words: string[]; onPass: () => void })
 
 function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => void }) {
   const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [showBuy, setShowBuy] = useState(false);
   useEffect(() => {
     let live = true;
     const tick = async () => {
@@ -192,16 +240,63 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
 
   return (
     <Panel>
-      <Label>Fund to open on mainnet</Label>
+      <Label>Add HBAR to activate your wallet</Label>
+      <p className="mb-3 text-xs text-muted-foreground">
+        Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+      </p>
       <div className="flex justify-center rounded-md bg-foreground p-3">
         <QRCodeSVG value={k.evm} size={150} bgColor="transparent" fgColor="oklch(0.08 0.012 310)" />
       </div>
       <p className="mt-4 break-all font-mono text-sm">{k.evm}</p>
-      <button className="btn-ghost mt-2 w-full py-2 text-xs" onClick={() => navigator.clipboard.writeText(k.evm)}>Copy address</button>
+      <button
+        type="button"
+        className="btn-ghost mt-2 flex w-full items-center justify-center gap-1.5 py-2 text-xs"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(k.evm);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        {copied ? <Check size={14} /> : <Copy size={14} />}
+        {copied ? "Address copied" : "Copy address"}
+      </button>
       <p className="mt-4 text-xs text-muted-foreground">
-        In another Orion wallet, open Send and paste this address or scan this QR code. Send HBAR on Hedera mainnet to open this account. Other wallets and exchanges must support Hedera 0x addresses; many exchanges only accept 0.0 account IDs. The account ID appears here automatically after funding.
+        Send HBAR to this address from another Hedera wallet (or an exchange that supports Hedera 0x addresses). Your 0.0 account number appears here automatically as soon as the first HBAR arrives.
       </p>
-      <p className="mt-3 text-sm text-signal">{err || "Watching mainnet…"}</p>
+      <p className="mt-3 text-sm text-signal">{err || "Waiting for your first HBAR…"}</p>
+      <div className="mt-4 border-t border-border pt-3">
+        <button
+          type="button"
+          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          onClick={() => setShowBuy((v) => !v)}
+        >
+          {showBuy ? "Hide places to buy HBAR" : "Don't have HBAR yet? See where to buy"}
+        </button>
+        {showBuy && (
+          <div className="mt-2 space-y-2 rounded-lg bg-secondary/40 p-3 text-xs text-muted-foreground">
+            <p>Buy HBAR on an exchange or wallet that supports Hedera 0x addresses, then send it to the address above.</p>
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {EXCHANGES.slice(0, 4).map((ex) => (
+                <li key={ex.id}>
+                  <a
+                    href={ex.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-foreground transition-colors hover:border-primary"
+                  >
+                    {ex.name}
+                    <ExternalLink size={11} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </Panel>
   );
 }
@@ -209,7 +304,11 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
 type Found = ImportCandidate & { id: string };
 
 function Import({ onDone }: { onDone: (id: string) => void }) {
+  const [method, setMethod] = useState<"phrase" | "backup">("phrase");
   const [input, setInput] = useState("");
+  const [backupJson, setBackupJson] = useState("");
+  const [backupPass, setBackupPass] = useState("");
+  const [restoredFromBackup, setRestoredFromBackup] = useState(false);
   const [found, setFound] = useState<Found[] | null>(null);
   const [pick, setPick] = useState<Set<string>>(new Set());
   const [err, setErr] = useState("");
@@ -222,28 +321,95 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
       const hits = await Promise.all(cands.map(async (c) => ({ ...c, id: await findAccountByKey(c.publicKey) })));
       const seen = new Set<string>();
       const list = hits.filter((h): h is Found => !!h.id && !seen.has(h.id) && !!seen.add(h.id));
-      if (!list.length) setErr("No mainnet account holds this key.");
-      else { setFound(list); setPick(new Set(list.map((l) => l.id))); }
+      if (!list.length) setErr("No Hedera account was found for this recovery phrase or key.");
+      else { setRestoredFromBackup(false); setFound(list); setPick(new Set(list.map((l) => l.id))); }
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
+  };
+
+  const unlockBackup = async () => {
+    setErr(""); setBusy(true);
+    try {
+      const dec = await decryptEncryptedBackup(backupJson, backupPass);
+      const resolvedId = dec.accountId || (await findAccountByKey(dec.publicKey));
+      if (!resolvedId) {
+        setErr("Backup unlocked, but no active Hedera account was found for this key yet.");
+        return;
+      }
+      const hit: Found = { privHex: dec.privHex, publicKey: dec.publicKey, evm: dec.evm || null, kind: dec.kind, id: resolvedId };
+      setRestoredFromBackup(true);
+      setFound([hit]);
+      setPick(new Set([resolvedId]));
+      setBackupPass("");
+    } catch (e) { setErr((e as Error).message); }
+    finally { setBusy(false); }
   };
 
   const chosen = found?.filter((f) => pick.has(f.id)) ?? [];
   return (
     <Panel>
+      <SetupProgress steps={IMPORT_STEPS} current={found ? 1 : 0} note="Under 2 min" />
       <Label>Connect an existing wallet</Label>
       {!found ? (
         <>
-          <WordBoxes onChange={setInput} />
-          <p className="mt-2 text-xs text-muted-foreground">Read only on this device. Never sent anywhere. Phrases are checked for up to {SCAN_INDEXES} accounts of each key type.</p>
-          <button className="btn mt-4 w-full" disabled={!input.trim() || busy} onClick={lookup}>
-            {busy ? "Reading mainnet…" : "Find accounts on mainnet"}
-          </button>
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => { setMethod("phrase"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "phrase" ? "border-primary text-primary" : ""}`}>
+              Recovery phrase / key
+            </button>
+            <button type="button" onClick={() => { setMethod("backup"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "backup" ? "border-primary text-primary" : ""}`}>
+              Encrypted backup file
+            </button>
+          </div>
+          {method === "phrase" ? (
+            <>
+              <WordBoxes onChange={setInput} />
+              <p className="mt-2 text-xs text-muted-foreground">Read only on this device. Never sent anywhere. Phrases are checked for up to {SCAN_INDEXES} accounts of each key type.</p>
+              <button className="btn mt-4 w-full" disabled={!input.trim() || busy} onClick={lookup}>
+                {busy ? "Looking up accounts…" : "Find my Hedera accounts"}
+              </button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <label className="block text-xs text-muted-foreground">
+                <span>Choose your Orion encrypted backup file (.json)</span>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="field mt-1.5 text-xs"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setBackupJson(await file.text());
+                    setErr("");
+                  }}
+                />
+              </label>
+              <textarea
+                className="field h-20 font-mono text-[11px]"
+                aria-label="Encrypted backup JSON"
+                placeholder="Or paste your encrypted backup JSON here"
+                value={backupJson}
+                onChange={(e) => { setBackupJson(e.target.value); setErr(""); }}
+              />
+              <input
+                type="password"
+                className="field"
+                aria-label="Backup passphrase"
+                placeholder="Backup passphrase"
+                value={backupPass}
+                onChange={(e) => { setBackupPass(e.target.value); setErr(""); }}
+              />
+              <p className="text-xs text-muted-foreground">Decrypted entirely on this device. Orion never sees your backup file or passphrase.</p>
+              <button type="button" className="btn w-full" disabled={!backupJson.trim() || !backupPass || busy} onClick={unlockBackup}>
+                {busy ? "Decrypting backup…" : "Unlock encrypted backup"}
+              </button>
+            </div>
+          )}
           {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
         </>
       ) : (
         <>
-          <p className="mb-2 text-xs text-success">{found.length === 1 ? "Found 1 account on mainnet." : `Found ${found.length} accounts on mainnet. Pick which to add.`}</p>
+          <p className="mb-2 text-xs text-success">{found.length === 1 ? "Found 1 Hedera account." : `Found ${found.length} Hedera accounts. Pick which to add.`}</p>
           <ul className="mb-3 space-y-2">
             {found.map((f) => (
               <li key={f.id}>
@@ -265,6 +431,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
               // Save the first pick last so it becomes the active wallet.
               for (const f of [...chosen].reverse()) {
                 await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: p.length as 4 | 6 | 8 });
+                if (restoredFromBackup) markEncryptedBackupSaved(f.publicKey);
               }
               return () => onDone(chosen[0]!.id);
             } finally { setBusy(false); }
