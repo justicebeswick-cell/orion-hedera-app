@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Public readiness cleanup
+- [x] Recommend a company name after preliminary web checks: Beswick Labs; registry/trademark clearance still needed before adoption, and the Orion app remains unchanged.
 - [x] Replace visible unfinished copy with accurate product information and remove unavailable cross-chain advertising.
 - [x] Add shared optional company/contact/link details so verified information can be added later without redesigning pages.
 - [x] Replace placeholder release history with verified dated updates; polish legal drafts while retaining their review status.
