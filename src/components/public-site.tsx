@@ -5,6 +5,7 @@ import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
+import { POLICY_EFFECTIVE_DATE, PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export function publicHead(title: string, description: string, path?: string) {
   const url = path ? `https://orion-hedera.app${path}` : undefined;
@@ -49,13 +50,11 @@ export function PublicSite({ children }: { children: ReactNode }) {
 
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return <PublicSite><article className="mx-auto max-w-3xl">
-    <p className="mb-4 text-sm text-signal">Draft · Legal review pending</p>
+    <p className="mb-4 text-sm text-signal">
+      {PUBLIC_PROFILE.company?.name ?? "Orion"} · Effective {POLICY_EFFECTIVE_DATE}
+    </p>
     <h1 className="text-4xl font-display sm:text-5xl">{title}</h1>
     <p className="mt-5 text-base leading-7 text-muted-foreground">{intro}</p>
-    <aside className="my-8 border-l-2 border-signal pl-5 text-sm leading-6">
-      This document remains a draft, not a finalized legal agreement. Operator details and applicable legal terms
-      require confirmation and qualified legal review before it takes effect.
-    </aside>
-    <div className="space-y-9 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-medium [&_p]:leading-7 [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:text-muted-foreground">{children}</div>
+    <div className="mt-10 space-y-9 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-medium [&_p]:leading-7 [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:text-muted-foreground">{children}</div>
   </article></PublicSite>;
 }

@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PolicyPage, publicHead } from "@/components/public-site";
 import { PublicContact, PublicIdentity } from "@/components/public-details";
-import { PUBLIC_PROFILE } from "@/lib/public-profile";
+import { POLICY_EFFECTIVE_DATE, PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => publicHead("Privacy Policy", "Orion Privacy Policy draft covering wallet data, public blockchain records, AI features and external services.", "/privacy"),
+  head: () => publicHead("Privacy Policy", "Orion Privacy Policy covering device-local wallet data, public Hedera records, optional AI features, and external services.", "/privacy"),
   component: Privacy,
 });
 
@@ -12,13 +12,13 @@ function Privacy() {
   return (
     <PolicyPage
       title="Privacy Policy"
-      intro="How Orion handles device-local wallet information, public blockchain records, optional AI features, and website services. This notice remains a draft pending operator confirmation and legal review."
+      intro="How Orion Labs handles device-local wallet information, public Hedera blockchain records, optional AI features, and website services."
     >
       <section>
         <h2>1. About this notice</h2>
-        <p>This notice describes the Orion wallet and its online services. It does not represent privacy certification or regulatory approval.</p>
-        {PUBLIC_PROFILE.company && <PublicIdentity />}
-        {PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail ? <p>Privacy contact: <PublicContact purpose="privacy" /></p> : null}
+        <p>This Privacy Policy applies to the Orion wallet and website operated by {PUBLIC_PROFILE.company?.name ?? "Orion Labs"}, effective {POLICY_EFFECTIVE_DATE}.</p>
+        {PUBLIC_PROFILE.company && <div className="mt-4"><PublicIdentity companyOnly /></div>}
+        {PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail ? <p className="mt-4">Privacy contact: <PublicContact purpose="privacy" /></p> : null}
       </section>
       <section>
         <h2>2. Keys and device data</h2>
@@ -113,7 +113,7 @@ function Privacy() {
           You can remove locally stored wallet data through app settings or browser controls after securing your
           recovery backup. This does not delete public blockchain records or data held by third-party services.
         </p>
-        <p>Privacy rights depend on your location and the applicable law. Operator-specific request procedures, regional disclosures, international transfer terms, age requirements, and an effective date remain subject to legal review. This draft does not limit rights granted by applicable law.</p>
+        <p>Depending on where you live, you may have rights to request access to, correction of, or deletion of personal information we hold. Nothing in this policy limits rights granted by applicable law. Orion is not directed to children under 13 (or the minimum age required in your jurisdiction).</p>
         {(PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail) && <p>For privacy requests, contact <PublicContact purpose="privacy" />. Do not include recovery information or passwords.</p>}
       </section>
     </PolicyPage>

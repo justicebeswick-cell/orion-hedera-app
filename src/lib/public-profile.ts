@@ -2,8 +2,9 @@
 export type PublicLink = { label: string; url: string };
 export type PublicCompany = {
   name: string;
-  address: string;
-  jurisdiction: string;
+  summary?: string;
+  address?: string;
+  jurisdiction?: string;
   registrationNumber?: string;
 };
 export type PublicProfile = {
@@ -18,11 +19,19 @@ export type PublicProfile = {
   listings: PublicLink[];
 };
 
-// Absent details stay absent on public pages. Add verified information here when approved by the owner.
-// Adding a company does NOT finalize the legal drafts; that requires separate legal review.
+export const POLICY_EFFECTIVE_DATE = "December 3, 2026";
+
 export const PUBLIC_PROFILE: PublicProfile = {
-  company: null,
-  founder: null,
+  company: {
+    name: "Orion Labs",
+    summary: "Independent studio building self-custody tools for Hedera.",
+    jurisdiction: "United States",
+  },
+  founder: {
+    name: "Justice Beswick",
+    role: "Founder, Orion Labs",
+    bio: "Building Orion so anyone on Hedera can store, stake, swap, and schedule HBAR payments without handing over their keys.",
+  },
   supportEmail: "Orion-Labs@Outlook.com",
   privacyEmail: "Orion-Labs@Outlook.com",
   securityEmail: "Orion-Labs@Outlook.com",

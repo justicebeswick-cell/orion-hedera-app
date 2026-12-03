@@ -1,18 +1,20 @@
 import { PUBLIC_PROFILE } from "@/lib/public-profile";
 
-export function PublicIdentity() {
+export function PublicIdentity({ companyOnly = false }: { companyOnly?: boolean }) {
   const { company, founder } = PUBLIC_PROFILE;
-  if (!company && !founder) return null;
+  const showFounder = !companyOnly && founder;
+  if (!company && !showFounder) return null;
   return <div className="space-y-5">
-    {founder && <div className="space-y-2">
-      <h2 className="font-display text-2xl">{founder.name}</h2>
-      <p className="text-sm text-signal">{founder.role}</p>
-      <p className="leading-7 text-muted-foreground">{founder.bio}</p>
+    {showFounder && <div className="space-y-2">
+      <h2 className="font-display text-2xl">{showFounder.name}</h2>
+      <p className="text-sm text-signal">{showFounder.role}</p>
+      <p className="leading-7 text-muted-foreground">{showFounder.bio}</p>
     </div>}
     {company && <div className="space-y-2">
-      <h2 className="font-display text-2xl">{company.name}</h2>
-      <p className="whitespace-pre-line leading-7 text-muted-foreground">{company.address}</p>
-      <p className="text-sm text-muted-foreground">{company.jurisdiction}</p>
+      {companyOnly ? <p className="font-medium text-foreground">{company.name}</p> : <h2 className="font-display text-2xl">{company.name}</h2>}
+      {company.summary && <p className="leading-7 text-muted-foreground">{company.summary}</p>}
+      {company.address && <p className="whitespace-pre-line leading-7 text-muted-foreground">{company.address}</p>}
+      {company.jurisdiction && <p className="text-sm text-muted-foreground">{company.jurisdiction}</p>}
       {company.registrationNumber && <p className="text-sm text-muted-foreground">Registration: {company.registrationNumber}</p>}
     </div>}
   </div>;

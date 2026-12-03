@@ -26,7 +26,7 @@ const RELEASES = [
       "Scheduled payment timeline and calendar, recurring plans, edit and cancellation controls.",
       "Transaction approval previews, recipient warnings, token safety controls, and security preferences.",
       "Shareable payment requests, Send deep links, installation prompts, and local product-analytics controls.",
-      "Public security information and draft legal disclosures.",
+      "Public security page, Privacy Policy, and Terms of Service.",
       "Improved staking text wrapping on narrow screens and removed the duplicate staking section from Vault.",
     ],
   },

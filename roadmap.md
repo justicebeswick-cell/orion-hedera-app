@@ -6,8 +6,8 @@
 - [x] Add shared optional company/contact/link details so verified information can be added later without redesigning pages.
 - [x] Replace placeholder release history with verified dated updates; polish legal drafts while retaining their review status.
 - [x] Verify public pages at 360px, 538px and desktop, real public-account Vault navigation, and all 223 existing tests.
-- [ ] Publish verified contact, founder biography, and official links — awaiting owner details.
-- [ ] Finalize legal documents — awaiting operator identity, jurisdiction, and qualified legal review; company creation deferred by owner.
+- [x] Publish contact (`Orion-Labs@Outlook.com`), founder profile (Justice Beswick), and studio profile (Orion Labs) across public pages.
+- [x] Publish clean live Privacy Policy and Terms of Service under Orion Labs with draft notices removed (owner plans formal incorporation and legal review later).
 - [ ] Publish an independent audit report — awaiting a completed independent audit, not an automated scan.
 
 - [x] **Phase 1: Positioning and Copy** — Outcome-focused headline, plain-English landing & meta copy, 3-step How it works, short FAQ, jargon cleanup
