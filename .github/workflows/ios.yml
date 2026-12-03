@@ -84,11 +84,10 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive DEVELOPMENT_TEAM=78PU393GBQ CODE_SIGN_IDENTITY="Apple Distribution" CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER=$PROFILE_UUID archive
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath $RUNNER_TEMP/export
 
-      - name: Upload to TestFlight
-        uses: apple-actions/upload-testflight-build@v1
+      - name: Upload IPA as Artifact
+        uses: actions/upload-artifact@v4
         with:
-          app-path: ${{ runner.temp }}/export/App.ipa
-          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
-          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
-          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          name: Orion-IPA
+          path: ${{ runner.temp }}/export/App.ipa
+
 
