@@ -313,12 +313,31 @@
 .home-asset:active { opacity: .8; }
 @media (hover: hover) { .home-asset:hover { opacity: .8; } }
 .unlock-backdrop { position: fixed; inset: 0; background: var(--background); overflow: hidden; }
-.unlock-glass { position: fixed; inset: 0; z-index: 60; background: color-mix(in oklab, var(--background) 52%, transparent); backdrop-filter: blur(18px); overflow-y: auto; padding: max(2rem, var(--safe-top)) max(1.5rem, var(--safe-right)) max(1.5rem, var(--safe-bottom)) max(1.5rem, var(--safe-left)); }
+.unlock-glass {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in oklab, var(--background) 52%, transparent);
+  backdrop-filter: blur(18px);
+  overflow-y: auto;
+  /* Mirror the largest inset on each axis so one-sided system controls cannot
+     move the keypad off the physical screen centre. Auto margins centre the
+     content vertically, but collapse to zero when a short screen must scroll. */
+  padding-block: max(1.5rem, var(--safe-top), var(--safe-bottom));
+  padding-inline: max(1.5rem, var(--safe-left), var(--safe-right));
+}
 .unlock-key { height: 72px; width: 100%; border-radius: 50%; background: transparent; font-size: 1.8rem; font-weight: 400; }
 .unlock-key:active { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
 @media (hover: hover) { .unlock-key:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); } }
 .unlock-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--foreground); background: transparent; }
 .unlock-dot-filled { background: var(--foreground); }
+@media (max-height: 650px) {
+  .unlock-key { height: 56px; }
+  .unlock-prompt { margin-top: 1.5rem; }
+  .unlock-dots { margin-block: 1.5rem; }
+}
 
 @utility tnum { font-variant-numeric: tabular-nums; }
 @utility bloom {

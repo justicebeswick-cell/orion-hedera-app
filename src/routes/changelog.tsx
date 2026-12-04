@@ -11,16 +11,23 @@ export const Route = createFileRoute("/changelog")({
   component: ChangelogPage,
 });
 
-// TODO: Update version numbers, release dates, and public commit links as you publish releases.
+// Date verified against the published site's deployment record; native projects currently configure version 1.0.
+// Dated web updates are not invented semantic version tags or claims of App Store availability.
 const RELEASES = [
   {
-    version: "TODO: v0.x.0 (Current preview)",
-    date: "TODO: Add release date",
+    title: "December wallet update",
+    date: "2026-12-02",
+    displayDate: "December 2, 2026",
     notes: [
-      "Added public Security page, responsible disclosure placeholder, and lawyer-review legal templates.",
-      "Added Recovery screen, client-side encrypted backup export/restore, and home backup reminders.",
-      "Added swappable Buy HBAR on-ramp options (Banxa, Transak, Alchemy Pay) with fee and HBAR estimates.",
-      "Added guided wallet setup progress, plain-language token approval prompts, and skippable first-time tips.",
+      "Guided wallet setup, token approval explanations, and first-time tips.",
+      "Buy HBAR checkout options with provider disclosures and fee estimates.",
+      "Encrypted backup export and restore, recovery verification, and backup reminders.",
+      "Staking estimates, recommended node selection, and a direct reward claim action.",
+      "Scheduled payment timeline and calendar, recurring plans, edit and cancellation controls.",
+      "Transaction approval previews, recipient warnings, token safety controls, and security preferences.",
+      "Shareable payment requests, Send deep links, installation prompts, and local product-analytics controls.",
+      "Public security page, Privacy Policy, and Terms of Service.",
+      "Improved staking text wrapping on narrow screens and removed the duplicate staking section from Vault.",
     ],
   },
 ] as const;
@@ -37,18 +44,14 @@ function ChangelogPage() {
           </p>
         </header>
 
-        <aside className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-          {/* TODO: Replace with your real semantic version tag and repository releases link */}
-          <strong className="text-foreground">Placeholder:</strong> Add your official release version numbers and
-          source repository release link here before public launch.
-        </aside>
+        <p className="border-l-2 border-signal pl-4 text-sm leading-6 text-muted-foreground">Web updates are recorded by publication date. The native app projects are configured as version 1.0; this is not a claim of App Store or Google Play availability.</p>
 
         <div className="space-y-8">
           {RELEASES.map((release) => (
-            <section key={release.version} className="space-y-3 border-b pb-8 last:border-b-0">
+            <section key={release.date} className="space-y-3 border-b pb-8 last:border-b-0">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-xl font-medium text-foreground">{release.version}</h2>
-                <span className="text-xs text-muted-foreground">{release.date}</span>
+                <h2 className="text-xl font-medium text-foreground">{release.title}</h2>
+                <time dateTime={release.date} className="text-xs text-muted-foreground">{release.displayDate}</time>
               </div>
               <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
                 {release.notes.map((note) => (

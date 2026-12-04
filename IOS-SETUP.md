@@ -29,6 +29,12 @@ Do **not** run `cap init` or `cap add ios` again: those projects already exist. 
 4. Select your connected iPhone and run. The project keeps iPhone/iPad and rotation support. The iOS deployment target is the generated minimum; use the SDK installed with your supported Xcode rather than typing an unverified SDK version.
 5. Import a **test wallet** first. Safari/Home Screen and the native app have separate storage; they do not share saved wallets. Back up your phrase before switching. Enable biometrics under Settings → Security using the correct wallet code.
 
+### Updating an existing TestFlight installation
+
+Publishing the hosted website cannot add or repair native code inside an installed iPhone app. After pulling this change, run `npm install` and `npm run ios:sync`, open the Xcode project, then archive and upload the incremented build to TestFlight. Install that new build over the old one and retry Face ID with the existing wallet code. The encrypted wallet and its local biometric marker remain in place; if the old failed setup left a stale marker, choose to enable biometrics again rather than deleting or recreating the wallet.
+
+The app-owned `OrionBiometricVault.swift` plugin is registered by `OrionBridgeViewController` and included in the Xcode target. Do not remove it during native synchronization. Its Keychain item uses ThisDeviceOnly accessibility with `biometryCurrentSet`; the code is never written to localStorage or iCloud.
+
 ## Device release checklist
 
 - Confirm full-window background, clock/status cutouts, home indicator, keyboard, rotation, folded/unfolded displays, and Side/Bottom tab-bar choices. A WebView fills its window but cannot override hardware or OS-protected regions.

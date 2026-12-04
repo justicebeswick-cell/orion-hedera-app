@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Globe, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
@@ -98,7 +98,6 @@ function Vault() {
         { key: "contacts", label: "Contacts", icon: BookUser, content: <ContactsPanel /> },
         { key: "limits", label: "Limits", icon: ShieldCheck, content: <LimitsPanel /> },
         { key: "events", label: "Events", icon: History, content: <EventsPanel /> },
-        { key: "cross-chain", label: "Cross-chain", icon: Globe, content: <ClprCard /> },
       ]} />
     </Shell>
   );
@@ -248,16 +247,6 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
         </>
       )} />
     </div>
-  );
-}
-
-function ClprCard() {
-  return (
-    <Panel className="mt-4">
-      <div className="flex items-center justify-between"><Label>Cross-chain sends · CLPR</Label><span className="rounded-full border border-primary/40 px-2 py-0.5 text-[10px] uppercase tracking-widest text-signal">Coming soon</span></div>
-      <p className="text-sm leading-relaxed">Send to other blockchains straight from your Vault. No bridges, no middlemen.</p>
-      <p className="mt-2 text-xs text-muted-foreground">Powered by CLPR, Hedera's cross-ledger protocol. We'll switch this on as soon as it reaches mainnet.</p>
-    </Panel>
   );
 }
 

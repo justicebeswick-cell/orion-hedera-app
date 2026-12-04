@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, Lock, EyeOff, AlertTriangle, Mail, FileCheck2, Code2 } from "lucide-react";
+import { ShieldCheck, Lock, EyeOff, AlertTriangle, Mail, FileCheck2 } from "lucide-react";
 import { PublicSite, publicHead } from "@/components/public-site";
+import { PublicContact, VerificationDetails } from "@/components/public-details";
 
 export const Route = createFileRoute("/security")({
   head: () =>
@@ -11,16 +12,6 @@ export const Route = createFileRoute("/security")({
     ),
   component: SecurityPage,
 });
-
-// TODO: Replace these placeholders before public launch — never publish invented audit or contact details.
-const SECURITY_PLACEHOLDERS = {
-  // TODO: Replace with your real security contact email (e.g. security@orion-hedera.app) and optional PGP key fingerprint.
-  securityContact: "TODO: Add verified security contact email (e.g. security@orion-hedera.app)",
-  // TODO: Replace with a link to a completed independent security audit report once available.
-  auditStatus: "TODO: Add independent security audit report link once an audit is completed",
-  // TODO: Replace with your public source-code repository URL when open-sourced.
-  repoUrl: "TODO: Add public open-source repository URL",
-};
 
 function SecurityPage() {
   return (
@@ -112,9 +103,9 @@ function SecurityPage() {
           </h2>
           <ul className="list-disc space-y-2 pl-5 leading-7 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Protected against:</strong> Server compromises leaking your keys
-              (Orion has none), accidental sends without unlock approval, and offline brute-force guessing of strong
-              passphrases.
+              <strong className="text-foreground">Security safeguards:</strong> Keys are kept off Orion&apos;s servers,
+              signing requires your approval, and key derivation slows offline password guessing. These measures reduce
+              risk; they do not guarantee protection against every attack.
             </li>
             <li>
               <strong className="text-foreground">Still depends on you:</strong> Keeping your device free of malware,
@@ -134,18 +125,8 @@ function SecurityPage() {
             <FileCheck2 size={18} className="text-signal" />
             5. Audits, source code &amp; releases
           </h2>
-          <div className="space-y-3 rounded-xl border border-dashed border-border p-5 text-sm">
-            <div>
-              <p className="font-medium text-foreground">Independent security audit</p>
-              <p className="mt-1 text-muted-foreground">{SECURITY_PLACEHOLDERS.auditStatus}</p>
-            </div>
-            <div className="border-t border-border/60 pt-3">
-              <p className="flex items-center gap-1.5 font-medium text-foreground">
-                <Code2 size={15} className="text-signal" />
-                Open-source repository
-              </p>
-              <p className="mt-1 text-muted-foreground">{SECURITY_PLACEHOLDERS.repoUrl}</p>
-            </div>
+          <div className="space-y-4 border-y border-border py-5 text-sm">
+            <VerificationDetails />
             <div className="border-t border-border/60 pt-3">
               <p className="font-medium text-foreground">Version &amp; changelog</p>
               <p className="mt-1 text-muted-foreground">
@@ -168,9 +149,9 @@ function SecurityPage() {
             If you discover a security vulnerability in Orion, please report it privately so we can investigate and fix
             it before public disclosure.
           </p>
-          <div className="rounded-xl border border-dashed border-border p-4 text-sm">
+          <div className="border-l-2 border-signal pl-4 text-sm">
             <p className="font-medium text-foreground">Security contact</p>
-            <p className="mt-1 text-muted-foreground">{SECURITY_PLACEHOLDERS.securityContact}</p>
+            <p className="mt-1 text-muted-foreground"><PublicContact purpose="security" /></p>
           </div>
           <ul className="list-disc space-y-2 pl-5 leading-7 text-muted-foreground">
             <li>Include clear steps to reproduce, affected URL or feature, and potential impact.</li>

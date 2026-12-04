@@ -1,5 +1,24 @@
 # Orion Improvement Roadmap
 
+## Folded and unfolded lock screen
+- [x] Center the lock screen on both axes with symmetric system-area clearance and compact spacing on short screens; verify keypad access at folded and unfolded sizes.
+
+## iPhone biometric unlock
+- [x] Add and register the missing native Face ID/Touch ID Keychain component for TestFlight builds.
+- [x] Verify project integration and automated checks; iOS build number incremented to 17.
+- [x] Confirm the implementation accepts Touch ID as well as Face ID without a Face-ID-only restriction.
+- [ ] Build, upload and install iOS build 17, then confirm real Face ID/Touch ID enrollment and unlock — requires Mac/Xcode and TestFlight distribution.
+
+## Public readiness cleanup
+- [x] Recommend a company name after preliminary web checks: Beswick Labs; registry/trademark clearance still needed before adoption, and the Orion app remains unchanged.
+- [x] Replace visible unfinished copy with accurate product information and remove unavailable cross-chain advertising.
+- [x] Add shared optional company/contact/link details so verified information can be added later without redesigning pages.
+- [x] Replace placeholder release history with verified dated updates; polish legal drafts while retaining their review status.
+- [x] Verify public pages at 360px, 538px and desktop, real public-account Vault navigation, and all 223 existing tests.
+- [x] Publish contact (`Orion-Labs@Outlook.com`), founder profile (Justice Beswick), and studio profile (Orion Labs) across public pages.
+- [x] Publish clean live Privacy Policy and Terms of Service under Orion Labs with draft notices removed (owner plans formal incorporation and legal review later).
+- [ ] Publish an independent audit report — awaiting a completed independent audit, not an automated scan.
+
 - [x] **Phase 1: Positioning and Copy** — Outcome-focused headline, plain-English landing & meta copy, 3-step How it works, short FAQ, jargon cleanup
 - [x] **Phase 2: Onboarding** — Under-2-minute guided setup, progress indicator, automatic token association prompts with fee preview, empty-balance buy routing, skippable interactive tooltips
 - [x] **Phase 3: Fiat On-Ramp** — Swappable on-ramp providers (Banxa default, Transak, Alchemy Pay), prefilled wallet address, fees/estimated HBAR/KYC disclaimer, prominent header & menu placement
