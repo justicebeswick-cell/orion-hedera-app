@@ -1,5 +1,8 @@
 # Orion Improvement Roadmap
 
+## Folded and unfolded lock screen
+- [x] Center the lock screen on both axes with symmetric system-area clearance and compact spacing on short screens; verify keypad access at folded and unfolded sizes.
+
 ## iPhone biometric unlock
 - [x] Add and register the missing native Face ID/Touch ID Keychain component for TestFlight builds.
 - [x] Verify project integration and automated checks; iOS build number incremented to 17.

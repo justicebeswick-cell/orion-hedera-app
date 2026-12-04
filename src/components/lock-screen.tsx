@@ -43,12 +43,12 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       </div>
     </div>
     <div className="unlock-glass" role="dialog" aria-modal="true" aria-label="Unlock Orion">
-      <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex min-h-full w-full max-w-xs flex-col items-center justify-center">
+      <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex w-full min-w-0 max-w-xs shrink-0 flex-col items-center justify-center">
         <div className="flex items-center gap-2"><AurionLogo className="h-12 w-12" crisp /><h1><OrionName className="w-44" /></h1></div>
         <p className="mt-1 text-xs text-muted-foreground">A Hashgraph Wallet</p>
-        <p className="mt-8 text-sm font-medium">{busy ? "Unlocking…" : length ? "Enter your device code" : "Enter your existing passphrase"}</p>
+        <p className="unlock-prompt mt-8 text-sm font-medium">{busy ? "Unlocking…" : length ? "Enter your device code" : "Enter your existing passphrase"}</p>
         {length ? <>
-          <div className="my-8 flex h-4 justify-center gap-4" aria-label={`${pass.length} of ${length} digits entered`}>{Array.from({ length }, (_, i) => <span key={i} className={`unlock-dot ${i < pass.length ? "unlock-dot-filled" : ""}`} />)}</div>
+          <div className="unlock-dots my-8 flex h-4 justify-center gap-4" aria-label={`${pass.length} of ${length} digits entered`}>{Array.from({ length }, (_, i) => <span key={i} className={`unlock-dot ${i < pass.length ? "unlock-dot-filled" : ""}`} />)}</div>
           <div className="grid w-full grid-cols-3 gap-x-5 gap-y-1" aria-label="Numeric keypad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n, i) => <Button key={n} variant="ghost" className="unlock-key flex-col gap-0" disabled={busy} aria-label={n} onClick={() => digit(n)}>{n}<span className="text-[9px] text-muted-foreground">{["", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"][i]}</span></Button>)}
             <Button variant="ghost" className="unlock-key" disabled={busy || !bio} aria-label="Unlock with biometrics" onClick={() => unlock(true)}><Fingerprint className="size-7" /></Button>
