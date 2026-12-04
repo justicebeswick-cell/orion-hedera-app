@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## Brand artwork and launch motion
+- [x] Make the logo sphere black, match its purple details to Orion lavender, and carry the radiating glow across in-app and installed icons.
+- [x] Restore a smooth circular loading-screen orbit with a lavender shooting-star glow following the white light; respect reduced motion.
+- [x] Refine the central sphere using IMG_0207 as the elegance reference while preserving the black-and-lavender palette and loading animation.
+
 ## Folded and unfolded lock screen
 - [x] Center the lock screen on both axes with symmetric system-area clearance and compact spacing on short screens; verify keypad access at folded and unfolded sizes.
 

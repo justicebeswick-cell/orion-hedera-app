@@ -5,7 +5,7 @@ import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
-import orionLogoAsset from "@/assets/orion-logo-v49.png.asset.json";
+import orionLogoAsset from "@/assets/orion-logo-v51.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { ApprovalModal } from "@/components/approval-preview";
@@ -42,8 +42,9 @@ export function AurionLogo({ className = "", orbit = false }: { className?: stri
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      className="relative h-full w-full select-none object-contain"
+      className={`relative h-full w-full select-none object-contain ${orbit ? "launch-orbit-artwork" : ""}`}
     />
+    {orbit && <span className="launch-comet" aria-hidden="true" />}
   </span>;
 }
 

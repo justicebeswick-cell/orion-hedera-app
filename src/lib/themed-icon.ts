@@ -1,6 +1,6 @@
 /** Installed shortcuts need fetchable URLs, not document-lifetime blobs/data URLs. */
 export function themeIconPaths(_theme: string, _target: [number, number, number]) {
-  return { manifest: "/orion-refined/manifest-v49.webmanifest", apple: "/theme-icons/v49/default-180.png", favicon: "/theme-icons/v49/default-64.png" };
+  return { manifest: "/orion-refined/manifest-v51.webmanifest", apple: "/theme-icons/v51/default-180.png", favicon: "/theme-icons/v51/default-64.png" };
 }
 
 function primaryRgb(): [number, number, number] | null {
