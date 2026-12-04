@@ -1,8 +1,8 @@
 /** Single source of truth for installed web icons and manifest links. */
 export const INSTALLED_WEB_ICONS = {
-  manifest: "/orion-refined/manifest-v52.webmanifest",
-  apple: "/theme-icons/v52/default-180.png",
-  favicon: "/theme-icons/v52/default-64.png",
+  manifest: "/orion-refined/manifest-v53.webmanifest",
+  apple: "/theme-icons/v53/default-180.png",
+  favicon: "/theme-icons/v53/default-64.png",
 } as const;
 
 /** Installed shortcuts need fetchable URLs, not document-lifetime blobs/data URLs. */

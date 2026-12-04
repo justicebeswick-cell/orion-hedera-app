@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Restore IMG_0242-2’s original sphere and orbital artwork with one app-matched lavender glow radiating seamlessly outward; update in-app and installed icons.
 - [x] Make the logo sphere black, match its purple details to Orion lavender, and carry the radiating glow across in-app and installed icons.
 - [x] Restore a smooth circular loading-screen orbit with a lavender shooting-star glow following the white light; respect reduced motion.
 - [x] Refine the central sphere using IMG_0207 as the elegance reference while preserving the black-and-lavender palette and loading animation.
