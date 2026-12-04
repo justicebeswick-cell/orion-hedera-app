@@ -60,9 +60,9 @@
   --dock-material: color-mix(in oklab, var(--background) 60%, transparent);
   --motion-fast: 160ms;
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
-  --brand-lavender: oklch(0.65 0.17 295);
-  --brand-halo-color: oklch(0.65 0.17 295 / 28%);
-  --logo-halo: radial-gradient(closest-side, oklch(0.65 0.17 295 / 28%), oklch(0.65 0.17 295 / 12%) 42%, transparent 78%);
+  --brand-lavender: oklch(0.65 0.17 298);
+  --brand-halo-color: oklch(0.65 0.17 298 / 18%);
+  --logo-halo: radial-gradient(closest-side, var(--brand-halo-color), color-mix(in oklab, var(--brand-lavender) 6%, transparent) 42%, transparent 85%);
   --dock-glide-finish: linear-gradient(135deg, color-mix(in oklab, var(--foreground) 18%, transparent), color-mix(in oklab, var(--primary) 16%, transparent));
   --logo-ring-ink: oklch(1 0 0);
   --launch: oklch(0 0 0);

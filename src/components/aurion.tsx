@@ -5,7 +5,7 @@ import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
-import orionLogoAsset from "@/assets/orion-logo-v53.png.asset.json";
+import orionLogoAsset from "@/assets/orion-logo-v55.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { ApprovalModal } from "@/components/approval-preview";

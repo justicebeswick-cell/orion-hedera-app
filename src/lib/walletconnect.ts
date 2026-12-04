@@ -1,6 +1,7 @@
 // Browser-only. HashPack and Blade via WalletConnect on the configured Hedera network.
 import type { DAppConnector, DAppSigner } from "@hashgraph/hedera-wallet-connect";
 import { IS_TESTNET, NETWORK } from "./network";
+import { WALLET_CONNECTION_ICON } from "./themed-icon";
 
 // Reown project IDs are public identifiers, not signing keys or credentials.
 export const WC_PROJECT_ID = (import.meta.env['VITE_WALLETCONNECT_PROJECT_ID'] as string | undefined)
@@ -18,7 +19,7 @@ export async function getConnector() {
     const sdk = await import("@hiero-ledger/sdk");
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const c = new wc.DAppConnector(
-      { name: "Orion", description: `A Hashgraph Wallet on ${NETWORK.label}`, url: window.location.origin, icons: [`${window.location.origin}/theme-icons/v48/default-192.png`] },
+      { name: "Orion", description: `A Hashgraph Wallet on ${NETWORK.label}`, url: window.location.origin, icons: [new URL(WALLET_CONNECTION_ICON, window.location.origin).href] },
       IS_TESTNET ? sdk.LedgerId.TESTNET : sdk.LedgerId.MAINNET,
       projectId,
       Object.values(wc.HederaJsonRpcMethod),
