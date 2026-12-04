@@ -1,6 +1,8 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Brighten the shaded white orbit, align the loading star and trailing illumination on one exact circle, and refine natural star shimmer.
+- [x] Give the sky irregular star clusters and quiet gaps instead of evenly spaced placements.
 - [x] Preserve the approved logo geometry with a polished-black sphere, a thicker/brighter white-to-lavender orbit, outward glow, and elegant twinkling constellations on launch, unlock, and wallet screens.
 - [x] Preserve IMG_0242-3’s exact artwork while blending its color and outward glow into the app, including wallet connection previews.
 - [x] Replace the missed wallet-connection icon and native iOS/Android startup artwork; verify current screen logos share the restored artwork.

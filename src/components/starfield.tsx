@@ -1,29 +1,41 @@
-const stars = Array.from({ length: 54 }, (_, index) => ({
-  x: (index * 37 + 11) % 97,
-  y: (index * 61 + 7) % 96,
-  size: 1 + (index % 4) * 0.35,
-  delay: -((index * 13) % 70) / 10,
-  duration: 5.8 + (index % 7) * 0.65,
-}));
+// Seeded noise keeps hydration stable without placing stars on a repeating grid.
+let seed = 48271;
+function noise() {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+}
+const stars = Array.from({ length: 78 }, (_, index) => {
+  const clustered = index % 5 === 0;
+  const x = clustered ? 73 + (noise() + noise() - 1) * 30 : 2 + noise() * 96;
+  const y = clustered ? 24 + (noise() + noise() - 1) * 32 : 2 + noise() * 96;
+  return {
+    x, y,
+    size: .55 + Math.pow(noise(), 2.8) * 1.7,
+    delay: -noise() * 24,
+    duration: 7 + noise() * 12,
+    brightness: .25 + noise() * .55,
+    bright: index % 17 === 0,
+  };
+});
 
-const constellationLines = [
-  [12, 18, 22, 11], [22, 11, 31, 17], [31, 17, 39, 9], [31, 17, 36, 28],
-  [64, 72, 72, 62], [72, 62, 82, 69], [82, 69, 89, 57], [72, 62, 77, 50],
-] as const;
+const constellationPairs = [[5, 21], [21, 38], [38, 55], [21, 72]] as const;
 
 /** A deterministic, device-local night sky: no network, sensors, or motion preference changes. */
 export function Starfield() {
   return (
     <div className="orion-starfield" aria-hidden="true">
       <svg className="orion-constellations" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {constellationLines.map(([x1, y1, x2, y2]) => (
-          <line key={`${x1}-${y1}-${x2}-${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} vectorEffect="non-scaling-stroke" />
-        ))}
+        {constellationPairs.map(([from, to]) => {
+          const start = stars[from];
+          const end = stars[to];
+          if (!start || !end) return null;
+          return <line key={`${from}-${to}`} x1={start.x} y1={start.y} x2={end.x} y2={end.y} vectorEffect="non-scaling-stroke" />;
+        })}
       </svg>
       {stars.map((star, index) => (
         <span
           key={`${star.x}-${star.y}`}
-          className={index % 9 === 0 ? "orion-star orion-star-bright" : "orion-star"}
+          className={star.bright ? "orion-star orion-star-bright" : "orion-star"}
           style={{
             left: `${star.x}%`,
             top: `${star.y}%`,
@@ -31,6 +43,7 @@ export function Starfield() {
             height: `${star.size}px`,
             animationDelay: `${star.delay}s`,
             animationDuration: `${star.duration}s`,
+            opacity: star.brightness,
           }}
         />
       ))}

@@ -4,7 +4,7 @@ import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import lettering from "@/assets/orion-lettering-complete.png";
 import { Starfield } from "@/components/starfield";
-import orionLogoAsset from "@/assets/orion-logo-v56.png.asset.json";
+import orionLogoAsset from "@/assets/orion-logo-v57.png.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
