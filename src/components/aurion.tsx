@@ -37,15 +37,15 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
 
 export function AurionLogo({ className = "", orbit = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
   return <span className={`orion-logo-frame orion-home-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    {orbit && <span className="orion-reference-sphere"><img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} className="orion-reference-image" /></span>}
-    <span className={`relative inline-flex h-full w-full ${orbit ? "launch-orbit-rotor" : ""}`}>
+    <span className="orion-reference-sphere"><img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} className="orion-reference-image" /></span>
+    <span className={`orion-light-layer relative inline-flex h-full w-full ${orbit ? "launch-orbit-rotor" : ""}`}>
     <img
       src={orionLogoAsset.url}
       alt=""
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      className={`orion-reference-image ${orbit ? "orion-reference-orbit" : "orion-reference-static"}`}
+      className="orion-reference-image orion-reference-orbit"
     />
     </span>
   </span>;
