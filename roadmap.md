@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Use IMG_0248-2 unchanged on loading and in-app screens; keep the sphere stationary and animate only the original orbital light without extra overlays.
 - [x] Match IMG_0248's exact smooth white-light fade in the agreed black-and-lavender colors and strengthen star shimmer.
 - [x] Brighten the shaded white orbit, align the loading star and trailing illumination on one exact circle, and refine natural star shimmer.
 - [x] Give the sky irregular star clusters and quiet gaps instead of evenly spaced placements.

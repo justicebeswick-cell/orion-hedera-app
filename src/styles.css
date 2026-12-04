@@ -435,32 +435,13 @@
 .launch-screen .orion-home-node { fill: var(--signal); }
 .launch-logo { position: relative; width: 148px; height: 148px; object-fit: contain; margin-bottom: -14px;
   animation: launch-logo-in .2s ease-out both; }
-.launch-logo::before { content: ""; position: absolute; inset: -155%; border-radius: 50%; pointer-events: none; z-index: -1;
-  background: radial-gradient(closest-side,
-    color-mix(in oklab, var(--brand-lavender) 46%, transparent) 0%,
-    color-mix(in oklab, var(--brand-lavender) 36%, transparent) 20%,
-    color-mix(in oklab, var(--brand-lavender) 18%, transparent) 44%,
-    color-mix(in oklab, var(--brand-lavender) 6%, transparent) 72%,
-    transparent 100%);
-  animation: launch-breathe 3.2s ease-in-out infinite; }
 .launch-wordmark { margin-top: 30px; text-align: center; }
-.launch-orbit-rotor { transform-origin: 50% 50%; animation: launch-orbit-once 2.05s cubic-bezier(.42,0,.58,1) .2s 1 both; }
-.launch-orbit-rotor::after {
-  content: ""; position: absolute; width: 22%; aspect-ratio: 1;
-  left: 39%; top: -1.5%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--orbit-white) 30%, transparent), color-mix(in oklab, var(--brand-lavender) 22%, transparent) 38%, transparent);
-}
-.launch-comet { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from -82deg,
-    transparent 0deg,
-    color-mix(in oklab, var(--brand-lavender) 12%, transparent) 12deg,
-    color-mix(in oklab, var(--orbit-gleam) 40%, transparent) 46deg,
-    color-mix(in oklab, var(--orbit-white) 85%, transparent) 72deg,
-    var(--orbit-white) 81deg,
-    transparent 83deg);
-  mask: radial-gradient(closest-side, transparent 80%, var(--orbit-white) 80.6%, var(--orbit-white) 81.5%, transparent 82.1%);
-  filter: drop-shadow(0 0 2px var(--orbit-gleam)) drop-shadow(0 0 7px color-mix(in oklab, var(--brand-lavender) 65%, transparent));
-}
+.launch-orbit-rotor { transform-origin: 50% 50%; animation: launch-orbit-once 2.05s linear .2s 1 both; }
+.orion-reference-image { position: absolute; width: 150%; height: 150%; max-width: none; left: -25%; top: -25%; object-fit: contain; user-select: none; pointer-events: none; }
+.orion-reference-static { mask-image: radial-gradient(circle, var(--orbit-white) 40%, transparent 49%); }
+.orion-reference-sphere { position: absolute; inset: 0; }
+.orion-reference-sphere .orion-reference-image { mask-image: radial-gradient(circle, var(--orbit-white) 25.15%, transparent 25.3%); }
+.orion-reference-orbit { mask-image: radial-gradient(circle, transparent 25.15%, var(--orbit-white) 25.3%, var(--orbit-white) 40%, transparent 49%); }
 @keyframes launch-orbit-once { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .launch-name {
   animation: launch-name-in 1.2s cubic-bezier(.2,.7,.2,1) .35s both; }

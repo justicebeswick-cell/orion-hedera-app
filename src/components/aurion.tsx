@@ -6,7 +6,7 @@ import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { Starfield } from "@/components/starfield";
-import orionLogoAsset from "@/assets/orion-logo-v60.png.asset.json";
+import orionLogoAsset from "@/assets/orion-logo-reference.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { ApprovalModal } from "@/components/approval-preview";
@@ -36,7 +36,8 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
 }
 
 export function AurionLogo({ className = "", orbit = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
-  return <span className={`orion-logo-frame ${orbit ? "" : "orion-home-logo"} relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
+  return <span className={`orion-logo-frame orion-home-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
+    {orbit && <span className="orion-reference-sphere"><img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} className="orion-reference-image" /></span>}
     <span className={`relative inline-flex h-full w-full ${orbit ? "launch-orbit-rotor" : ""}`}>
     <img
       src={orionLogoAsset.url}
@@ -44,9 +45,8 @@ export function AurionLogo({ className = "", orbit = false }: { className?: stri
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      className="relative h-full w-full select-none object-contain"
+      className={`orion-reference-image ${orbit ? "orion-reference-orbit" : "orion-reference-static"}`}
     />
-    {orbit && <span className="launch-comet" aria-hidden="true" />}
     </span>
   </span>;
 }
