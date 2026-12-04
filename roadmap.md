@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Preserve the approved logo geometry with a polished-black sphere, a thicker/brighter white-to-lavender orbit, outward glow, and elegant twinkling constellations on launch, unlock, and wallet screens.
 - [x] Preserve IMG_0242-3’s exact artwork while blending its color and outward glow into the app, including wallet connection previews.
 - [x] Replace the missed wallet-connection icon and native iOS/Android startup artwork; verify current screen logos share the restored artwork.
 - [x] Restore IMG_0242-2’s original sphere and orbital artwork with one app-matched lavender glow radiating seamlessly outward; update in-app and installed icons.

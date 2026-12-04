@@ -61,7 +61,7 @@
   --motion-fast: 160ms;
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
   --brand-lavender: oklch(0.65 0.17 298);
-  --brand-halo-color: oklch(0.65 0.17 298 / 18%);
+  --brand-halo-color: oklch(0.65 0.17 298 / 26%);
   --logo-halo: radial-gradient(closest-side, var(--brand-halo-color), color-mix(in oklab, var(--brand-lavender) 6%, transparent) 42%, transparent 85%);
   --dock-glide-finish: linear-gradient(135deg, color-mix(in oklab, var(--foreground) 18%, transparent), color-mix(in oklab, var(--primary) 16%, transparent));
   --logo-ring-ink: oklch(1 0 0);
@@ -257,6 +257,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--background);
@@ -318,6 +319,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   background: color-mix(in oklab, var(--background) 52%, transparent);
@@ -418,7 +420,7 @@
 
 /* Card corners stay consistent when a control's base variant sets a radius. */
 .panel, .card-surface, .stat-tile { border-radius: var(--card-radius); }
-.launch-screen { position: fixed; inset: 0; z-index: 20000; background: var(--launch); display: grid; place-items: center; overflow: hidden; padding: max(16px, var(--safe-top), var(--safe-bottom)) max(16px, var(--safe-left), var(--safe-right)); }
+.launch-screen { position: fixed; inset: 0; z-index: 20000; isolation: isolate; background: var(--launch); display: grid; place-items: center; overflow: hidden; padding: max(16px, var(--safe-top), var(--safe-bottom)) max(16px, var(--safe-left), var(--safe-right)); }
 .launch-leaving { animation: launch-exit .6s cubic-bezier(.4,0,.2,1) both; }
 .launch-brand { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 100%; }
 .launch-screen:not(.launch-ready) .launch-brand { visibility: hidden; }
@@ -447,9 +449,9 @@
     oklch(0.99 0.015 295 / 96%) 96deg,
     oklch(1 0 0 / 100%) 107deg,
     transparent 109deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 3.5px), #000 calc(100% - 1.5px), transparent 100%);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 3.5px), #000 calc(100% - 1.5px), transparent 100%);
-  filter: drop-shadow(0 0 3px oklch(1 0 0 / 85%)) drop-shadow(0 0 10px color-mix(in oklab, var(--brand-lavender) 75%, transparent));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 5.5px), #000 calc(100% - 1.5px), transparent 100%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 5.5px), #000 calc(100% - 1.5px), transparent 100%);
+  filter: drop-shadow(0 0 4px oklch(1 0 0 / 95%)) drop-shadow(0 0 14px color-mix(in oklab, var(--brand-lavender) 85%, transparent));
 }
 @keyframes launch-orbit-once { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .launch-name {
@@ -1153,4 +1155,48 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .studio-chip:hover {
     border-color: color-mix(in oklab, var(--foreground) 18%, var(--glass-edge));
   }
+}
+
+/* A quiet, fixed constellation sits behind wallet content without intercepting input. */
+.orion-starfield {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orion-constellations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .32;
+}
+.orion-constellations line {
+  stroke: color-mix(in oklab, var(--brand-lavender) 22%, transparent);
+  stroke-width: .55px;
+}
+.orion-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--foreground);
+  opacity: .22;
+  box-shadow: 0 0 4px color-mix(in oklab, var(--brand-lavender) 38%, transparent);
+  animation-name: orion-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity, transform;
+}
+.orion-star-bright {
+  box-shadow: 0 0 6px color-mix(in oklab, var(--brand-lavender) 70%, transparent), 0 0 12px color-mix(in oklab, var(--brand-lavender) 28%, transparent);
+}
+:root[data-theme="light"] .orion-starfield { opacity: .48; }
+@keyframes orion-twinkle {
+  0%, 100% { opacity: .12; transform: scale(.8); }
+  42% { opacity: .34; transform: scale(1); }
+  52% { opacity: .72; transform: scale(1.18); }
+  66% { opacity: .28; transform: scale(.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orion-star { animation: none !important; opacity: .3; transform: none; will-change: auto; }
 }

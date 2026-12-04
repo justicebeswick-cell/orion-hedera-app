@@ -17,5 +17,5 @@ it("passes the current installed artwork to the wallet connection preview", asyn
   const { getConnector } = await import("@/lib/walletconnect");
   await getConnector();
   expect(state.metadata?.icons).toEqual([new URL(WALLET_CONNECTION_ICON, window.location.origin).href]);
-  expect(state.metadata?.icons[0]).toContain("/theme-icons/v55/default-512-maskable.png");
+  expect(state.metadata?.icons[0]).toContain("/theme-icons/v56/default-512-maskable.png");
 });
