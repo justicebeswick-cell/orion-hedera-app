@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Apply the selected IMG_0250 icon artwork across all Orion screens and native startup images, retaining counterclockwise loading motion and existing installed icons; verified 12 screens at three display sizes.
 - [x] Use IMG_0248-2 unchanged on loading and in-app screens; keep the sphere stationary and animate only the original orbital light without extra overlays.
 - [x] Match IMG_0248's exact smooth white-light fade in the agreed black-and-lavender colors and strengthen star shimmer.
 - [x] Brighten the shaded white orbit, align the loading star and trailing illumination on one exact circle, and refine natural star shimmer.

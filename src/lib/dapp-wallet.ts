@@ -3,6 +3,7 @@ import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connec
 import { WC_PROJECT_ID } from "./walletconnect";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { IS_TESTNET, NETWORK } from "./network";
+import { WALLET_CONNECTION_ICON } from "./themed-icon";
 
 export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; raw: any };
 export type ReqPreview = {
@@ -112,7 +113,7 @@ export async function startWallet() {
   init ??= (async () => {
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const w = await wc.Wallet.create(WC_PROJECT_ID, {
-      name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}/icon-192-v26.png`],
+      name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}${WALLET_CONNECTION_ICON}`],
     }, [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet]);
     w.on("session_proposal", (p: any) => {
       const m = p.params.proposer.metadata;
