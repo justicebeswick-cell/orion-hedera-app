@@ -41,3 +41,4 @@
 - [x] **Phase 7: Safety UX** — Plain-English approval preview before every signature, address book & new-address warning, spam token warnings/hiding, fee previews + explorer links, safety settings
 - [x] **Phase 8: Distribution** — Installable PWA polish, WalletConnect dapp signing, deep links & Request HBAR QR, Capacitor store guide, privacy-respecting opt-out analytics, ecosystem directory copy
 - [x] **Final Checklist** — End-to-end Hedera testnet verification checklist (`docs/FINAL-CHECKLIST.md`) with explicit `VITE_HEDERA_NETWORK` testnet/mainnet flag (`src/lib/network.ts`)
+- [x] Refine installed icons with a darker purple background and closer shooting-star orbit, preserving the sphere and original white-light fade.
