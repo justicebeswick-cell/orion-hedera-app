@@ -12,8 +12,8 @@ const stars = Array.from({ length: 78 }, (_, index) => {
     x, y,
     size: .55 + Math.pow(noise(), 2.8) * 1.7,
     delay: -noise() * 24,
-    duration: 7 + noise() * 12,
-    brightness: .25 + noise() * .55,
+    duration: 5 + noise() * 9,
+    brightness: .35 + noise() * .6,
     bright: index % 17 === 0,
   };
 });

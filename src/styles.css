@@ -1194,7 +1194,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   animation-iteration-count: infinite;
 }
 .orion-star-bright {
-  box-shadow: 0 0 5px var(--star-halo);
+  box-shadow: 0 0 7px var(--star-halo);
 }
 .orion-star-bright::before, .orion-star-bright::after {
   content: ""; position: absolute; pointer-events: none;
@@ -1204,11 +1204,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .orion-star-bright::after { transform: rotate(90deg) scaleX(1.4); }
 :root[data-theme="default"] .orion-starfield { opacity: .3; }
 @keyframes orion-twinkle {
-  0%, 100% { filter: brightness(.65); transform: scale(.92); }
+  0%, 100% { filter: brightness(.55); transform: scale(.88); }
   31% { filter: brightness(.9); transform: scale(1); }
-  47% { filter: brightness(1.45); transform: scale(1.08); }
+  47% { filter: brightness(2.4); transform: scale(1.22); }
   61% { filter: brightness(.8); transform: scale(.97); }
-  79% { filter: brightness(1.1); transform: scale(1.02); }
+  79% { filter: brightness(1.6); transform: scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {
   .orion-star { animation: none !important; opacity: .3; transform: none; will-change: auto; }
