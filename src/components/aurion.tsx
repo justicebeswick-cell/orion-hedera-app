@@ -1,10 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { createContext, useId, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent } from "react";
 import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
+import orionLogoAsset from "@/assets/orion-logo-v49.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { ApprovalModal } from "@/components/approval-preview";
@@ -34,28 +35,15 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
 }
 
 export function AurionLogo({ className = "", orbit = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
-  const id = useId().replace(/:/g, "");
   return <span className={`orion-logo-frame ${orbit ? "" : "orion-home-logo"} relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    <svg viewBox="0 0 1024 1024" className="relative h-full w-full" aria-hidden="true" shapeRendering="geometricPrecision">
-      <defs>
-        <radialGradient id={`${id}s`} cx="0.5" cy="0.55" r="0.5"><stop offset="0" stopColor="#141417" /><stop offset="0.8" stopColor="#08080a" /><stop offset="1" stopColor="#020203" /></radialGradient>
-        <radialGradient id={`${id}h`} cx="0.3" cy="0.24" r="0.24"><stop offset="0" stopColor="#ffffff" stopOpacity="0.5" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" /></radialGradient>
-        <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#f2f0fb" /></linearGradient>
-        <radialGradient id={`${id}n`}><stop offset="0" stopColor="#cfc2ff" stopOpacity="0.9" /><stop offset="0.45" stopColor="#a78bff" stopOpacity="0.45" /><stop offset="1" stopColor="#a78bff" stopOpacity="0" /></radialGradient>
-        <radialGradient id={`${id}e`} cx="0.5" cy="0.5" r="0.5"><stop offset="0.66" stopColor="#7b5af0" stopOpacity="0" /><stop offset="0.72" stopColor="#7b5af0" stopOpacity="0.6" /><stop offset="0.8" stopColor="#7b5af0" stopOpacity="0.22" /><stop offset="1" stopColor="#7b5af0" stopOpacity="0" /></radialGradient>
-      </defs>
-      <circle cx="512" cy="512" r="360" fill={`url(#${id}e)`} />
-      <circle cx="512" cy="512" r="313" fill="#141417" fillOpacity="0.9" />
-      <circle cx="512" cy="512" r="256" fill={`url(#${id}s)`} />
-      <circle cx="512" cy="512" r="256" fill={`url(#${id}h)`} />
-      <circle cx="512" cy="512" r="256" fill="none" stroke="#7b5af0" strokeOpacity="0.85" strokeWidth={orbit ? 5 : 1.6} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
-      <circle cx="512" cy="512" r="313" fill="none" stroke={orbit ? `url(#${id}r)` : "#ffffff"} strokeOpacity={orbit ? 1 : 0.95} strokeWidth={orbit ? 7 : 1.3} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
-      <g className={orbit ? "launch-orbit" : undefined}>
-        <circle cx="512" cy="512" r="374" fill="none" stroke={orbit ? `url(#${id}r)` : "#ffffff"} strokeOpacity={orbit ? 1 : 0.95} strokeWidth={orbit ? 8 : 1.5} vectorEffect={orbit ? undefined : "non-scaling-stroke"} />
-        <circle cx="512" cy="138" r="110" fill={`url(#${id}n)`} />
-        <circle cx="512" cy="138" r="30" fill="#ffffff" />
-      </g>
-    </svg>
+    <img
+      src={orionLogoAsset.url}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      decoding="async"
+      className="relative h-full w-full select-none object-contain"
+    />
   </span>;
 }
 

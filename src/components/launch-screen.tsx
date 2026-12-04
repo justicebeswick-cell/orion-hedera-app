@@ -3,6 +3,7 @@ import { HederaMark } from "@/components/hbar";
 import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import lettering from "@/assets/orion-lettering-complete.png";
+import orionLogoAsset from "@/assets/orion-logo-v49.png.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
@@ -25,7 +26,7 @@ export function LaunchScreen() {
     const syncVisibility = () => setPaused(document.visibilityState === "hidden");
     syncVisibility();
     document.addEventListener("visibilitychange", syncVisibility);
-    prepareLaunchAssets([lettering], controller.signal).then(() => {
+    prepareLaunchAssets([lettering, orionLogoAsset.url], controller.signal).then(() => {
       if (controller.signal.aborted) return;
       setReady(true);
       stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
