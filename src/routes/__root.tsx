@@ -18,6 +18,7 @@ import { DappApprovals } from "@/components/dapp-approvals";
 import { OfflineBanner, TestnetBanner } from "@/components/pwa-status";
 import { LockScreen } from "@/components/lock-screen";
 import { needsUnlock } from "@/lib/lock";
+import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { useSecurityPreferences } from "@/lib/security-preferences";
@@ -103,9 +104,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/theme-icons/v51/default-64.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/theme-icons/v51/default-180.png" },
-      { rel: "manifest", href: "/orion-refined/manifest-v51.webmanifest" },
+      { rel: "icon", href: INSTALLED_WEB_ICONS.favicon, type: "image/png" },
+      { rel: "apple-touch-icon", href: INSTALLED_WEB_ICONS.apple },
+      { rel: "manifest", href: INSTALLED_WEB_ICONS.manifest },
     ],
   }),
   shellComponent: RootShell,

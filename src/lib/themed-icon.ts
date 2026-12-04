@@ -1,6 +1,13 @@
+/** Single source of truth for installed web icons and manifest links. */
+export const INSTALLED_WEB_ICONS = {
+  manifest: "/orion-refined/manifest-v52.webmanifest",
+  apple: "/theme-icons/v52/default-180.png",
+  favicon: "/theme-icons/v52/default-64.png",
+} as const;
+
 /** Installed shortcuts need fetchable URLs, not document-lifetime blobs/data URLs. */
 export function themeIconPaths(_theme: string, _target: [number, number, number]) {
-  return { manifest: "/orion-refined/manifest-v51.webmanifest", apple: "/theme-icons/v51/default-180.png", favicon: "/theme-icons/v51/default-64.png" };
+  return { ...INSTALLED_WEB_ICONS };
 }
 
 function primaryRgb(): [number, number, number] | null {
