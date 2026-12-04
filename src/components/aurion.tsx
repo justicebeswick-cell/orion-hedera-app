@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { Starfield } from "@/components/starfield";
 import orionLogoAsset from "@/assets/orion-logo-seamless.png.asset.json";
+import orionOrbitLightAsset from "@/assets/orion-orbit-purple.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { ApprovalModal } from "@/components/approval-preview";
@@ -46,6 +47,16 @@ export function AurionLogo({ className = "", orbit = false }: { className?: stri
       draggable={false}
       decoding="async"
       className="orion-reference-image orion-reference-orbit"
+    />
+    {/* Light surfaces wash the white orbital light out, so the shooting star
+        swaps to its deep purple twin there. */}
+    <img
+      src={orionOrbitLightAsset.url}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      decoding="async"
+      className="orion-reference-image orion-reference-orbit orion-orbit-light"
     />
     </span>
   </span>;

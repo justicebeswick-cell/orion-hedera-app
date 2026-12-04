@@ -443,6 +443,16 @@
 .orion-light-layer { mix-blend-mode: screen; }
 .orion-reference-sphere .orion-reference-image { mask-image: radial-gradient(circle, var(--orbit-white) 39.5%, transparent 39.7%); }
 .orion-reference-orbit { mask-image: radial-gradient(circle, transparent 39.5%, var(--orbit-white) 39.7%, var(--orbit-white) 65%, transparent 71%); }
+/* Light theme: every wallet surface is light, so the white orbital light
+   vanishes there and the shooting star swaps to its deep purple twin. The
+   startup presentation stays black, so the star keeps its white there. */
+.orion-orbit-light { display: none; }
+:root[data-theme="default"] .orion-light-layer { mix-blend-mode: normal; }
+:root[data-theme="default"] .orion-orbit-light { display: block; }
+:root[data-theme="default"] .orion-reference-orbit:not(.orion-orbit-light) { display: none; }
+:root[data-theme="default"] .launch-screen .orion-light-layer { mix-blend-mode: screen; }
+:root[data-theme="default"] .launch-screen .orion-orbit-light { display: none; }
+:root[data-theme="default"] .launch-screen .orion-reference-orbit:not(.orion-orbit-light) { display: block; }
 @keyframes launch-orbit-once { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 .launch-name {
   animation: launch-name-in .4s cubic-bezier(.2,.7,.2,1) .1s both; }
