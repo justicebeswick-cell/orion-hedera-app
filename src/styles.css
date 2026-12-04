@@ -442,7 +442,7 @@
 .orion-reference-sphere { position: absolute; inset: 0; }
 .orion-reference-sphere .orion-reference-image { mask-image: radial-gradient(circle, var(--orbit-white) 25.15%, transparent 25.3%); }
 .orion-reference-orbit { mask-image: radial-gradient(circle, transparent 25.15%, var(--orbit-white) 25.3%, var(--orbit-white) 40%, transparent 49%); }
-@keyframes launch-orbit-once { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes launch-orbit-once { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
 .launch-name {
   animation: launch-name-in 1.2s cubic-bezier(.2,.7,.2,1) .35s both; }
 .launch-rule { width: 56px; height: 1px; margin: 18px auto 16px;
