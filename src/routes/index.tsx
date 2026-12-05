@@ -164,14 +164,18 @@ function Home() {
       )}
       {lag.isError && <p className="mb-4 text-xs text-destructive">Hedera unreachable.</p>}
 
-      <div className="home-account mb-2 flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-2">
-        <Link to="/wallet" className="min-w-0 flex-1" aria-label="Switch account">
-          <span className="block break-words text-base font-semibold leading-tight">{walletName || id}</span>
-          <span className="mt-0.5 block text-[11px] text-muted-foreground">{walletName ? (watchOnly ? `${id} · Watch-only` : id) : watchOnly ? "Watch-only wallet" : "My Hedera wallet"}</span>
-        </Link>
-        <Button variant="ghost" size="icon" className="h-9 w-9" title="Name wallet" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={13} /></Button>
-        <Button variant="ghost" size="icon" className="h-9 w-9" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={13} /></Button>
-        <Button asChild variant="ghost" size="icon" className="h-9 w-9" title="Choose wallet" aria-label="Choose wallet"><Link to="/wallet"><ChevronDown size={14} /></Link></Button>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="home-account inline-flex min-w-0 max-w-full items-center rounded-full px-3.5 py-1.5">
+          <Link to="/wallet" className="inline-flex min-w-0 items-center gap-2" aria-label="Switch account">
+            <span className="truncate text-[13px] font-semibold leading-none text-foreground">{walletName || (watchOnly ? "Watch-only" : "Main")}</span>
+            <span className="shrink-0 font-mono text-xs leading-none text-muted-foreground">{id}</span>
+            <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
+          </Link>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground" title="Name wallet" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={12} /></Button>
+          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={12} /></Button>
+        </div>
       </div>
       <Dialog open={editingName} onOpenChange={setEditingName}>
         <DialogContent>
