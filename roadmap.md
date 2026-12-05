@@ -1,7 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Staking screen refresh
-- [ ] Match the supplied staking summary and searchable node-table layout with real rewards, existing signing, and phone/desktop verification.
+- [x] Match the supplied staking summary and searchable node-table layout with real rewards and existing signing; verified real mainnet node search, selection, claim dialog, and folded/unfolded/light/desktop layouts. Reward claim checks pass; no on-chain transaction submitted.
 
 ## Brand artwork and launch motion
 - [x] Remove background stars throughout the app and slightly slow the loading orbit while allowing the full revolution to finish before fading; verified phone/desktop startup and existing timeline tests.

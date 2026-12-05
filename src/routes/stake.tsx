@@ -170,19 +170,19 @@ function Stake() {
             <strong className="tnum">
               {targetNode && info.data ? `~${fmtAmount(estAnnualHbar, { maximumFractionDigits: 2 })}` : "—"} <HbarLogo size={13} />
             </strong>
-            <span className="mt-1 block text-xs text-muted-foreground tnum">{estAnnualLocal && <>≈ {estAnnualLocal} a year · </>}{info.data ? `${hbar(info.data.balance)} ℏ in your account` : "Reading balance…"}</span>
+            <span className="mt-1 block text-xs text-muted-foreground tnum">{estAnnualLocal && <>≈ {estAnnualLocal} a year · </>}{info.data ? `${fmtAmount(info.data.balance / 1e8, { maximumFractionDigits: 2 })} ℏ in your account` : "Reading balance…"}</span>
         </div>
         <div className="stake-stats">
           <div>
             <p>Pending reward</p>
-            <strong className="text-flare tnum">{info.data ? hbar(info.data.pendingReward) : "—"} <HbarLogo size={13} /></strong>
+            <strong className="text-flare tnum">{info.data ? fmtAmount(info.data.pendingReward / 1e8, { maximumFractionDigits: 2 }) : "—"} <HbarLogo size={13} /></strong>
             {rate.data && info.data && info.data.pendingReward > 0 && (
               <span className="mt-0.5 block text-xs text-muted-foreground tnum">≈ {fmtUsd((info.data.pendingReward / 1e8) * rate.data)}</span>
             )}
           </div>
           <div>
             <p>Paid (last 25)</p>
-            <strong className="tnum">{rewards.data ? hbar(paid) : "—"} <HbarLogo size={13} /></strong>
+            <strong className="tnum">{rewards.data ? fmtAmount(paid / 1e8, { maximumFractionDigits: 2 }) : "—"} <HbarLogo size={13} /></strong>
           </div>
         </div>
         {rewards.isError ? <p className="stake-note text-destructive">Reward history unavailable. Please try again.</p> : rewards.isLoading ? <div className="stake-chart-empty">Reading rewards…</div> : <RewardChart rewards={rewards.data ?? []} />}
