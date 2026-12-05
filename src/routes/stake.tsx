@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowLeftRight, CalendarCheck, LockKeyhole, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Search } from "lucide-react";
 import { nodeCompany, NodeLogo } from "@/components/node-logo";
 import { Button } from "@/components/ui/button";
 import { HbarLogo } from "@/components/hbar";
@@ -31,6 +31,7 @@ import {
 } from "@/lib/staking";
 
 export const Route = createFileRoute("/stake")({
+  validateSearch: (search: Record<string, unknown>): { view?: "nodes" } => search["view"] === "nodes" ? { view: "nodes" } : {},
   head: () => ({
     meta: [
       { title: "Stake — Orion" },
@@ -68,6 +69,9 @@ const nodeName = (n?: Node) => nodeCompany(n?.description) || n?.description?.tr
 
 function Stake() {
   usePreferences();
+  const { view } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const choosingNode = view === "nodes";
   const { id, ready, bind } = useAccount();
   const [hasKey, setHasKey] = useState(false);
   const [wallet, setWallet] = useState<string | null>(null);
@@ -83,9 +87,8 @@ function Stake() {
   const [pick, setPick] = useState<Node | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "capacity" | "commission">("all");
-  const nodeSearch = useRef<HTMLInputElement>(null);
-  const picker = useRef<HTMLDivElement>(null);
-  const changeNode = () => { picker.current?.scrollIntoView({ behavior: "smooth", block: "start" }); nodeSearch.current?.focus({ preventScroll: true }); };
+  const changeNode = () => { setPick(null); void navigate({ search: { view: "nodes" } }); };
+  const backToStake = () => { setPick(null); void navigate({ search: {} }); };
 
   if (!ready) return <Shell title="Stake"><div /></Shell>;
   if (!id) return <Shell title="Stake"><BindAccount onBind={bind} /></Shell>;
@@ -112,9 +115,10 @@ function Stake() {
 
   return (
     <Shell title="Stake" className="stake-screen">
-      <div className="stake-heading"><h1>Stake</h1><p>Earn on your HBAR without locking it. Spend or switch nodes anytime.</p></div>
-      <FirstTimeTip tip="stake" />
-      {noHbar && (
+      {choosingNode && <Button variant="ghost" onClick={backToStake} className="mb-2"><ArrowLeft size={16} /> Back to staking</Button>}
+      <div className="stake-heading"><h1>{choosingNode ? "Choose a staking node" : "Stake"}</h1>{!choosingNode && <p>Earn on your HBAR without locking it. Spend or switch nodes anytime.</p>}</div>
+      {!choosingNode && <FirstTimeTip tip="stake" />}
+      {!choosingNode && noHbar && (
         <div className="mb-4">
           <EmptyBalancePrompt
             title="Add HBAR to earn staking rewards"
@@ -123,7 +127,7 @@ function Stake() {
         </div>
       )}
       <div className="stake-layout">
-      <div className="stake-summary-column">
+      {!choosingNode && <div className="stake-summary-column">
       <section className="stake-hero">
         {info.isError ? (
           <p className="text-sm text-destructive">{(info.error as Error).message}</p>
@@ -169,7 +173,7 @@ function Stake() {
         <Button variant="outline" className="stake-change" onClick={changeNode}>Change node</Button>
         </div>
         {info.data && info.data.stakedNodeId == null && recommended && !noHbar && (
-          <Button className="mt-4 w-full" onClick={() => setPick(recommended)}>
+          <Button className="mt-4 w-full" onClick={() => { setPick(recommended); void navigate({ search: { view: "nodes" } }); }}>
             Stake with recommended ({nodeName(recommended)})
           </Button>
         )}
@@ -178,20 +182,15 @@ function Stake() {
           Your HBAR never leaves your account. Rewards arrive with your next transaction each day.
         </p>
       </section>
-      <div className="stake-benefits">
-        <div><LockKeyhole size={15} /><span><strong>Never locked</strong><small>HBAR stays in your account</small></span></div>
-        <div><CalendarCheck size={15} /><span><strong>Accrues daily</strong><small>Paid with your next transaction</small></span></div>
-        <div><ArrowLeftRight size={15} /><span><strong>Switch anytime</strong><small>No unbonding period</small></span></div>
-      </div>
-      </div>
-      <div ref={picker} className="stake-picker">
+      </div>}
+      {choosingNode && <div className="stake-picker">
       {pick ? (
         <><Button variant="ghost" className="mb-2" onClick={() => setPick(null)}><ArrowLeft size={15} /> All nodes</Button>
         <Redelegate accountId={id} node={pick} balanceTinybar={info.data?.balance} usdRate={rate.data} hasKey={hasKey} wallet={wallet} noHbar={noHbar} onClose={() => setPick(null)} />
         </>
       ) : (
         <>
-          <div className="stake-picker-heading"><h2>Choose a staking node</h2><label className="stake-search"><Search size={14} /><input ref={nodeSearch} aria-label="Search staking nodes" placeholder={`Search ${nodes.data?.length ?? ""} nodes`} value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
+          <div className="stake-picker-heading"><h2>Hedera nodes</h2><label className="stake-search"><Search size={14} /><input aria-label="Search staking nodes" placeholder={`Search ${nodes.data?.length ?? ""} nodes`} value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
           <div className="stake-filters" aria-label="Filter staking nodes">
             {([{ value: "all", label: "All" }, { value: "capacity", label: "Has capacity" }, { value: "commission", label: "0% commission" }] as const).map((item) => <Button key={item.value} variant="ghost" aria-pressed={filter === item.value} className={`stake-filter ${filter === item.value ? "is-active" : ""}`} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
           </div>
@@ -229,9 +228,9 @@ function Stake() {
           </div>
         </>
       )}
+      </div>}
       </div>
-      </div>
-      <Label><span className="mt-8 block">Reward history</span></Label>
+      {!choosingNode && <><Label><span className="mt-8 block">Reward history</span></Label>
       <div className="panel divide-y">
         {rewards.data?.length === 0 && <p className="p-4 text-sm text-muted-foreground">No rewards paid yet.</p>}
         {rewards.data?.map((r) => (
@@ -241,7 +240,7 @@ function Stake() {
             <span className="text-flare tnum">+{hbar(r.amount)}</span>
           </a>
         ))}
-      </div>
+      </div></>}
     </Shell>
   );
 }

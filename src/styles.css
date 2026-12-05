@@ -922,7 +922,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-heading { margin: 12px 0 26px; }
 .stake-heading h1 { font-size: 30px; font-weight: 600; }
 .stake-heading p { margin-top: 6px; font-size: 13px; color: var(--muted-foreground); line-height: 1.6; }
-.stake-layout { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+.stake-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.stake-summary-column { width: 100%; max-width: 560px; margin-inline: auto; }
 .stake-summary-column, .stake-picker { min-width: 0; }
 .stake-hero { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 22px; border-radius: var(--card-radius); border: 1px solid var(--glass-edge); background: var(--stake-summary-finish); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-filter); }
 .stake-current { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -939,16 +940,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-stats strong { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
 .stake-note { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
 .stake-summary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
-.stake-claim, .stake-change { width: 100%; min-width: 0; height: 42px; border-radius: 999px; font-size: 12px; padding-inline: 10px; }
+.stake-claim, .stake-change { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; height: 46px; min-height: 46px; border-radius: 999px; font-size: 12px; font-weight: 500; padding: 10px; line-height: 1.2; }
 .stake-claim { background: var(--send-finish); color: var(--primary-foreground); border: 1px solid var(--action-edge); box-shadow: var(--glass-shadow); }
-.stake-claim { display: flex; align-items: center; justify-content: center; gap: 6px; height: auto; min-height: 42px; flex-wrap: wrap; padding-block: 10px; line-height: 1.2; }
+.stake-claim { gap: 6px; flex-wrap: nowrap; }
 .stake-claim-amount { margin: 0; font-size: inherit; font-weight: 600; line-height: inherit; overflow-wrap: anywhere; }
 .stake-change { background: var(--glass-finish); border-color: var(--glass-edge); }
-.stake-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 4px; }
-.stake-benefits > div { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
-.stake-benefits svg { flex-shrink: 0; color: var(--muted-foreground); margin-top: 2px; }
-.stake-benefits strong { display: block; font-size: 10px; font-weight: 500; }
-.stake-benefits small { display: block; margin-top: 3px; font-size: 9px; line-height: 1.5; color: var(--muted-foreground); }
 .stake-picker { padding: 20px; border-radius: var(--card-radius); background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); scroll-margin-top: 20px; }
 .stake-picker-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .stake-picker h2 { font-size: 15px; font-weight: 600; }
@@ -990,7 +986,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .stake-commission, .stake-table-labels > :nth-child(2) { display: none; }
   .stake-node-identity { gap: 6px; }
   .stake-node-identity > :first-child { max-width: 32px; }
-  .stake-benefits { gap: 8px; }
 }
 
 /* Unboxed, premium total balance that blends into the canvas */
