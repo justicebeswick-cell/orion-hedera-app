@@ -48,7 +48,7 @@ export function ClaimRewards({ accountId, pendingReward, compact = false, appear
         <Sparkles size={16} className={appearance === "button" ? "" : "text-primary"} />
         {appearance === "button" && <span>Claim</span>}
         {compact && appearance !== "button" && <span className="flex-1 text-sm">Claim rewards<span className="block text-[11px] text-muted-foreground">Rewards build up daily and pay out on your next transaction, or claim them here.</span></span>}
-        <span className={`${compact ? "" : "mt-2 block"} break-words text-sm font-semibold tnum`}>{pendingReward === undefined ? "—" : `${hbar(pendingReward)} ℏ`}</span>
+        <span className={appearance === "button" ? "stake-claim-amount tnum" : `${compact ? "" : "mt-2 block"} break-words text-sm font-semibold tnum`}>{pendingReward === undefined ? "—" : `${hbar(pendingReward)} ℏ`}</span>
         {!compact && appearance !== "button" && <span className="mt-0.5 block text-xs text-muted-foreground">Claim rewards · pays out on your next transaction</span>}
       </Button>
       <Dialog open={open} onOpenChange={(value) => { if (!busy) { setOpen(value); setPass(""); } }}>

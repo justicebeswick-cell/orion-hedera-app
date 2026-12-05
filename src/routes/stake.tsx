@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowLeftRight, CalendarCheck, LockKeyhole, Search } from "lucide-react";
-import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts";
 import { nodeCompany, NodeLogo } from "@/components/node-logo";
 import { Button } from "@/components/ui/button";
 import { HbarLogo } from "@/components/hbar";
@@ -29,7 +28,6 @@ import {
   waitForConsensus,
   MAX_FEE_HBAR,
   type Node,
-  type Reward,
 } from "@/lib/staking";
 
 export const Route = createFileRoute("/stake")({
@@ -67,26 +65,6 @@ function StakeFill({ n }: { n: Node }) {
 }
 
 const nodeName = (n?: Node) => nodeCompany(n?.description) || n?.description?.trim() || (n ? `Node ${n.node_id}` : "");
-
-function RewardChart({ rewards }: { rewards: Reward[] }) {
-  const gradient = useId().replace(/:/g, "");
-  const daily = new Map<string, number>();
-  for (const reward of [...rewards].reverse()) {
-    const day = new Date(Number(reward.timestamp) * 1000).toISOString().slice(0, 10);
-    daily.set(day, (daily.get(day) ?? 0) + reward.amount / 1e8);
-  }
-  const data = [...daily].map(([day, amount]) => ({ day, amount }));
-  return <div className="stake-reward-chart">
-    {data.length ? <ResponsiveContainer width="100%" height={104}>
-      <AreaChart data={data} margin={{ top: 12, right: 5, bottom: 4, left: 5 }}>
-        <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.4} /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} /></linearGradient></defs>
-        <Tooltip content={({ active, payload }) => active && payload?.[0] ? <div className="performance-tooltip text-xs">{String(payload[0].payload.day)} · {fmtAmount(Number(payload[0].value), { maximumFractionDigits: 4 })} ℏ</div> : null} />
-        <Area type="monotone" dataKey="amount" stroke="var(--stake-chart-line)" strokeWidth={2} fill={`url(#${gradient})`} isAnimationActive={false} dot={data.length === 1 ? { r: 3 } : false} />
-      </AreaChart>
-    </ResponsiveContainer> : <div className="stake-chart-empty">No paid rewards yet</div>}
-    <div className="stake-chart-caption"><span>{data[0]?.day ?? "—"}</span><span>Daily paid rewards</span><span>{data[data.length - 1]?.day ?? "—"}</span></div>
-  </div>;
-}
 
 function Stake() {
   usePreferences();
@@ -185,7 +163,7 @@ function Stake() {
             <strong className="tnum">{rewards.data ? fmtAmount(paid / 1e8, { maximumFractionDigits: 2 }) : "—"} <HbarLogo size={13} /></strong>
           </div>
         </div>
-        {rewards.isError ? <p className="stake-note text-destructive">Reward history unavailable. Please try again.</p> : rewards.isLoading ? <div className="stake-chart-empty">Reading rewards…</div> : <RewardChart rewards={rewards.data ?? []} />}
+        {rewards.isError && <p className="stake-note text-destructive">Reward history unavailable. Please try again.</p>}
         <div className="stake-summary-actions">
         {info.data?.stakedNodeId != null && <ClaimRewards accountId={id} pendingReward={info.data.pendingReward} appearance="button" />}
         <Button variant="outline" className="stake-change" onClick={changeNode}>Change node</Button>
