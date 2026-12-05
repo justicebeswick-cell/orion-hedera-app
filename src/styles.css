@@ -947,30 +947,32 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-change { background: var(--glass-finish); border-color: var(--glass-edge); }
 .stake-picker { padding: 20px; border-radius: var(--card-radius); background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); scroll-margin-top: 20px; }
 .stake-picker-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.stake-picker h2 { font-size: 15px; font-weight: 600; }
+.stake-picker h2 { font-size: 18px; font-weight: 600; }
 .stake-search { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: var(--surface-highlight); border: 1px solid var(--glass-edge); border-radius: 999px; color: var(--muted-foreground); flex: 1; max-width: 210px; min-width: 140px; }
 .stake-search:focus-within { border-color: var(--muted-foreground); }
-.stake-search input { width: 100%; min-width: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 11px; }
+.stake-search input { width: 100%; min-width: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 14px; }
 .app-shell .stake-search input:focus-visible { outline: none; box-shadow: none; }
 .stake-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
-.stake-filter { height: 28px; padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 400; color: var(--muted-foreground); background: var(--surface-highlight); }
+.stake-filter { height: 36px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 400; color: var(--muted-foreground); background: var(--surface-highlight); }
 .stake-filter.is-active { background: color-mix(in oklab, var(--primary) 20%, var(--graphite)); color: var(--foreground); }
-.stake-table-labels, .stake-node-row { display: grid; grid-template-columns: minmax(0, 1.7fr) .65fr minmax(90px, 1fr) .55fr; align-items: center; gap: 10px; }
-.stake-table-labels { padding: 0 8px 10px; font-size: 9px; color: var(--muted-foreground); text-transform: uppercase; }
+.stake-table-labels, .stake-node-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(80px, 1fr) 64px; align-items: center; gap: 14px; }
+.stake-table-labels { padding: 0 10px 12px; font-size: 11px; color: var(--muted-foreground); text-transform: uppercase; }
 .stake-table-labels > :last-child { text-align: right; }
 .stake-list { width: 100%; max-width: 100%; min-width: 0; }
-.stake-node-row { width: 100%; min-width: 0; height: auto; min-height: 62px; padding: 10px 8px; border-radius: 0; border-bottom: 1px solid var(--glass-edge); white-space: normal; text-align: left; font-size: 11px; font-weight: 400; }
+.stake-node-row { width: 100%; min-width: 0; height: auto; min-height: 88px; padding: 16px 10px; border-radius: 0; border-bottom: 1px solid var(--glass-edge); white-space: normal; text-align: left; font-size: 16px; font-weight: 400; }
 .stake-node-row:last-child { border-bottom: 0; }
 .stake-node-row.is-recommended, .stake-node-row.is-current { background: color-mix(in oklab, var(--primary) 10%, transparent); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--glass-edge); }
 .stake-node-row:disabled { opacity: 1; }
-.stake-node-identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.stake-recommended-tag { color: var(--stake-chart-line); background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 999px; padding: 2px 6px; font-size: 8px; }
-.stake-capacity { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+.stake-node-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.stake-node-number { font-size: 13px; }
+.stake-recommended-tag { color: var(--stake-chart-line); background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 999px; padding: 3px 7px; font-size: 11px; }
+.stake-capacity { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
 .stake-capacity > :last-child { min-width: 32px; text-align: right; }
-.stake-capacity-track { flex: 1; height: 3px; background: var(--control-edge); border-radius: 999px; overflow: hidden; }
+.stake-capacity-track { flex: 1; height: 5px; background: var(--control-edge); border-radius: 999px; overflow: hidden; }
 .stake-capacity-track > span { display: block; height: 100%; min-width: 2px; background: linear-gradient(to right, var(--primary), var(--stake-chart-line)); }
 .stake-capacity-track > .is-full { background: var(--destructive); }
-.stake-node-apr { text-align: right; font-size: 11px; }
+.stake-node-apr { text-align: right; font-size: 15px; }
+.stake-mobile-apr-label { display: none; }
 @media (max-width: 900px) {
   .stake-layout { grid-template-columns: minmax(0, 1fr); }
   .stake-summary-column { max-width: 560px; width: 100%; margin-inline: auto; }
@@ -982,10 +984,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .stake-picker { padding: 15px 10px; }
   .stake-picker-heading { padding-inline: 4px; }
   .stake-search { max-width: none; }
-  .stake-table-labels, .stake-node-row { grid-template-columns: minmax(0, 1.3fr) minmax(70px, .75fr) 42px; gap: 8px; }
-  .stake-commission, .stake-table-labels > :nth-child(2) { display: none; }
-  .stake-node-identity { gap: 6px; }
-  .stake-node-identity > :first-child { max-width: 32px; }
+  .stake-node-row { grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; }
+  .stake-table-labels { display: none; }
+  .stake-node-identity { grid-column: 1 / -1; }
+  .stake-mobile-apr-label { display: inline; font-size: 11px; color: var(--muted-foreground); }
 }
 
 /* Unboxed, premium total balance that blends into the canvas */

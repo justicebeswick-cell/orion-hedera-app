@@ -86,7 +86,7 @@ function Stake() {
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const [pick, setPick] = useState<Node | null>(null);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "capacity" | "commission">("all");
+  const [filter, setFilter] = useState<"all" | "capacity">("all");
   const changeNode = () => { setPick(null); void navigate({ search: { view: "nodes" } }); };
   const backToStake = () => { setPick(null); void navigate({ search: {} }); };
 
@@ -190,11 +190,11 @@ function Stake() {
         </>
       ) : (
         <>
-          <div className="stake-picker-heading"><h2>Hedera nodes</h2><label className="stake-search"><Search size={14} /><input aria-label="Search staking nodes" placeholder={`Search ${nodes.data?.length ?? ""} nodes`} value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
+          <div className="stake-picker-heading"><h2>Hedera nodes</h2><label className="stake-search"><Search size={18} /><input aria-label="Search staking nodes" placeholder={`Search ${nodes.data?.length ?? ""} nodes`} value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
           <div className="stake-filters" aria-label="Filter staking nodes">
-            {([{ value: "all", label: "All" }, { value: "capacity", label: "Has capacity" }, { value: "commission", label: "0% commission" }] as const).map((item) => <Button key={item.value} variant="ghost" aria-pressed={filter === item.value} className={`stake-filter ${filter === item.value ? "is-active" : ""}`} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
+            {([{ value: "all", label: "All" }, { value: "capacity", label: "Has capacity" }] as const).map((item) => <Button key={item.value} variant="ghost" aria-pressed={filter === item.value} className={`stake-filter ${filter === item.value ? "is-active" : ""}`} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
           </div>
-          <div className="stake-table-labels"><span>Node</span><span>Commission</span><span>Stake capacity</span><span>Est. APR</span></div>
+          <div className="stake-table-labels"><span>Node</span><span>Stake capacity</span><span>Est. APR</span></div>
           <div className="stake-list">
             {nodes.isLoading && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
             {nodes.isError && <p className="p-4 text-sm text-destructive">Hedera unreachable</p>}
@@ -207,7 +207,7 @@ function Stake() {
                 <Button key={n.node_id} disabled={mine} onClick={() => setPick(n)}
                   aria-label={`${nodeName(n)}, node ${n.node_id}${mine ? ", current node" : ""}`}
                   className={`stake-node-row ${mine ? "is-current" : ""} ${isRec ? "is-recommended" : ""}`} variant="ghost">
-                  <span className="stake-node-identity"><NodeLogo description={n.description} size={23} />
+                  <span className="stake-node-identity"><NodeLogo description={n.description} size={40} />
                   <span className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="whitespace-normal font-medium leading-tight">{nodeName(n)}</span>
@@ -217,11 +217,10 @@ function Stake() {
                         </span>
                       )}
                     </div>
-                    <span className="mt-1 block text-[10px] text-muted-foreground tnum">Node {n.node_id}{mine ? " · Current" : ""}</span>
+                    <span className="stake-node-number mt-1 block text-muted-foreground tnum">Node {n.node_id}{mine ? " · Current" : ""}</span>
                   </span></span>
-                  <span className="stake-commission tnum">0%</span>
                   <span className="stake-capacity"><span className="stake-capacity-track"><span className={details.isFull ? "is-full" : ""} style={{ width: `${fill(n)}%` }} /></span><span className={details.isFull ? "text-destructive" : "text-muted-foreground"}>{details.isFull ? "At max" : fill(n) < 1 ? "<1%" : `${fill(n).toFixed(0)}%`}</span></span>
-                  <span className="stake-node-apr tnum">{apr(n)}</span>
+                  <span className="stake-node-apr tnum">{apr(n)}<span className="stake-mobile-apr-label"> APR</span></span>
                 </Button>
               );
             })}
@@ -289,7 +288,7 @@ function Redelegate({ accountId, node, balanceTinybar, usdRate, hasKey, wallet, 
       <Label>Change staking node</Label>
       <p className="flex items-center gap-4 text-lg font-semibold"><NodeLogo description={node.description} size={56} /><span className="min-w-0 break-words">{nodeName(node)}</span></p>
       <p className="text-xs text-muted-foreground tnum">
-        Node {node.node_id} · ~{apr(node)} yearly · {describeNode(node).commissionLabel} · {describeNode(node).uptimeLabel}
+        Node {node.node_id} · ~{apr(node)} yearly · {describeNode(node).uptimeLabel}
       </p>
       {balanceTinybar != null && balanceTinybar > 0 && (
         <p className="mt-2 text-xs text-foreground tnum">
