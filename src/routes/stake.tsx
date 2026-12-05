@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowLeft, ArrowLeftRight, CalendarCheck, LockKeyhole, Search } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts";
 import { nodeCompany, NodeLogo } from "@/components/node-logo";
 import { Button } from "@/components/ui/button";
 import { HbarLogo } from "@/components/hbar";
@@ -27,6 +29,7 @@ import {
   waitForConsensus,
   MAX_FEE_HBAR,
   type Node,
+  type Reward,
 } from "@/lib/staking";
 
 export const Route = createFileRoute("/stake")({
@@ -65,6 +68,26 @@ function StakeFill({ n }: { n: Node }) {
 
 const nodeName = (n?: Node) => nodeCompany(n?.description) || n?.description?.trim() || (n ? `Node ${n.node_id}` : "");
 
+function RewardChart({ rewards }: { rewards: Reward[] }) {
+  const gradient = useId().replace(/:/g, "");
+  const daily = new Map<string, number>();
+  for (const reward of [...rewards].reverse()) {
+    const day = new Date(Number(reward.timestamp) * 1000).toISOString().slice(0, 10);
+    daily.set(day, (daily.get(day) ?? 0) + reward.amount / 1e8);
+  }
+  const data = [...daily].map(([day, amount]) => ({ day, amount }));
+  return <div className="stake-reward-chart">
+    {data.length ? <ResponsiveContainer width="100%" height={104}>
+      <AreaChart data={data} margin={{ top: 12, right: 5, bottom: 4, left: 5 }}>
+        <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.4} /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} /></linearGradient></defs>
+        <Tooltip content={({ active, payload }) => active && payload?.[0] ? <div className="performance-tooltip text-xs">{String(payload[0].payload.day)} · {fmtAmount(Number(payload[0].value), { maximumFractionDigits: 4 })} ℏ</div> : null} />
+        <Area type="monotone" dataKey="amount" stroke="var(--stake-chart-line)" strokeWidth={2} fill={`url(#${gradient})`} isAnimationActive={false} dot={data.length === 1 ? { r: 3 } : false} />
+      </AreaChart>
+    </ResponsiveContainer> : <div className="stake-chart-empty">No paid rewards yet</div>}
+    <div className="stake-chart-caption"><span>{data[0]?.day ?? "—"}</span><span>Daily paid rewards</span><span>{data[data.length - 1]?.day ?? "—"}</span></div>
+  </div>;
+}
+
 function Stake() {
   usePreferences();
   const { id, ready, bind } = useAccount();
@@ -75,11 +98,16 @@ function Stake() {
     const w = connectedWallet();
     setWallet(w && w.id === id ? w.wallet : null);
   }, [id]);
-  const info = useQuery({ queryKey: ["stake", id], queryFn: () => getStakeInfo(id!), enabled: !!id, refetchInterval: REFRESH_MS });
-  const rewards = useQuery({ queryKey: ["rewards", id], queryFn: () => getRewards(id!), enabled: !!id, refetchInterval: 30_000 });
+  const info = useQuery({ queryKey: ["stake", id], queryFn: () => id ? getStakeInfo(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: REFRESH_MS });
+  const rewards = useQuery({ queryKey: ["rewards", id], queryFn: () => id ? getRewards(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: 30_000 });
   const nodes = useQuery({ queryKey: ["nodes"], queryFn: getNodes, staleTime: 600_000 });
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const [pick, setPick] = useState<Node | null>(null);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "capacity" | "commission">("all");
+  const nodeSearch = useRef<HTMLInputElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  const changeNode = () => { picker.current?.scrollIntoView({ behavior: "smooth", block: "start" }); nodeSearch.current?.focus({ preventScroll: true }); };
 
   if (!ready) return <Shell title="Stake"><div /></Shell>;
   if (!id) return <Shell title="Stake"><BindAccount onBind={bind} /></Shell>;
@@ -99,8 +127,14 @@ function Stake() {
       })
     : [];
 
+  const visibleNodes = sortedNodes.filter((n) => {
+    const matches = `${nodeName(n)} ${n.node_id}`.toLowerCase().includes(search.trim().toLowerCase());
+    return matches && (filter !== "capacity" || !describeNode(n).isFull);
+  });
+
   return (
-    <Shell title="Stake">
+    <Shell title="Stake" className="stake-screen">
+      <div className="stake-heading"><h1>Stake</h1><p>Earn on your HBAR without locking it. Spend or switch nodes anytime.</p></div>
       <FirstTimeTip tip="stake" />
       {noHbar && (
         <div className="mb-4">
@@ -110,18 +144,19 @@ function Stake() {
           />
         </div>
       )}
+      <div className="stake-layout">
+      <div className="stake-summary-column">
       <section className="stake-hero">
-        <p className="stake-eyebrow">Staking to</p>
         {info.isError ? (
           <p className="text-sm text-destructive">{(info.error as Error).message}</p>
         ) : info.data?.stakedNodeId != null ? (
-          <div className="flex items-center gap-4">
-            <span className="stake-logo"><NodeLogo description={current?.description} size={44} /></span>
+          <div className="stake-current">
+            <span className="stake-logo"><NodeLogo description={current?.description} size={30} /></span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xl font-medium tracking-tight">{nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
-              <p className="text-xs text-muted-foreground tnum">Node {info.data.stakedNodeId}</p>
+              <p className="text-sm font-medium">Staking to {nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
+              <p className="stake-current-detail tnum"><span className="text-success">Active</span> · Node {info.data.stakedNodeId} · 0% commission</p>
             </div>
-            {current && <span className="stake-apr tnum">~{apr(current)}</span>}
+            {current && <span className="stake-apr tnum">{apr(current)} est. APR</span>}
           </div>
         ) : info.data?.stakedAccountId ? (
           <p className="text-lg">Account {info.data.stakedAccountId}</p>
@@ -130,14 +165,14 @@ function Stake() {
         )}
         {info.data?.declineReward && <p className="mt-2 text-xs text-destructive">Rewards are declined on this account.</p>}
 
-        <div className="stake-stats">
-          <div>
-            <p>{current ? "Est. yearly rewards" : "Est. yearly (recommended)"}</p>
+        <div className="stake-annual">
+            <p className="stake-eyebrow">{current ? "Estimated yearly reward" : "Estimated yearly · recommended"}</p>
             <strong className="tnum">
               {targetNode && info.data ? `~${fmtAmount(estAnnualHbar, { maximumFractionDigits: 2 })}` : "—"} <HbarLogo size={13} />
             </strong>
-            {estAnnualLocal && <span className="mt-0.5 block text-xs text-muted-foreground tnum">≈ {estAnnualLocal} / yr</span>}
-          </div>
+            <span className="mt-1 block text-xs text-muted-foreground tnum">{estAnnualLocal && <>≈ {estAnnualLocal} a year · </>}{info.data ? `${hbar(info.data.balance)} ℏ in your account` : "Reading balance…"}</span>
+        </div>
+        <div className="stake-stats">
           <div>
             <p>Pending reward</p>
             <strong className="text-flare tnum">{info.data ? hbar(info.data.pendingReward) : "—"} <HbarLogo size={13} /></strong>
@@ -147,14 +182,14 @@ function Stake() {
           </div>
           <div>
             <p>Paid (last 25)</p>
-            <strong className="tnum">{hbar(paid)} <HbarLogo size={13} /></strong>
+            <strong className="tnum">{rewards.data ? hbar(paid) : "—"} <HbarLogo size={13} /></strong>
           </div>
         </div>
-        {info.data?.stakedNodeId != null && (
-          <div className="mt-3 border-t border-border/60 pt-2">
-            <ClaimRewards accountId={id} pendingReward={info.data.pendingReward} compact />
-          </div>
-        )}
+        {rewards.isError ? <p className="stake-note text-destructive">Reward history unavailable. Please try again.</p> : rewards.isLoading ? <div className="stake-chart-empty">Reading rewards…</div> : <RewardChart rewards={rewards.data ?? []} />}
+        <div className="stake-summary-actions">
+        {info.data?.stakedNodeId != null && <ClaimRewards accountId={id} pendingReward={info.data.pendingReward} appearance="button" />}
+        <Button variant="outline" className="stake-change" onClick={changeNode}>Change node</Button>
+        </div>
         {info.data && info.data.stakedNodeId == null && recommended && !noHbar && (
           <Button className="mt-4 w-full" onClick={() => setPick(recommended)}>
             Stake with recommended ({nodeName(recommended)})
@@ -165,47 +200,59 @@ function Stake() {
           Your HBAR never leaves your account. Rewards arrive with your next transaction each day.
         </p>
       </section>
-
+      <div className="stake-benefits">
+        <div><LockKeyhole size={15} /><span><strong>Never locked</strong><small>HBAR stays in your account</small></span></div>
+        <div><CalendarCheck size={15} /><span><strong>Accrues daily</strong><small>Paid with your next transaction</small></span></div>
+        <div><ArrowLeftRight size={15} /><span><strong>Switch anytime</strong><small>No unbonding period</small></span></div>
+      </div>
+      </div>
+      <div ref={picker} className="stake-picker">
       {pick ? (
+        <><Button variant="ghost" className="mb-2" onClick={() => setPick(null)}><ArrowLeft size={15} /> All nodes</Button>
         <Redelegate accountId={id} node={pick} balanceTinybar={info.data?.balance} usdRate={rate.data} hasKey={hasKey} wallet={wallet} noHbar={noHbar} onClose={() => setPick(null)} />
+        </>
       ) : (
         <>
-          <p className="stake-eyebrow mt-8 mb-3 px-1">Choose a staking node</p>
+          <div className="stake-picker-heading"><h2>Choose a staking node</h2><label className="stake-search"><Search size={14} /><input ref={nodeSearch} aria-label="Search staking nodes" placeholder={`Search ${nodes.data?.length ?? ""} nodes`} value={search} onChange={(e) => setSearch(e.target.value)} /></label></div>
+          <div className="stake-filters" aria-label="Filter staking nodes">
+            {([{ value: "all", label: "All" }, { value: "capacity", label: "Has capacity" }, { value: "commission", label: "0% commission" }] as const).map((item) => <Button key={item.value} variant="ghost" aria-pressed={filter === item.value} className={`stake-filter ${filter === item.value ? "is-active" : ""}`} onClick={() => setFilter(item.value)}>{item.label}</Button>)}
+          </div>
+          <div className="stake-table-labels"><span>Node</span><span>Commission</span><span>Stake capacity</span><span>Est. APR</span></div>
           <div className="stake-list">
             {nodes.isLoading && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
             {nodes.isError && <p className="p-4 text-sm text-destructive">Hedera unreachable</p>}
-            {sortedNodes.map((n) => {
+            {!nodes.isLoading && !nodes.isError && visibleNodes.length === 0 && <p className="p-4 text-sm text-muted-foreground">No nodes match your search.</p>}
+            {visibleNodes.map((n) => {
               const mine = n.node_id === info.data?.stakedNodeId;
               const isRec = n.node_id === recommended?.node_id;
               const details = describeNode(n);
               return (
                 <Button key={n.node_id} disabled={mine} onClick={() => setPick(n)}
-                  className="flex h-auto w-full min-w-0 items-center justify-between gap-3 whitespace-normal rounded-none px-4 py-4 text-left text-sm transition-colors hover:bg-secondary disabled:opacity-100" variant="ghost">
-                  <span className="flex shrink-0 items-center"><NodeLogo description={n.description} /></span>
-                  <div className="min-w-0 flex-1">
+                  aria-label={`${nodeName(n)}, node ${n.node_id}${mine ? ", current node" : ""}`}
+                  className={`stake-node-row ${mine ? "is-current" : ""} ${isRec ? "is-recommended" : ""}`} variant="ghost">
+                  <span className="stake-node-identity"><NodeLogo description={n.description} size={23} />
+                  <span className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p className="whitespace-normal font-medium leading-tight">{nodeName(n)}</p>
+                      <span className="whitespace-normal font-medium leading-tight">{nodeName(n)}</span>
                       {isRec && (
-                        <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-signal">
+                        <span className="stake-recommended-tag">
                           Recommended
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 whitespace-normal break-words text-xs leading-snug text-muted-foreground tnum">
-                      Node {n.node_id} · {details.commissionLabel} · {details.uptimeLabel}
-                    </p>
-                    <StakeFill n={n} />
-                  </div>
-                  <span className={`shrink-0 text-xs tnum ${mine ? "text-primary" : "text-muted-foreground"}`}>
-                    {mine ? "Current" : `~${apr(n)}`}
-                  </span>
+                    <span className="mt-1 block text-[10px] text-muted-foreground tnum">Node {n.node_id}{mine ? " · Current" : ""}</span>
+                  </span></span>
+                  <span className="stake-commission tnum">0%</span>
+                  <span className="stake-capacity"><span className="stake-capacity-track"><span className={details.isFull ? "is-full" : ""} style={{ width: `${fill(n)}%` }} /></span><span className={details.isFull ? "text-destructive" : "text-muted-foreground"}>{details.isFull ? "At max" : fill(n) < 1 ? "<1%" : `${fill(n).toFixed(0)}%`}</span></span>
+                  <span className="stake-node-apr tnum">{apr(n)}</span>
                 </Button>
               );
             })}
           </div>
         </>
       )}
-
+      </div>
+      </div>
       <Label><span className="mt-8 block">Reward history</span></Label>
       <div className="panel divide-y">
         {rewards.data?.length === 0 && <p className="p-4 text-sm text-muted-foreground">No rewards paid yet.</p>}

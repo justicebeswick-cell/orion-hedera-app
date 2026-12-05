@@ -916,19 +916,82 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .home-reference .portfolio-performance { margin-top: 6px; }
 }
 
-/* Refined staking */
-.stake-hero { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 20px 22px; border-radius: 28px; border: 1px solid var(--glass-edge); background: var(--glass-finish, var(--card)); box-shadow: var(--glass-shadow); backdrop-filter: blur(24px); }
-.stake-eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 14px; }
+/* Staking: reward summary and dense, account-aware council node directory. */
+.stake-screen { --stake-chart-line: color-mix(in oklab, var(--primary) 42%, var(--foreground)); --stake-summary-finish: linear-gradient(145deg, color-mix(in oklab, var(--primary) 24%, transparent), transparent 65%), var(--glass-finish); }
+.stake-screen .shell-content { max-width: 1120px; margin-inline: auto; }
+.stake-heading { margin: 12px 0 26px; }
+.stake-heading h1 { font-size: 30px; font-weight: 600; }
+.stake-heading p { margin-top: 6px; font-size: 13px; color: var(--muted-foreground); line-height: 1.6; }
+.stake-layout { display: grid; grid-template-columns: minmax(300px, .85fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+.stake-summary-column, .stake-picker { min-width: 0; }
+.stake-hero { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 22px; border-radius: var(--card-radius); border: 1px solid var(--glass-edge); background: var(--stake-summary-finish); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-filter); }
+.stake-current { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stake-current-detail { font-size: 10px; color: var(--muted-foreground); margin-top: 4px; line-height: 1.5; }
+.stake-eyebrow { font-size: 10px; letter-spacing: 0; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 10px; }
 .stake-logo { display: grid; place-items: center; flex-shrink: 0; }
-.stake-apr { padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, transparent); }
-.stake-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-.stake-stats > div { min-width: 0; padding: 12px 14px; border-radius: 18px; background: color-mix(in oklab, var(--foreground) 4%, transparent); border: 1px solid var(--glass-edge); }
+.stake-apr { padding: 5px 8px; border-radius: 999px; font-size: 10px; color: var(--success); background: color-mix(in oklab, var(--success) 12%, transparent); white-space: nowrap; }
+.stake-annual { margin: 26px 0 20px; }
+.stake-annual strong { display: flex; align-items: baseline; gap: 6px; font-size: 32px; line-height: 1.2; font-weight: 500; overflow-wrap: anywhere; }
+.stake-annual strong svg { width: 20px; height: 22px; flex-shrink: 0; }
+.stake-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.stake-stats > div { min-width: 0; padding: 12px; border-radius: 8px; background: var(--surface-highlight); border: 1px solid var(--glass-edge); }
 .stake-stats p { font-size: 11px; color: var(--muted-foreground); }
-.stake-stats strong { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 17px; font-weight: 500; }
+.stake-stats strong { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
 .stake-note { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
-.stake-list { width: 100%; max-width: 100%; min-width: 0; border-radius: 28px; border: 1px solid var(--glass-edge); background: var(--glass-finish, var(--card)); box-shadow: var(--glass-shadow); overflow: hidden; }
-.stake-list > * + * { border-top: 1px solid var(--glass-edge); }
-.stake-list .node-logo, .stake-list img { max-height: 36px; }
+.stake-reward-chart { margin: 22px 0 20px; }
+.stake-chart-empty { display: grid; place-items: center; height: 104px; font-size: 12px; color: var(--muted-foreground); }
+.stake-chart-caption { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 9px; color: var(--muted-foreground); }
+.stake-summary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stake-claim, .stake-change { width: 100%; min-width: 0; height: 42px; border-radius: 999px; font-size: 12px; padding-inline: 10px; }
+.stake-claim { background: var(--send-finish); color: var(--primary-foreground); border: 1px solid var(--action-edge); box-shadow: var(--glass-shadow); }
+.stake-change { background: var(--glass-finish); border-color: var(--glass-edge); }
+.stake-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 18px 4px; }
+.stake-benefits > div { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
+.stake-benefits svg { flex-shrink: 0; color: var(--muted-foreground); margin-top: 2px; }
+.stake-benefits strong { display: block; font-size: 10px; font-weight: 500; }
+.stake-benefits small { display: block; margin-top: 3px; font-size: 9px; line-height: 1.5; color: var(--muted-foreground); }
+.stake-picker { padding: 20px; border-radius: var(--card-radius); background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); scroll-margin-top: 20px; }
+.stake-picker-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stake-picker h2 { font-size: 15px; font-weight: 600; }
+.stake-search { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: var(--surface-highlight); border: 1px solid var(--glass-edge); border-radius: 999px; color: var(--muted-foreground); flex: 1; max-width: 210px; min-width: 140px; }
+.stake-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.stake-search input { width: 100%; min-width: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 11px; }
+.stake-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.stake-filter { height: 28px; padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 400; color: var(--muted-foreground); background: var(--surface-highlight); }
+.stake-filter.is-active { background: color-mix(in oklab, var(--primary) 20%, var(--graphite)); color: var(--foreground); }
+.stake-table-labels, .stake-node-row { display: grid; grid-template-columns: minmax(0, 1.7fr) .65fr minmax(90px, 1fr) .55fr; align-items: center; gap: 10px; }
+.stake-table-labels { padding: 0 8px 10px; font-size: 9px; color: var(--muted-foreground); text-transform: uppercase; }
+.stake-table-labels > :last-child { text-align: right; }
+.stake-list { width: 100%; max-width: 100%; min-width: 0; }
+.stake-node-row { width: 100%; min-width: 0; height: auto; min-height: 62px; padding: 10px 8px; border-radius: 0; border-bottom: 1px solid var(--glass-edge); white-space: normal; text-align: left; font-size: 11px; font-weight: 400; }
+.stake-node-row:last-child { border-bottom: 0; }
+.stake-node-row.is-recommended, .stake-node-row.is-current { background: color-mix(in oklab, var(--primary) 10%, transparent); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.stake-node-row:disabled { opacity: 1; }
+.stake-node-identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stake-recommended-tag { color: var(--stake-chart-line); background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 999px; padding: 2px 6px; font-size: 8px; }
+.stake-capacity { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+.stake-capacity > :last-child { min-width: 32px; text-align: right; }
+.stake-capacity-track { flex: 1; height: 3px; background: var(--control-edge); border-radius: 999px; overflow: hidden; }
+.stake-capacity-track > span { display: block; height: 100%; min-width: 2px; background: linear-gradient(to right, var(--primary), var(--stake-chart-line)); }
+.stake-capacity-track > .is-full { background: var(--destructive); }
+.stake-node-apr { text-align: right; font-size: 11px; }
+@media (max-width: 900px) {
+  .stake-layout { grid-template-columns: minmax(0, 1fr); }
+  .stake-summary-column { max-width: 560px; width: 100%; margin-inline: auto; }
+}
+@media (max-width: 480px) {
+  .stake-heading { margin: 8px 0 20px; }
+  .stake-heading h1 { font-size: 27px; }
+  .stake-hero { padding: 18px; }
+  .stake-picker { padding: 15px 10px; }
+  .stake-picker-heading { padding-inline: 4px; }
+  .stake-search { max-width: none; }
+  .stake-table-labels, .stake-node-row { grid-template-columns: minmax(0, 1.3fr) minmax(70px, .75fr) 42px; gap: 8px; }
+  .stake-commission, .stake-table-labels > :nth-child(2) { display: none; }
+  .stake-node-identity { gap: 6px; }
+  .stake-node-identity > :first-child { max-width: 32px; }
+  .stake-benefits { gap: 8px; }
+}
 
 /* Unboxed, premium total balance that blends into the canvas */
 .home-balance { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 2px 0 !important; border-radius: 0 !important; }

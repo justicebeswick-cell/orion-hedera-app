@@ -1,5 +1,8 @@
 # Orion Improvement Roadmap
 
+## Staking screen refresh
+- [ ] Match the supplied staking summary and searchable node-table layout with real rewards, existing signing, and phone/desktop verification.
+
 ## Brand artwork and launch motion
 - [x] Remove background stars throughout the app and slightly slow the loading orbit while allowing the full revolution to finish before fading; verified phone/desktop startup and existing timeline tests.
 - [x] Apply the selected IMG_0250 icon artwork across all Orion screens and native startup images, retaining counterclockwise loading motion and existing installed icons; verified 12 screens at three display sizes.
