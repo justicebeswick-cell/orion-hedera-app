@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Staking screen refresh
+- [x] Show paid rewards over the last 30 days with timestamp-bounded, paginated reads and enlarge the current staking node logo to 56px; verified mainnet reward responses and staking screen, with reward tests passing.
 - [x] Match the supplied staking summary and searchable node-table layout with real rewards and existing signing; verified real mainnet node search, selection, claim dialog, and folded/unfolded/light/desktop layouts. Reward claim checks pass; no on-chain transaction submitted.
 
 ## Brand artwork and launch motion

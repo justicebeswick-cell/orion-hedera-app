@@ -81,7 +81,7 @@ function Stake() {
     setWallet(w && w.id === id ? w.wallet : null);
   }, [id]);
   const info = useQuery({ queryKey: ["stake", id], queryFn: () => id ? getStakeInfo(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: REFRESH_MS });
-  const rewards = useQuery({ queryKey: ["rewards", id], queryFn: () => id ? getRewards(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: 30_000 });
+  const rewards = useQuery({ queryKey: ["rewards", id, 30], queryFn: () => id ? getRewards(id, 30) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: 30_000 });
   const nodes = useQuery({ queryKey: ["nodes"], queryFn: getNodes, staleTime: 600_000 });
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   const [pick, setPick] = useState<Node | null>(null);
@@ -133,7 +133,7 @@ function Stake() {
           <p className="text-sm text-destructive">{(info.error as Error).message}</p>
         ) : info.data?.stakedNodeId != null ? (
           <div className="stake-current">
-            <span className="stake-logo"><NodeLogo description={current?.description} size={30} /></span>
+            <span className="stake-logo"><NodeLogo description={current?.description} size={56} /></span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Staking to {nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
               <p className="stake-current-detail tnum"><span className="text-success">Active</span> · Node {info.data.stakedNodeId} · 0% commission</p>
@@ -163,7 +163,7 @@ function Stake() {
             )}
           </div>
           <div>
-            <p>Paid (last 25)</p>
+            <p>Paid last 30 days</p>
             <strong className="tnum">{rewards.data ? fmtAmount(paid / 1e8, { maximumFractionDigits: 2 }) : "—"} <HbarLogo size={13} /></strong>
           </div>
         </div>

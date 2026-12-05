@@ -31,7 +31,19 @@ export async function getStakeInfo(id: string): Promise<StakeInfo> {
 }
 
 export type Reward = { amount: number; timestamp: string };
-export async function getRewards(id: string): Promise<Reward[]> {
+export async function getRewards(id: string, days?: number): Promise<Reward[]> {
+  if (days != null) {
+    const end = Math.floor(Date.now() / 1000);
+    const start = end - days * 24 * 60 * 60;
+    const out: Reward[] = [];
+    let next: string | null = `/api/v1/accounts/${id}/rewards?limit=100&order=desc&timestamp=gte:${start}&timestamp=lte:${end}`;
+    while (next) {
+      const page: { rewards: Reward[]; links: { next: string | null } } = await get(next);
+      out.push(...page.rewards);
+      next = page.links.next;
+    }
+    return out;
+  }
   const r = await get<{ rewards: Reward[] }>(`/api/v1/accounts/${id}/rewards?limit=25&order=desc`);
   return r.rewards;
 }
