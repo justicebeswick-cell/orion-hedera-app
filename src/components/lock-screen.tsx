@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { AurionLogo } from "@/components/aurion";
-import { Starfield } from "@/components/starfield";
 import { OrionName } from "@/components/orion-name";
 import { markUnlocked } from "@/lib/lock";
 import { Fingerprint, Delete, ArrowUpRight, ArrowLeftRight, ArrowDownLeft } from "lucide-react";
@@ -44,7 +43,6 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       </div>
     </div>
     <div className="unlock-glass" role="dialog" aria-modal="true" aria-label="Unlock Orion">
-      <Starfield />
       <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex w-full min-w-0 max-w-xs shrink-0 flex-col items-center justify-center">
         <div className="flex items-center gap-2"><AurionLogo className="h-12 w-12" crisp /><h1><OrionName className="w-44" /></h1></div>
         <p className="mt-1 text-xs text-muted-foreground">A Hashgraph Wallet</p>

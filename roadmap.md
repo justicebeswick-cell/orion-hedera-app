@@ -1,6 +1,7 @@
 # Orion Improvement Roadmap
 
 ## Brand artwork and launch motion
+- [x] Remove background stars throughout the app and slightly slow the loading orbit while allowing the full revolution to finish before fading; verified phone/desktop startup and existing timeline tests.
 - [x] Apply the selected IMG_0250 icon artwork across all Orion screens and native startup images, retaining counterclockwise loading motion and existing installed icons; verified 12 screens at three display sizes.
 - [x] Use IMG_0248-2 unchanged on loading and in-app screens; keep the sphere stationary and animate only the original orbital light without extra overlays.
 - [x] Match IMG_0248's exact smooth white-light fade in the agreed black-and-lavender colors and strengthen star shimmer.

@@ -5,7 +5,6 @@ import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
-import { Starfield } from "@/components/starfield";
 import orionLogoAsset from "@/assets/orion-logo-seamless.png.asset.json";
 import orionOrbitLightAsset from "@/assets/orion-orbit-purple.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
@@ -127,7 +126,6 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
   const nav = useNavigate();
   return (
     <div className={`app-shell min-h-dvh w-full max-w-full bg-background ${className}`}>
-      <Starfield />
       {id && title !== "Home" && <PortfolioTracker key={id} accountId={id} />}
       <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         {!hideBranding && <div className="flex min-w-0 items-center gap-3">

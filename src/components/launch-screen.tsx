@@ -3,7 +3,6 @@ import { HederaMark } from "@/components/hbar";
 import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import lettering from "@/assets/orion-lettering-complete.png";
-import { Starfield } from "@/components/starfield";
 import orionLogoAsset from "@/assets/orion-logo-seamless.png.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
@@ -37,7 +36,6 @@ export function LaunchScreen() {
   if (!visible) return null;
   return (
     <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
-      <Starfield />
       <div key={generation} className="launch-brand">
         <div className="launch-logo relative" role="img" aria-label="Orion logo">
           <AurionLogo className="h-full w-full" sizes="148px" orbit />

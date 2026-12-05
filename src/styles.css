@@ -436,7 +436,7 @@
 .launch-logo { position: relative; width: 148px; height: 148px; object-fit: contain; margin-bottom: -14px;
   animation: launch-logo-in .2s ease-out both; }
 .launch-wordmark { margin-top: 30px; text-align: center; }
-.launch-orbit-rotor { transform-origin: 50% 50%; animation: launch-orbit-once .8s cubic-bezier(.35,.15,.3,1) .05s 1 both; }
+.launch-orbit-rotor { transform-origin: 50% 50%; animation: launch-orbit-once 1.2s cubic-bezier(.35,.15,.3,1) .05s 1 both; }
 .orion-reference-image { position: absolute; width: 100%; height: 100%; max-width: none; inset: 0; object-fit: contain; user-select: none; pointer-events: none; }
 .orion-reference-static { mask-image: radial-gradient(circle, var(--orbit-white) 65%, transparent 71%); }
 .orion-reference-sphere { position: absolute; inset: 0; }
@@ -1157,51 +1157,3 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   }
 }
 
-/* A quiet, fixed constellation sits behind wallet content without intercepting input. */
-.orion-starfield {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.orion-constellations {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: .18;
-}
-.orion-constellations line {
-  stroke: var(--star-halo);
-  stroke-width: .4px;
-}
-.orion-star {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--star-core) 12%, color-mix(in oklab, var(--star-core) 65%, transparent) 42%, transparent);
-  box-shadow: 0 0 3px var(--star-halo);
-  animation-name: orion-twinkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-.orion-star-bright {
-  box-shadow: 0 0 7px var(--star-halo);
-}
-.orion-star-bright::before, .orion-star-bright::after {
-  content: ""; position: absolute; pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--star-core) 65%, transparent), transparent);
-  top: 45%; left: -175%; width: 450%; height: .5px;
-}
-.orion-star-bright::after { transform: rotate(90deg) scaleX(1.4); }
-:root[data-theme="default"] .orion-starfield { opacity: .3; }
-@keyframes orion-twinkle {
-  0%, 100% { filter: brightness(.55); transform: scale(.88); }
-  31% { filter: brightness(.9); transform: scale(1); }
-  47% { filter: brightness(2.4); transform: scale(1.22); }
-  61% { filter: brightness(.8); transform: scale(.97); }
-  79% { filter: brightness(1.6); transform: scale(1.08); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .orion-star { animation: none !important; opacity: .3; transform: none; will-change: auto; }
-}
