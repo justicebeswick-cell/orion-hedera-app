@@ -959,9 +959,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-balance-number[data-density="small"] { font-size: 22px; }
 .home-classic .home-balance > span:last-child { margin-top: 5px; font-size: 12px; }
 .home-classic .home-chart { margin: 0 0 8px; }
-.home-classic .home-chart .portfolio-plot { height: 64px !important; }
+.home-classic .home-chart .portfolio-plot { height: 76px !important; }
 .home-classic .performance-caption { min-height: 20px; }
-.home-classic .performance-ranges { margin-top: 0; }
+.home-classic .performance-ranges { margin-top: 14px; }
 .home-classic .performance-range { height: 32px; font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
 .home-classic .home-balance-label { letter-spacing: 0; font-weight: 500; }
 .home-classic .home-balance > span:last-child { font-family: var(--font-sans); font-weight: 400; }
@@ -975,8 +975,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-holdings { padding-top: 0; }
 @media (min-width: 680px) {
   .home-classic .home-balance-number { font-size: 38px; }
-  .home-classic .home-actions { margin-top: 64px; }
-  .home-classic .home-chart .portfolio-plot { height: 84px !important; }
+  .home-classic .home-actions { margin-top: 24px; }
+  .home-classic .home-chart .portfolio-plot { height: 104px !important; }
+  .home-classic .performance-ranges { margin-top: 20px; }
   .home-classic .home-overview { column-gap: 32px; }
   .home-classic .home-holdings { padding-top: 8px; }
 }
