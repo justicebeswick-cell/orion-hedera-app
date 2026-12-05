@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Link2, Share2 } from "lucide-react";
+import { Check, Copy, Link2, Share2, ArrowDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label, Panel } from "@/components/aurion";
@@ -90,13 +90,13 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
   };
 
   return (
-    <Panel>
-      <Label>Your Hedera account</Label>
-      <div className="flex flex-col items-center py-4">
-        <div className="rounded-xl bg-logo-surface p-4">
+    <Panel className="vault-receive-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon vault-receive-icon"><ArrowDownLeft size={23} /></span><div><h2>Receive assets</h2><p>HBAR &amp; allowed tokens</p></div><span className="vault-network">Mainnet</span></div>
+      <div className="vault-receive-layout"><div className="vault-receive-address flex flex-col items-center py-4">
+        <div className="vault-qr rounded-xl bg-logo-surface p-4">
           <QRCodeSVG value={qrValue} size={184} bgColor="transparent" />
         </div>
-        <p className="mt-5 font-mono text-xl tnum">{accountId}</p>
+        <p className="vault-receive-id mt-5 tnum">{accountId}</p>
         <p className="mt-1 text-center text-xs text-muted-foreground">
           {hasRequestDetails
             ? "QR encodes your Orion payment request link"
@@ -117,8 +117,8 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
         </div>
       </div>
 
-      <div className="mt-4 border-t border-border/60 pt-4">
-        <Label>Request HBAR (optional)</Label>
+      <div className="vault-request-form">
+        <h3 className="vault-section-heading">Request a payment</h3>
         <p className="mb-3 text-xs text-muted-foreground">
           Add an amount or note to create a QR code and link that opens Orion ready to pay.
         </p>
@@ -151,7 +151,7 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
             onChange={(e) => setMemo(e.target.value)}
           />
         </div>
-      </div>
+      </div></div>
 
       <NftReceive key={accountId} accountId={accountId} />
     </Panel>

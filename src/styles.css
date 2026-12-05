@@ -1211,6 +1211,150 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .studio-chip:active {
   transform: scale(0.98);
 }
+
+/* Vault: restrained glass tools, editorial hierarchy and consistent controls. */
+.vault-workspace {
+  --vault-tool-finish: linear-gradient(160deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 58%), var(--glass-finish);
+  --vault-control-finish: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --vault-selected-finish: color-mix(in oklab, var(--primary) 20%, var(--vault-control-finish));
+  --vault-divider: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.vault-workspace .shell-content { max-width: 960px !important; margin-inline: auto !important; }
+.vault-workspace .vault-deck { margin-top: 6px; }
+.vault-workspace .deck-tabs { gap: 4px; padding: 4px 0 12px; border-bottom: 1px solid var(--vault-divider); }
+.vault-workspace .deck-tab { position: relative; height: 42px; padding: 9px 14px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 500; }
+.vault-workspace .deck-tab svg { width: 17px; height: 17px; }
+.vault-workspace .deck-tab-active { color: var(--foreground); background: var(--vault-selected-finish); }
+.vault-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 26px 0 22px; }
+.vault-eyebrow { margin-bottom: 5px; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
+.vault-page-heading h1 { font-size: 34px; line-height: 1.2; font-weight: 500; }
+.vault-page-navigation { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.vault-page-navigation button { width: 34px; height: 34px; border-radius: 50%; color: var(--muted-foreground); }
+.vault-page-count { margin-right: 9px; font-size: 11px; color: var(--muted-foreground); }
+.vault-workspace .deck-slide { padding: 0 1px 6px; }
+.vault-workspace .deck-surface { min-height: 0; overflow: visible; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.vault-workspace .deck-surface .panel { padding: 26px; background: var(--vault-tool-finish); border: 1px solid var(--glass-edge); border-radius: var(--card-radius); box-shadow: var(--glass-shadow); }
+.vault-workspace .deck-surface > :is(.vault-transfer-tool, .vault-swap-tool, .vault-receive-tool, .vault-payments-tool, .vault-limits-tool, .vault-events-tool) { max-width: 700px; margin-inline: auto; }
+.vault-tool-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; min-width: 0; }
+.vault-tool-heading > div { min-width: 0; }
+.vault-tool-heading h2 { font-size: 17px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
+.vault-tool-heading p { margin-top: 3px; font-size: 12px; color: var(--muted-foreground); }
+.vault-tool-icon { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; border: 1px solid var(--vault-divider); border-radius: 14px; background: var(--vault-control-finish); color: var(--foreground); }
+.vault-receive-icon { color: var(--success); }
+.vault-network { display: inline-flex; align-items: center; margin-left: auto; border: 1px solid var(--vault-divider); border-radius: 999px; padding: 4px 9px; font-size: 10px; color: var(--muted-foreground); white-space: nowrap; }
+.vault-workspace .field { min-width: 0; max-width: 100%; min-height: 50px; border-radius: 12px; border-color: var(--vault-divider); background: var(--vault-control-finish); font-size: 14px; padding: 14px 15px; }
+.vault-workspace .field:focus { border-color: color-mix(in oklab, var(--foreground) 36%, transparent); box-shadow: none; }
+.vault-workspace input:not([type="checkbox"]):focus-visible, .vault-workspace textarea:focus-visible { outline: none; }
+.vault-workspace :is(.btn, .vault-primary-action) { min-height: 48px; border-radius: 999px; padding: 12px 20px; border: 1px solid var(--action-edge); background: var(--send-finish); box-shadow: var(--glass-shadow); font-size: 14px; font-weight: 500; white-space: normal; }
+.vault-workspace .btn-ghost { min-height: 42px; border-radius: 999px; border-color: var(--vault-divider); font-size: 13px; font-weight: 500; }
+.vault-field-label { font-size: 12px; font-weight: 500; color: var(--foreground); }
+.vault-subtle { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+.vault-amount-block { margin-block: 22px; padding: 20px 0; border-block: 1px solid var(--vault-divider); }
+.vault-amount-entry { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
+.app-shell.vault-workspace .vault-amount-entry input { width: 100%; min-width: 0; padding: 0; font-size: 38px; font-weight: 400; line-height: 1.3; outline: 0; background: transparent; color: var(--foreground); }
+.vault-amount-entry input::placeholder { color: var(--muted-foreground); }
+.vault-currency { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13px; font-weight: 500; }
+.vault-fee-line { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-block: 18px; font-size: 12px; border-bottom: 1px solid var(--vault-divider); margin-bottom: 18px; }
+.vault-segment { display: flex; padding: 4px; gap: 3px; border-radius: 999px; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); }
+.vault-segment > button { flex: 1; min-width: 0; height: 38px; padding: 7px 10px; gap: 6px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.vault-segment > button:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--vault-selected-finish); color: var(--foreground); }
+.vault-workspace .vault-assets .panel { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 24px 0; }
+.vault-workspace .vault-assets .vault-nft-gallery { border-top: 1px solid var(--vault-divider); }
+.vault-assets .vault-segment { max-width: 520px; }
+.vault-section-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.vault-section-title :is(h2, h3), .vault-section-heading { font-size: 17px; font-weight: 500; }
+.vault-section-heading { margin-bottom: 18px; }
+.vault-asset-row { min-height: 80px; }
+.vault-asset-row .font-semibold { font-weight: 500; }
+.vault-asset-row > div, .vault-asset-row li { min-width: 0; }
+.vault-asset-row .text-right { max-width: 45%; overflow-wrap: anywhere; }
+.vault-asset-symbol { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); border-radius: 50%; }
+.vault-asset-row button[data-size="icon"] { flex-shrink: 0; }
+.vault-nft-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; }
+.vault-nft-tile { display: flex; border-radius: 8px; transition: opacity .2s var(--motion-ease); }
+.vault-nft-tile:hover { opacity: .85; }
+.vault-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; min-height: 180px; padding: 28px 15px; text-align: center; }
+.vault-empty > svg { color: var(--muted-foreground); }
+.vault-empty p { font-size: 15px; font-weight: 400; }
+.vault-token-picker { flex-shrink: 0; height: 40px; padding: 7px 12px; border-radius: 999px; background: var(--vault-control-finish); border-color: var(--vault-divider); font-size: 14px; }
+.vault-swap-leg { border: 1px solid var(--vault-divider); padding: 18px; border-radius: 14px; background: var(--vault-control-finish); }
+.app-shell.vault-workspace .vault-swap-amount { width: 100%; min-width: 0; padding: 10px 0 3px; font-size: 32px; line-height: 1.3; font-weight: 400; background: transparent; outline: 0; }
+.app-shell.vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 32px; }
+.vault-swap-direction { position: relative; z-index: 1; display: flex; justify-content: center; margin: -13px 0; }
+.vault-swap-direction button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-edge); background: var(--glass-finish); color: var(--foreground); }
+.vault-max { height: 24px; padding: 2px 6px; border-radius: 999px; font-size: 11px; color: var(--foreground); }
+.vault-workspace .vault-swap-tool dl dd { max-width: 60%; text-align: right; overflow-wrap: anywhere; }
+.vault-qr { box-shadow: var(--glass-shadow); border-radius: 18px; padding: 20px; }
+.vault-qr svg { display: block; width: 184px; height: 184px; max-width: 100%; }
+.vault-receive-id { font-size: 24px; font-weight: 400; overflow-wrap: anywhere; }
+.vault-receive-address button { min-height: 38px; border-radius: 999px; padding-inline: 12px; }
+.vault-request-form { padding-top: 24px; margin-top: 18px; border-top: 1px solid var(--vault-divider); }
+.vault-market-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.vault-market-price { font-size: 38px; font-weight: 400; line-height: 1.2; margin-top: 8px; }
+.vault-market-chart { height: 190px; }
+.vault-market-ranges { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; padding-block: 4px; }
+.vault-market-ranges button { flex: 1; min-width: 35px; height: 32px; padding: 5px 6px; border-radius: 999px; color: var(--muted-foreground); font-size: 11px; }
+.vault-market-ranges button[aria-selected="true"] { color: var(--foreground); background: var(--vault-selected-finish); }
+.vault-etf-reserve { padding-block: 20px; border-block: 1px solid var(--vault-divider); }
+.vault-etf-stat { padding-block: 12px; }
+.vault-onramp-tool, .vault-exchanges-tool { max-width: 700px; margin-inline: auto; }
+.app-shell.vault-workspace .field.vault-purchase-amount { padding: 14px 18px 14px 32px; font-size: 34px; font-weight: 400; }
+.vault-provider-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vault-provider-option { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; min-width: 0; height: 74px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--vault-divider); background: transparent; white-space: normal; }
+.vault-provider-option[aria-checked="true"] { background: var(--vault-selected-finish); border-color: color-mix(in oklab, var(--primary) 45%, var(--vault-divider)); }
+.vault-exchange-list > li > div { padding: 18px 0; }
+.app-shell.vault-workspace .vault-payment-amount { font-size: 30px; font-weight: 400; padding-block: 16px; }
+.vault-payment-form { margin-top: 20px; }
+.vault-payments-tool input[type="datetime-local"] { display: block; width: 100%; min-width: 0; }
+.vault-workspace .vault-pact { max-width: 700px; margin-inline: auto; padding: 26px; border: 1px solid var(--glass-edge); border-radius: var(--card-radius); background: var(--vault-tool-finish); box-shadow: var(--glass-shadow); }
+.vault-workspace .vault-pact .panel { border: 0; box-shadow: none; background: transparent; border-radius: 0; padding: 0; }
+.vault-pact .panel + .panel { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--vault-divider); }
+.vault-pact pre { margin-top: 16px; overflow-wrap: anywhere; }
+.vault-disclosure summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-size: 12px; color: var(--muted-foreground); padding-block: 8px; }
+.vault-disclosure summary::-webkit-details-marker { display: none; }
+.vault-disclosure[open] summary svg { transform: rotate(180deg); }
+.vault-limit-amount { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; border-radius: 14px; border: 1px solid var(--vault-divider); background: var(--vault-control-finish); }
+.vault-limit-amount span { font-size: 12px; color: var(--muted-foreground); }
+.app-shell.vault-workspace .vault-limit-amount input { width: 100%; min-width: 0; font-size: 30px; font-weight: 400; outline: 0; background: transparent; }
+.vault-event-list { font-size: 12px; }
+.vault-event-row { display: flex; align-items: flex-start; gap: 13px; padding-block: 20px; border-bottom: 1px solid var(--vault-divider); }
+.vault-event-row:last-child { border-bottom: 0; }
+.vault-event-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); }
+.vault-event-row > div > p { margin-block: 8px; line-height: 1.6; }
+@media (min-width: 760px) {
+  .vault-receive-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: center; }
+  .vault-request-form { margin: 0; padding: 0 0 0 26px; border-top: 0; border-left: 1px solid var(--vault-divider); }
+}
+@media (max-width: 720px) {
+  .vault-market-layout { grid-template-columns: minmax(0, 1fr); }
+  .vault-nft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .vault-workspace .deck-tab { padding-inline: 11px; font-size: 12px; }
+  .vault-page-heading { margin: 22px 0 18px; }
+  .vault-page-heading h1 { font-size: 30px; }
+  .vault-page-count { display: none; }
+  .vault-workspace .deck-surface .panel, .vault-workspace .vault-pact { padding: 20px 16px; }
+  .vault-workspace .vault-pact .panel { padding: 0; }
+  .vault-workspace .vault-pact .panel + .panel { padding-top: 20px; }
+  .vault-workspace .vault-assets .panel { padding: 22px 0; }
+  .vault-tool-heading { gap: 10px; margin-bottom: 22px; }
+  .vault-tool-heading h2 { font-size: 16px; }
+  .vault-tool-icon { width: 40px; height: 40px; border-radius: 12px; }
+  .vault-network { font-size: 9px; padding: 4px 7px; }
+  .vault-segment > button { padding-inline: 7px; font-size: 11px; gap: 4px; }
+  .vault-assets > .vault-segment > button svg { display: none; }
+  .vault-asset-symbol { width: 40px; height: 40px; }
+  .vault-asset-row .text-right { font-size: 13px; }
+  .vault-asset-row .text-right .text-xs { font-size: 11px; }
+  .vault-swap-leg { padding: 16px 12px; }
+  .app-shell.vault-workspace .vault-swap-amount { font-size: 28px; }
+  .app-shell.vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 28px; }
+  .vault-token-picker { padding-inline: 9px; font-size: 12px; gap: 5px; }
+  .vault-provider-option { padding-inline: 8px; }
+  .vault-limit-amount { padding: 16px 12px; }
+  .app-shell.vault-workspace .vault-limit-amount input { font-size: 25px; }
+}
 @media (hover: hover) {
   .studio-chip:hover {
     border-color: color-mix(in oklab, var(--foreground) 18%, var(--glass-edge));

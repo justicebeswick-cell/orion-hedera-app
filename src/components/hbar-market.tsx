@@ -1,5 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { HbarLogo } from "@/components/hbar";
 
 const RANGES = [
   { key: "1H", interval: "1m", limit: 60 },
@@ -36,13 +38,13 @@ const fmtTime = (t: number, key: RangeKey) =>
         : { month: "short", day: "numeric", year: "numeric" });
 
 const W = 320;
-const H = 120;
+const H = 160;
 
 export function HbarMarket() {
   const [range, setRange] = useState<RangeKey>("1D");
   const [hover, setHover] = useState<number | null>(null);
   const gid = useId();
-  const cfg = RANGES.find((r) => r.key === range)!;
+  const cfg = RANGES.find((r) => r.key === range) ?? RANGES[1];
   const q = useQuery({
     queryKey: ["hbar-market", range],
     queryFn: () => fetchCandles(cfg.interval, cfg.limit),
@@ -80,11 +82,11 @@ export function HbarMarket() {
   };
 
   return (
-    <section className="panel mt-5 p-5">
+    <section className="panel vault-market-tool p-5">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><HbarLogo size={23} /></span><div><h2>Hedera</h2><p>HBAR / USD</p></div><span className="vault-network">Market</span></div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">HBAR market</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight tnum">
+          <p className="vault-market-price tnum">
             {shown ? fmtPrice(shown.p) : "—"}
           </p>
           <p className="mt-1 text-xs text-muted-foreground tnum">
@@ -98,7 +100,7 @@ export function HbarMarket() {
         </div>
       </div>
 
-      <div className={`relative mt-4 h-[120px] transition-colors duration-500 ${rangeUp ? "text-success" : "text-destructive"}`}>
+      <div className={`vault-market-chart relative mt-4 transition-colors duration-500 ${rangeUp ? "text-success" : "text-destructive"}`}>
         {q.isError ? (
           <p className="pt-10 text-center text-sm text-destructive">Price feed unreachable.</p>
         ) : geo ? (
@@ -132,19 +134,17 @@ export function HbarMarket() {
         )}
       </div>
 
-      <div className="mt-4 flex justify-between gap-1" role="tablist" aria-label="Price range">
+      <div className="vault-market-ranges mt-4" role="tablist" aria-label="Price range">
         {RANGES.map((r) => (
-          <button
+          <Button variant="ghost"
             key={r.key}
             role="tab"
             aria-selected={range === r.key}
             onClick={() => { setRange(r.key); setHover(null); }}
-            className={`rounded-full px-2 py-1 text-[11px] font-medium tnum transition-colors ${
-              range === r.key ? "bg-signal/15 text-signal" : "text-muted-foreground hover:text-foreground"
-            }`}
+            className="tnum"
           >
             {r.key}
-          </button>
+          </Button>
         ))}
       </div>
     </section>

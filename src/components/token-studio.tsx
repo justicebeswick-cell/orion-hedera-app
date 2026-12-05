@@ -3,6 +3,8 @@ import { Panel, Label, SignButton } from "@/components/aurion";
 import { createAndMintNft, createFungibleToken, signMode } from "@/lib/signer";
 import { audit } from "@/lib/guard";
 import { uploadNftMedia } from "@/lib/nft-upload.functions";
+import { Button } from "@/components/ui/button";
+import { ImageIcon, Coins } from "lucide-react";
 
 const HASHSCAN = "https://hashscan.io/mainnet";
 const META_RE = /^(ipfs:\/\/|https:\/\/)\S+$/;
@@ -11,11 +13,11 @@ export function TokenStudio({ accountId }: { accountId: string }) {
   const [tab, setTab] = useState<"nft" | "token">("nft");
   const device = signMode(accountId).kind === "device";
   return (
-    <Panel className="mt-4">
-      <Label>Create</Label>
-      <div className="mb-3 grid grid-cols-2 gap-2">
+    <Panel className="vault-create-tool">
+      <div className="vault-section-title"><h2>Create an asset</h2></div>
+      <div className="vault-segment mb-5" role="tablist" aria-label="Asset creation type">
         {(["nft", "token"] as const).map((t) => (
-          <button key={t} className={tab === t ? "btn" : "btn-ghost"} onClick={() => setTab(t)}>{t === "nft" ? "Mint NFT" : "Create token"}</button>
+          <Button variant="ghost" key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t === "nft" ? <ImageIcon size={16} /> : <Coins size={16} />}{t === "nft" ? "Mint NFT" : "Create token"}</Button>
         ))}
       </div>
       {!device ? <p className="text-sm text-muted-foreground">Creating needs a key saved on this device.</p>

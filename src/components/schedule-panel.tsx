@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Calendar, Info, List, Pencil } from "lucide-react";
+import { Bell, Calendar, CalendarClock, Info, List, Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Panel, Label, SignButton } from "@/components/aurion";
 import { HbarLogo } from "@/components/hbar";
 import { EmptyBalancePrompt } from "@/components/empty-balance";
@@ -130,8 +131,8 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
   };
 
   return (
-    <Panel className="mt-4">
-      <Label>Scheduled &amp; recurring payments</Label>
+    <Panel className="vault-payments-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><CalendarClock size={23} /></span><div><h2>Plan a payment</h2><p>One-time or recurring</p></div><span className="vault-network">Mainnet</span></div>
       <FirstTimeTip tip="schedule" />
       <p className="mb-3 text-xs text-muted-foreground">
         Pick a date or repeating schedule and Hedera sends the HBAR automatically — even if this app is closed.
@@ -159,29 +160,27 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
           description="Scheduling a payment requires HBAR in your wallet for the transfer and a small network fee (~0.1 ℏ)."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="vault-payment-form space-y-4">
           <RecipientField value={to} onChange={setTo} self={id} />
           <div className="relative">
-            <input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} />
+            <input aria-label="Scheduled payment amount in HBAR" className="field vault-payment-amount tnum pr-10" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} />
             <HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="vault-segment" role="group" aria-label="Payment frequency">
             {(["once", "daily", "weekly", "monthly"] as const).map((f) => (
-              <button
+              <Button variant="ghost"
                 key={f}
                 type="button"
                 onClick={() => setFreq(f)}
-                className={`rounded-xl border px-2.5 py-2 text-xs capitalize sm:text-sm ${
-                  freq === f ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
-                }`}
+                aria-pressed={freq === f} className="capitalize"
               >
                 {f === "once" ? "One time" : f}
-              </button>
+              </Button>
             ))}
           </div>
           <div>
             <p className="mb-1 text-xs text-muted-foreground">{freq === "once" ? "Send on" : "First payment on"}</p>
-            <input type="datetime-local" className="field tnum" min={localInput(min)} max={localInput(max)} value={when} onChange={(e) => setWhen(e.target.value)} />
+            <input aria-label="Payment date and time" type="datetime-local" className="field tnum" min={localInput(min)} max={localInput(max)} value={when} onChange={(e) => setWhen(e.target.value)} />
           </div>
 
           {freq !== "once" && (

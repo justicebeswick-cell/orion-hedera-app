@@ -1,5 +1,11 @@
 # Orion Improvement Roadmap
 
+## Vault visual upgrade
+- [x] Refine Vault navigation, typography, glass finishes and shared form controls across phone and wider screens.
+- [x] Redesign Send, Receive, Swap, Market & ETF, Buy, Payments, Pact, Limits and Events without changing signing or payment rules.
+- [x] Combine Holdings and NFTs in Assets, retaining token transfers, NFT receiving/transfers and creation tools, and existing entry links.
+- [x] Verify all Vault sections, preserved form drafts, real account reads and all 231 tests; checked 360px, 538px, desktop and Light theme without submitting payments.
+
 ## Staking screen refresh
 - [x] Show paid rewards over the last 30 days with timestamp-bounded, paginated reads and enlarge the current staking node logo to 56px; verified mainnet reward responses and staking screen, with reward tests passing.
 - [x] Match the supplied staking summary and searchable node-table layout with real rewards and existing signing; verified real mainnet node search, selection, claim dialog, and folded/unfolded/light/desktop layouts. Reward claim checks pass; no on-chain transaction submitted.

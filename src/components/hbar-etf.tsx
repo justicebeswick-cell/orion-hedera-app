@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { ChartNoAxesCombined } from "lucide-react";
 
 type Day = { t: number; c: number; v: number };
 const PERIODS = [
@@ -37,40 +39,41 @@ export function HbarEtf() {
     },
     refetchInterval: 60_000,
   });
-  const s = q.data ? periodStats(q.data.days, PERIODS.find((x) => x.key === p)!.days) : null;
+  const data = q.data;
+  const s = data ? periodStats(data.days, (PERIODS.find((x) => x.key === p) ?? PERIODS[0]).days) : null;
   const up = (s?.change ?? 0) >= 0;
 
   return (
-    <section className="panel mt-5 p-5">
-      <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">HBAR ETF · HBR</p>
+    <section className="panel vault-etf-tool p-5">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><ChartNoAxesCombined size={23} /></span><div><h2>HBAR ETF</h2><p>HBR · Nasdaq</p></div><span className="vault-network">Fund</span></div>
       {q.isError ? (
         <p className="py-6 text-center text-sm text-destructive">ETF feed unreachable.</p>
-      ) : !s ? (
+      ) : !s || !data ? (
         <div className="mt-3 h-28 animate-pulse rounded-xl bg-muted/30" />
       ) : (
         <>
-          <p className="mt-2 text-3xl font-semibold tracking-tight tnum">{money(q.data!.price ?? s.last)}</p>
+          <p className="vault-market-price tnum">{money(data.price ?? s.last)}</p>
           <p className="mt-1 text-xs text-muted-foreground tnum">
             <span className={up ? "text-signal" : "text-destructive"}>{up ? "▲" : "▼"} {Math.abs(s.change).toFixed(2)}%</span>{" "}
-            past {p.toLowerCase()} · {q.data!.name}
+            past {p.toLowerCase()} · {data.name}
           </p>
-          {q.data!.holdings && (
-            <div className="stat-tile mt-4 p-3">
+          {data.holdings && (
+            <div className="vault-etf-reserve mt-4">
               <p className="text-[11px] text-muted-foreground">HBAR locked in the fund</p>
               <p className="mt-1 text-2xl font-semibold tnum">
-                <span className="text-foreground">ℏ</span> {Math.round(q.data!.holdings.hbar).toLocaleString("en-US")}
+                <span className="text-foreground">ℏ</span> {Math.round(data.holdings.hbar).toLocaleString("en-US")}
               </p>
               <p className="mt-1 text-[11px] text-muted-foreground tnum">
-                ${compact(q.data!.holdings.netAssets)} net assets · {compact(q.data!.holdings.shares)} shares · as of {q.data!.holdings.asOf}
+                ${compact(data.holdings.netAssets)} net assets · {compact(data.holdings.shares)} shares · as of {data.holdings.asOf}
               </p>
             </div>
           )}
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="stat-tile p-3">
+            <div className="vault-etf-stat">
               <p className="text-[11px] text-muted-foreground">Shares traded</p>
               <p className="mt-1 text-lg font-semibold tnum">{compact(s.shares)}</p>
             </div>
-            <div className="stat-tile p-3">
+            <div className="vault-etf-stat">
               <p className="text-[11px] text-muted-foreground">Dollars traded</p>
               <p className="mt-1 text-lg font-semibold tnum">${compact(s.dollars)}</p>
             </div>
@@ -78,12 +81,11 @@ export function HbarEtf() {
           <p className="mt-2 text-[11px] text-muted-foreground">{s.sessions} trading {s.sessions === 1 ? "day" : "days"} · Nasdaq data, may lag 15 min</p>
         </>
       )}
-      <div className="mt-4 flex justify-between gap-1" role="tablist" aria-label="ETF period">
+      <div className="vault-segment mt-4" role="tablist" aria-label="ETF period">
         {PERIODS.map((x) => (
-          <button key={x.key} role="tab" aria-selected={p === x.key} onClick={() => setP(x.key)}
-            className={`flex-1 rounded-full py-1.5 text-xs transition-colors ${p === x.key ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+          <Button variant="ghost" key={x.key} role="tab" aria-selected={p === x.key} onClick={() => setP(x.key)}>
             {x.key}
-          </button>
+          </Button>
         ))}
       </div>
     </section>

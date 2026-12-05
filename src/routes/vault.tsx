@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake, Check, X, ChevronDown, ExternalLink, LockKeyhole } from "lucide-react";
 import { PactPanel } from "@/components/pact-panel";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
@@ -77,21 +77,20 @@ function Vault() {
   const initialTo = parsedUri?.to ?? to;
   const initialAmount = parsedUri?.amount ?? amount;
   const initialMemo = parsedUri?.memo ?? memo;
-  const activeSection = section ?? (initialTo ? "send" : undefined);
+  const activeSection = section === "holdings" || section === "nfts" ? "assets" : section ?? (initialTo ? "send" : undefined);
   const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
 
   return (
-    <Shell title="Vault">
+    <Shell title="Vault" className="vault-workspace">
       <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
       <VaultDeck activeKey={activeSection} pages={[
-        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel><Label>Send HBAR</Label><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
+        { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel className="vault-transfer-tool"><div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowUpRight size={22} /></span><div><h2>Send HBAR</h2><p>From <span className="tnum">{id}</span></p></div><span className="vault-network">Mainnet</span></div><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
         { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
-        { key: "holdings", label: "Holdings", icon: Wallet, content: <Dashboard id={id} tinybar={acct.data?.tinybar ?? null} /> },
-        { key: "nfts", label: "NFTs", icon: ImageIcon, content: <><NftGallery key={id} accountId={id} /><TokenStudio key={`studio-${id}`} accountId={id} /></> },
-        { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="divide-y divide-border"><HbarMarket /><HbarEtf /></div> },
+        { key: "assets", label: "Assets", icon: Wallet, content: <Assets key={id} id={id} tinybar={acct.data?.tinybar ?? null} initialView={section === "nfts" ? "nfts" : "all"} /> },
+        { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="vault-market-layout"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
         { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "pact", label: "Pact", icon: Handshake, content: <PactPanel /> },
@@ -104,6 +103,21 @@ function Vault() {
 }
 
 const usd = (n: number) => fmtUsd(n);
+
+function Assets({ id, tinybar, initialView }: { id: string; tinybar: number | null; initialView: "all" | "nfts" }) {
+  const [view, setView] = useState<"all" | "tokens" | "nfts" | "create">(initialView);
+  useEffect(() => setView(initialView), [initialView]);
+  return <div className="vault-assets">
+    <div className="vault-segment" role="tablist" aria-label="Asset views">
+      {([{ key: "all", label: "All assets", icon: Wallet }, { key: "tokens", label: "Tokens", icon: Coins }, { key: "nfts", label: "NFTs", icon: ImageIcon }, { key: "create", label: "Create", icon: Receipt }] as const).map((item) => <Button key={item.key} variant="ghost" role="tab" aria-selected={view === item.key} aria-controls={`assets-${item.key}`} onClick={() => setView(item.key)}><item.icon size={15} />{item.label}</Button>)}
+    </div>
+    <div id="assets-all" className="vault-assets-content">
+      <div id="assets-tokens" hidden={view !== "all" && view !== "tokens"}><Dashboard id={id} tinybar={tinybar} /></div>
+      <div id="assets-nfts" hidden={view !== "all" && view !== "nfts"}><NftGallery key={id} accountId={id} /></div>
+      <div id="assets-create" hidden={view !== "create"}><TokenStudio key={`studio-${id}`} accountId={id} /></div>
+    </div>
+  </div>;
+}
 
 function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
   const list = useQuery({ queryKey: ["swap-tokens"], queryFn: listTokens, staleTime: 10 * 60_000 });
@@ -120,12 +134,12 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
   const px = rate.data;
 
   return (
-    <Panel>
-        <Label>Your assets</Label>
+    <Panel className="vault-holdings">
+        <div className="vault-section-title"><h2>Tokens</h2><span className="vault-subtle tnum">{visibleRows.length + 1} {visibleRows.length === 0 ? "asset" : "assets"}</span></div>
 
         <ul className="mt-4 divide-y divide-border">
-          <li className="flex items-center gap-3 py-3">
-            <HbarLogo size={28} />
+          <li className="vault-asset-row flex items-center gap-3 py-3">
+            <span className="vault-asset-symbol"><HbarLogo size={28} /></span>
             <div className="min-w-0 flex-1"><p className="font-semibold">HBAR</p><p className="text-xs text-muted-foreground">Hedera</p></div>
             <div className="text-right"><p className="font-semibold tnum">{tinybar != null ? hbar(tinybar) : "—"}</p><p className="text-xs text-muted-foreground tnum">{hb != null && px ? usd(hb * px) : ""}</p></div>
           </li>
@@ -135,9 +149,9 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
             const risk = assessTokenSafety({ id: h.token_id, symbol: tok.symbol, name: tok.name, verified: t?.verified });
             const open = sending === h.token_id;
             return (
-              <li key={h.token_id} className="py-3">
+              <li key={h.token_id} className="vault-asset-row py-3">
                 <div className="flex items-center gap-3">
-                  <TokIcon t={tok} size={28} />
+                  <span className="vault-asset-symbol"><TokIcon t={tok} size={30} /></span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate font-semibold">{tok.symbol}</p>
@@ -147,7 +161,7 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
                         </span>
                       )}
                       {risk.level === "unknown" && list.isSuccess && (
-                        <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                        <span className="shrink-0 rounded-full border border-border bg-secondary/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                           Unverified
                         </span>
                       )}
@@ -159,7 +173,7 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
                     <p className="text-xs text-muted-foreground tnum">{h.inHbar != null && px ? usd(h.inHbar * px) : "no price"}</p>
                   </div>
                   {risk.level !== "verified" && (
-                    <button
+                    <Button variant="ghost" size="icon"
                       type="button"
                       aria-label={`Hide ${tok.symbol}`}
                       title="Hide spam or unknown token"
@@ -167,9 +181,9 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
                       className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
                     >
                       <EyeOff size={14} />
-                    </button>
+                    </Button>
                   )}
-                  <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSending(open ? null : h.token_id)}>{open ? "Close" : "Send"}</button>
+                  <Button variant="ghost" size="icon" title={open ? "Close transfer" : `Send ${tok.symbol}`} aria-label={open ? `Close ${tok.symbol} transfer` : `Send ${tok.symbol}`} onClick={() => setSending(open ? null : h.token_id)}>{open ? <X size={16} /> : <ArrowUpRight size={16} />}</Button>
                 </div>
                 {open && <TokenSend id={id} tok={tok} balance={BigInt(h.balance)} onSent={() => held.refetch()} />}
               </li>
@@ -178,16 +192,16 @@ function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
         </ul>
         {hiddenRows.length > 0 && (
           <div className="mt-3 border-t border-border/50 pt-2.5 text-xs text-muted-foreground">
-            <button type="button" onClick={() => setShowHidden((v) => !v)} className="inline-flex items-center gap-1.5 hover:text-foreground">
+            <Button variant="ghost" type="button" onClick={() => setShowHidden((v) => !v)} className="inline-flex items-center gap-1.5 hover:text-foreground">
               <Eye size={13} />
               {showHidden ? "Hide" : "Show"} {hiddenRows.length} hidden token{hiddenRows.length === 1 ? "" : "s"}
-            </button>
+            </Button>
             {showHidden && (
               <ul className="mt-2 space-y-1.5">
                 {hiddenRows.map((h) => (
                   <li key={h.token_id} className="flex items-center justify-between gap-2 rounded-lg bg-secondary/40 px-2.5 py-1.5">
                     <span className="min-w-0 truncate">{h.symbol} <span className="font-mono text-[11px]">{h.token_id}</span></span>
-                    <button type="button" onClick={() => unhideToken(h.token_id)} className="shrink-0 text-primary hover:underline">Unhide</button>
+                    <Button variant="ghost" size="sm" type="button" onClick={() => unhideToken(h.token_id)} className="shrink-0 text-primary">Unhide</Button>
                   </li>
                 ))}
               </ul>
@@ -291,15 +305,15 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
         autoScan={scan}
       />
       {EVM_RE.test(to.trim()) && <p className="text-xs text-muted-foreground">Hedera mainnet only. If this is a new wallet address, this HBAR transfer creates its account. Network fees apply.</p>}
-      <div className="relative"><input className="field tnum pr-10" inputMode="decimal" placeholder="Amount ℏ" value={amt} onChange={(e) => setAmt(e.target.value)} /><HbarLogo size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" /></div>
-      <input className="field" maxLength={100} placeholder="Note (public, optional)" value={memo} onChange={(e) => setMemo(e.target.value)} />
+      <div className="vault-amount-block"><label htmlFor="send-hbar-amount" className="vault-field-label">Amount</label><div className="vault-amount-entry"><input id="send-hbar-amount" aria-label="Send amount in HBAR" className="tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /><span className="vault-currency"><HbarLogo size={22} /> HBAR</span></div><p className="vault-subtle tnum">Available {tinybar != null ? `${hbar(tinybar)} ℏ` : "—"}</p></div>
+      <label className="vault-field-label block">Public note <span className="text-muted-foreground">· Optional</span><input className="field mt-2" maxLength={100} placeholder="What’s this payment for?" value={memo} onChange={(e) => setMemo(e.target.value)} /></label>
       {signMode(id).kind === "device" && (
         <label className="flex items-start gap-2 text-xs text-muted-foreground">
           <input type="checkbox" className="mt-0.5" checked={record} onChange={(e) => setRecord(e.target.checked)} />
           <span>Write an audit record to Hedera. You pay a small extra network fee (under $0.01; the first one also opens your record topic).</span>
         </label>
       )}
-      <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-xs">
+      <div className="vault-fee-line">
         <span className="text-muted-foreground">Estimated network fee</span>
         <span className="font-medium text-foreground tnum">~0.0001 ℏ (&lt; $0.01)</span>
       </div>
@@ -367,9 +381,9 @@ function TokenPick({ tokens, value, onPick, exclude }: { tokens: SwapToken[]; va
   const pick = (t: SwapToken) => { onPick(t); close(); };
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5 text-sm font-semibold transition-all hover:border-primary active:scale-95">
-        <TokIcon t={value} /> {value.symbol} <span className="text-muted-foreground">▾</span>
-      </button>
+      <Button variant="outline" type="button" onClick={() => setOpen(true)} className="vault-token-picker">
+        <TokIcon t={value} /> {value.symbol} <ChevronDown size={14} className="text-muted-foreground" />
+      </Button>
       {open && typeof document !== "undefined" && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Choose a token" className="fixed inset-0 z-[100] flex items-end justify-center bg-background/70 backdrop-blur-md animate-in fade-in duration-200 sm:items-center" onClick={close}>
           <div className="card-surface flex max-h-[85dvh] w-full max-w-md flex-col rounded-b-none p-4 pb-[max(1rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-8 duration-300 sm:rounded-b-[inherit]" onClick={(e) => e.stopPropagation()}>
@@ -431,7 +445,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
   const units = toUnits(debounced, tIn.decimals);
   const q = useQuery({ queryKey: ["quote", tIn.id, out?.id, units.toString()], queryFn: () => { if (!out) throw new Error("Choose a token."); return quote(tIn, out, units); }, enabled: !!out && units > 0n, refetchInterval: 10_000, retry: false });
   const balIn = useQuery({ queryKey: ["tokbal", id, tIn.id], queryFn: () => tokenBalance(id, tIn), refetchInterval: REFRESH_MS });
-  const balOut = useQuery({ queryKey: ["tokbal", id, out?.id], queryFn: () => tokenBalance(id, out!), enabled: !!out, refetchInterval: REFRESH_MS });
+  const balOut = useQuery({ queryKey: ["tokbal", id, out?.id], queryFn: () => { if (!out) throw new Error("Choose a token."); return tokenBalance(id, out); }, enabled: !!out, refetchInterval: REFRESH_MS });
   const live = debounced === amt && q.data && q.data.amountIn === units ? q.data : null;
   const minOut = live ? (live.out * BigInt(Math.round((1 - slip) * 10000))) / 10000n : 0n;
   const over = balIn.data != null && units > balIn.data;
@@ -440,8 +454,8 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
   const noHbar = tinybar === 0 || (tIn.id === "HBAR" && balIn.data === 0n);
 
   return (
-    <Panel className="mt-4">
-      <Label>Swap</Label>
+    <Panel className="vault-swap-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowLeftRight size={22} /></span><div><h2>Exchange tokens</h2><p>SaucerSwap V1</p></div><span className="vault-network">Mainnet</span></div>
       {noHbar && (
         <div className="mb-4">
           <EmptyBalancePrompt
@@ -451,27 +465,27 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
           />
         </div>
       )}
-      <div className="rounded-lg border border-border bg-background/40 p-3">
+      <div className="vault-swap-leg">
         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You pay</span>
           <span className="flex items-center gap-2"><span className="tnum">Balance {balIn.data != null ? fmtUnits(balIn.data, tIn.decimals) : "0"}</span>
-            <button type="button" className="rounded-full border border-primary/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-signal hover:bg-primary/15" onClick={() => {
+            <Button variant="ghost" type="button" className="vault-max" onClick={() => {
               if (!balIn.data) return;
               // Keep 3 HBAR back for network and service fees when paying in HBAR.
               const max = tIn.id === "HBAR" ? balIn.data - 300_000_000n : balIn.data;
               if (max > 0n) setAmt(String(Number(max) / 10 ** tIn.decimals));
-            }}>Max</button></span></div>
+            }}>Max</Button></span></div>
         <div className="mt-1 flex items-center gap-2">
-          <input className="w-full min-w-0 bg-transparent text-2xl font-semibold tnum outline-none" inputMode="decimal" placeholder="0" value={amt} onChange={(e) => setAmt(e.target.value.replace(",", "."))} />
+          <input aria-label="Swap amount" className="vault-swap-amount tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value.replace(",", "."))} />
           <TokenPick tokens={all} value={tIn} exclude={out?.id ?? ""} onPick={(t) => { setIn(t); setAmt(""); }} />
         </div>
       </div>
-      <div className="relative z-10 -my-3 flex justify-center">
-        <button type="button" aria-label="Flip" onClick={flip} className="rounded-full border border-border bg-card px-3 py-1 text-signal transition-transform hover:rotate-180">⇅</button>
+      <div className="vault-swap-direction">
+        <Button variant="outline" size="icon" type="button" aria-label="Flip" title="Reverse token pair" onClick={flip}><ArrowDownUp size={18} /></Button>
       </div>
-      <div className="rounded-lg border border-border bg-background/40 p-3">
+      <div className="vault-swap-leg">
         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You get</span><span className="tnum">Balance {out && balOut.data != null ? fmtUnits(balOut.data, out.decimals) : "0"}</span></div>
         <div className="mt-1 flex items-center gap-2">
-          <p className={`w-full min-w-0 truncate text-2xl font-semibold tnum ${live ? "" : "text-muted-foreground"}`}>{live && out ? fmtUnits(live.out, out.decimals) : units > 0n ? (q.isError ? "—" : "…") : "0"}</p>
+          <p className={`vault-swap-amount truncate tnum ${live ? "" : "text-muted-foreground"}`}>{live && out ? fmtUnits(live.out, out.decimals) : units > 0n ? (q.isError ? "—" : "…") : "0.00"}</p>
           {out && <TokenPick tokens={all} value={out} exclude={tIn.id} onPick={(t) => { setOut(t); }} />}
         </div>
       </div>
@@ -542,14 +556,14 @@ function LimitsPanel() {
   const [saved, setSaved] = useState(false);
   useEffect(() => { const g = getLimits(); setL({ perSend: String(g.perSend), perDay: String(g.perDay) }); }, []);
   return (
-    <Panel className="mt-4">
-      <Label>Send limits</Label>
+    <Panel className="vault-limits-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><ShieldCheck size={24} /></span><div><h2>Spending limits</h2><p>Saved on this device</p></div><LockKeyhole size={18} className="ml-auto text-muted-foreground" /></div>
       <div className="grid grid-cols-2 gap-3">
-        <div><p className="mb-1 text-xs text-muted-foreground">Per send ℏ</p><input className="field tnum" inputMode="decimal" value={l.perSend} onChange={(e) => { setL({ ...l, perSend: e.target.value }); setSaved(false); }} /></div>
-        <div><p className="mb-1 text-xs text-muted-foreground">Per 24 hours ℏ</p><input className="field tnum" inputMode="decimal" value={l.perDay} onChange={(e) => { setL({ ...l, perDay: e.target.value }); setSaved(false); }} /></div>
+        <label className="vault-limit-amount"><span>Per payment</span><input aria-label="Per send limit in HBAR" className="tnum" inputMode="decimal" value={l.perSend} onChange={(e) => { setL({ ...l, perSend: e.target.value }); setSaved(false); }} /><span>HBAR</span></label>
+        <label className="vault-limit-amount"><span>Per 24 hours</span><input aria-label="Daily limit in HBAR" className="tnum" inputMode="decimal" value={l.perDay} onChange={(e) => { setL({ ...l, perDay: e.target.value }); setSaved(false); }} /><span>HBAR</span></label>
       </div>
-      <button className="btn-ghost mt-3 w-full py-2 text-xs" disabled={!(Number(l.perSend) > 0 && Number(l.perDay) > 0)}
-        onClick={() => { setLimits({ perSend: Number(l.perSend), perDay: Number(l.perDay) }); setSaved(true); }}>{saved ? "Saved" : "Save limits"}</button>
+      <Button className="vault-primary-action mt-5 w-full" disabled={!(Number(l.perSend) > 0 && Number(l.perDay) > 0)}
+        onClick={() => { setLimits({ perSend: Number(l.perSend), perDay: Number(l.perDay) }); setSaved(true); }}>{saved ? <><Check size={17} />Limits saved</> : "Save limits"}</Button>
       <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can activate a new wallet at its 0x address; other transfers require an already-active Hedera account. Deleted and blocked accounts are rejected.</p>
     </Panel>
   );
@@ -563,14 +577,14 @@ function EventsPanel() {
   const feesPaid = fees.reduce((s, r) => s + (parseFloat(r.detail) || 0), 0);
   const title = (a: string) => a.charAt(0).toUpperCase() + a.slice(1);
   return (
-    <Panel className="mt-4">
-      <Label>Events</Label>
-      <p className="mb-2 text-xs text-muted-foreground">Everything this device has signed or attempted, newest first.</p>
-      {rows.length === 0 ? <p className="text-sm text-muted-foreground">Nothing yet.</p> : (
-        <ul className="divide-y divide-border text-xs">
+    <Panel className="vault-events-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><History size={23} /></span><div><h2>Device activity</h2><p>Signed and attempted transactions</p></div><span className="vault-network">Local</span></div>
+      {rows.length === 0 ? <div className="vault-empty"><History size={30} /><p>No activity yet</p></div> : (
+        <ul className="vault-event-list">
           {rows.filter((r) => showAuditEvent(r.action, prefs)).slice(0, 30).map((r, i) => (
-            <li key={i} className="py-2">
-              <div className="flex items-center justify-between gap-2">
+            <li key={i} className="vault-event-row">
+              <span className={`vault-event-icon ${r.ok ? "text-success" : "text-destructive"}`}>{r.ok ? <Check size={18} /> : <X size={18} />}</span>
+              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="font-medium text-foreground">{title(r.action)}</span>
                   <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${r.ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
@@ -585,7 +599,7 @@ function EventsPanel() {
                   View on HashScan ↗
                 </a>
               )}
-              {r.hcs && <AuditBadge hcs={r.hcs} />}
+              {r.hcs && <AuditBadge hcs={r.hcs} />}</div>
             </li>
           ))}
         </ul>

@@ -21,7 +21,7 @@ function Artwork({ image, name, className = "" }: { image: string | null; name: 
 
 function NftTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
   const meta = useQuery({ queryKey: ["nft-meta", nft.token_id, nft.serial_number, nft.metadata], queryFn: () => getNftMetadata(nft), staleTime: 3600000 });
-  return <Button variant="ghost" onClick={onOpen} aria-label={`View NFT ${nft.token_id} #${nft.serial_number}`} className="h-auto min-w-0 flex-col items-stretch gap-2 p-0 text-left hover:bg-transparent">
+  return <Button variant="ghost" onClick={onOpen} aria-label={`View NFT ${nft.token_id} #${nft.serial_number}`} className="vault-nft-tile h-auto min-w-0 flex-col items-stretch gap-2 p-0 text-left hover:bg-transparent">
     <Artwork image={meta.data?.image ?? null} name={meta.data?.name ?? "NFT"} />
     <span className="truncate text-sm font-semibold">{meta.data?.name ?? nft.token_id}</span>
     <span className="text-xs text-muted-foreground">#{nft.serial_number}</span>
@@ -34,12 +34,12 @@ export function NftGallery({ accountId }: { accountId: string }) {
     queryFn: ({ pageParam }) => getNfts(accountId, pageParam), getNextPageParam: (last) => last.links.next ?? undefined,
     refetchInterval: REFRESH_MS, retry: 1 });
   const rows = nfts.data?.pages.flatMap((page) => page.nfts) ?? [];
-  return <Panel>
-    <div className="mb-4 flex items-center justify-between"><Label>NFTs</Label><Button variant="ghost" size="icon" aria-label="Refresh NFTs" disabled={nfts.isFetching} onClick={() => nfts.refetch()}><RefreshCw size={17} className={nfts.isFetching ? "animate-spin" : ""} /></Button></div>
+  return <Panel className="vault-nft-gallery">
+    <div className="vault-section-title"><h2>Collectibles</h2><div className="flex items-center gap-2"><span className="vault-subtle tnum">{rows.length}{nfts.hasNextPage ? "+" : ""} NFTs</span><Button variant="ghost" size="icon" aria-label="Refresh NFTs" disabled={nfts.isFetching} onClick={() => nfts.refetch()}><RefreshCw size={17} className={nfts.isFetching ? "animate-spin" : ""} /></Button></div></div>
     {nfts.isPending && <div className="grid grid-cols-2 gap-4">{[0, 1].map((key) => <div key={key} className="aspect-square animate-pulse rounded-lg bg-secondary" />)}</div>}
     {nfts.isError && <p role="alert" className="mb-4 text-sm text-destructive">{nfts.error.message}</p>}
-    {!nfts.isPending && !nfts.isError && rows.length === 0 && <div className="py-10 text-center"><ImageIcon className="mx-auto mb-3 text-muted-foreground" /><p className="text-sm">No NFTs in this wallet yet.</p><p className="mt-2 break-all font-mono text-xs text-muted-foreground">{accountId}</p></div>}
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} onOpen={() => setSelected(nft)} />)}</div>
+    {!nfts.isPending && !nfts.isError && rows.length === 0 && <div className="vault-empty"><ImageIcon size={30} /><p>No collectibles yet</p><span className="vault-subtle tnum">{accountId}</span></div>}
+    <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} onOpen={() => setSelected(nft)} />)}</div>
     {nfts.hasNextPage && <Button variant="outline" className="mt-5 w-full" disabled={nfts.isFetchingNextPage} onClick={() => nfts.fetchNextPage()}>{nfts.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
     <NftReceive key={accountId} accountId={accountId} />
     <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="max-h-[85dvh] overflow-y-auto">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} />}</DialogContent></Dialog>

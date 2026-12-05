@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Copy, Check, ExternalLink, ShieldAlert } from "lucide-react";
+import { RefreshCw, Copy, Check, ExternalLink, ShieldAlert, CreditCard, ChartNoAxesCombined } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { RateFeed } from "@/lib/exchange-rates";
 import { EXCHANGES } from "@/lib/exchanges";
@@ -56,8 +56,8 @@ function DirectOnRamp({ id }: { id: string }) {
   };
 
   return (
-    <Panel>
-      <Label>Buy HBAR</Label>
+    <Panel className="vault-onramp-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><CreditCard size={23} /></span><div><h2>Buy HBAR</h2><p>Delivered to your wallet</p></div><span className="vault-network">USD</span></div>
       <p className="mb-4 text-sm text-muted-foreground">
         Buy HBAR with Apple Pay, Google Pay, card, or bank transfer. Your Hedera address is prefilled automatically.
       </p>
@@ -68,26 +68,24 @@ function DirectOnRamp({ id }: { id: string }) {
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
           <input
             aria-label="Purchase amount in USD"
-            className="field pl-7 tnum"
+            className="field vault-purchase-amount pl-7 tnum"
             inputMode="decimal"
             placeholder="100"
             value={rawAmount}
             onChange={(e) => setRawAmount(e.target.value.replace(",", "."))}
           />
         </div>
-        <div className="mt-2 grid grid-cols-4 gap-2">
+        <div className="vault-segment mt-3">
           {PRESET_USD.map((preset) => (
-            <button
+            <Button variant="ghost"
               key={preset}
               type="button"
               data-no-swipe
               onClick={() => setRawAmount(String(preset))}
-              className={`rounded-lg border py-1.5 text-xs font-medium tnum transition-colors ${
-                rawAmount === String(preset) ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
-              }`}
+              aria-pressed={rawAmount === String(preset)} className="tnum"
             >
               ${preset}
-            </button>
+            </Button>
           ))}
         </div>
         {!check.ok && <p role="alert" className="mt-2 text-xs text-destructive">{check.error}</p>}
@@ -95,24 +93,22 @@ function DirectOnRamp({ id }: { id: string }) {
 
       <div className="mb-4">
         <p className="mb-1.5 text-xs text-muted-foreground">Payment provider</p>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Choose a payment provider">
+        <div className="vault-provider-options" role="radiogroup" aria-label="Choose a payment provider">
           {ONRAMP_PROVIDERS.map((p) => {
             const active = p.id === provider.id;
             return (
-              <button
+              <Button variant="outline"
                 key={p.id}
                 type="button"
                 role="radio"
                 aria-checked={active}
                 data-no-swipe
                 onClick={() => setProviderId(p.id)}
-                className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
-                  active ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
-                }`}
+                className="vault-provider-option"
               >
                 <span className="block text-xs font-semibold">{p.name}</span>
                 <span className="mt-0.5 block text-[10px] text-muted-foreground">{p.badge}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -124,10 +120,10 @@ function DirectOnRamp({ id }: { id: string }) {
       <div className="mb-4 rounded-xl border border-border/80 bg-secondary/40 p-3 text-xs">
         <div className="flex items-center justify-between gap-2 pb-2">
           <span className="text-muted-foreground">Delivering to</span>
-          <button type="button" data-no-swipe onClick={copyAddress} className="inline-flex items-center gap-1 font-mono text-foreground hover:text-primary">
+          <Button variant="ghost" size="sm" type="button" data-no-swipe onClick={copyAddress} className="inline-flex items-center gap-1 font-mono text-foreground">
             <span>{id}</span>
             {copied ? <Check size={12} /> : <Copy size={12} />}
-          </button>
+          </Button>
         </div>
         {estimate && (
           <dl className="space-y-1.5 border-t border-border/60 pt-2 tnum">
@@ -205,8 +201,8 @@ function BuyOnExchange({ id }: { id: string }) {
   };
 
   return (
-    <Panel>
-      <Label>Or compare exchange prices</Label>
+    <Panel className="vault-exchanges-tool">
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><ChartNoAxesCombined size={22} /></span><div><h2>Exchange prices</h2><p>Compare HBAR markets</p></div></div>
       <p className="mb-4 text-sm text-muted-foreground">Prefer your own exchange? Copy your wallet address and compare live HBAR market prices below.</p>
 
       <Button variant="outline" data-no-swipe onClick={copy} className="mb-4 flex h-auto w-full items-center justify-between px-3 py-3 text-left">
@@ -218,7 +214,7 @@ function BuyOnExchange({ id }: { id: string }) {
         <div className="min-w-0"><p>Price per HBAR (USD)</p><p aria-live="polite" className="mt-1">{feed.isError ? "Refresh failed · try again" : feed.isFetching ? "Refreshing…" : feed.data ? `Updated ${new Date(feed.data.at).toLocaleTimeString()} · every 30s` : "Loading…"}</p></div>
         <Button data-no-swipe variant="outline" size="icon" aria-label="Refresh live rates" title="Refresh live rates" disabled={feed.isFetching} onClick={() => void feed.refetch()}><RefreshCw className={feed.isFetching ? "animate-spin motion-reduce:animate-none" : ""} /></Button>
       </div>
-      <ul className="card-surface divide-y divide-border overflow-hidden">
+      <ul className="vault-exchange-list divide-y divide-border overflow-hidden">
         {priced.map((e) => (
           <li key={e.id}>
             <div className="flex items-center justify-between gap-3 px-3 py-3">
