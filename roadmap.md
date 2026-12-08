@@ -87,3 +87,6 @@
 - [x] Separate staking company artwork from the node name and APR; verified a real public staked wallet on phone, 768px and desktop.
 - [x] Refine Studio controls and remove sub-16px composer text and automatic focus jumps; real AI reply verified with stable browser scale. Physical iPhone keyboard behavior remains unverified.
 - [x] Protect market-chart scrubbing from Vault tab swipes while retaining intentional navigation; mouse and finger scrubbing stay on Market, deliberate outside-chart swipe reaches Buy, and 34 focused checks pass.
+
+- [x] Logo orb glow tuned down: smaller, dimmer halo with a gentler pulse (owner said the first version glowed too much)
+- [x] Logo orb glow shaped to the owner's new reference (IMG_0238): slight purple bloom, soft lilac-to-violet falloff
