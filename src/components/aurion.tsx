@@ -128,7 +128,11 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
     <div data-screen={title === "Home" ? "home" : "page"} className={`app-shell min-h-dvh w-full max-w-full bg-background ${className}`}>
       {id && title !== "Home" && <PortfolioTracker key={id} accountId={id} />}
       <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        {!hideBranding && <div className="flex min-w-0 items-center gap-3">
+        {!hideBranding && title !== "Home" && <div className="page-identity flex min-w-0 items-center gap-3">
+          <Button variant="ghost" size="icon" aria-label="Orion — open menu" onClick={() => setOpen(true)} className="page-menu shrink-0 rounded-lg"><AurionLogo className="h-8 w-8" /></Button>
+          <span className="page-title truncate">{title === "Studio" ? "AI Studio" : title}</span>
+        </div>}
+        {!hideBranding && title === "Home" && <div className="flex min-w-0 items-center gap-3">
           <AurionLogo className="shell-logo h-9 w-9" crisp />
           <div className="leading-none">
           <Button variant="ghost"
@@ -145,7 +149,10 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
           <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-light leading-[1.2] tracking-[0.08em] text-muted-foreground pointer-events-none"><HederaMark size={10} /> Powered by Hedera</p>
           </div>
         </div>}
-        {!hideBranding && id && (
+        {!hideBranding && id && title !== "Home" && <Button asChild variant="outline" className="page-account rounded-full">
+          <Link to="/wallet" aria-label={`Wallet ${id}`}><span className="page-account-mark shrink-0" aria-hidden="true" /><span className="truncate tnum">{id}</span></Link>
+        </Button>}
+        {!hideBranding && id && title === "Home" && (
           <Button asChild size="sm" variant="secondary" className="h-9 rounded-full px-3 text-xs font-medium">
             <Link to="/vault" search={{ section: "buy" }} aria-label="Buy HBAR">
               <CreditCard size={14} />

@@ -58,3 +58,8 @@
 
 ## Home purple alignment
 - [x] Make the Swap button and the other Home purples use the exact "Create or connect a wallet" purple, finished with a soft sheen, a gentle top-to-bottom shade and a purple glow instead of a flat fill; verified the button color and finish on screen and all 233 tests.
+
+## Retail wallet design refinement
+- [x] Refine non-Home wallet and public screens using all fourteen folded/unfolded references, with freedom to improve their visual finish; keep Home unchanged.
+- [x] Polish compact Vault forms, staking, Studio and Settings with the wallet-button purple and adaptive wider layouts, preserving all wallet actions.
+- [x] Verify unchanged Home layout/action/card/dock styles, real public-account navigation and retained payment drafts at 390px, 538px, 768px and desktop; 233 tests passed, followed by 27 focused checks after final refinements. No on-chain payment submitted; physical iPhone Duo not available.

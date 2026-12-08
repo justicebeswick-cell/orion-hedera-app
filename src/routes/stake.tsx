@@ -126,7 +126,7 @@ function Stake() {
           />
         </div>
       )}
-      <div className="stake-layout">
+      <div className={`stake-layout ${choosingNode ? "stake-choosing" : ""}`}>
       {!choosingNode && <div className="stake-summary-column">
       <section className="stake-hero">
         {info.isError ? (
@@ -149,8 +149,8 @@ function Stake() {
 
         <div className="stake-annual">
             <p className="stake-eyebrow">{current ? "Estimated yearly reward" : "Estimated yearly · recommended"}</p>
-            <strong className="tnum">
-              {targetNode && info.data ? `~${fmtAmount(estAnnualHbar, { maximumFractionDigits: 2 })}` : "—"} <HbarLogo size={13} />
+            <strong className="tnum" data-density={estAnnualHbar >= 100_000_000 ? "dense" : estAnnualHbar >= 1_000_000 ? "compact" : "normal"}>
+              <span className="stake-yearly-value">{targetNode && info.data ? `~${fmtAmount(estAnnualHbar, { maximumFractionDigits: 2 })}` : "—"}</span> <HbarLogo size={13} />
             </strong>
             <span className="mt-1 block text-xs text-muted-foreground tnum">{estAnnualLocal && <>≈ {estAnnualLocal} a year · </>}{info.data ? `${fmtAmount(info.data.balance / 1e8, { maximumFractionDigits: 2 })} ℏ in your account` : "Reading balance…"}</span>
         </div>
@@ -228,9 +228,8 @@ function Stake() {
         </>
       )}
       </div>}
-      </div>
-      {!choosingNode && <><Label><span className="mt-8 block">Reward history</span></Label>
-      <div className="panel divide-y">
+      {!choosingNode && <div className="stake-history-column"><Label><span className="mt-8 block">Reward history</span></Label>
+      <div className="stake-history panel divide-y">
         {rewards.data?.length === 0 && <p className="p-4 text-sm text-muted-foreground">No rewards paid yet.</p>}
         {rewards.data?.map((r) => (
           <a key={r.timestamp} href={`${HASHSCAN}/transaction/${r.timestamp}`} target="_blank" rel="noreferrer"
@@ -239,7 +238,8 @@ function Stake() {
             <span className="text-flare tnum">+{hbar(r.amount)}</span>
           </a>
         ))}
-      </div></>}
+      </div></div>}
+      </div>
     </Shell>
   );
 }

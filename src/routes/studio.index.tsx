@@ -96,32 +96,32 @@ function Studio() {
 
   const embedded = useContext(ShellEmbed);
   return (
-    <Shell title="Studio">
+    <Shell title="Studio" className="studio-screen">
       {embedded ? (
         <div className="mb-4 flex items-center justify-between gap-3">
           <span className="text-sm font-medium text-muted-foreground">AI Studio</span>
           <StudioModelPicker value={modelId} onChange={chooseModel} compact />
         </div>
       ) : (
-        <div className="studio-heading mb-4 flex items-center justify-between gap-3 pt-1">
+        <div className="studio-heading mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pt-1">
           <h1 className="text-2xl font-light tracking-tight">AI Studio</h1>
           <StudioModelPicker value={modelId} onChange={chooseModel} />
         </div>
       )}
       <div className={`studio-segment grid grid-cols-3 ${embedded ? "mb-5" : "mb-7"}`} role="tablist" aria-label="Studio views">
-        <button type="button" role="tab" aria-selected={tab === "chat"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("chat")}>
+        <Button variant="ghost" type="button" role="tab" aria-selected={tab === "chat"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("chat")}>
           Chat
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "agents"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("agents")}>
+        </Button>
+        <Button variant="ghost" type="button" role="tab" aria-selected={tab === "agents"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("agents")}>
           Agents
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "discover"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("discover")}>
+        </Button>
+        <Button variant="ghost" type="button" role="tab" aria-selected={tab === "discover"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("discover")}>
           Discover
-        </button>
+        </Button>
       </div>
 
       <div hidden={tab !== "chat"} role="tabpanel" aria-label="Chat" className="studio-view">
-        <div className="mb-6 flex flex-col items-center pt-2 text-center">
+        <div className="studio-greeting mb-6 flex flex-col items-center pt-2 text-center">
           <AurionLogo className="mb-3 size-12" sizes="48px" />
           <h2 className="text-2xl font-light tracking-tight text-foreground">What can I help with?</h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -226,19 +226,19 @@ function Studio() {
           </div>
         </form>
 
-        <div className="mb-8 grid grid-cols-2 gap-2.5">
+        <div className="studio-starters mb-8 grid grid-cols-2 gap-2.5">
           {starters.map((s) => {
             const Icon = s.icon;
             return (
-              <button
+              <Button variant="ghost"
                 key={s.text}
                 type="button"
                 onClick={() => start(s.text)}
-                className="studio-chip flex items-center gap-2.5 px-3.5 py-3 text-left"
+                className="studio-chip flex h-auto min-w-0 items-center justify-start gap-2.5 px-3.5 py-3 text-left"
               >
                 <Icon className="size-4 shrink-0 text-primary" />
-                <span className="truncate text-xs font-medium text-foreground">{s.title}</span>
-              </button>
+                <span className="min-w-0 whitespace-normal text-xs font-medium text-foreground">{s.title}</span>
+              </Button>
             );
           })}
         </div>

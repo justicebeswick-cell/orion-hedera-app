@@ -53,10 +53,10 @@ function Settings() {
   useEffect(() => { setMeta(readKeystoreMeta()); setBio(bioEnrolled()); setL(getLimits()); setLock(lockOnClose()); }, []);
 
   return (
-    <Shell title="Settings">
+    <Shell title="Settings" className="settings-screen">
       {category && <Button variant="ghost" className="mb-4 -ml-3" onClick={() => setCategory(null)}><ArrowLeft size={18} />Settings</Button>}
       <h1 className="mb-7 text-3xl font-semibold">{category ?? "Settings"}</h1>
-      {!category && <div className="divide-y divide-border">
+      {!category && <div className="settings-directory divide-y divide-border">
         <div className="pb-3">
           <SettingsItem icon={SlidersHorizontal} label="General" onClick={() => setCategory("General")} />
           <SettingsItem icon={Wallet} label="Accounts" onClick={() => setCategory("Accounts")} />

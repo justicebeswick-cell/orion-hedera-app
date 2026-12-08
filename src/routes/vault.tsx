@@ -292,6 +292,9 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
   return (
     <div className="space-y-3">
       <FirstTimeTip tip="send" />
+      <div className="vault-amount-block"><label htmlFor="send-hbar-amount" className="vault-field-label">Amount</label><div className="vault-amount-entry"><input id="send-hbar-amount" aria-label="Send amount in HBAR" className="tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /><span className="vault-currency"><HbarLogo size={22} /> HBAR</span></div><p className="vault-subtle tnum">Available {tinybar != null ? `${hbar(tinybar)} ℏ` : "—"}</p></div>
+      <div className="vault-send-details">
+      <label className="vault-field-label mb-2 block">To</label>
       <RecipientField
         value={to}
         onChange={setTo}
@@ -305,8 +308,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
         autoScan={scan}
       />
       {EVM_RE.test(to.trim()) && <p className="text-xs text-muted-foreground">Hedera mainnet only. If this is a new wallet address, this HBAR transfer creates its account. Network fees apply.</p>}
-      <div className="vault-amount-block"><label htmlFor="send-hbar-amount" className="vault-field-label">Amount</label><div className="vault-amount-entry"><input id="send-hbar-amount" aria-label="Send amount in HBAR" className="tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /><span className="vault-currency"><HbarLogo size={22} /> HBAR</span></div><p className="vault-subtle tnum">Available {tinybar != null ? `${hbar(tinybar)} ℏ` : "—"}</p></div>
-      <label className="vault-field-label block">Public note <span className="text-muted-foreground">· Optional</span><input className="field mt-2" maxLength={100} placeholder="What’s this payment for?" value={memo} onChange={(e) => setMemo(e.target.value)} /></label>
+      <label className="vault-field-label mt-5 block">Public note <span className="text-muted-foreground">· Optional</span><input className="field mt-2" maxLength={100} placeholder="What’s this payment for?" value={memo} onChange={(e) => setMemo(e.target.value)} /></label>
       {signMode(id).kind === "device" && (
         <label className="flex items-start gap-2 text-xs text-muted-foreground">
           <input type="checkbox" className="mt-0.5" checked={record} onChange={(e) => setRecord(e.target.checked)} />
@@ -354,6 +356,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
           {hcsErr && <p className="mt-1 text-xs text-destructive">Sent, but the audit record failed: {hcsErr}</p>}
         </>
       )} />
+      </div>
     </div>
   );
 }

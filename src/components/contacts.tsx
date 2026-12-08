@@ -92,9 +92,9 @@ export function ContactsPanel({ unframed = false }: { unframed?: boolean }) {
           <BookUser className="mb-6 size-20 text-primary" strokeWidth={1} /> Add your first contact.
         </div>
       )}
-      <ul className="divide-y divide-border">
+      <ul className="contact-directory divide-y divide-border">
         {contacts.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 py-3">
+          <li key={c.id} className="contact-row flex items-center gap-3 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-signal">{c.name.slice(0, 1).toUpperCase()}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{c.name}</p>

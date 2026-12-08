@@ -37,7 +37,7 @@ export function VaultDeck({ pages, activeKey }: { pages: VaultPage[]; activeKey?
   }, [selected]);
   const page = pages[selected];
   return (
-    <div className="vault-deck">
+    <div className="vault-deck" data-section={page?.key}>
       <div className="deck-tabs" role="tablist" aria-label="Vault sections">
         {pages.map((p, i) => <Button key={p.key} ref={(el) => { tabs.current[i] = el; }} role="tab" tabIndex={selected === i ? 0 : -1} id={`tab-${p.key}`} aria-controls={`page-${p.key}`} aria-selected={selected === i} variant="ghost" className={`deck-tab ${selected === i ? "deck-tab-active" : ""}`} onClick={() => api?.scrollTo(i, !!reduce)} onKeyDown={(event) => { const next = event.key === "ArrowRight" ? Math.min(i + 1, pages.length - 1) : event.key === "ArrowLeft" ? Math.max(i - 1, 0) : event.key === "Home" ? 0 : event.key === "End" ? pages.length - 1 : null; if (next === null) return; event.preventDefault(); api?.scrollTo(next, !!reduce); tabs.current[next]?.focus(); }}><p.icon />{p.label}</Button>)}
       </div>
