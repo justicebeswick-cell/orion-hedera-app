@@ -55,3 +55,6 @@
 - [x] **Final Checklist** — End-to-end Hedera testnet verification checklist (`docs/FINAL-CHECKLIST.md`) with explicit `VITE_HEDERA_NETWORK` testnet/mainnet flag (`src/lib/network.ts`)
 - [x] Refine installed icons with a darker purple background and closer shooting-star orbit, preserving the sphere and original white-light fade.
 - [x] Use the icon selected in IMG_0250 for installed icons; prepare the opaque 1024px iPhone AppIcon and increment the native build to 18. Signed archival and TestFlight upload require Xcode on a Mac.
+
+## Home purple alignment
+- [x] Make the Swap button and the other Home purples use the exact "Create or connect a wallet" purple, finished with a soft sheen, a gentle top-to-bottom shade and a purple glow instead of a flat fill; verified the button color and finish on screen and all 233 tests.
