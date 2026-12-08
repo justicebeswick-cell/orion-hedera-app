@@ -1289,7 +1289,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .vault-receive-id { font-size: 24px; font-weight: 400; overflow-wrap: anywhere; }
 .vault-receive-address button { min-height: 38px; border-radius: 999px; padding-inline: 12px; }
 .vault-request-form { padding-top: 24px; margin-top: 18px; border-top: 1px solid var(--vault-divider); }
-.vault-market-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.vault-market-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.vault-market-layout > .panel { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.vault-market-layout .vault-tool-heading { flex-shrink: 0; }
+.vault-market-layout .vault-etf-tool > .vault-segment { margin-top: auto; padding-top: 16px; }
 .vault-market-price { font-size: 38px; font-weight: 400; line-height: 1.2; margin-top: 8px; }
 .vault-market-chart { height: 190px; }
 .vault-market-ranges { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; padding-block: 4px; }
