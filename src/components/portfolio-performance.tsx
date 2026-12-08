@@ -23,7 +23,15 @@ export function PortfolioPerformance({ accountId, hidden, range, onRangeChange, 
   const visible = rangePoints(points, range, Date.now());
   const change = balanceChange(visible);
   // Show small real market changes clearly in the hour view; never add synthetic points.
-  const values = visible.map((point) => point.value);
+  // Hour view: gently average neighbouring minutes for a flowing line; the latest point stays exact.
+  const plotted = range === "1 HR" && visible.length > 4
+    ? visible.map((point, i) => {
+        if (i === visible.length - 1) return point;
+        const window = visible.slice(Math.max(0, i - 3), Math.min(visible.length, i + 4));
+        return { ...point, value: window.reduce((sum, p) => sum + p.value, 0) / window.length };
+      })
+    : visible;
+  const values = plotted.map((point) => point.value);
   const minimum = values.length ? Math.min(...values) : 0;
   const maximum = values.length ? Math.max(...values) : 0;
   const hourPadding = Math.max((maximum - minimum) * 0.18, maximum * 0.0001, 0.000001);
@@ -47,7 +55,7 @@ export function PortfolioPerformance({ accountId, hidden, range, onRangeChange, 
     </div>}
     <div className="portfolio-plot portfolio-live" data-movement={movement} role="img" aria-label={hidden ? "Portfolio balance hidden" : `Portfolio value, ${range} timeframe, ${visible.length} observations`}>
       {!hidden && visible.length > 1 ? <ResponsiveContainer width="100%" height="100%">
-        <AreaChart key={`${accountId}-${range}`} data={visible} margin={{ top: 12, right: 14, bottom: 0, left: 6 }}>
+        <AreaChart key={`${accountId}-${range}`} data={plotted} margin={{ top: 12, right: 14, bottom: 0, left: 6 }}>
           <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-line)" stopOpacity={0.2} /><stop offset="55%" stopColor="var(--chart-line)" stopOpacity={0.06} /><stop offset="100%" stopColor="var(--chart-line)" stopOpacity={0} /></linearGradient></defs>
           <XAxis hide dataKey="at" type="number" domain={["dataMin", "dataMax"]} />
           <YAxis hide domain={range === "1 HR" ? [Math.max(0, minimum - hourPadding), maximum + hourPadding] : [(low: number) => Math.max(0, low - Math.max(1, low * 0.015)), (high: number) => high + Math.max(1, high * 0.015)]} />
@@ -55,7 +63,7 @@ export function PortfolioPerformance({ accountId, hidden, range, onRangeChange, 
             const point = payload?.[0]?.payload as PortfolioPoint | undefined;
             return active && point ? <div className="performance-tooltip"><p className="font-medium tnum">{fmtUsd(point.value)}</p><p className="text-[11px] text-muted-foreground">{formatPointTime(point.at)}</p></div> : null;
           }} />
-          <Area type={range === "1 HR" ? "bumpX" : "monotone"} dataKey="value" stroke="var(--chart-line)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${gradient})`} dot={(p: { index?: number; cx?: number; cy?: number }) => p.index === visible.length - 1 ? <g key="end"><circle className="portfolio-live-halo" cx={p.cx} cy={p.cy} r={6} fill="none" stroke="var(--chart-line)" strokeWidth={1} /><circle className="portfolio-live-dot" cx={p.cx} cy={p.cy} r={2.5} fill="var(--foreground)" stroke="var(--chart-line)" strokeWidth={1.5} /></g> : <g key={p.index} />} activeDot={{ r: 3, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }} isAnimationActive={!reduceMotion} animationDuration={2400} animationEasing="ease-in-out" />
+          <Area type="monotone" dataKey="value" stroke="var(--chart-line)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${gradient})`} dot={(p: { index?: number; cx?: number; cy?: number }) => p.index === plotted.length - 1 ? <g key="end"><circle className="portfolio-live-halo" cx={p.cx} cy={p.cy} r={6} fill="none" stroke="var(--chart-line)" strokeWidth={1} /><circle className="portfolio-live-dot" cx={p.cx} cy={p.cy} r={2.5} fill="var(--foreground)" stroke="var(--chart-line)" strokeWidth={1.5} /></g> : <g key={p.index} />} activeDot={{ r: 3, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }} isAnimationActive={!reduceMotion} animationDuration={2400} animationEasing="ease-in-out" />
         </AreaChart>
       </ResponsiveContainer> : <>
         <svg className="performance-empty-line" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={`${gradient}-empty`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-line)" stopOpacity={0.2} /><stop offset="100%" stopColor="var(--chart-line)" stopOpacity={0} /></linearGradient></defs><path d="M0 115H600V200H0Z" fill={`url(#${gradient}-empty)`} /><path d="M0 115H600" stroke="var(--chart-line)" strokeWidth="1.5" strokeOpacity={0.45} /></svg>
