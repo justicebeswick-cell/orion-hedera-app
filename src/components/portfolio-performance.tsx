@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { fmtUsd } from "@/lib/display";
@@ -21,12 +22,25 @@ export function PortfolioPerformance({ accountId, hidden, range, onRangeChange, 
   const gradient = useId().replace(/:/g, "");
   const visible = rangePoints(points, range, Date.now());
   const change = balanceChange(visible);
+  const reduceMotion = useReducedMotion();
+  const previous = useRef<{ accountId: string; value: number } | null>(null);
+  const [movement, setMovement] = useState<"up" | "down" | "rest">("rest");
+  const lastValue = points.at(-1)?.value;
+  useEffect(() => {
+    if (hidden || lastValue === undefined) { previous.current = null; setMovement("rest"); return; }
+    const old = previous.current;
+    previous.current = { accountId, value: lastValue };
+    if (!old || old.accountId !== accountId || old.value === lastValue) { setMovement("rest"); return; }
+    setMovement(lastValue > old.value ? "up" : "down");
+    const timer = window.setTimeout(() => setMovement("rest"), 4500);
+    return () => window.clearTimeout(timer);
+  }, [accountId, lastValue, hidden]);
   return <section className="portfolio-performance" aria-label="Portfolio performance">
     {!hideCaption && <div className="performance-caption flex min-h-6 items-center justify-start gap-2 text-xs">
       {!hidden && <span className={`performance-change tnum ${change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}`}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
       <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
     </div>}
-    <div className="portfolio-plot" style={change === null ? undefined : { ["--chart-line" as string]: change >= 0 ? "var(--success)" : "var(--destructive)" }} role="img" aria-label={hidden ? "Portfolio balance hidden" : `Portfolio value, ${range} timeframe, ${visible.length} observations`}>
+    <div className="portfolio-plot portfolio-live" data-movement={movement} role="img" aria-label={hidden ? "Portfolio balance hidden" : `Portfolio value, ${range} timeframe, ${visible.length} observations`}>
       {!hidden && visible.length > 1 ? <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={visible} margin={{ top: 12, right: 6, bottom: 0, left: 6 }}>
           <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-line)" stopOpacity={0.2} /><stop offset="55%" stopColor="var(--chart-line)" stopOpacity={0.06} /><stop offset="100%" stopColor="var(--chart-line)" stopOpacity={0} /></linearGradient></defs>
@@ -36,7 +50,7 @@ export function PortfolioPerformance({ accountId, hidden, range, onRangeChange, 
             const point = payload?.[0]?.payload as PortfolioPoint | undefined;
             return active && point ? <div className="performance-tooltip"><p className="font-medium tnum">{fmtUsd(point.value)}</p><p className="text-[11px] text-muted-foreground">{formatPointTime(point.at)}</p></div> : null;
           }} />
-          <Area type="monotone" dataKey="value" stroke="var(--chart-line)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${gradient})`} dot={(p: { index?: number; cx?: number; cy?: number }) => p.index === visible.length - 1 ? <circle key="end" cx={p.cx} cy={p.cy} r={4} fill="var(--foreground)" stroke="var(--chart-line)" strokeWidth={3} style={{ filter: "drop-shadow(0 0 6px var(--chart-line))" }} /> : <g key={p.index} />} activeDot={{ r: 3, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }} isAnimationActive={false} />
+          <Area type="monotone" dataKey="value" stroke="var(--chart-line)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${gradient})`} dot={(p: { index?: number; cx?: number; cy?: number }) => p.index === visible.length - 1 ? <circle key="end" className="portfolio-live-dot" cx={p.cx} cy={p.cy} r={3} fill="var(--foreground)" stroke="var(--chart-line)" strokeWidth={2} /> : <g key={p.index} />} activeDot={{ r: 3, fill: "var(--chart-line)", stroke: "var(--background)", strokeWidth: 2 }} isAnimationActive={!reduceMotion} animationDuration={1200} animationEasing="ease-in-out" />
         </AreaChart>
       </ResponsiveContainer> : <>
         <svg className="performance-empty-line" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={`${gradient}-empty`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-line)" stopOpacity={0.2} /><stop offset="100%" stopColor="var(--chart-line)" stopOpacity={0} /></linearGradient></defs><path d="M0 115H600V200H0Z" fill={`url(#${gradient}-empty)`} /><path d="M0 115H600" stroke="var(--chart-line)" strokeWidth="1.5" strokeOpacity={0.45} /></svg>

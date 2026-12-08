@@ -63,3 +63,11 @@
 - [x] Refine non-Home wallet and public screens using all fourteen folded/unfolded references, with freedom to improve their visual finish; keep Home unchanged.
 - [x] Polish compact Vault forms, staking, Studio and Settings with the wallet-button purple and adaptive wider layouts, preserving all wallet actions.
 - [x] Verify unchanged Home layout/action/card/dock styles, real public-account navigation and retained payment drafts at 390px, 538px, 768px and desktop; 233 tests passed, followed by 27 focused checks after final refinements. No on-chain payment submitted; physical iPhone Duo not available.
+
+## Pact removal and wallet consistency
+- [x] Remove Pact from Vault, the app menu, its page and outdated release copy; the old page now returns not found.
+- [x] Give Swap grouped input, matching figure sizes and two-decimal balance/output display; preserve exact raw input and Max units, with five presentation checks.
+- [x] Restore Home’s exact navigation shape, position and selected style; browser comparisons match at 390px, 538px, 768px and 1280px across Vault, Stake, Studio and Settings.
+- [x] Remove bright typing-field outlines; verify no outline/shadow while typing and retain button/navigation keyboard focus.
+- [x] Remove the non-Home wallet chip’s purple dot, show the saved wallet name (Wallet fallback), and enlarge Vault section buttons to 46px; saved name verified through Home’s rename form.
+- [x] Give Home’s chart a lavender resting line and animated real-update movement with green/red pulses and reduced-motion support; downward pulse/rest observed live, both directions checked automatically.

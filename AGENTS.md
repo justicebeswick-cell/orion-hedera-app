@@ -43,7 +43,7 @@
 - NFT receiving uses a shared numbered-account readiness check and explicit collection association in Receive and NFTs; use the existing signer with a SUCCESS receipt, never silently change on-chain receiving settings.
 - Brand-name displays use shared OrionName artwork with instance-unique SVG masks so lettering stays consistent without mask collisions.
 - The welcome page uses Shell's optional hideBranding flag and shared logo/wordmark in its main content; other pages retain header branding and the app menu remains accessible.
-- Pact uses one browser-safe PactPanel in Vault and the preserved /pact page, keeping payment checks and signing identical across entry points.
+- Swap amount presentation keeps grouping separate from raw decimal state and uses exact integer strings for Max, so display formatting never changes signed units.
 - General and security display preferences are schema-validated and device-local; the root applies themes, currency conversion and inactivity locks, leaving signing checks unchanged. Custom colors are validated hex values applied only to a root CSS token; preset and custom palettes derive shared card/action colors while preserving brand artwork and readable text.
 - The tab bar uses root data-dock and device-local preferences; Auto detects narrow-screen right-only insets. Theme-color requests matching browser chrome, but system-area transparency remains host-controlled, never guaranteed by CSS.
 - Dock previews use shared motion layout IDs; hover never navigates.

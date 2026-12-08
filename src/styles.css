@@ -1306,10 +1306,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell.vault-workspace .vault-payment-amount { font-size: 30px; font-weight: 400; padding-block: 16px; }
 .vault-payment-form { margin-top: 20px; }
 .vault-payments-tool input[type="datetime-local"] { display: block; width: 100%; min-width: 0; }
-.vault-workspace .vault-pact { max-width: 700px; margin-inline: auto; padding: 26px; border: 1px solid var(--glass-edge); border-radius: var(--card-radius); background: var(--vault-tool-finish); box-shadow: var(--glass-shadow); }
-.vault-workspace .vault-pact .panel { border: 0; box-shadow: none; background: transparent; border-radius: 0; padding: 0; }
-.vault-pact .panel + .panel { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--vault-divider); }
-.vault-pact pre { margin-top: 16px; overflow-wrap: anywhere; }
 .vault-disclosure summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-size: 12px; color: var(--muted-foreground); padding-block: 8px; }
 .vault-disclosure summary::-webkit-details-marker { display: none; }
 .vault-disclosure[open] summary svg { transform: rotate(180deg); }
@@ -1334,9 +1330,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .vault-page-heading { margin: 22px 0 18px; }
   .vault-page-heading h1 { font-size: 30px; }
   .vault-page-count { display: none; }
-  .vault-workspace .deck-surface .panel, .vault-workspace .vault-pact { padding: 20px 16px; }
-  .vault-workspace .vault-pact .panel { padding: 0; }
-  .vault-workspace .vault-pact .panel + .panel { padding-top: 20px; }
+  .vault-workspace .deck-surface .panel { padding: 20px 16px; }
   .vault-workspace .vault-assets .panel { padding: 22px 0; }
   .vault-tool-heading { gap: 10px; margin-bottom: 22px; }
   .vault-tool-heading h2 { font-size: 16px; }
@@ -1421,13 +1415,12 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .page-menu { width: 36px; height: 36px; padding: 2px; background: var(--page-raised); border: 1px solid var(--page-edge); }
 .app-shell[data-screen="page"] .page-title { font-size: 21px; font-weight: 550; line-height: 1.2; letter-spacing: 0; }
 .app-shell[data-screen="page"] .page-account { height: 36px; max-width: 184px; min-width: 0; padding: 6px 11px; gap: 8px; font-size: 11px; font-weight: 400; background: var(--page-surface); border-color: var(--page-edge); box-shadow: var(--page-shadow); }
-.app-shell[data-screen="page"] .page-account-mark { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 32% 22%, color-mix(in oklab, var(--primary) 45%, var(--foreground)), var(--primary) 60%, color-mix(in oklab, var(--primary) 65%, var(--background))); }
 .app-shell[data-screen="page"] .shell-footer { margin-top: 48px; opacity: .65; font-size: 10px; }
 .app-shell[data-screen="page"] :is(h1, h2, h3, .text-4xl, .text-5xl, .text-6xl) { letter-spacing: 0; }
 .app-shell[data-screen="page"] :is(.panel, .card-surface, .hero-card, .stat-tile, .bg-card) { background: var(--page-surface) !important; border-color: var(--page-edge) !important; box-shadow: var(--page-shadow) !important; }
 .app-shell[data-screen="page"] .panel .panel { background: transparent !important; border: 0; box-shadow: none !important; }
 .app-shell[data-screen="page"] :is(.btn, .vault-primary-action, .stake-claim, button.bg-primary, a.bg-primary) { background: var(--page-action) !important; color: var(--primary-foreground); border: 1px solid color-mix(in oklab, var(--primary) 75%, var(--foreground) 15%); border-radius: 999px; box-shadow: var(--page-action-shadow) !important; min-height: 46px; font-weight: 500; }
-.app-shell[data-screen="page"] :is(.text-primary) { color: var(--primary); }
+.app-shell[data-screen="page"] .text-primary:not(.dock-active) { color: var(--primary); }
 .app-shell[data-screen="page"] :is(.field, [data-slot="input"], [role="combobox"]) { min-height: 48px; font-size: 14px; border-radius: 12px; border: 1px solid var(--page-edge); background: var(--page-raised); }
 .app-shell[data-screen="page"] :is(input, textarea):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .app-shell[data-screen="page"] :is(.field, [data-slot="input"]):focus { border-color: var(--page-selected-edge); }
@@ -1437,8 +1430,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 
 /* Quiet tool navigation; the selected section remains swipeable. */
 .app-shell[data-screen="page"].vault-workspace .deck-tabs { padding: 4px; scrollbar-width: none; }
-.app-shell[data-screen="page"].vault-workspace .deck-tab { height: 36px; padding: 7px 12px; font-size: 12px; flex-shrink: 0; gap: 6px; }
-.app-shell[data-screen="page"].vault-workspace .deck-tab svg { width: 14px; height: 14px; }
+.app-shell[data-screen="page"].vault-workspace .deck-tab { height: 46px; padding: 10px 18px; font-size: 14px; flex-shrink: 0; gap: 8px; }
+.app-shell[data-screen="page"].vault-workspace .deck-tab svg { width: 18px; height: 18px; }
 .app-shell[data-screen="page"] .vault-page-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; margin: 24px 0 12px; }
 .app-shell[data-screen="page"] .vault-eyebrow { display: none; }
 .app-shell[data-screen="page"] .vault-page-heading h1 { font-size: 15px; color: var(--muted-foreground); font-weight: 400; }
@@ -1446,8 +1439,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .vault-page-navigation button { width: 28px; height: 28px; }
 .app-shell[data-screen="page"] .vault-page-count { font-size: 10px; }
 .app-shell[data-screen="page"].vault-workspace .deck-surface { background: transparent !important; border: 0; box-shadow: none !important; }
-.app-shell[data-screen="page"].vault-workspace .deck-surface > .panel,
-.app-shell[data-screen="page"].vault-workspace .vault-pact { max-width: 100%; padding: 12px 0 0; background: transparent !important; border: 0; box-shadow: none !important; border-radius: 0; }
+.app-shell[data-screen="page"].vault-workspace .deck-surface > .panel { max-width: 100%; padding: 12px 0 0; background: transparent !important; border: 0; box-shadow: none !important; border-radius: 0; }
 .app-shell[data-screen="page"] .vault-tool-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; margin-bottom: 20px; }
 .app-shell[data-screen="page"] .vault-tool-heading > .vault-tool-icon { display: none; }
 .app-shell[data-screen="page"] .vault-tool-heading h2 { font-size: 13px; color: var(--foreground); font-weight: 500; }
@@ -1471,10 +1463,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .vault-swap-direction button { background: var(--background); border-color: var(--page-edge); }
 .app-shell[data-screen="page"] .vault-limit-amount { padding: 24px 16px; background: var(--page-surface); border-color: var(--page-edge); border-radius: 16px; }
 .app-shell[data-screen="page"].vault-workspace .vault-limit-amount input { font-size: 36px; font-weight: 300; }
-.app-shell[data-screen="page"] .vault-pact { display: grid; gap: 24px; }
-.app-shell[data-screen="page"].vault-workspace .vault-pact .panel { margin: 0; padding: 0; background: transparent !important; box-shadow: none !important; border: 0; }
-.app-shell[data-screen="page"] .vault-pact .vault-pact-proof { padding-top: 20px; border-top: 1px solid var(--page-edge); }
-.app-shell[data-screen="page"] .vault-pact .vault-section-heading { font-size: 23px; font-weight: 400; }
 .app-shell[data-screen="page"] .deck-dot { width: 4px; height: 4px; opacity: .6; }
 .app-shell[data-screen="page"] .deck-dot-active { width: 16px; background: var(--primary); opacity: 1; }
 
@@ -1541,20 +1529,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .contact-row button { width: 30px; height: 30px; color: var(--muted-foreground); }
 .app-shell[data-screen="page"] .contact-row button svg { width: 15px; height: 15px; }
 
-/* A quiet edge-to-edge dock on the folded display, a rail when unfolded. */
-:root:not([data-dock="side"]) .app-shell[data-screen="page"] .app-dock-nav { bottom: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; transform: none; border-radius: 0; padding: 8px max(12px,var(--safe-right)) calc(8px + var(--safe-bottom)) max(12px,var(--safe-left)) !important; border: 0; border-top: 1px solid var(--page-edge); background: color-mix(in oklab, var(--background) 94%, transparent) !important; box-shadow: none; }
-.app-shell[data-screen="page"] .app-dock { max-width: 460px; margin-inline: auto; gap: 8px; }
-.app-shell[data-screen="page"] .dock-link { min-height: 58px; padding: 8px 3px; gap: 5px; font-size: 10px; border-radius: 14px; border: 1px solid transparent; }
-.app-shell[data-screen="page"] .dock-link svg { width: 20px; height: 20px; }
-.app-shell[data-screen="page"] .dock-active { background: var(--page-selected); border-color: var(--page-selected-edge); color: var(--foreground); box-shadow: var(--page-shadow); }
-.app-shell[data-screen="page"] .dock-active svg { color: var(--primary); }
 @media (min-width: 680px) {
-  .app-shell[data-screen="page"] { --app-gutter: 40px; padding-bottom: 48px !important; }
-  :root:not([data-dock="side"]) .app-shell[data-screen="page"] { padding-left: 116px !important; }
+  .app-shell[data-screen="page"] { --app-gutter: 40px; }
   .app-shell[data-screen="page"] .shell-header { max-width: 1080px; margin-inline: auto !important; margin-bottom: 36px; min-height: 76px; }
-  :root:not([data-dock="side"]) .app-shell[data-screen="page"] .app-dock-nav { top: 0 !important; bottom: 0 !important; width: 78px !important; padding: calc(104px + var(--safe-top)) 8px 24px !important; border-top: 0; border-right: 1px solid var(--page-edge); }
-  .app-shell[data-screen="page"] .app-dock { display: flex; flex-direction: column; gap: 12px; }
-  .app-shell[data-screen="page"] .dock-link { width: 60px; min-height: 62px; }
   .app-shell[data-screen="page"].vault-workspace .deck-tabs { gap: 2px; }
   .app-shell[data-screen="page"] .vault-page-heading { margin-top: 32px; }
   .app-shell[data-screen="page"] .vault-transfer-tool > .space-y-3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 38px; align-items: start; }
@@ -1562,9 +1539,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .app-shell[data-screen="page"] .vault-amount-block { margin: 0; padding-top: 32px; }
   .app-shell[data-screen="page"] .vault-send-details { margin: 0; padding-left: 28px; border-left: 1px solid var(--page-edge); }
   .app-shell[data-screen="page"].vault-workspace .vault-amount-entry input { font-size: 56px; }
-  .app-shell[data-screen="page"] .vault-pact { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 28px 40px; }
-  .app-shell[data-screen="page"] .vault-pact-intro { grid-column: 1/-1; }
-  .app-shell[data-screen="page"] .vault-pact-proof { grid-column: 2; grid-row: 2; }
   .app-shell[data-screen="page"] .stake-layout:not(.stake-choosing) { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 40px; }
   .app-shell[data-screen="page"] .stake-history-column { padding-left: 26px; border-left: 1px solid var(--page-edge); }
   .app-shell[data-screen="page"] .stake-history-column > p > span { margin-top: 0; }
@@ -1590,8 +1564,34 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .app-shell[data-screen="page"].vault-workspace .vault-swap-amount,
   .app-shell[data-screen="page"].vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 30px; }
   .app-shell[data-screen="page"] .studio-composer-shell { padding-inline: 12px; }
-  .app-shell[data-screen="page"] .app-dock { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell[data-screen="page"] *, .app-shell[data-screen="page"] *::before { scroll-behavior: auto; transition-duration: 0s; }
 }
+
+/* Swap figures share a single type scale and never resize the token selector. */
+.app-shell[data-screen="page"] .swap-figure-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 64px; }
+.app-shell[data-screen="page"] .swap-balance { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.app-shell[data-screen="page"] .swap-balance > span { min-width: 0; overflow-wrap: anywhere; }
+.app-shell[data-screen="page"].vault-workspace .vault-swap-amount { font-family: var(--font-sans); font-variant-numeric: lining-nums tabular-nums; line-height: 1.25; letter-spacing: 0; margin: 0; padding: 8px 0; white-space: nowrap; }
+.app-shell[data-screen="page"].vault-workspace :is(input,p).vault-swap-amount[data-density="compact"] { font-size: 28px; }
+.app-shell[data-screen="page"].vault-workspace :is(input,p).vault-swap-amount[data-density="dense"] { font-size: 20px; }
+@media (max-width: 600px) {
+  .app-shell[data-screen="page"] .swap-figure-row { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  .app-shell[data-screen="page"] .swap-figure-row .vault-token-picker { justify-self: end; }
+}
+/* Typing stays quiet; button and navigation keyboard focus stays visible. */
+.app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"]):is(:focus,:focus-visible) { outline: none !important; box-shadow: none !important; --tw-ring-shadow: 0 0 transparent; --tw-ring-offset-shadow: 0 0 transparent; }
+.app-shell :is(.field, [data-slot="input"]):is(:focus,:focus-visible) { border-color: var(--page-edge, var(--input)) !important; }
+.app-shell :is(.studio-composer,.studio-composer-shell,[data-slot="input-group"]):focus-within { border-color: var(--page-edge, var(--input)) !important; box-shadow: none !important; outline: none !important; }
+
+/* Real observations animate; no invented fluctuations or chart points. */
+.portfolio-live { --chart-line: color-mix(in oklab, var(--primary) 48%, var(--foreground)); }
+.portfolio-live[data-movement="up"] { --chart-line: var(--success); }
+.portfolio-live[data-movement="down"] { --chart-line: var(--destructive); }
+.portfolio-live :is(path,circle) { transition: stroke 1400ms ease-in-out, fill 1400ms ease-in-out; }
+.portfolio-live stop { transition: stop-color 1400ms ease-in-out; }
+.portfolio-live-dot { filter: drop-shadow(0 0 4px var(--chart-line)); }
+.portfolio-live[data-movement]:not([data-movement="rest"]) .portfolio-live-dot { animation: chart-live-breathe 1800ms ease-in-out 2; }
+@keyframes chart-live-breathe { 0%,100% { opacity: 1; stroke-width: 2; } 50% { opacity: .75; stroke-width: 4; } }
+@media (prefers-reduced-motion: reduce) { .portfolio-live :is(path,circle,stop) { transition: none; animation: none !important; } }

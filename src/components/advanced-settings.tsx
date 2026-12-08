@@ -25,7 +25,7 @@ export function AdvancedSettings() {
     {heading("Release Information")}
     <div className="flex min-h-16 items-center justify-between text-sm"><span>Version</span><span className="text-xs text-muted-foreground">Orion web · icons v26</span></div>
     {row("View changelog", () => setSection(section === "changes" ? "" : "changes"))}
-    {section === "changes" && <ul className="space-y-2 pb-4 text-xs text-muted-foreground"><li>Grouped Settings and Pact in Vault</li><li>General display preferences and optional themes</li><li>Address book, Advanced and Security controls</li><li>Hedera NFT viewing and approved transfers</li></ul>}
+    {section === "changes" && <ul className="space-y-2 pb-4 text-xs text-muted-foreground"><li>Refined Vault and consistent wallet navigation</li><li>General display preferences and optional themes</li><li>Address book, Advanced and Security controls</li><li>Hedera NFT viewing and approved transfers</li></ul>}
     {heading("Debug")}
     <div className="flex min-h-20 items-center gap-3 text-sm"><span className="shrink-0">Device ID</span><span className="min-w-0 flex-1 break-all font-mono text-[10px] text-muted-foreground">{device}</span><Button variant="ghost" size="icon" aria-label="Copy device ID" onClick={() => navigator.clipboard.writeText(device)}><Copy size={16} /></Button></div>
     <div className="flex min-h-16 items-center justify-between text-sm"><span>Developer mode</span><Switch aria-label="Developer mode" checked={developer} onCheckedChange={(on) => { setDeveloper(on); localStorage.setItem("aurion.developer", on ? "1" : "0"); }} /></div>

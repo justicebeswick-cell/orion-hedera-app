@@ -3,8 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Handshake, Check, X, ChevronDown, ExternalLink, LockKeyhole } from "lucide-react";
-import { PactPanel } from "@/components/pact-panel";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole } from "lucide-react";
+import { SwapAmountInput, groupSwapInput, swapDisplayAmount, exactSwapInput } from "@/components/swap-amount";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
 import { ReceivePanel } from "@/components/receive-panel";
@@ -93,7 +93,6 @@ function Vault() {
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="vault-market-layout"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
         { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} tinybar={acct.data?.tinybar ?? null} /> },
-        { key: "pact", label: "Pact", icon: Handshake, content: <PactPanel /> },
         { key: "contacts", label: "Contacts", icon: BookUser, content: <ContactsPanel /> },
         { key: "limits", label: "Limits", icon: ShieldCheck, content: <LimitsPanel /> },
         { key: "events", label: "Events", icon: History, content: <EventsPanel /> },
@@ -455,6 +454,9 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
   const ok = !!live && !over && balIn.isSuccess && balIn.data !== null && !step;
   const flip = () => { if (!out) return; setIn(out); setOut(tIn); setAmt(""); };
   const noHbar = tinybar === 0 || (tIn.id === "HBAR" && balIn.data === 0n);
+  const outputDisplay = live && out ? swapDisplayAmount(live.out, out.decimals) : units > 0n ? (q.isError ? "—" : "…") : "0.00";
+  const figureLength = Math.max(groupSwapInput(amt).length, outputDisplay.length);
+  const amountDensity = figureLength > 13 ? "dense" : figureLength > 9 ? "compact" : "normal";
 
   return (
     <Panel className="vault-swap-tool">
@@ -470,15 +472,15 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
       )}
       <div className="vault-swap-leg">
         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You pay</span>
-          <span className="flex items-center gap-2"><span className="tnum">Balance {balIn.data != null ? fmtUnits(balIn.data, tIn.decimals) : "0"}</span>
+          <span className="swap-balance flex min-w-0 items-center gap-2"><span className="tnum">Balance {balIn.data != null ? swapDisplayAmount(balIn.data, tIn.decimals) : "—"}</span>
             <Button variant="ghost" type="button" className="vault-max" onClick={() => {
               if (!balIn.data) return;
               // Keep 3 HBAR back for network and service fees when paying in HBAR.
               const max = tIn.id === "HBAR" ? balIn.data - 300_000_000n : balIn.data;
-              if (max > 0n) setAmt(String(Number(max) / 10 ** tIn.decimals));
+              if (max > 0n) setAmt(exactSwapInput(max, tIn.decimals));
             }}>Max</Button></span></div>
-        <div className="mt-1 flex items-center gap-2">
-          <input aria-label="Swap amount" className="vault-swap-amount tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value.replace(",", "."))} />
+        <div className="swap-figure-row mt-1">
+          <SwapAmountInput value={amt} onChange={setAmt} density={amountDensity} />
           <TokenPick tokens={all} value={tIn} exclude={out?.id ?? ""} onPick={(t) => { setIn(t); setAmt(""); }} />
         </div>
       </div>
@@ -486,9 +488,9 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
         <Button variant="outline" size="icon" type="button" aria-label="Flip" title="Reverse token pair" onClick={flip}><ArrowDownUp size={18} /></Button>
       </div>
       <div className="vault-swap-leg">
-        <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You get</span><span className="tnum">Balance {out && balOut.data != null ? fmtUnits(balOut.data, out.decimals) : "0"}</span></div>
-        <div className="mt-1 flex items-center gap-2">
-          <p className={`vault-swap-amount truncate tnum ${live ? "" : "text-muted-foreground"}`}>{live && out ? fmtUnits(live.out, out.decimals) : units > 0n ? (q.isError ? "—" : "…") : "0.00"}</p>
+        <div className="flex items-center justify-between text-xs text-muted-foreground"><span>You get</span><span className="swap-balance tnum">Balance {out && balOut.data != null ? swapDisplayAmount(balOut.data, out.decimals) : "—"}</span></div>
+        <div className="swap-figure-row mt-1">
+          <p data-density={amountDensity} className={`vault-swap-amount tnum ${live ? "" : "text-muted-foreground"}`} title={live && out ? fmtUnits(live.out, out.decimals, out.decimals) : undefined}>{outputDisplay}</p>
           {out && <TokenPick tokens={all} value={out} exclude={tIn.id} onPick={(t) => { setOut(t); }} />}
         </div>
       </div>

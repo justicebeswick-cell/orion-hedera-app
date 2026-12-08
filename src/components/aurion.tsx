@@ -9,6 +9,7 @@ import orionLogoAsset from "@/assets/orion-logo-v61.png.asset.json";
 import orionOrbitLightAsset from "@/assets/orion-orbit-v61-purple.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
+import { listSavedAccounts } from "@/lib/keystore";
 import { ApprovalModal } from "@/components/approval-preview";
 import type { ApprovalSummary } from "@/lib/safety";
 import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard } from "lucide-react";
@@ -79,7 +80,7 @@ const groups = [
       { to: "/stake", label: "Stake" },
     ],
   },
-  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/pact", label: "Pact" }, { to: "/legacy", label: "Legacy" }] },
+  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   {
     name: "About",
@@ -104,6 +105,8 @@ export function Shell({ title, children, hideBranding = false, className = "" }:
 
 function ShellFrame({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
   const { id } = useAccount();
+  const [walletLabel, setWalletLabel] = useState("Wallet");
+  useEffect(() => { setWalletLabel(id ? listSavedAccounts().find((account) => account.id === id)?.label || "Wallet" : "Wallet"); }, [id]);
   const [open, setOpen] = useState(false);
   const [dockPreview, setDockPreview] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -150,7 +153,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
           </div>
         </div>}
         {!hideBranding && id && title !== "Home" && <Button asChild variant="outline" className="page-account rounded-full">
-          <Link to="/wallet" aria-label={`Wallet ${id}`}><span className="page-account-mark shrink-0" aria-hidden="true" /><span className="truncate tnum">{id}</span></Link>
+          <Link to="/wallet" aria-label={`Wallet ${walletLabel}`} title={id}><span className="truncate">{walletLabel}</span></Link>
         </Button>}
         {!hideBranding && id && title === "Home" && (
           <Button asChild size="sm" variant="secondary" className="h-9 rounded-full px-3 text-xs font-medium">
