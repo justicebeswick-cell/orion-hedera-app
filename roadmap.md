@@ -79,6 +79,7 @@
 - [x] Refine line movement and green/red pulses with softer, longer easing and reduced-motion support; real mainnet wallet showed 60–63 observations, changing chart paths and an upward pulse, with no errors or overflow at 390px, 538px and desktop. Reopening resets to 1 HR.
 
 ## Chart and Studio polish
+- [x] Add an AI Studio-only night sky with delicate constellations and subtle twinkling; verified 390px, 652px and desktop, reduced motion, and no stars on Vault.
 - [x] Align Market and ETF cards with matching side-by-side widths and heights.
 - [x] Add current HBAR 24-hour volume and market cap to Market; verified live CoinPaprika USD figures and retained equal side-by-side card sizes.
 - [x] Move Home wallet-name edit and copy controls closer to the wallet bubble; verified a 4px gap without changing the remaining Home layout.
