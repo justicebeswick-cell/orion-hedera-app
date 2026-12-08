@@ -100,7 +100,7 @@ export function HbarMarket() {
         </div>
       </div>
 
-      <div className={`vault-market-chart relative mt-4 transition-colors duration-500 ${rangeUp ? "text-success" : "text-destructive"}`}>
+      <div data-no-swipe className={`vault-market-chart relative mt-4 transition-colors duration-500 ${rangeUp ? "text-success" : "text-destructive"}`}>
         {q.isError ? (
           <p className="pt-10 text-center text-sm text-destructive">Price feed unreachable.</p>
         ) : geo ? (
@@ -110,9 +110,11 @@ export function HbarMarket() {
             className="h-full w-full touch-pan-y transition-opacity duration-300"
             style={{ opacity: q.isFetching && !q.isRefetching ? 0.4 : 1 }}
             onPointerMove={onMove}
-            onPointerDown={onMove}
+            aria-label="HBAR price history"
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); onMove(e); }}
             onPointerLeave={() => setHover(null)}
             onPointerUp={(e) => e.pointerType !== "mouse" && setHover(null)}
+            onPointerCancel={() => setHover(null)}
           >
             <defs>
               <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">

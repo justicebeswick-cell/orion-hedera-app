@@ -77,3 +77,9 @@
 - [x] Simplify Receive’s duplicate copy/share controls to one uniform Copy Wallet ID button; verified clipboard contains the selected mainnet account ID, even with a payment amount entered, and retained the request QR.
 - [x] Add 1 HR as the opening timeframe with genuine minute history and existing ten-second observations; the opening timeframe requirement is met.
 - [x] Refine line movement and green/red pulses with softer, longer easing and reduced-motion support; real mainnet wallet showed 60–63 observations, changing chart paths and an upward pulse, with no errors or overflow at 390px, 538px and desktop. Reopening resets to 1 HR.
+
+## Chart and Studio polish
+- [x] Round the one-hour chart curve without changing real observations; smooth cubic segments verified on the live chart.
+- [x] Separate staking company artwork from the node name and APR; verified a real public staked wallet on phone, 768px and desktop.
+- [x] Refine Studio controls and remove sub-16px composer text and automatic focus jumps; real AI reply verified with stable browser scale. Physical iPhone keyboard behavior remains unverified.
+- [x] Protect market-chart scrubbing from Vault tab swipes while retaining intentional navigation; mouse and finger scrubbing stay on Market, deliberate outside-chart swipe reaches Buy, and 34 focused checks pass.

@@ -1472,11 +1472,13 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .stake-heading p { font-size: 12px; max-width: 420px; }
 .app-shell[data-screen="page"] .stake-hero { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .app-shell[data-screen="page"] .stake-summary-column { max-width: none; }
-.app-shell[data-screen="page"] .stake-current { gap: 12px; }
-.app-shell[data-screen="page"] .stake-current > .stake-logo { width: 46px; height: 46px; }
-.app-shell[data-screen="page"] .stake-current .stake-logo img { max-width: 46px; max-height: 46px; }
-.app-shell[data-screen="page"] .stake-current p.text-sm { font-size: 13px; }
-.app-shell[data-screen="page"] .stake-apr { font-size: 9px; }
+.app-shell[data-screen="page"] .stake-current { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 14px; text-align: center; }
+.app-shell[data-screen="page"] .stake-current > .stake-logo { width: 112px; height: 56px; }
+.app-shell[data-screen="page"] .stake-current .stake-logo img { max-width: 112px; max-height: 56px; }
+.app-shell[data-screen="page"] .stake-current-name { width: 100%; overflow-wrap: anywhere; }
+.app-shell[data-screen="page"] .stake-current p.text-sm { font-size: 16px; line-height: 1.5; }
+.app-shell[data-screen="page"] .stake-current-detail { font-size: 12px; line-height: 1.6; margin-top: 3px; }
+.app-shell[data-screen="page"] .stake-apr { font-size: 11px; padding: 7px 12px; }
 .app-shell[data-screen="page"] .stake-annual { margin: 32px 0 28px; }
 .app-shell[data-screen="page"] .stake-annual strong { font-size: 48px; font-weight: 300; gap: 8px; line-height: 1.15; overflow-wrap: normal; }
 .app-shell[data-screen="page"] .stake-yearly-value { min-width: 0; white-space: nowrap; }
@@ -1501,16 +1503,21 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 
 /* Studio: compact composer and a clean, balanced starting point. */
 .app-shell[data-screen="page"].studio-screen .shell-content { max-width: 800px !important; }
-.app-shell[data-screen="page"] .studio-heading { margin-top: -14px; min-height: 36px; }
-.app-shell[data-screen="page"] .studio-heading h1 { visibility: hidden; font-size: 12px; }
+.app-shell[data-screen="page"] .studio-heading { margin-top: 0; min-height: 44px; display: flex; justify-content: flex-end; }
+.app-shell[data-screen="page"] .studio-heading h1 { display: none; }
 .app-shell[data-screen="page"] .studio-segment { max-width: 330px; margin: 12px auto 34px; }
 .app-shell[data-screen="page"] .studio-greeting { padding-top: 10px; margin-bottom: 24px; }
 .app-shell[data-screen="page"] .studio-greeting h2 { font-size: 26px; font-weight: 400; }
-.app-shell[data-screen="page"] .studio-greeting > p { font-size: 10px; }
+.app-shell[data-screen="page"] .studio-greeting > p { font-size: 12px; line-height: 1.6; max-width: 360px; text-wrap: balance; }
 .app-shell[data-screen="page"] .studio-composer-shell { border-radius: 18px; background: var(--page-surface); border-color: var(--page-edge); box-shadow: var(--page-shadow); }
-.app-shell[data-screen="page"] .studio-composer-shell textarea { background: transparent; font-size: 14px; }
-.app-shell[data-screen="page"] .studio-composer-shell button { font-size: 10px; padding-inline: 7px; }
-.app-shell[data-screen="page"] .studio-composer-shell button[type="submit"] { min-height: 36px; width: 36px; height: 36px; }
+.app-shell[data-screen="page"] .studio-composer-shell textarea { background: transparent; font-size: 16px; line-height: 1.65; min-width: 0; scroll-margin-block: 24px; }
+.app-shell[data-screen="page"] .studio-composer-shell { min-width: 0; }
+.app-shell[data-screen="page"] .studio-composer-toolbar { border-top: 1px solid var(--page-edge); padding-top: 10px; }
+.app-shell[data-screen="page"] .studio-composer-shell button { min-height: 40px; font-size: 12px; }
+.app-shell[data-screen="page"] .studio-composer-shell button[type="submit"] { min-height: 44px; width: 44px; height: 44px; background: var(--page-action); box-shadow: var(--page-shadow); }
+.app-shell[data-screen="page"].studio-screen :is(input:not([type="file"]),textarea,[contenteditable="true"]) { font-size: 16px; }
+.studio-thread-screen .studio-composer-shell { margin-bottom: 12px; }
+.studio-screen .studio-view { min-width: 0; }
 .app-shell[data-screen="page"] .studio-starters { gap: 8px; }
 .app-shell[data-screen="page"] .studio-chip { border-radius: 999px; background: var(--page-surface); border-color: var(--page-edge); min-height: 40px; padding: 10px 12px; }
 .app-shell[data-screen="page"] .studio-chip svg { color: var(--muted-foreground); width: 14px; height: 14px; }

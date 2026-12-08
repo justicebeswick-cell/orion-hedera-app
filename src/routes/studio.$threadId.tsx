@@ -71,7 +71,7 @@ function ThreadPage() {
   };
 
   return (
-    <Shell title="Studio">
+    <Shell title="Studio" className="studio-screen studio-thread-screen">
       <div className="mb-3 flex items-center justify-between gap-2">
         <Link to="/studio" aria-label="All chats" className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90">
           <ArrowLeft className="size-4" />
@@ -133,7 +133,6 @@ function ChatWindow({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [images, setImages] = useState<SavedImage[]>([]);
   const savedIdsRef = useRef<Set<string>>(new Set());
-  const textarea = useRef<HTMLTextAreaElement | null>(null);
   const modelRef = useRef<StudioModelId>(modelId);
   modelRef.current = modelId;
   const activeModel = getStudioModel(modelId);
@@ -156,7 +155,6 @@ function ChatWindow({
     },
   });
   const busy = status === "submitted" || status === "streaming";
-  useEffect(() => { if (!busy) textarea.current?.focus(); }, [busy]);
 
   // Persist any inline generated/edited images to device storage so they appear in Studio history and survive reloads.
   useEffect(() => {
@@ -339,7 +337,7 @@ function ChatWindow({
           sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });
         }}>
         <AttachmentChips />
-        <PromptInputTextarea ref={textarea} autoFocus placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
+        <PromptInputTextarea aria-label="Message to Orion" placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
         <PromptInputFooter className="justify-between">
           <div className="flex items-center gap-1">
             <CameraButton />

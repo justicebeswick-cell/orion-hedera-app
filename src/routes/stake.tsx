@@ -134,7 +134,7 @@ function Stake() {
         ) : info.data?.stakedNodeId != null ? (
           <div className="stake-current">
             <span className="stake-logo"><NodeLogo description={current?.description} size={56} /></span>
-            <div className="min-w-0 flex-1">
+            <div className="stake-current-name min-w-0">
               <p className="text-sm font-medium">Staking to {nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
               <p className="stake-current-detail tnum"><span className="text-success">Active</span> · Node {info.data.stakedNodeId} · 0% commission</p>
             </div>

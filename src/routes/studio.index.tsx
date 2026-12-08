@@ -176,8 +176,8 @@ function Studio() {
           )}
           <textarea
             aria-label="Message to Orion"
-            rows={2}
-            className="min-h-[54px] w-full resize-none border-0 bg-transparent text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/75"
+            rows={3}
+            className="min-h-[88px] max-h-48 w-full resize-none border-0 bg-transparent text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/75"
             placeholder={`Ask ${activeModel.shortName} anything, or snap a photo to edit…`}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -189,40 +189,45 @@ function Studio() {
             }}
           />
           {attachErr && <p className="mb-1 text-xs text-destructive">{attachErr}</p>}
-          <div className="mt-1.5 flex items-center justify-between">
-            <div className="flex items-center gap-1">
-              <button
+          <div className="studio-composer-toolbar mt-1.5 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1">
+              <Button variant="ghost" size="icon"
                 type="button"
                 aria-label="Take a photo"
+                title="Take a photo"
                 onClick={() => cameraInput.current?.click()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+                className="rounded-full text-muted-foreground"
               >
-                <Camera className="size-4" /> Camera
-              </button>
-              <button
+                <Camera className="size-5" />
+              </Button>
+              <Button variant="ghost" size="icon"
                 type="button"
                 aria-label="Attach photo or file"
+                title="Attach photo or file"
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+                className="rounded-full text-muted-foreground"
               >
-                <ImagePlus className="size-4" /> Photo
-              </button>
-              <button
+                <ImagePlus className="size-5" />
+              </Button>
+              <Button variant="ghost" size="icon"
                 type="button"
+                aria-label="New chat"
+                title="New chat"
                 onClick={() => start()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"
+                className="rounded-full text-muted-foreground"
               >
-                <Plus className="size-3.5" /> New chat
-              </button>
+                <Plus className="size-5" />
+              </Button>
             </div>
-            <button
+            <Button size="icon"
               type="submit"
               aria-label="Start conversation"
+              title="Start conversation"
               disabled={!prompt.trim() && !attached.length}
-              className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground transition disabled:opacity-35"
+              className="rounded-full"
             >
-              <ArrowUp className="size-4" />
-            </button>
+              <ArrowUp className="size-5" />
+            </Button>
           </div>
         </form>
 
