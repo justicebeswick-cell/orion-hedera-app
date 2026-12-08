@@ -16,7 +16,7 @@ const RANGES = [
 ] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
 
-type Pt = { t: number; p: number };
+type Pt = { t: number; p: number; high?: number; low?: number };
 
 // Public market-data mirror: free, CORS-enabled, not region-blocked.
 async function fetchCandles(interval: string, limit: number): Promise<Pt[]> {
@@ -25,7 +25,7 @@ async function fetchCandles(interval: string, limit: number): Promise<Pt[]> {
   );
   if (!r.ok) throw new Error("Price feed unreachable.");
   const rows = (await r.json()) as [number, string, string, string, string][];
-  return rows.map((k) => ({ t: k[0], p: Number(k[4]) }));
+  return rows.map((k) => ({ t: k[0], p: Number(k[4]), high: Number(k[2]), low: Number(k[3]) }));
 }
 
 const fmtPrice = (n: number) => `$${n < 1 ? n.toFixed(4) : n.toFixed(3)}`;
@@ -52,6 +52,13 @@ export function HbarMarket() {
     staleTime: 20000,
   });
   const pts = q.data ?? [];
+  const extremes = useMemo(() => {
+    if (!pts.length) return null;
+    return {
+      high: Math.max(...pts.map((point) => point.high ?? point.p)),
+      low: Math.min(...pts.map((point) => point.low ?? point.p)),
+    };
+  }, [pts]);
 
   const geo = useMemo(() => {
     if (pts.length < 2) return null;
@@ -149,6 +156,16 @@ export function HbarMarket() {
           </Button>
         ))}
       </div>
+      <dl aria-label={`${range} price extremes`} className="mt-5 grid grid-cols-2 gap-4 border-t border-border/50 pt-4">
+        <div>
+          <dt className="text-xs text-muted-foreground">High</dt>
+          <dd aria-label="Timeframe high" className="mt-1 text-base font-medium text-foreground tnum">{extremes ? fmtPrice(extremes.high) : "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Low</dt>
+          <dd aria-label="Timeframe low" className="mt-1 text-base font-medium text-foreground tnum">{extremes ? fmtPrice(extremes.low) : "—"}</dd>
+        </div>
+      </dl>
     </section>
   );
 }
