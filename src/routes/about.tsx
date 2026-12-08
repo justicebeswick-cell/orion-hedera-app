@@ -7,7 +7,7 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About — Orion" },
-      { name: "description", content: "Earn on your HBAR and schedule payments, without giving anyone your keys." },
+      { name: "description", content: "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device." },
       { property: "og:title", content: "About — Orion" },
       { property: "og:description", content: "A self-custody HBAR wallet on Hedera where you approve every payment yourself." },
       { property: "og:url", content: "https://orion-hedera.app/about" },

@@ -46,13 +46,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Earn on your HBAR and schedule payments, without giving anyone your keys. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
+          "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
       },
       { property: "og:title", content: "Orion — Earn on your HBAR without giving up your keys" },
       {
         property: "og:description",
         content:
-          "Earn on your HBAR and schedule payments, without giving anyone your keys. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with a fingerprint or passphrase.",
+          "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with a fingerprint or passphrase.",
       },
       { property: "og:url", content: "https://orion-hedera.app/" },
       { property: "og:type", content: "website" },
@@ -116,7 +116,7 @@ function Home() {
             </div>
             <HelloGreeting />
             <h1 className="mx-auto mt-5 max-w-md text-lg font-medium leading-snug text-foreground">
-              Earn on your HBAR and schedule payments, without giving anyone your keys.
+              Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device.
             </h1>
             <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
               Approve every payment yourself, with a fingerprint or passphrase.

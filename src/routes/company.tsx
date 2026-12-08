@@ -22,7 +22,7 @@ function Company() {
     <section className="relative border-b pb-12">
       <AurionLogo className="mb-6 h-28 w-28" sizes="112px" />
       <h1 className="max-w-3xl font-display text-5xl leading-tight sm:text-6xl">
-        Earn on your HBAR and schedule payments, without giving anyone your keys.
+        Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device.
       </h1>
       <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
         Store, stake, swap, and schedule payments on Hedera. Approve every payment yourself, with a fingerprint or passphrase.
