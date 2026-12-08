@@ -1367,10 +1367,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   --send-finish: radial-gradient(120% 90% at 10% 0%, oklch(1 0 0) 0%, transparent 65%), linear-gradient(180deg, oklch(0.97 0.004 292), oklch(0.86 0.01 292));
   --swap-finish: linear-gradient(135deg, oklch(1 0 0 / 6%), transparent 55%), linear-gradient(135deg, oklch(0.2 0.06 288), oklch(0.13 0.04 288));
 }
-:root:is([data-theme="dark"], :not([data-theme])) .home-actions a:first-child, :root:is([data-theme="dark"], :not([data-theme])) .home-actions a:first-child * { color: oklch(0.16 0.02 292) !important; }
-:root:is([data-theme="dark"], :not([data-theme])) .home-actions a:first-child { border-color: oklch(1 0 0 / 40%); box-shadow: 0 10px 28px -14px oklch(1 0 0 / 35%); }
-:root:is([data-theme="dark"], :not([data-theme])) .home-actions a:first-child svg { color: var(--primary) !important; }
 :root:is([data-theme="dark"], :not([data-theme])) .home-actions a:nth-child(2) { border: 1px solid oklch(0.5 0.12 290 / 45%); box-shadow: 0 12px 30px -16px oklch(0.55 0.2 292 / 55%); }
 :root:is([data-theme="dark"], :not([data-theme])) .app-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 0% 0%, oklch(0.35 0.12 292 / 55%), transparent 70%); }
 /* Swap matches the purple used for links like "Explore HTS assets". */
 .home-actions a:nth-child(2) { background: radial-gradient(120% 120% at 15% 0%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 70%), linear-gradient(135deg, oklch(from var(--primary) 0.3 calc(c * 0.8) h), oklch(from var(--primary) 0.16 calc(c * 0.5) h)) !important; border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent) !important; box-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), 0 12px 30px -14px color-mix(in oklab, var(--primary) 70%, transparent) !important; color: oklch(0.99 0 0) !important; }
+/* Send: black button with white lettering. */
+.home-actions a:first-child { background: linear-gradient(180deg, oklch(0.2 0 0), oklch(0.08 0 0)) !important; border: 1px solid oklch(1 0 0 / 16%) !important; box-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), 0 10px 26px -14px oklch(0 0 0 / 70%) !important; }
+.home-actions a:first-child, .home-actions a:first-child * { color: oklch(0.99 0 0) !important; }
