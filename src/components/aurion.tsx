@@ -160,6 +160,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
         <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
         <Link to="/terms" className="hover:text-foreground">User Agreement</Link>
       </footer>
+      {id && <>
       <nav aria-label="Main" className="app-dock-nav fixed inset-x-0 bottom-0 z-40" {...dockFeedback}>
         <div className="app-dock grid w-full max-w-full grid-cols-5">
           {dock.map((d) => (
@@ -194,6 +195,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
           <Settings size={24} strokeWidth={1.7} />
         </Link>
       </nav>
+      </>}
       {open && (
         <div className="app-safe-screen fixed inset-0 z-50 overflow-y-auto bg-background/80 p-5 backdrop-blur" onClick={() => setOpen(false)}>
           <motion.div

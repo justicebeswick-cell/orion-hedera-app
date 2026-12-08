@@ -1372,3 +1372,5 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 :root:is([data-theme="dark"], :not([data-theme])) .home-actions a:first-child svg { color: var(--primary) !important; }
 :root:is([data-theme="dark"], :not([data-theme])) .home-actions a:nth-child(2) { border: 1px solid oklch(0.5 0.12 290 / 45%); box-shadow: 0 12px 30px -16px oklch(0.55 0.2 292 / 55%); }
 :root:is([data-theme="dark"], :not([data-theme])) .app-shell::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 45% at 0% 0%, oklch(0.35 0.12 292 / 55%), transparent 70%); }
+/* Swap matches the purple used for links like "Explore HTS assets". */
+.home-actions a:nth-child(2) { background: linear-gradient(135deg, oklch(1 0 0 / 14%), transparent 55%), linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 80%, black)) !important; color: oklch(0.99 0 0) !important; }

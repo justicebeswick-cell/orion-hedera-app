@@ -12,11 +12,15 @@ export function useAccount() {
     setId(cur);
     if (cur) import("./keystore").then((k) => k.rememberAccount(cur));
     setReady(true);
+    const sync = () => setId(localStorage.getItem(KEY));
+    window.addEventListener("aurion-account", sync);
+    return () => window.removeEventListener("aurion-account", sync);
   }, []);
   const bind = (v: string | null) => {
     if (v) { localStorage.setItem(KEY, v); import("./keystore").then((k) => k.rememberAccount(v)); }
     else localStorage.removeItem(KEY);
     setId(v);
+    window.dispatchEvent(new Event("aurion-account"));
   };
   // Identity verification is not connected yet, so status is always "none".
   const kyc: KycStatus = "none";
