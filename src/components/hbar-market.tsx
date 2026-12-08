@@ -52,6 +52,23 @@ export function HbarMarket() {
     staleTime: 20000,
   });
   const pts = q.data ?? [];
+  const stats = useQuery({
+    queryKey: ["hbar-market-stats"],
+    queryFn: async () => {
+      const response = await fetch("https://api.coinpaprika.com/v1/tickers/hbar-hedera-hashgraph");
+      if (!response.ok) throw new Error("Market statistics unavailable.");
+      const data = await response.json() as { quotes?: { USD?: { volume_24h?: number; market_cap?: number } } };
+      const usd = data.quotes?.USD;
+      if (typeof usd?.volume_24h !== "number" || !Number.isFinite(usd.volume_24h) || usd.volume_24h < 0 ||
+          typeof usd.market_cap !== "number" || !Number.isFinite(usd.market_cap) || usd.market_cap < 0) {
+        throw new Error("Market statistics unavailable.");
+      }
+      return { volume: usd.volume_24h, marketCap: usd.market_cap };
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  const fmtMarketValue = (value: number) => `$${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(value)}`;
   const extremes = useMemo(() => {
     if (!pts.length) return null;
     return {
@@ -165,7 +182,16 @@ export function HbarMarket() {
           <dt className="text-xs text-muted-foreground">Low</dt>
           <dd aria-label="Timeframe low" className="mt-1 text-base font-medium text-foreground tnum">{extremes ? fmtPrice(extremes.low) : "—"}</dd>
         </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">24h volume</dt>
+          <dd aria-label="24 hour volume" className="mt-1 text-base font-medium text-foreground tnum">{stats.data ? fmtMarketValue(stats.data.volume) : "—"}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Market cap</dt>
+          <dd aria-label="Market capitalization" className="mt-1 text-base font-medium text-foreground tnum">{stats.data ? fmtMarketValue(stats.data.marketCap) : "—"}</dd>
+        </div>
       </dl>
+      <p className="mt-3 text-[10px] text-muted-foreground">{stats.isError && !stats.data ? "Market statistics unavailable · " : ""}Market statistics · CoinPaprika · USD</p>
     </section>
   );
 }

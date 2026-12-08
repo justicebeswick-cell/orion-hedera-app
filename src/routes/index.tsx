@@ -164,7 +164,7 @@ function Home() {
       )}
       {lag.isError && <p className="mb-4 text-xs text-destructive">Hedera unreachable.</p>}
 
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-center gap-1">
         <div className="home-account inline-flex min-w-0 max-w-full items-center rounded-full px-3.5 py-1.5">
           <Link to="/wallet" className="inline-flex min-w-0 items-center gap-2" aria-label="Switch account">
             <span className="truncate text-[13px] font-semibold leading-none text-foreground">{walletName || (watchOnly ? "Watch-only" : "Main")}</span>
