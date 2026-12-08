@@ -60,7 +60,7 @@ export function AurionLogo({ className = "", orbit = false }: { className?: stri
       className="orion-reference-image orion-reference-orbit orion-orbit-light"
     />
     <span aria-hidden="true" className="orion-orb-glow" />
-    <span aria-hidden="true" className="orion-orb-accent" style={{ maskImage: `url(${orionLogoAsset.url})` }} />
+    <span aria-hidden="true" className="orion-orb-accent" />
     </span>
   </span>;
 }

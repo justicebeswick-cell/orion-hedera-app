@@ -441,13 +441,10 @@
 .orion-reference-static { mask-image: radial-gradient(circle, var(--orbit-white) 65%, transparent 71%); }
 .orion-reference-sphere { position: absolute; inset: 0; }
 .orion-light-layer { mix-blend-mode: normal; }
-/* The orbital light blooms like the reference: a soft feathered halo of the
-   wallet purple bleeding past the dot, with the dot itself lit from within.
-   The hue stays var(--primary) throughout. */
-.orion-orb-glow { position: absolute; left: 73.5%; top: 21.9%; width: 38%; height: 38%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; filter: blur(1.6px); opacity: .5; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 28%, white) 0%, color-mix(in oklab, var(--primary) 52%, white) 13%, var(--primary) 30%, color-mix(in oklab, var(--primary) 58%, black) 56%, transparent 82%); animation: orion-orb-bloom 7s ease-in-out infinite; }
-@keyframes orion-orb-bloom { 0%, 100% { opacity: .38; transform: translate(-50%, -50%) scale(.97); } 50% { opacity: .56; transform: translate(-50%, -50%) scale(1.03); } }
-@media (prefers-reduced-motion: reduce) { .orion-orb-glow { animation: none; } }
-.orion-orb-accent { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle closest-side at 73.5% 21.9%, color-mix(in oklab, var(--primary) 34%, white) 0%, color-mix(in oklab, var(--primary) 70%, white) 18%, var(--primary) 52%, var(--primary) 100%); mask-size: contain; mask-position: center; mask-repeat: no-repeat; clip-path: circle(10.2% at 73.5% 21.9%); }
+/* Reference orbital light: a crisp white bead and a quiet lavender falloff.
+   A steady halo avoids the oversized coloured bloom of the earlier version. */
+.orion-orb-glow { position: absolute; left: 73.5%; top: 21.9%; width: 28%; height: 28%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 20%, var(--orbit-white)) 0%, color-mix(in oklab, var(--primary) 35%, var(--orbit-white)) 15%, color-mix(in oklab, var(--primary) 55%, transparent) 34%, color-mix(in oklab, var(--primary) 18%, transparent) 57%, transparent 76%); }
+.orion-orb-accent { position: absolute; left: 73.5%; top: 21.9%; width: 8.4%; height: 8.4%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: var(--orbit-white); }
 .orion-reference-sphere .orion-reference-image { mask-image: radial-gradient(circle, var(--orbit-white) 40%, transparent 41%); }
 .orion-reference-orbit { mask-image: radial-gradient(circle, transparent 40%, var(--orbit-white) 41%, var(--orbit-white) 70%, transparent 71%); }
 /* Light theme: every wallet surface is light, so the white orbital light
