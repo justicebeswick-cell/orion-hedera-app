@@ -267,6 +267,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
   const [to, setTo] = useState(initialTo ?? "");
   const [amt, setAmt] = useState(initialAmount ?? "");
   const [memo, setMemo] = useState(initialMemo ?? "");
+  const usdRate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
   useEffect(() => {
     if (initialTo) setTo(initialTo);
     if (initialAmount) setAmt(initialAmount);
@@ -291,7 +292,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
   return (
     <div className="space-y-3">
       <FirstTimeTip tip="send" />
-      <div className="vault-amount-block"><label htmlFor="send-hbar-amount" className="vault-field-label">Amount</label><div className="vault-amount-entry"><input id="send-hbar-amount" aria-label="Send amount in HBAR" className="tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /><span className="vault-currency"><HbarLogo size={22} /> HBAR</span></div><p className="vault-subtle tnum">Available {tinybar != null ? `${hbar(tinybar)} ℏ` : "—"}</p></div>
+      <div className="vault-amount-block"><label htmlFor="send-hbar-amount" className="vault-field-label">Amount</label><div className="vault-amount-entry"><input id="send-hbar-amount" aria-label="Send amount in HBAR" className="tnum" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /><span className="vault-currency"><HbarLogo size={22} /> HBAR</span></div><p aria-label="Send equivalent in USD" className="vault-subtle mb-2 tnum">{Number.isFinite(n) && n >= 0 && usdRate.data ? `≈ ${(n * usdRate.data).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: n * usdRate.data > 0 && n * usdRate.data < 0.01 ? 4 : 2 })} USD` : "USD equivalent unavailable"}</p><p className="vault-subtle tnum">Available {tinybar != null ? `${hbar(tinybar)} ℏ` : "—"}</p></div>
       <div className="vault-send-details">
       <label className="vault-field-label mb-2 block">To</label>
       <RecipientField

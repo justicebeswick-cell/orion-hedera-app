@@ -71,3 +71,4 @@
 - [x] Remove bright typing-field outlines; verify no outline/shadow while typing and retain button/navigation keyboard focus.
 - [x] Remove the non-Home wallet chip’s purple dot, show the saved wallet name (Wallet fallback), and enlarge Vault section buttons to 46px; saved name verified through Home’s rename form.
 - [x] Give Home’s chart a lavender resting line and animated real-update movement with green/red pulses and reduced-motion support; downward pulse/rest observed live, both directions checked automatically.
+- [x] Show a small live USD equivalent beneath the HBAR send amount; verified real prices with 2,500 and 5,000 HBAR, without changing signed amounts.
