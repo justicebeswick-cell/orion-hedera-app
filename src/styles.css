@@ -441,6 +441,7 @@
 .orion-reference-static { mask-image: radial-gradient(circle, var(--orbit-white) 65%, transparent 71%); }
 .orion-reference-sphere { position: absolute; inset: 0; }
 .orion-light-layer { mix-blend-mode: normal; }
+.orion-orb-accent { position: absolute; inset: 0; pointer-events: none; background: var(--primary); mask-size: contain; mask-position: center; mask-repeat: no-repeat; clip-path: circle(10.2% at 73.5% 21.9%); }
 .orion-reference-sphere .orion-reference-image { mask-image: radial-gradient(circle, var(--orbit-white) 40%, transparent 41%); }
 .orion-reference-orbit { mask-image: radial-gradient(circle, transparent 40%, var(--orbit-white) 41%, var(--orbit-white) 70%, transparent 71%); }
 /* Light theme: every wallet surface is light, so the white orbital light
