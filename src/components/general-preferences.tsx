@@ -9,6 +9,7 @@ export function GeneralPreferences() {
     const media = window.matchMedia("(prefers-color-scheme: light)");
     const update = () => {
       document.documentElement.style.setProperty("--custom-color", prefs.customColor);
+      document.documentElement.style.setProperty("--custom-bg", prefs.customBackground);
       document.documentElement.dataset["theme"] = resolvedTheme(prefs, media.matches);
       applyThemedIcon();
       // Safari fills the iPhone Duo side strip and status areas with theme-color; match the page exactly.
@@ -17,7 +18,7 @@ export function GeneralPreferences() {
     };
     update();
     media.addEventListener("change", update); return () => { media.removeEventListener("change", update); };
-  }, [prefs.theme, prefs.autoTheme, prefs.customColor]);
+  }, [prefs.theme, prefs.customColor, prefs.customBackground]);
   useEffect(() => {
     const probe = document.createElement("div");
     probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";

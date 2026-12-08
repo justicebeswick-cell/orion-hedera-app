@@ -1376,3 +1376,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-actions a:first-child, .home-actions a:first-child * { color: oklch(0.99 0 0) !important; }
 /* Receive: deeper, elegant mint. */
 :root { --receive-finish: linear-gradient(135deg, oklch(1 0 0 / 12%), transparent 50%), linear-gradient(135deg, oklch(0.71 0.145 166), oklch(0.5 0.115 168)); }
+/* Custom theme: user-picked background tint (like Lavender's purple wash) plus accent. */
+:root[data-theme="custom"] {
+  --background: oklch(from var(--custom-bg, #000000) min(l, 0.2) min(c, 0.06) h);
+  --graphite: oklch(from var(--custom-bg, #000000) calc(min(l, 0.2) + 0.1) min(c, 0.05) h);
+  --home-canvas: linear-gradient(135deg, oklch(from var(--custom-bg, #000000) calc(min(l, 0.2) + 0.15) min(c, 0.09) h), var(--background) 42%, var(--background) 72%, oklch(from var(--custom-bg, #000000) calc(min(l, 0.2) + 0.08) min(c, 0.06) h));
+}
+.theme-swatch-custom { background: linear-gradient(145deg, oklch(from var(--custom-color, #7a3fd6) clamp(0.52, l, 0.7) min(c, 0.25) h), oklch(from var(--custom-bg, #000000) min(l, 0.2) min(c, 0.06) h)); }
