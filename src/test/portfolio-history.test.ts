@@ -3,7 +3,11 @@ import { balanceChange, buildCheckpoints, mergePortfolioHistory, PORTFOLIO_RANGE
 const now = 1_800_000_000_000;
 const day = 86_400_000;
 describe("Observed portfolio performance", () => {
-  it("offers All alongside the five timeframes", () => { expect(PORTFOLIO_RANGES).toEqual(["1D", "1W", "1M", "3M", "1Y", "All"]); });
+  it("offers the hour view alongside all existing timeframes", () => { expect(PORTFOLIO_RANGES).toEqual(["1 HR", "1D", "1W", "1M", "3M", "1Y", "All"]); });
+  it("the hour view includes only real observations in the last sixty minutes", () => {
+    const points = [{ at: now - 3_600_001, value: 10 }, { at: now - 3_600_000, value: 11 }, { at: now - 10_000, value: 12 }, { at: now, value: 13 }, { at: now + 1, value: 14 }];
+    expect(rangePoints(points, "1 HR", now)).toEqual(points.slice(1, 4));
+  });
   it("All includes all recorded history, never future observations", () => {
     const points = [{ at: now - 800 * day, value: 10 }, { at: now, value: 20 }, { at: now + day, value: 30 }];
     expect(rangePoints(points, "All", now)).toEqual(points.slice(0, 2));

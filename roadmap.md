@@ -72,3 +72,8 @@
 - [x] Remove the non-Home wallet chip’s purple dot, show the saved wallet name (Wallet fallback), and enlarge Vault section buttons to 46px; saved name verified through Home’s rename form.
 - [x] Give Home’s chart a lavender resting line and animated real-update movement with green/red pulses and reduced-motion support; downward pulse/rest observed live, both directions checked automatically.
 - [x] Show a small live USD equivalent beneath the HBAR send amount; verified real prices with 2,500 and 5,000 HBAR, without changing signed amounts.
+
+## Live one-hour chart
+- [x] Simplify Receive’s duplicate copy/share controls to one uniform Copy Wallet ID button; verified clipboard contains the selected mainnet account ID, even with a payment amount entered, and retained the request QR.
+- [x] Add 1 HR as the opening timeframe with genuine minute history and existing ten-second observations; the opening timeframe requirement is met.
+- [x] Refine line movement and green/red pulses with softer, longer easing and reduced-motion support; real mainnet wallet showed 60–63 observations, changing chart paths and an upward pulse, with no errors or overflow at 390px, 538px and desktop. Reopening resets to 1 HR.

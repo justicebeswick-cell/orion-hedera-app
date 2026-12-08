@@ -1,11 +1,11 @@
 export type PortfolioPoint = { at: number; value: number };
 export type BalanceCheckpoint = { at: number; hbar: number };
 export type PriceCandle = { at: number; price: number };
-export const PORTFOLIO_RANGES = ["1D", "1W", "1M", "3M", "1Y", "All"] as const;
+export const PORTFOLIO_RANGES = ["1 HR", "1D", "1W", "1M", "3M", "1Y", "All"] as const;
 export type PortfolioRange = typeof PORTFOLIO_RANGES[number];
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
-const days: Record<Exclude<PortfolioRange, "All">, number> = { "1D": 1, "1W": 7, "1M": 30, "3M": 90, "1Y": 365 };
+const durations: Record<Exclude<PortfolioRange, "All">, number> = { "1 HR": HOUR, "1D": DAY, "1W": 7 * DAY, "1M": 30 * DAY, "3M": 90 * DAY, "1Y": 365 * DAY };
 
 export function validPoints(input: unknown): PortfolioPoint[] {
   if (!Array.isArray(input)) return [];
@@ -24,7 +24,7 @@ export function recordPoint(points: PortfolioPoint[], point: PortfolioPoint): Po
 }
 
 export function rangePoints(points: PortfolioPoint[], range: PortfolioRange, now: number): PortfolioPoint[] {
-  return points.filter((p) => p.at <= now && (range === "All" || p.at >= now - days[range] * DAY));
+  return points.filter((p) => p.at <= now && (range === "All" || p.at >= now - durations[range]));
 }
 
 export function balanceChange(points: PortfolioPoint[]): number | null {
@@ -40,7 +40,7 @@ export function buildCheckpoints(createdAt: number, now: number): number[] {
   const candidates = new Set<number>();
   if (start + 60_000 < now - HOUR) candidates.add(start + 60_000);
   const fixedOffsets = [
-    4 * HOUR, 8 * HOUR, 12 * HOUR, 18 * HOUR,
+    HOUR, 4 * HOUR, 8 * HOUR, 12 * HOUR, 18 * HOUR,
     DAY, 2 * DAY, 4 * DAY, 7 * DAY,
     14 * DAY, 21 * DAY, 30 * DAY,
     45 * DAY, 60 * DAY, 75 * DAY, 90 * DAY,
@@ -85,7 +85,7 @@ export function reconstructPortfolioPoints(
   }
   const lastPt = points.at(-1);
   const liveVal = lastB.hbar * lastC.price;
-  if (!lastPt || now - lastPt.at > 60_000) {
+  if (!lastPt || lastPt.at < now) {
     points.push({ at: now, value: liveVal });
   } else {
     points[points.length - 1] = { at: now, value: liveVal };

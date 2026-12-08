@@ -91,7 +91,7 @@ function Home() {
       return ((j.tokens ?? []) as { balance: number }[]).filter((t) => t.balance > 0).length;
     },
   });
-  const [range, setRange] = useState<PortfolioRange>("1D");
+  const [range, setRange] = useState<PortfolioRange>("1 HR");
   const historyPoints = usePortfolioHistory(id ?? "");
   const [watchOnly, setWatchOnly] = useState(false);
   const [walletName, setWalletName] = useState("");

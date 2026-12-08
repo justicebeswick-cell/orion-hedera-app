@@ -1,22 +1,20 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Link2, Share2, ArrowDownLeft } from "lucide-react";
+import { Check, Copy, ArrowDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Label, Panel } from "@/components/aurion";
+import { Panel } from "@/components/aurion";
 import { HbarLogo } from "@/components/hbar";
 import { NftReceive } from "@/components/nft-receive";
-import { trackEvent } from "@/lib/analytics";
 import { fmtUsd } from "@/lib/display";
 import { hbarUsdLive } from "@/lib/hedera";
-import { buildPaymentRequestUrl, buildShareText } from "@/lib/payment-links";
+import { buildPaymentRequestUrl } from "@/lib/payment-links";
 import { REFRESH_MS } from "@/lib/refresh";
 
 /** Shareable Receive screen with optional "Request HBAR" amount, note, QR code, and deep link. */
 export function ReceivePanel({ accountId }: { accountId: string }) {
   const [copiedId, setCopiedId] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
@@ -45,48 +43,11 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
     try {
       await navigator.clipboard.writeText(accountId);
       setCopiedId(true);
-      toast.success("Account ID copied");
+      toast.success("Wallet ID copied");
       setTimeout(() => setCopiedId(false), 2000);
     } catch {
-      toast.error("Could not copy account ID");
+      toast.error("Could not copy wallet ID");
     }
-  };
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(paymentUrl);
-      setCopiedLink(true);
-      trackEvent("feature_receive_link_copied");
-      toast.success(hasAmount ? "Request link copied" : "Payment link copied");
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      toast.error("Could not copy link");
-    }
-  };
-
-  const shareRequest = async () => {
-    const text = buildShareText(
-      {
-        to: accountId,
-        ...(hasAmount ? { amount: amount.trim() } : {}),
-        ...(memo.trim() ? { memo: memo.trim() } : {}),
-      },
-      paymentUrl,
-    );
-    trackEvent("feature_receive_shared");
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: hasAmount ? `Request ${amount.trim()} HBAR` : "Receive HBAR on Orion",
-          text,
-          url: paymentUrl,
-        });
-        return;
-      } catch (e) {
-        if ((e as Error).name === "AbortError") return;
-      }
-    }
-    await copyLink();
   };
 
   return (
@@ -102,17 +63,10 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
             ? "QR encodes your Orion payment request link"
             : "Hedera · HBAR and allowed tokens"}
         </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={copyId}>
-            {copiedId ? <Check size={14} /> : <Copy size={14} />}
-            {copiedId ? "Copied" : "Copy ID"}
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={copyLink} disabled={amountInvalid}>
-            {copiedLink ? <Check size={14} /> : <Link2 size={14} />}
-            {copiedLink ? "Link copied" : "Copy link"}
-          </Button>
-          <Button type="button" size="sm" onClick={shareRequest} disabled={amountInvalid}>
-            <Share2 size={14} /> Share
+        <div className="mt-4 w-full max-w-xs">
+          <Button type="button" className="w-full" onClick={copyId}>
+            {copiedId ? <Check size={16} /> : <Copy size={16} />}
+            Copy Wallet ID
           </Button>
         </div>
       </div>
@@ -120,7 +74,7 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
       <div className="vault-request-form">
         <h3 className="vault-section-heading">Request a payment</h3>
         <p className="mb-3 text-xs text-muted-foreground">
-          Add an amount or note to create a QR code and link that opens Orion ready to pay.
+          Add an amount or note to create a payment request QR code.
         </p>
         <div className="space-y-2.5">
           <div className="relative">

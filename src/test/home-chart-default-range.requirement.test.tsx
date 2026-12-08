@@ -36,8 +36,8 @@ function pressedRange(name: string): boolean {
   return screen.getByRole("button", { name }).getAttribute("aria-pressed") === "true";
 }
 
-describe("The portfolio chart opens on the 1 day timeframe", () => {
-  it("Opening the app for the first time shows the chart set to 1D, not 1M", async () => {
+describe("The portfolio chart opens on the 1 hour timeframe", () => {
+  it("Opening the app shows the chart set to 1 HR rather than a longer timeframe", async () => {
     localStorage.setItem("aurion.account", "0.0.123");
     vi.stubGlobal(
       "fetch",
@@ -52,7 +52,8 @@ describe("The portfolio chart opens on the 1 day timeframe", () => {
 
     await waitFor(() => expect(screen.getByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument());
 
-    expect(pressedRange("1D")).toBe(true);
+    expect(pressedRange("1 HR")).toBe(true);
+    expect(pressedRange("1D")).toBe(false);
     expect(pressedRange("1M")).toBe(false);
     client.clear();
   });

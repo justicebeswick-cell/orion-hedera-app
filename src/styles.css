@@ -666,7 +666,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .portfolio-total { font-size: 48px; overflow-wrap: anywhere; }
 .portfolio-performance { margin-top: 20px; }
 .portfolio-plot { width: 100%; height: 178px; min-width: 0; }
-.performance-ranges { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.performance-ranges { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
 .performance-range { border-radius: 999px; padding: 0; color: var(--muted-foreground); height: 36px; }
 .performance-range.is-selected { background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); color: var(--foreground); }
 .performance-tooltip { padding: 10px 14px; border-radius: 8px; }
@@ -1589,9 +1589,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .portfolio-live { --chart-line: color-mix(in oklab, var(--primary) 48%, var(--foreground)); }
 .portfolio-live[data-movement="up"] { --chart-line: var(--success); }
 .portfolio-live[data-movement="down"] { --chart-line: var(--destructive); }
-.portfolio-live :is(path,circle) { transition: stroke 1400ms ease-in-out, fill 1400ms ease-in-out; }
-.portfolio-live stop { transition: stop-color 1400ms ease-in-out; }
-.portfolio-live-dot { filter: drop-shadow(0 0 4px var(--chart-line)); }
-.portfolio-live[data-movement]:not([data-movement="rest"]) .portfolio-live-dot { animation: chart-live-breathe 1800ms ease-in-out 2; }
-@keyframes chart-live-breathe { 0%,100% { opacity: 1; stroke-width: 2; } 50% { opacity: .75; stroke-width: 4; } }
+.portfolio-live :is(path,circle) { transition: stroke 2200ms cubic-bezier(.22,.61,.36,1), fill 2200ms cubic-bezier(.22,.61,.36,1), filter 2200ms ease; }
+.portfolio-live stop { transition: stop-color 2200ms cubic-bezier(.22,.61,.36,1); }
+.portfolio-live-dot { filter: drop-shadow(0 0 3px var(--chart-line)); }
+.portfolio-live-halo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.portfolio-live[data-movement]:not([data-movement="rest"]) .portfolio-live-halo { animation: chart-live-ripple 3200ms cubic-bezier(.22,.61,.36,1) 2; }
+@keyframes chart-live-ripple { 0% { opacity: 0; transform: scale(.65); } 25% { opacity: .3; } 100% { opacity: 0; transform: scale(1.9); } }
 @media (prefers-reduced-motion: reduce) { .portfolio-live :is(path,circle,stop) { transition: none; animation: none !important; } }

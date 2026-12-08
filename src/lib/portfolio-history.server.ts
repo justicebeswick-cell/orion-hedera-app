@@ -52,6 +52,27 @@ async function fetchHourlyCandles(): Promise<PriceCandle[]> {
   return [];
 }
 
+/** Minute closes give the first hour real detail before device-local tracking accumulates. */
+async function fetchMinuteCandles(now: number): Promise<PriceCandle[]> {
+  const since = Math.floor((now - 2 * 3_600_000) / 1000);
+  const kraken = await fetchJson(`https://api.kraken.com/0/public/OHLC?pair=HBARUSD&interval=1&since=${since}`) as {
+    result?: Record<string, unknown>;
+  } | null;
+  const key = kraken?.result ? Object.keys(kraken.result).find((k) => k !== "last") : undefined;
+  const rows = key ? kraken?.result?.[key] : undefined;
+  if (Array.isArray(rows)) {
+    const candles = rows
+      .map((r) => Array.isArray(r) ? { at: Number(r[0]) * 1000, price: Number(r[4]) } : null)
+      .filter((c): c is PriceCandle => !!c && Number.isFinite(c.at) && c.at > 0 && c.at <= now && Number.isFinite(c.price) && c.price > 0);
+    if (candles.length) return candles;
+  }
+  const fallback = await fetchJson("https://api.binance.us/api/v3/klines?symbol=HBARUSD&interval=1m&limit=120");
+  if (!Array.isArray(fallback)) return [];
+  return fallback
+    .map((r) => Array.isArray(r) ? { at: Number(r[0]), price: Number(r[4]) } : null)
+    .filter((c): c is PriceCandle => !!c && Number.isFinite(c.at) && c.at > 0 && c.at <= now && Number.isFinite(c.price) && c.price > 0);
+}
+
 async function fetchDailyCandles(sinceMs: number): Promise<PriceCandle[]> {
   const parseBinance = (rows: unknown): PriceCandle[] =>
     Array.isArray(rows)
@@ -128,16 +149,19 @@ export async function fetchWalletChainHistory(accountId: string, now = Date.now(
   const createdAt = hasCreated ? parsedCreated : earliestFallback;
 
   const checkpointTimes = buildCheckpoints(createdAt, now);
-  const [hourly, daily, sampled] = await Promise.all([
+  const [hourly, daily, minute, sampled] = await Promise.all([
     fetchHourlyCandles(),
     fetchDailyCandles(createdAt),
+    fetchMinuteCandles(now),
     fetchBalanceCheckpoints(accountId, checkpointTimes),
   ]);
 
   const earliestHourly = hourly[0]?.at ?? Infinity;
+  const earliestMinute = minute[0]?.at ?? Infinity;
   const candles: PriceCandle[] = [
-    ...daily.filter((c) => c.at < earliestHourly),
-    ...hourly,
+    ...daily.filter((c) => c.at < Math.min(earliestHourly, earliestMinute)),
+    ...hourly.filter((c) => c.at < earliestMinute),
+    ...minute,
   ].sort((a, b) => a.at - b.at);
 
   const checkpoints: BalanceCheckpoint[] = [...sampled, { at: now, hbar: currentHbar }];

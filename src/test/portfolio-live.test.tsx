@@ -16,7 +16,7 @@ describe("Live portfolio animation", () => {
     history.points = [...history.points, { at: Date.now(), value: 11 }];
     view.rerender(<PortfolioPerformance {...props} />);
     expect(screen.getByRole("img")).toHaveAttribute("data-movement", "up");
-    act(() => vi.advanceTimersByTime(4500));
+    act(() => vi.advanceTimersByTime(6500));
     expect(screen.getByRole("img")).toHaveAttribute("data-movement", "rest");
   });
   it("pulses downward on a lower observation without treating a wallet switch as a fall", () => {
