@@ -100,9 +100,9 @@
 - [ ] Resolve the remaining WebSocket advisory — waiting for a supported upstream dependency update; no forced overrides.
 - [x] Resolve Studio instruction warnings by keeping custom jobs and contact names out of trusted instructions, with handler-level permission checks and hostile-request coverage.
 - [x] Recheck supported dependency upgrades without changing wallet keys, recovery or connected-wallet compatibility; supported patch commands made no changes, and exact upstream pins still block safe resolution. Dependency advisories remain active.
-- [ ] Reverify the privacy-lock finding against the current running app and correct its status if the cited bypass is fixed.
+- [x] Reverify the privacy lock: forged markers stay blocked in the running app and five requirement checks pass; scanner status unchanged until it rescans.
 - [x] Restore open, free-to-visitors AI after the owner reversed the sign-in choice; keep signing tools unavailable, enforce draft permissions, and disclose owner-paid usage exposure.
-- [ ] Fix and verify Project monitoring’s Swap comma-decimal finding without changing signing or quotes.
+- [x] Fix Swap comma decimals; verified live typing and pasted grouped values.
 
 ## CLPR cross-chain integration
 - [x] Review the supplied brief against CLPR and CLPRouter source documentation; CLPRouter explicitly limits use to testnets/local networks and prohibits real-value routing.
@@ -114,5 +114,5 @@
 - [x] Prepare the non-disruptive mainnet-readiness plan with official support, independent audits, proof/receipt/refund safeguards and explicit approval gates. Mainnet routing remains disabled.
 - [x] Follow the owner’s latest correction: focus on live-launch preparation, stop extending the existing testnet section and leave the existing wallet unchanged.
 - [x] Verify the Studio safety requirement and all 261 regression cases, including keys, recovery and biometrics; no funds moved and no wallet migration performed.
-- [ ] Expand Cross Chain with visible entry links, documented routes, live testnet wallet/receipt reads, a clearly simulated walkthrough and mainnet gates; all four tools approved.
-- [ ] Verify open AI, wallet safeguards and expanded Cross Chain across desktop/phone layouts, without moving funds.
+- [x] Expand Cross Chain with visible TESTNET navigation, routes, live testnet wallet/receipt reads, a simulated walkthrough and mainnet gates.
+- [x] Verify open AI, wallet safeguards and Cross Chain on desktop/phone; all 274 tests pass and no funds moved.
