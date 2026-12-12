@@ -1356,6 +1356,47 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .vault-limit-amount { padding: 16px 12px; }
   .app-shell.vault-workspace .vault-limit-amount input { font-size: 25px; }
 }
+/* Cross Chain: the real public CLPRRouter planner, framed as one calm Vault tool. */
+.cross-chain-vault { min-width: 0; }
+.cross-chain-intro { margin: 26px 0 20px; max-width: 600px; }
+.cross-chain-eyebrow { margin-bottom: 8px; color: var(--primary); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.cross-chain-intro h3 { font-size: clamp(25px, 4vw, 38px); line-height: 1.12; font-weight: 350; letter-spacing: -.025em; }
+.cross-chain-intro > p:last-child { margin-top: 10px; color: var(--muted-foreground); font-size: 13px; line-height: 1.6; }
+.cross-chain-warning { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding: 14px 16px; border: 1px solid color-mix(in oklab, var(--primary) 32%, var(--page-edge)); border-radius: 14px; background: color-mix(in oklab, var(--primary) 9%, transparent); }
+.cross-chain-warning > svg { flex-shrink: 0; margin-top: 1px; color: var(--primary); }
+.cross-chain-warning strong { display: block; font-size: 12px; font-weight: 600; }
+.cross-chain-warning p { margin-top: 4px; color: var(--muted-foreground); font-size: 11px; line-height: 1.55; }
+.cross-chain-router { overflow: hidden; min-width: 0; border: 1px solid var(--page-edge); border-radius: 20px; background: var(--page-surface); box-shadow: var(--page-shadow); }
+.cross-chain-router-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 5px 8px 5px 16px; border-bottom: 1px solid var(--page-edge); }
+.cross-chain-router-name { display: flex; align-items: center; min-width: 0; gap: 8px; font-size: 12px; font-weight: 550; }
+.cross-chain-connection { color: var(--muted-foreground); font-size: 10px; font-weight: 400; }
+.cross-chain-status { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--muted-foreground); }
+.cross-chain-status[data-loaded="true"] { background: var(--success); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 12%, transparent); }
+.cross-chain-router-bar button { width: 34px; height: 34px; min-height: 34px; flex-shrink: 0; }
+.cross-chain-frame-wrap { position: relative; height: clamp(560px, 78dvh, 980px); background: var(--background); }
+.cross-chain-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--background); color-scheme: dark; filter: invert(1) hue-rotate(180deg); }
+.cross-chain-loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--page-surface); color: var(--foreground); pointer-events: none; }
+.cross-chain-loading p { margin-top: 10px; font-size: 13px; }
+.cross-chain-loading > span:last-child { color: var(--muted-foreground); font-size: 11px; }
+.cross-chain-loading-orbit { width: 34px; height: 34px; border: 1px solid var(--page-edge); border-top-color: var(--primary); border-radius: 50%; animation: cross-chain-spin 1s linear infinite; }
+.cross-chain-notes { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; font-size: 11px; }
+.cross-chain-notes p, .cross-chain-notes a { display: inline-flex; align-items: center; gap: 6px; }
+.cross-chain-notes p { color: var(--muted-foreground); }
+.cross-chain-notes a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+.cross-chain-data-note { max-width: 680px; margin-top: 10px; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
+.cross-chain-readiness { margin-top: 18px; border-top: 1px solid var(--page-edge); }
+.cross-chain-readiness > p { padding-top: 8px; color: var(--muted-foreground); font-size: 11px; line-height: 1.65; }
+@keyframes cross-chain-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cross-chain-loading-orbit { animation: none; } }
+@media (max-width: 520px) {
+  .cross-chain-intro { margin-top: 22px; }
+  .cross-chain-intro h3 { font-size: 28px; }
+  .cross-chain-warning { padding: 13px; }
+  .cross-chain-router { border-radius: 16px; }
+  .cross-chain-frame-wrap { height: clamp(560px, 76dvh, 820px); }
+  .cross-chain-connection { display: none; }
+}
+
 @media (hover: hover) {
   .studio-chip:hover {
     border-color: color-mix(in oklab, var(--foreground) 18%, var(--glass-edge));

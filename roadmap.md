@@ -116,6 +116,9 @@
 - [x] Verify the Studio safety requirement and all 261 regression cases, including keys, recovery and biometrics; no funds moved and no wallet migration performed.
 - [x] Expand Cross Chain with visible TESTNET navigation, routes, live testnet wallet/receipt reads, a simulated walkthrough and mainnet gates.
 - [x] Verify open AI, wallet safeguards and Cross Chain on desktop/phone; all 274 tests pass and no funds moved.
+- [ ] Replace the prominent Cross Chain header shortcut with a Vault section immediately after Swap and point existing entry links there.
+- [ ] Replace the multi-tool testnet workspace with the actual public CLPRRouter planner embedded in Orion; preserve planner state, testnet isolation and mainnet launch gates.
+- [ ] Verify the simplified planner, Vault ordering, reload/fallback behavior and phone/desktop layouts without signing or moving funds.
 - [x] Security hardening pass: secure randomness, no Android backups, release debugging off, secret clipboard auto-clear
 - [x] Risky-request red warnings + 3s countdown, site verification, wrong-code backoff, privacy cover, Android screenshot block
 - [ ] Native signing plugin, strict page security rules, optional auto-wipe (await owner decision)

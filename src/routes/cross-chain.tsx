@@ -1,23 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CrossChain } from "@/components/cross-chain";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/cross-chain")({
-  validateSearch: (s: Record<string, unknown>): { view?: string } => typeof s["view"] === "string" ? { view: s["view"] } : {},
+  beforeLoad: () => {
+    throw redirect({ to: "/vault", search: { section: "cross-chain" }, replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Cross Chain — Orion" },
-      { name: "description", content: "Explore isolated CLPR testnet tools and Orion’s cross-chain mainnet readiness." },
+      { name: "description", content: "Plan isolated CLPR testnet routes inside Orion’s Vault. Mainnet routing remains disabled." },
       { property: "og:title", content: "Cross Chain — Orion" },
-      { property: "og:description", content: "Explore isolated CLPR testnet tools and Orion’s cross-chain mainnet readiness." },
+      { property: "og:description", content: "Plan isolated CLPR testnet routes inside Orion’s Vault. Mainnet routing remains disabled." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: CrossChainPage,
 });
-
-function CrossChainPage() {
-  const { view } = Route.useSearch();
-  const navigate = Route.useNavigate();
-  return <CrossChain view={view ?? "routes"} onView={(view) => navigate({ search: { view } })} />;
-}

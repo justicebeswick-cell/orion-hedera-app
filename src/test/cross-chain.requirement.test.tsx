@@ -1,92 +1,80 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { CrossChain, CLPROUTER_PLANNER_URL } from "@/components/cross-chain";
 
-vi.mock("@/components/aurion", () => ({
-  Shell: ({ children }: { children: ReactNode }) => <main>{children}</main>,
-  Panel: ({ children }: { children: ReactNode }) => <section>{children}</section>,
-}));
-import { CrossChain } from "@/components/cross-chain";
-
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("Cross Chain offers a separate CLPR testnet workspace", () => {
-  it("A user opens the testnet workspace and can explore the external CLPRouter demo", () => {
-    render(<CrossChain />);
-    fireEvent.click(screen.getByRole("button", { name: "Open testnet workspace" }));
-    expect(screen.getByText("Testnet workspace open · read-only · no wallet connected")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open external CLPRouter demo" })).toHaveAttribute("href", "https://clprouter-demo.doyoka-platform.workers.dev/");
-    expect(screen.getByRole("link", { name: "Open external CLPRouter demo" })).toHaveAttribute("rel", "noopener noreferrer");
+  it("A user opens the actual public CLPRRouter planner without leaving Orion", () => {
+    render(<CrossChain active />);
+    const planner = screen.getByTitle("CLPRRouter public testnet planner");
+    expect(planner).toHaveAttribute("src", CLPROUTER_PLANNER_URL);
+    expect(planner).toHaveAttribute("src", expect.stringContaining("#planner"));
+    expect(screen.getByText("Cross-chain, without the complexity.")).toBeInTheDocument();
+    expect(screen.queryByRole("tablist", { name: "Cross Chain tools" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Practice your cross-chain journey")).not.toBeInTheDocument();
   });
-  it("A user checks the documented deployment and sees only testnet observations", async () => {
-    const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(url.includes("/blocks?") ? { blocks: [{ number: 123, timestamp: { to: "1797093384.420076104" } }] } : { contract_id: "0.0.10806974", deleted: false }), { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
-    render(<CrossChain />);
-    fireEvent.click(screen.getByRole("button", { name: "Open testnet workspace" }));
-    fireEvent.click(screen.getByRole("button", { name: "Check testnet deployment" }));
-    expect(await screen.findByText("Testnet mirror responded · documented router found")).toBeInTheDocument();
-    expect(screen.getByText(/Latest returned block: 123/)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    for (const [url] of fetchMock.mock.calls) expect(url).toMatch(/^https:\/\/testnet\.mirrornode\.hedera\.com\/api\/v1\//);
+
+  it("The planner waits until its Vault section is selected", () => {
+    const { rerender } = render(<CrossChain active={false} />);
+    expect(screen.queryByTitle("CLPRRouter public testnet planner")).not.toBeInTheDocument();
+    rerender(<CrossChain active />);
+    expect(screen.getByTitle("CLPRRouter public testnet planner")).toBeInTheDocument();
   });
-  it("A user sees an unavailable result rather than a successful check when testnet fails", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
-    render(<CrossChain />);
-    fireEvent.click(screen.getByRole("button", { name: "Open testnet workspace" }));
-    fireEvent.click(screen.getByRole("button", { name: "Check testnet deployment" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Testnet checks are unavailable. No funds moved.");
-    expect(screen.queryByText("Testnet mirror responded · documented router found")).not.toBeInTheDocument();
+
+  it("The planner stays mounted when a user visits another Vault section", () => {
+    const { rerender } = render(<CrossChain active />);
+    const planner = screen.getByTitle("CLPRRouter public testnet planner");
+    fireEvent.load(planner);
+    rerender(<CrossChain active={false} />);
+    expect(screen.getByTitle("CLPRRouter public testnet planner")).toBe(planner);
+    expect(screen.queryByText("Opening CLPRRouter…")).not.toBeInTheDocument();
   });
-  it("A user inspects a testnet wallet without connecting the real wallet", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify(url.includes("/accounts/") ? { account: "0.0.1234", balance: { balance: 150000000 } } : { transactions: [] }), { status: 200 })));
-    render(<CrossChain view="wallet" />);
-    fireEvent.change(screen.getByLabelText("Testnet account ID"), { target: { value: "0.0.1234" } });
-    fireEvent.click(screen.getByRole("button", { name: "Read testnet wallet" }));
-    expect(await screen.findByText("1.5")).toBeInTheDocument();
-    expect(screen.getByText("No recent testnet transactions.")).toBeInTheDocument();
+
+  it("A user can reload the public planner and see when it has opened", () => {
+    render(<CrossChain active />);
+    const first = screen.getByTitle("CLPRRouter public testnet planner");
+    fireEvent.load(first);
+    expect(screen.getByText("CLPRRouter", { selector: ".cross-chain-router-name span" })).toBeInTheDocument();
+    expect(screen.queryByText("Opening CLPRRouter…")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reload CLPRRouter" }));
+    const second = screen.getByTitle("CLPRRouter public testnet planner");
+    expect(second).not.toBe(first);
+    expect(screen.getByText("Opening CLPRRouter…")).toBeInTheDocument();
+    fireEvent.load(second);
+    expect(screen.queryByText("Opening CLPRRouter…")).not.toBeInTheDocument();
   });
-  it("A user sees that a successful testnet receipt does not prove cross-chain settlement", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ transactions: [{ result: "SUCCESS", name: "CONTRACTCALL", consensus_timestamp: "1790851318.972556105" }] }))));
-    render(<CrossChain view="receipts" />);
-    fireEvent.change(screen.getByLabelText("Testnet consensus timestamp"), { target: { value: "1790851318.972556105" } });
-    fireEvent.click(screen.getByRole("button", { name: "Look up testnet receipt" }));
-    expect(await screen.findByText("Transaction result: SUCCESS")).toBeInTheDocument();
-    expect(screen.getByText("Cross-chain settlement: not verified")).toBeInTheDocument();
-  });
-  it("A user can explore the reverse route and sees the documented proof limitation", () => {
-    render(<CrossChain />);
-    fireEvent.click(screen.getByRole("button", { name: "Reverse route" }));
-    expect(screen.getByText("Return proof unavailable in documented deployment · not executable")).toBeInTheDocument();
-  });
-  it("A user completes a practice flow without a network call or an invented receipt", () => {
-    const network = vi.fn(); vi.stubGlobal("fetch", network);
-    render(<CrossChain view="practice" />);
-    fireEvent.change(screen.getByLabelText("Practice recipient (Hedera testnet)"), { target: { value: "0.0.1234" } });
-    fireEvent.change(screen.getByLabelText("Practice amount (test units, not a conversion)"), { target: { value: "1.5" } });
-    fireEvent.click(screen.getByRole("button", { name: "Review practice flow" }));
-    fireEvent.click(screen.getByRole("button", { name: "Complete simulation" }));
-    expect(screen.getByText("Simulation complete. No funds moved and no on-chain receipt was created.")).toBeInTheDocument();
-    expect(network).not.toHaveBeenCalled();
-  });
-  it("A user cannot review a practice transfer with an invalid recipient or amount", () => {
-    render(<CrossChain view="practice" />);
-    fireEvent.click(screen.getByRole("button", { name: "Review practice flow" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid testnet recipient and a positive practice amount.");
-    expect(screen.queryByRole("button", { name: "Complete simulation" })).not.toBeInTheDocument();
+
+  it("A user can open the full public planner as a fallback", () => {
+    render(<CrossChain active />);
+    const fallback = screen.getByRole("link", { name: "Open full planner" });
+    expect(fallback).toHaveAttribute("href", CLPROUTER_PLANNER_URL);
+    expect(fallback).toHaveAttribute("target", "_blank");
+    expect(fallback).toHaveAttribute("rel", "noopener noreferrer");
   });
 });
 
 describe("Cross Chain testing leaves the live wallet unchanged", () => {
-  it("A user exploring testnet cannot enable mainnet transfers or change the saved wallet", () => {
+  it("The embedded planner is isolated and cannot enable mainnet routing or change the saved wallet", () => {
     localStorage.setItem("aurion.account", "0.0.123");
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    render(<CrossChain />);
-    fireEvent.click(screen.getByRole("button", { name: "Open testnet workspace" }));
-    expect(screen.getByRole("button", { name: "Mainnet cross-chain transfers unavailable" })).toBeDisabled();
-    expect(screen.getByText(/does not connect your wallet, request signatures, access keys or move funds/)).toBeInTheDocument();
+    render(<CrossChain active />);
+    const planner = screen.getByTitle("CLPRRouter public testnet planner");
+    const sandbox = planner.getAttribute("sandbox") ?? "";
+    expect(sandbox).toContain("allow-scripts");
+    expect(sandbox).not.toContain("allow-top-navigation");
+    expect(screen.getByText("Testnet only · never route real value")).toBeInTheDocument();
+    expect(screen.getByText(/Your mainnet wallet, keys and recovery phrase are not connected/)).toBeInTheDocument();
+    expect(screen.getByText("Route planning only. No transaction signing.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mainnet routing disabled" })).toBeDisabled();
     expect(localStorage.getItem("aurion.account")).toBe("0.0.123");
-    expect(fetchMock).not.toHaveBeenCalled();
-    localStorage.removeItem("aurion.account");
+  });
+
+  it("The planner identifies its figures as measured or sample data rather than live prices", () => {
+    render(<CrossChain active />);
+    expect(screen.getByText(/measured and sample figures/)).toBeInTheDocument();
+    expect(screen.getByText(/not live prices or guaranteed settlement quotes/)).toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ import { useAccount } from "@/lib/account";
 import { listSavedAccounts } from "@/lib/keystore";
 import { ApprovalModal } from "@/components/approval-preview";
 import type { ApprovalSummary } from "@/lib/safety";
-import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard, Network } from "lucide-react";
+import { Home, Layers, Handshake, X, Settings, Sparkles, CreditCard } from "lucide-react";
 
 /** Custom Vault mark: a vault dial — six prongs, broken outer and inner arcs,
  *  and a solid keyhole at the centre. Drawn to match the lucide stroke style. */
@@ -83,7 +83,7 @@ const groups = [
       { to: "/stake", label: "Stake" },
     ],
   },
-  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/cross-chain", label: "Cross Chain" }, { to: "/legacy", label: "Legacy" }] },
+  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/vault", search: { section: "cross-chain" }, label: "Cross Chain" }, { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   {
     name: "About",
@@ -168,7 +168,6 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
           </Button>
         )}
       </header>
-      <div className="mx-auto mb-4 flex w-full max-w-5xl justify-end px-5"><Button asChild variant="outline" size="sm" className="rounded-full"><Link to="/cross-chain"><Network size={15} />Cross Chain <span className="text-[10px] text-muted-foreground">TESTNET</span></Link></Button></div>
       <main key={title} className="shell-content w-full min-w-0 max-w-full">{children}</main>
       <footer className="shell-footer mt-10 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
         <Link to="/company" className="hover:text-foreground">Company</Link>

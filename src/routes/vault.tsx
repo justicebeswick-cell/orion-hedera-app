@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole, Network } from "lucide-react";
+import { CrossChain } from "@/components/cross-chain";
 import { SwapAmountInput, groupSwapInput, swapDisplayAmount, exactSwapInput } from "@/components/swap-amount";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
 import { NftGallery } from "@/components/nft-gallery";
@@ -78,6 +79,7 @@ function Vault() {
   const initialAmount = parsedUri?.amount ?? amount;
   const initialMemo = parsedUri?.memo ?? memo;
   const activeSection = section === "holdings" || section === "nfts" ? "assets" : section ?? (initialTo ? "send" : undefined);
+  const [visibleSection, setVisibleSection] = useState(activeSection ?? "send");
   const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
@@ -85,10 +87,11 @@ function Vault() {
   return (
     <Shell title="Vault" className="vault-workspace">
       <IncomingTokens accountId={id} tinybar={acct.data?.tinybar ?? null} />
-      <VaultDeck activeKey={activeSection} pages={[
+      <VaultDeck activeKey={activeSection} onActiveChange={setVisibleSection} pages={[
         { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel className="vault-transfer-tool"><div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowUpRight size={22} /></span><div><h2>Send HBAR</h2><p>From <span className="tnum">{id}</span></p></div><span className="vault-network">Mainnet</span></div><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
         { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
+        { key: "cross-chain", label: "Cross Chain", icon: Network, content: <CrossChain active={visibleSection === "cross-chain"} /> },
         { key: "assets", label: "Assets", icon: Wallet, content: <Assets key={id} id={id} tinybar={acct.data?.tinybar ?? null} initialView={section === "nfts" ? "nfts" : "all"} /> },
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="vault-market-layout"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
