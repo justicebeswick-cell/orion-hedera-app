@@ -98,3 +98,7 @@
 - [x] Confirm paid AI access policy — the owner chose public access with the disclosed spending risk; leave the security finding active.
 - [ ] Upgrade pinned wallet dependencies — waiting for upstream fixes and WalletConnect compatibility verification.
 - [ ] Resolve the remaining WebSocket advisory — waiting for a supported upstream dependency update; no forced overrides.
+
+## CLPR cross-chain integration
+- [x] Review the supplied brief against CLPR and CLPRouter source documentation; CLPRouter explicitly limits use to testnets/local networks and prohibits real-value routing.
+- [ ] Choose future mainnet preparation or a separate testnet-only experience — waiting for the owner; keep real HBAR transfers unchanged.
