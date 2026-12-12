@@ -14,13 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_usage: {
+        Row: {
+          bucket: string
+          calls: number
+          day: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          calls?: number
+          day: string
+          kind: string
+        }
+        Update: {
+          bucket?: string
+          calls?: number
+          day?: string
+          kind?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ai_allow: {
+        Args: {
+          p_caller: string
+          p_daily_limit: number
+          p_kind: string
+          p_per_caller_limit: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

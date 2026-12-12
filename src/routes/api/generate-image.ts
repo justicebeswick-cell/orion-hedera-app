@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { generateImage, imageSettings } from "@/lib/ai/image-gateway.server";
+import { aiBudgetAllows, aiBudgetBlocked } from "@/lib/ai/budget.server";
 
 export const Route = createFileRoute("/api/generate-image")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (!(await aiBudgetAllows(request, "image"))) return aiBudgetBlocked();
         let body: { prompt?: unknown; stream?: unknown };
         try { body = await request.json(); } catch { return new Response("Invalid request", { status: 400 }); }
         const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 2000) : "";

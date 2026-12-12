@@ -9,7 +9,6 @@ import { readKeystoreMeta, unlockKeystore, changeDeviceCode, type StoredKey } fr
 import { DeviceCode } from "@/components/device-code";
 import { bioEnrolled, bioRemove } from "@/lib/biometric";
 import { getLimits, setLimits, DEFAULT_LIMITS, audit } from "@/lib/guard";
-import { lockOnClose, setLockOnClose } from "@/lib/lock";
 import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity, Shield, CircleHelp, Info, FileText, Eye, EyeOff, Copy, ShieldAlert, type LucideIcon } from "lucide-react";
 import { GeneralSettings } from "@/components/general-settings";
@@ -50,8 +49,7 @@ function Settings() {
   const [bio, setBio] = useState(false);
   const [limits, setL] = useState(DEFAULT_LIMITS);
   const [saved, setSaved] = useState(false);
-  const [lock, setLock] = useState(true);
-  useEffect(() => { setMeta(readKeystoreMeta()); setBio(bioEnrolled()); setL(getLimits()); setLock(lockOnClose()); }, []);
+  useEffect(() => { setMeta(readKeystoreMeta()); setBio(bioEnrolled()); setL(getLimits()); }, []);
 
   return (
     <Shell title="Settings" className="settings-screen">
@@ -99,18 +97,11 @@ function Settings() {
             {bio ? <Button size="sm" variant="ghost" onClick={() => { bioRemove(); setBio(false); }}>Turn off</Button>
               : meta ? <BioTurnOn onOn={() => setBio(true)} /> : <span className="text-xs text-muted-foreground">Needs a key on this device</span>}
           </div>
-          <div className="mt-4 flex items-center justify-between gap-4 border-t border-border/50 pt-4 text-sm">
-            <div>
-              <p>Lock when app closes</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Reopening asks for {bio ? "Face ID or your passphrase" : "your passphrase"}. Minimizing stays unlocked.
-              </p>
-            </div>
-            <Switch
-              checked={lock}
-              aria-label="Lock when app closes"
-              onCheckedChange={(v) => { setLockOnClose(v); setLock(v); }}
-            />
+          <div className="mt-4 border-t border-border/50 pt-4 text-sm">
+            <p>Locked until you unlock</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              A freshly opened window always asks for {bio ? "Face ID or your passphrase" : "your passphrase"}. Minimizing stays unlocked.
+            </p>
           </div>
         </Panel>}
 

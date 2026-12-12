@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797097604815,
+      "tag": "0000_create_ai_usage_budget",
+      "breakpoints": true
+    }
+  ]
 }
