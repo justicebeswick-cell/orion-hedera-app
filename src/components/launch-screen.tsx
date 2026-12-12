@@ -37,12 +37,18 @@ export function LaunchScreen() {
   return (
     <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
+        <div className="launch-stage" aria-hidden="true">
+          <span className="launch-aura" />
+          <span className="launch-halo" />
+          <span className="launch-halo launch-halo-late" />
+        </div>
         <div className="launch-logo relative" role="img" aria-label="Orion logo">
-          <AurionLogo className="h-full w-full" sizes="148px" orbit />
+          <AurionLogo className="h-full w-full" sizes="148px" />
+          <span className="launch-sheen" aria-hidden="true" />
         </div>
         <div className="launch-wordmark">
           <div className="launch-name"><OrionName className="mx-auto w-32" /></div>
-          <div className="launch-rule" />
+          <div className="launch-rule"><span className="launch-progress" /></div>
           <p className="launch-tag flex items-center justify-center gap-2 text-muted-foreground">
             <HederaMark size={13} /> Powered by Hedera
           </p>

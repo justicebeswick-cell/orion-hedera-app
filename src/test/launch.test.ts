@@ -46,12 +46,12 @@ describe("Startup readiness and visible playback", () => {
     expect(fade).not.toHaveBeenCalled();
     visibility.mockReturnValue("visible");
     document.dispatchEvent(new Event("visibilitychange"));
-    await vi.advanceTimersByTimeAsync(1350);
+    await vi.advanceTimersByTimeAsync(2050);
     expect(fade).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(100);
     expect(fade).toHaveBeenCalledOnce();
     expect(done).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(300);
+    await vi.advanceTimersByTimeAsync(520);
     expect(done).toHaveBeenCalledOnce();
     stop();
   });
