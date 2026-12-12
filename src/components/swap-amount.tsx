@@ -24,10 +24,21 @@ export function SwapAmountInput({ value, onChange, density }: { value: string; o
   const ref = useRef<HTMLInputElement>(null);
   return <input ref={ref} aria-label="Swap amount" className="vault-swap-amount tnum" data-density={density} inputMode="decimal" placeholder="0.00" value={groupSwapInput(value)} onChange={(event) => {
     const entered = event.target.value;
-    const raw = entered.replace(/,/g, "");
-    if (!/^\d*(\.\d*)?$/.test(raw)) return;
+    const previous = groupSwapInput(value);
     const position = event.target.selectionStart ?? entered.length;
-    const logicalPosition = entered.slice(0, position).replace(/,/g, "").length;
+    // A newly typed comma is a decimal key, not a grouping character.
+    // Preserve existing display grouping and accept grouped pasted values.
+    const typedComma = !value.includes(".") && entered.length === previous.length + 1
+      && entered[position - 1] === ","
+      && entered.slice(0, position - 1) + entered.slice(position) === previous;
+    const commaDecimal = !entered.includes(".") && entered.includes(",")
+      && !/^\d{1,3}(,\d{3})+$/.test(entered);
+    const decimalPosition = typedComma ? position - 1 : commaDecimal ? entered.lastIndexOf(",") : -1;
+    const raw = decimalPosition >= 0
+      ? entered.slice(0, decimalPosition).replace(/,/g, "") + "." + entered.slice(decimalPosition + 1)
+      : entered.replace(/,/g, "");
+    if (!/^\d*(\.\d*)?$/.test(raw)) return;
+    const logicalPosition = entered.slice(0, position).replace(/,/g, "").length + (decimalPosition >= 0 && decimalPosition < position ? 1 : 0);
     onChange(raw);
     requestAnimationFrame(() => {
       const input = ref.current;

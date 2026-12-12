@@ -100,6 +100,9 @@
 - [ ] Resolve the remaining WebSocket advisory — waiting for a supported upstream dependency update; no forced overrides.
 - [x] Resolve Studio instruction warnings by keeping custom jobs and contact names out of trusted instructions, with handler-level permission checks and hostile-request coverage.
 - [x] Recheck supported dependency upgrades without changing wallet keys, recovery or connected-wallet compatibility; supported patch commands made no changes, and exact upstream pins still block safe resolution. Dependency advisories remain active.
+- [ ] Reverify the privacy-lock finding against the current running app and correct its status if the cited bypass is fixed.
+- [ ] Protect paid AI access — the owner approved verified access; check all paid handlers and AI-only sign-in without changing wallet access.
+- [ ] Fix and verify Project monitoring’s Swap comma-decimal finding without changing signing or quotes.
 
 ## CLPR cross-chain integration
 - [x] Review the supplied brief against CLPR and CLPRouter source documentation; CLPRouter explicitly limits use to testnets/local networks and prohibits real-value routing.

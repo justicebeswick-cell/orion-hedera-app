@@ -18,6 +18,7 @@ import { ProviderMark, StudioModelPicker } from "@/components/studio-model-picke
 import { saveToPhone } from "@/components/generation-canvas";
 import { AgentsStudio } from "@/components/studio-agents";
 import { DappBrowser } from "@/components/dapp-browser";
+import { AiAccess } from "@/components/ai-access";
 
 export const Route = createFileRoute("/studio/")({
   head: () => ({
@@ -121,6 +122,7 @@ function Studio() {
       </div>
 
       <div hidden={tab !== "chat"} role="tabpanel" aria-label="Chat" className="studio-view">
+        <AiAccess>
         <div className="studio-greeting mb-6 flex flex-col items-center pt-2 text-center">
           <AurionLogo className="mb-3 size-12" sizes="48px" />
           <h2 className="text-2xl font-light tracking-tight text-foreground">What can I help with?</h2>
@@ -310,6 +312,7 @@ function Studio() {
             </div>
           </section>
         )}
+        </AiAccess>
       </div>
       <div hidden={tab !== "agents"} role="tabpanel" aria-label="Agents" className="studio-view"><AgentsStudio /></div>
       <div hidden={tab !== "discover"} role="tabpanel" aria-label="Discover" className="studio-view"><DappBrowser /></div>

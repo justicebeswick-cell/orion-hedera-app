@@ -3,6 +3,7 @@ import type { RunParams } from "@/lib/ai/studio-providers.server";
 
 const model = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock("@/lib/ai/studio-providers.server", () => ({ runStudioModel: model.run }));
+vi.mock("@/lib/ai/access.server", () => ({ requireAiUser: async () => null }));
 import { Route } from "@/routes/api/studio";
 
 afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });

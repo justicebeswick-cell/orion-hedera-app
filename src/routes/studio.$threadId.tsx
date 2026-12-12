@@ -28,6 +28,8 @@ import { readContacts } from "@/lib/contacts";
 import { HASHSCAN } from "@/lib/hedera";
 import { getAgent, agentStatus, agentHash, actionMessage, type Agent, type AgentStatus } from "@/lib/agents";
 import { Bot, ShieldCheck, ShieldAlert } from "lucide-react";
+import { AiAccess } from "@/components/ai-access";
+import { aiFetch } from "@/lib/ai-access";
 
 export const Route = createFileRoute("/studio/$threadId")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -87,7 +89,7 @@ function ThreadPage() {
         </button>
       </div>
       {agent && <AgentBadge agent={agent} status={status} />}
-      {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} modelId={modelId} />}
+      <AiAccess>{initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} modelId={modelId} />}</AiAccess>
     </Shell>
   );
 }
@@ -140,6 +142,7 @@ function ChatWindow({
   useEffect(() => setAccount(localStorage.getItem("aurion.account")), []);
   const transport = useMemo(() => new DefaultChatTransport({
     api: "/api/studio",
+    fetch: aiFetch,
     body: () => ({
       conversationId: threadId,
       model: modelRef.current,

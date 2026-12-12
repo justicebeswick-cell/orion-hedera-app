@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { Panel, Label } from "@/components/aurion";
+import { aiFetch } from "@/lib/ai-access";
+import { AiAccess } from "@/components/ai-access";
 
 const suggestions = ["What did I spend last week?", "Who sent me HBAR recently?", "How much have I earned staking?"];
 
@@ -15,7 +17,7 @@ export function AskActivity({ accountId }: { accountId: string }) {
     setQ(question); setAnswer(""); setErr(""); setBusy(true);
     abort.current = new AbortController();
     try {
-      const res = await fetch("/api/ask", {
+      const res = await aiFetch("/api/ask", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountId, question }), signal: abort.current.signal,
       });
@@ -38,6 +40,7 @@ export function AskActivity({ accountId }: { accountId: string }) {
   return (
     <Panel className="mt-6">
       <Label>Ask about your activity</Label>
+      <AiAccess>
       <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="flex gap-2">
         <input className="field text-sm" placeholder="Ask about your balance or transfers" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} />
         {busy ? (
@@ -57,6 +60,7 @@ export function AskActivity({ accountId }: { accountId: string }) {
       {answer && <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed">{answer}</p>}
       {err && <p className="mt-4 text-sm text-destructive">{err}</p>}
       <p className="mt-3 text-xs text-muted-foreground">AI-powered. Uses your public on-chain history only. Not financial advice.</p>
+      </AiAccess>
     </Panel>
   );
 }
