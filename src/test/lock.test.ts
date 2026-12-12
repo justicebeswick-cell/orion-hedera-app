@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { lockOnClose, setLockOnClose, markUnlocked, needsUnlock, UNLOCKED } from "@/lib/lock";
+import { lockOnClose, setLockOnClose, markUnlocked, clearUnlock, needsUnlock, UNLOCKED } from "@/lib/lock";
 
 const ACCOUNT = "aurion.account";
 const KEYSTORE = "aurion.keystore";
 
-afterEach(() => { localStorage.clear(); sessionStorage.clear(); });
+afterEach(() => { clearUnlock(); localStorage.clear(); sessionStorage.clear(); });
 
 describe("Lock when app closes", () => {
   it("is on by default and can be switched off", () => {
@@ -35,6 +35,21 @@ describe("Lock when app closes", () => {
     expect(needsUnlock()).toBe(false); // nobody signed in
     localStorage.setItem(ACCOUNT, "0.0.1234"); // watch-only: no key on device
     expect(needsUnlock()).toBe(false);
+  });
+
+  it("does not trust an edited session marker without a verified unlock", () => {
+    localStorage.setItem(ACCOUNT, "0.0.1234");
+    localStorage.setItem(KEYSTORE, "{}");
+    sessionStorage.setItem(UNLOCKED, "1");
+    expect(needsUnlock()).toBe(true);
+  });
+
+  it("requires verification again when the encrypted wallet changes", () => {
+    localStorage.setItem(ACCOUNT, "0.0.1234");
+    localStorage.setItem(KEYSTORE, JSON.stringify({ v: 2, salt: "a", iv: "b", ct: "c" }));
+    markUnlocked();
+    localStorage.setItem(KEYSTORE, JSON.stringify({ v: 2, salt: "other", iv: "b", ct: "c" }));
+    expect(needsUnlock()).toBe(true);
   });
 
   it("does not lock when the setting is off", () => {

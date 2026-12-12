@@ -90,3 +90,11 @@
 
 - [x] Logo orb glow tuned down: smaller, dimmer halo with a gentler pulse (owner said the first version glowed too much)
 - [x] Logo orb glow shaped to the owner's new reference (IMG_0238): slight purple bloom, soft lilac-to-violet falloff
+
+## Non-disruptive security hardening
+- [x] Apply compatible dependency security patches and verify wallet regressions; remaining pinned advisories are tracked separately.
+- [x] Harden the reopen privacy lock without modifying keys, backup formats or signing; forged markers cannot grant unlock authority, and public/watch-only access is preserved.
+- [x] Record the phased plan, remaining advisories and audit findings.
+- [x] Confirm paid AI access policy — the owner chose public access with the disclosed spending risk; leave the security finding active.
+- [ ] Upgrade pinned wallet dependencies — waiting for upstream fixes and WalletConnect compatibility verification.
+- [ ] Resolve the remaining WebSocket advisory — waiting for a supported upstream dependency update; no forced overrides.
