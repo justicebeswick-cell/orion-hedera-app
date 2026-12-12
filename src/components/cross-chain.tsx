@@ -45,7 +45,7 @@ export function CrossChain({ active = true }: { active?: boolean }) {
         </div>
         <div className="cross-chain-frame-wrap">
           {!loaded && <div className="cross-chain-loading" role="status"><span className="cross-chain-loading-orbit" aria-hidden="true" /><p>Opening CLPRRouter…</p><span>Planning stays in your browser.</span></div>}
-          {hasOpened && <iframe
+          {hasOpened && <div className="cross-chain-frame-tint"><iframe
             key={revision}
             title="CLPRRouter public testnet planner"
             src={CLPROUTER_PLANNER_URL}
@@ -54,7 +54,7 @@ export function CrossChain({ active = true }: { active?: boolean }) {
             loading={active ? "eager" : "lazy"}
             referrerPolicy="no-referrer"
             sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin"
-          />}
+          /></div>}
         </div>
       </div>
 
