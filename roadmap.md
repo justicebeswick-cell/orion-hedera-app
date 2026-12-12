@@ -117,4 +117,5 @@
 - [x] Expand Cross Chain with visible TESTNET navigation, routes, live testnet wallet/receipt reads, a simulated walkthrough and mainnet gates.
 - [x] Verify open AI, wallet safeguards and Cross Chain on desktop/phone; all 274 tests pass and no funds moved.
 - [x] Security hardening pass: secure randomness, no Android backups, release debugging off, secret clipboard auto-clear
-- [ ] Native signing plugin, strict CSP, clear-signing for WalletConnect, PIN attempt backoff (needs owner review)
+- [x] Risky-request red warnings + 3s countdown, site verification, wrong-code backoff, privacy cover, Android screenshot block
+- [ ] Native signing plugin, strict page security rules, optional auto-wipe (await owner decision)

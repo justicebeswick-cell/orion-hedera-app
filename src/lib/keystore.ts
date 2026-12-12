@@ -93,17 +93,32 @@ export function setKeystoreAccount(accountId: string) {
   rememberKeystore();
 }
 
+const ATTEMPTS = "orion.unlock.attempts";
+/** Free tries before waits start; each later failure doubles the wait, capped at one hour. */
+export const FREE_ATTEMPTS = 5;
+export function unlockWaitMs(failures: number) {
+  return failures < FREE_ATTEMPTS ? 0 : Math.min(30_000 * 2 ** (failures - FREE_ATTEMPTS), 3_600_000);
+}
+function readAttempts(): { n: number; at: number } {
+  try { const a = JSON.parse(localStorage.getItem(ATTEMPTS) ?? "null"); return a && Number.isFinite(a.n) ? a : { n: 0, at: 0 }; } catch { return { n: 0, at: 0 }; }
+}
+
 export async function unlockKeystore(pass: string): Promise<string> {
   const s = JSON.parse(localStorage.getItem(KS) ?? "null");
   if (!s) throw new Error("No key on this device");
+  const tries = readAttempts();
+  const left = tries.at + unlockWaitMs(tries.n) - Date.now();
+  if (left > 0) throw new Error(`Too many wrong codes. Try again in ${Math.ceil(left / 1000)} seconds.`);
   requireSecureCrypto();
   if (s.v !== 1 && s.v !== 2) throw new Error("Unsupported encrypted wallet version");
   const key = await deriveKey(pass, unb64(s.salt), s.v);
   try {
     const pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.iv), tagLength: 128, ...(s.v === 2 ? { additionalData: ENVELOPE_AAD } : {}) }, key, unb64(s.ct)));
     markUnlocked();
+    localStorage.removeItem(ATTEMPTS);
     try { return new TextDecoder().decode(pt); } finally { pt.fill(0); }
   } catch {
+    localStorage.setItem(ATTEMPTS, JSON.stringify({ n: tries.n + 1, at: Date.now() }));
     throw new Error("Wrong passphrase");
   }
 }

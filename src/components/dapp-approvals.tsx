@@ -21,6 +21,15 @@ export function DappApprovals() {
   const [bio, setBio] = useState(false);
   const [confirmNewAddr, setConfirmNewAddr] = useState(false);
   const security = useSecurityPreferences();
+  const [hold, setHold] = useState(0);
+  const head = state.pending[0];
+  const risky = head?.kind === "request" ? Boolean(head.preview.danger) : false;
+  useEffect(() => {
+    if (!risky) { setHold(0); return; }
+    setHold(3);
+    const t = setInterval(() => setHold((h) => (h > 0 ? h - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, [risky, head?.id]);
   const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, staleTime: 60_000 });
   useEffect(() => {
     if (mod && WC_PROJECT_ID && localStorage.getItem("orion.wc.wallet-used")) mod.startWallet().catch(() => {});
@@ -62,6 +71,10 @@ export function DappApprovals() {
             {p.icon ? <img src={p.icon} alt="" className="size-10 rounded-lg" /> : <Globe size={32} />}
             <div className="min-w-0"><p className="font-medium">{p.name} wants to connect</p><p className="truncate text-xs text-muted-foreground">{p.url}</p></div>
           </div>
+          {p.verify === "verified" ? <p className="mb-3 flex items-center gap-2 text-xs text-emerald-400"><ShieldCheck size={14} /> Domain verified</p>
+            : <div role="alert" className="mb-3 rounded-xl border border-destructive/60 bg-destructive/15 p-3 text-xs font-medium text-destructive">
+                {p.verify === "scam" ? "Known phishing site. Connecting is blocked." : p.verify === "mismatch" ? "Domain mismatch: this request doesn't come from the site it claims." : "Unverified site. Orion couldn't confirm where this request comes from."}
+              </div>}
           <p className="mb-2 text-sm">It will see account <span className="font-mono">{account ?? "—"}</span> on Hedera mainnet and may ask you to:</p>
           <ul className="mb-4 list-disc pl-5 text-xs text-muted-foreground">{[...new Set(p.methods)].map((m) => <li key={m}>{m.replace("hedera_", "").replace(/([A-Z])/g, " $1").toLowerCase()}</li>)}</ul>
           <p className="mb-4 text-xs text-muted-foreground">Connecting does not move funds. Every transaction asks you again.</p>
@@ -69,11 +82,12 @@ export function DappApprovals() {
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => act(() => mod.rejectProposal(p))}>Reject</Button>
-            <Button disabled={busy || !account} onClick={() => act(async () => { await mod.approveProposal(p, account!); trackEvent("feature_dapp_connected"); })}><ShieldCheck /> Connect</Button>
+            <Button disabled={busy || !account || p.verify === "scam"} onClick={() => act(async () => { await mod.approveProposal(p, account!); trackEvent("feature_dapp_connected"); })}><ShieldCheck /> Connect</Button>
           </div>
         </>) : (<>
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-primary">Review before signing</p>
           <h2 className="mt-1 text-lg font-semibold">What you&apos;re approving</h2>
+          {reqPreview?.danger && <div role="alert" className="mb-3 rounded-xl border border-destructive/60 bg-destructive/15 p-3 text-sm font-medium text-destructive"><AlertTriangle size={16} className="mb-1" />High-risk request. {reqPreview.danger}</div>}
           <p className="mb-3 text-xs text-muted-foreground">Requested by <strong className="text-foreground">{p.dapp}</strong> · Hedera mainnet</p>
           <dl className="mb-3 divide-y divide-border/70 rounded-xl border border-border bg-background/60 px-3 text-xs">
             <div className="flex items-center justify-between gap-3 py-2">
@@ -159,11 +173,11 @@ export function DappApprovals() {
             </div>
           )}
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
-          {bio && <Button className="mb-2 w-full" disabled={busy || needsAddrConfirm} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
+          {bio && <Button className="mb-2 w-full" disabled={busy || needsAddrConfirm || hold > 0} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
           <input type="password" inputMode="numeric" aria-label="Device code" placeholder="Device code" className="mb-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" value={code} onChange={(e) => setCode(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => act(() => mod.rejectRequest(p))}>Reject</Button>
-            <Button disabled={busy || !code || needsAddrConfirm} onClick={() => sign(false)}>{busy ? "Signing…" : "Approve"}</Button>
+            <Button disabled={busy || !code || needsAddrConfirm || hold > 0} onClick={() => sign(false)}>{busy ? "Signing…" : hold > 0 ? `Wait ${hold}s` : "Approve"}</Button>
           </div>
         </>)}
       </div>

@@ -5,7 +5,7 @@ import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { IS_TESTNET, NETWORK } from "./network";
 import { WALLET_CONNECTION_ICON } from "./themed-icon";
 
-export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; raw: any };
+export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; verify: "verified" | "unverified" | "mismatch" | "scam"; raw: any };
 export type ReqPreview = {
   action: string;
   amountHbar?: number;
@@ -13,6 +13,8 @@ export type ReqPreview = {
   feeHbar?: number;
   memo?: string;
   warnings: string[];
+  /** High-risk request (allowances, key changes, deletions, raw bytes): red banner and countdown. */
+  danger?: string;
 };
 export type Req = { kind: "request"; id: number; topic: string; dapp: string; method: string; lines: string[]; preview: ReqPreview; raw: any };
 export type Session = { topic: string; name: string; url: string; icon?: string };
@@ -48,6 +50,7 @@ function describe(body: any, method: string): { lines: string[]; preview: ReqPre
       preview: {
         action: "Sign raw transaction bytes",
         warnings: ["This dApp asked to sign raw transaction bytes. Only approve if you trust the app."],
+        danger: "Orion can't decode these bytes. Signing blindly can give away your funds.",
       },
     };
   }
@@ -59,6 +62,7 @@ function describe(body: any, method: string): { lines: string[]; preview: ReqPre
   let feeHbar: number | undefined;
   let memo: string | undefined;
   const warnings: string[] = [];
+  const danger = riskOf(name);
   try {
     const t = body.hbarTransfers;
     if (t?.size) {
@@ -103,8 +107,27 @@ function describe(body: any, method: string): { lines: string[]; preview: ReqPre
       ...(feeHbar !== undefined ? { feeHbar } : {}),
       ...(memo ? { memo } : {}),
       warnings,
+      ...(danger ? { danger } : {}),
     },
   };
+}
+
+/** Transaction types that can hand over control of funds or the account. */
+export function riskOf(name: string): string | undefined {
+  if (/Allowance/i.test(name)) return "This grants another account permission to spend your HBAR, tokens or NFTs.";
+  if (/^AccountUpdate/i.test(name)) return "This can change your account's keys or settings and lock you out.";
+  if (/^AccountDelete/i.test(name)) return "This deletes your account and sends its balance elsewhere.";
+  if (/Freeze|SystemDelete|KeyUpdate|TokenUpdate/i.test(name)) return "This changes control settings and may not be reversible.";
+  return undefined;
+}
+
+/** WalletConnect Verify API result for a connection request. */
+export function verifyOf(ctx: any): Proposal["verify"] {
+  const v = ctx?.verified;
+  if (v?.isScam) return "scam";
+  if (v?.validation === "VALID") return "verified";
+  if (v?.validation === "INVALID") return "mismatch";
+  return "unverified";
 }
 
 export async function startWallet() {
@@ -119,7 +142,7 @@ export async function startWallet() {
       const m = p.params.proposer.metadata;
       const ns = { ...p.params.requiredNamespaces, ...p.params.optionalNamespaces };
       const methods = Object.values(ns).flatMap((n: any) => n.methods ?? []);
-      set({ pending: [...state.pending, { kind: "proposal", id: p.id, name: m.name, url: m.url, icon: m.icons?.[0], methods, raw: p }] });
+      set({ pending: [...state.pending, { kind: "proposal", id: p.id, name: m.name, url: m.url, icon: m.icons?.[0], methods, verify: verifyOf(p.verifyContext), raw: p }] });
     });
     w.on("session_request", (e: any) => {
       try {

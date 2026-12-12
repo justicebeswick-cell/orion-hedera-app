@@ -45,7 +45,15 @@ export function LockGate({ children, pathname }: { children: ReactNode; pathname
       document.removeEventListener("visibilitychange", check);
     };
   }, [security.autoLock, isPublic, locked]);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const sync = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pagehide", sync);
+    return () => { document.removeEventListener("visibilitychange", sync); window.removeEventListener("pagehide", sync); };
+  }, []);
   if (locked === null || checkedPath !== pathname) return null;
   if (locked) return <LockScreen onUnlock={() => setLocked(needsUnlock())} />;
-  return <>{children}</>;
+  // Privacy cover so app-switcher snapshots never capture balances.
+  return <>{children}{hidden && !isPublic && <div data-testid="privacy-cover" aria-hidden="true" className="fixed inset-0 z-[200] bg-black" />}</>;
 }
