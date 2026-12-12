@@ -9,7 +9,6 @@ import { readKeystoreMeta, unlockKeystore, changeDeviceCode, type StoredKey } fr
 import { DeviceCode } from "@/components/device-code";
 import { bioEnrolled, bioRemove } from "@/lib/biometric";
 import { getLimits, setLimits, DEFAULT_LIMITS, audit } from "@/lib/guard";
-import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity, Shield, CircleHelp, Info, FileText, Eye, EyeOff, Copy, ShieldAlert, type LucideIcon } from "lucide-react";
 import { GeneralSettings } from "@/components/general-settings";
 import { ContactsPanel } from "@/components/contacts";

@@ -3,6 +3,10 @@ import type { RunParams } from "@/lib/ai/studio-providers.server";
 
 const model = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock("@/lib/ai/studio-providers.server", () => ({ runStudioModel: model.run }));
+// The daily AI counter is a separate boundary; the wallet-network assertion below
+// must only see wallet traffic.
+const counter = vi.hoisted(() => ({ rpc: vi.fn(async () => ({ data: true, error: null })) }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: counter.rpc } }));
 import { Route } from "@/routes/api/studio";
 
 afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });

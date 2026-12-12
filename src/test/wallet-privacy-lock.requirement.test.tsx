@@ -32,6 +32,14 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
 
+  it("A person cannot reveal wallet activity by turning the lock setting off in browser storage", async () => {
+    localStorage.setItem("aurion.lockOnClose", "0");
+    sessionStorage.setItem(UNLOCKED, "1");
+    show();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
+    expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
+  });
+
   it("The owner can navigate after a verified unlock without unlocking again", async () => {
     markUnlocked();
     const view = show();
