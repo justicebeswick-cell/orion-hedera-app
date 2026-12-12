@@ -83,7 +83,7 @@ const groups = [
       { to: "/stake", label: "Stake" },
     ],
   },
-  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/legacy", label: "Legacy" }] },
+  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/cross-chain", label: "Cross Chain" }, { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   {
     name: "About",

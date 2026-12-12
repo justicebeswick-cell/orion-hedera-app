@@ -50,3 +50,11 @@ The marker-only bypass is mitigated by Phase 1. The gate is device-local privacy
 Phase 1 patches and privacy-lock changes are present in preview. Browser checks exercised forged-marker rejection, public-page access and watch-only demo entry. Legacy encryption and the existing regression suite pass; the additional privacy-gate cases are checked before commit. No funds moved, no real wallet material used, and physical iPhone/native releases were not tested. Nothing from this hardening turn has been published.
 
 Public AI access is retained by the owner’s choice. Remaining pinned advisories, Studio instruction review and independent audit work remain open; security scan findings are not dismissed simply because part of their attack path was mitigated. All 253 regression checks pass, including the privacy-lock requirement.
+
+## Cross Chain — isolated testing and mainnet preparation
+
+The owner requested both a dedicated Cross Chain testnet section and preparation for mainnet while keeping the existing app unchanged. Add an entry in the existing app menu, without changing Home, the dock or wallet operations.
+
+Start with read-only Hedera testnet observations and the documented CLPRouter contract record, plus an explicitly external demo for route exploration. Neither a mirror response nor a deployed contract proves CLPR channel liveness or settlement success. Do not connect Orion’s mainnet wallet or expose signing controls here.
+
+CLPRouter’s source documentation identifies testnet-only use, no independent audit, return-proof limitations and incomplete settlement. Native test-wallet operations need current supported APIs, validated deployments/channels, an isolated signer and end-to-end proof/receipt/refund verification. Real-value mainnet activation additionally requires verified mainnet support, independent security review and explicit approval. No launch date is assumed.

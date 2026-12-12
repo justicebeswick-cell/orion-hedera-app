@@ -101,4 +101,8 @@
 
 ## CLPR cross-chain integration
 - [x] Review the supplied brief against CLPR and CLPRouter source documentation; CLPRouter explicitly limits use to testnets/local networks and prohibits real-value routing.
-- [ ] Choose future mainnet preparation or a separate testnet-only experience — waiting for the owner; keep real HBAR transfers unchanged.
+- [x] Confirm both mainnet preparation and a dedicated testnet section, preserving the existing wallet.
+- [x] Add Cross Chain to the app menu with isolated read-only testnet checks, an external CLPRouter demo and mainnet readiness information.
+- [x] Verify real testnet records, failure handling, wallet isolation and desktop/phone layouts; both Cross Chain requirements are met and all 257 tests pass. No transactions submitted; external demo signing not tested. The earlier chart-check teardown error did not recur in this full run; no unrelated code changed.
+- [ ] Integrate native CLPR test-wallet signing and end-to-end messaging/settlement — awaits verified supported APIs, current channel/proof support and separate test-wallet design; no live-wallet signing reuse.
+- [ ] Enable real-value mainnet routing — awaits verified deployments, independent audit, reliable proofs/receipts/refunds and owner approval.
