@@ -1,3 +1,4 @@
+import { copySensitive } from "@/lib/clipboard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell, Panel, Label } from "@/components/aurion";
@@ -226,7 +227,7 @@ function RevealKey() {
           <div className="break-all rounded-md bg-graphite p-3 font-mono text-xs">{show ? key : "•".repeat(48)}</div>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}{show ? "Hide" : "Reveal"}</Button>
-            <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(key)}><Copy />Copy</Button>
+            <Button size="sm" variant="secondary" onClick={() => void copySensitive(key)}><Copy />Copy</Button>
             <Button size="sm" variant="ghost" onClick={() => { setKey(null); setShow(false); }}>Lock</Button>
           </div>
           <p className="text-[11px] text-muted-foreground">Hides itself after 60 seconds.</p>

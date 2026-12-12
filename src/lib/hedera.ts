@@ -88,7 +88,7 @@ export async function getTransactions(id: string) {
 export async function getLag() {
   // A supported, effectively-zero timestamp filter gives each check a new cache
   // key without changing the latest-block result or depending on device time.
-  const nonce = Math.floor(Math.random() * 1e9).toString().padStart(9, "0");
+  const nonce = (crypto.getRandomValues(new Uint32Array(1))[0]! % 1e9).toString().padStart(9, "0");
   const response = await fetch(`${MIRROR}/api/v1/blocks?limit=1&order=desc&timestamp=gte:0.${nonce}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(10000),

@@ -41,7 +41,7 @@ describe("mirror freshness", () => {
         : Response.json({ blocks: [{ timestamp: { to: "1700000000" } }] }),
     ));
     vi.stubGlobal("fetch", fetcher);
-    vi.spyOn(Math, "random").mockReturnValueOnce(0.123456789).mockReturnValueOnce(0.987654321);
+    vi.spyOn(crypto, "getRandomValues").mockImplementationOnce((a) => { (a as Uint32Array)[0] = 123456789; return a; }).mockImplementationOnce((a) => { (a as Uint32Array)[0] = 987654321; return a; });
     await expect(getLag()).resolves.toBe(3);
     await expect(getLag()).resolves.toBe(3);
     expect(fetcher.mock.calls[0]?.[0]).toContain("/blocks?limit=1&order=desc&timestamp=gte:0.123456789");

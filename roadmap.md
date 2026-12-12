@@ -116,3 +116,5 @@
 - [x] Verify the Studio safety requirement and all 261 regression cases, including keys, recovery and biometrics; no funds moved and no wallet migration performed.
 - [x] Expand Cross Chain with visible TESTNET navigation, routes, live testnet wallet/receipt reads, a simulated walkthrough and mainnet gates.
 - [x] Verify open AI, wallet safeguards and Cross Chain on desktop/phone; all 274 tests pass and no funds moved.
+- [x] Security hardening pass: secure randomness, no Android backups, release debugging off, secret clipboard auto-clear
+- [ ] Native signing plugin, strict CSP, clear-signing for WalletConnect, PIN attempt backoff (needs owner review)

@@ -8,7 +8,9 @@ const config: CapacitorConfig = {
     url: 'https://orion-hedera.app',
     cleartext: false
   },
+  android: { webContentsDebuggingEnabled: false, allowMixedContent: false },
   ios: {
+    webContentsDebuggingEnabled: false,
     contentInset: 'never',
     scrollEnabled: true
   }
