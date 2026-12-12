@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CrossChain } from "@/components/cross-chain";
 
 export const Route = createFileRoute("/cross-chain")({
+  validateSearch: (s: Record<string, unknown>): { view?: string } => typeof s["view"] === "string" ? { view: s["view"] } : {},
   head: () => ({
     meta: [
       { title: "Cross Chain — Orion" },
@@ -12,5 +13,11 @@ export const Route = createFileRoute("/cross-chain")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: CrossChain,
+  component: CrossChainPage,
 });
+
+function CrossChainPage() {
+  const { view } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return <CrossChain view={view ?? "routes"} onView={(view) => navigate({ search: { view } })} />;
+}

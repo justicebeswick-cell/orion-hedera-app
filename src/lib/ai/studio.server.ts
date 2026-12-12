@@ -2,7 +2,6 @@ import { editImage, generateImage } from "@lovable.dev/ai-gateway";
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
 import { runStudioModel, type ToolDef } from "./studio-providers.server";
-import { requireAiUser } from "./access.server";
 
 const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
 const ACCT = /^0\.0\.\d{1,10}$/;
@@ -94,8 +93,6 @@ Hedera network reference: 0.0.3–0.0.39 are council nodes; 0.0.98 is the fee ac
 Never give personalized financial or legal advice.`;
 
 export async function handleStudio(request: Request) {
-  const denied = await requireAiUser(request);
-  if (denied) return denied;
   let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!Array.isArray(body.messages) || body.messages.length === 0) return Response.json({ error: "Messages required" }, { status: 400 });

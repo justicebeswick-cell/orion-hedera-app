@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, FlaskConical, Link2, ShieldCheck } from "lucide-react";
 import { Shell, Panel } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
+import { CrossChainTools } from "@/components/cross-chain-tools";
 
 const TESTNET_MIRROR = "https://testnet.mirrornode.hedera.com";
 const ROUTER_ID = "0.0.10806974";
@@ -10,7 +11,7 @@ const SOURCE = "https://github.com/ColdAI-org/clprouter";
 
 type Observation = { block: number; timestamp: string; contract: string };
 
-export function CrossChain() {
+export function CrossChain({ view = "routes", onView }: { view?: string; onView?: (view: string) => void }) {
   const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Observation | null>(null);
@@ -44,10 +45,15 @@ export function CrossChain() {
   return <Shell title="Cross Chain">
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="space-y-3">
-        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">CLPR · Research & testing</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">CLPR · Testnet playground</p>
         <h1 className="text-3xl font-semibold">Cross Chain</h1>
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">A separate space to explore cross-ledger tools, while your Orion wallet stays on Hedera mainnet.</p>
       </div>
+      <div role="note" aria-label="Testnet safety" className="rounded-2xl border border-primary/40 bg-primary/10 p-4">
+        <p className="font-semibold">TESTNET ONLY · DO NOT ROUTE REAL VALUE</p>
+        <p className="mt-1 text-sm text-muted-foreground">Live testnet reads, clearly labeled practice flows. Your real HBAR wallet is never used. Mainnet routing stays disabled.</p>
+      </div>
+      <CrossChainTools view={view} onView={onView} />
       <Panel className="space-y-4">
         <div className="flex items-center gap-3"><ShieldCheck size={20} className="shrink-0 text-primary" /><h2 className="text-lg font-medium">Your live wallet stays unchanged</h2></div>
         <p className="text-sm leading-relaxed text-muted-foreground">This section does not connect your wallet, request signatures, access keys or move funds. CLPRouter is experimental, testnet-only and not externally audited. Never use real funds or your Orion recovery phrase in a test tool.</p>

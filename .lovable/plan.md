@@ -53,7 +53,7 @@ Public AI access is retained by the owner’s choice. Remaining pinned advisorie
 
 ## Cross Chain — isolated testing and mainnet preparation
 
-The owner requested both a dedicated Cross Chain testnet section and preparation for mainnet while keeping the existing app unchanged. Add an entry in the existing app menu, without changing Home, the dock or wallet operations.
+The owner requested both a dedicated Cross Chain testnet section and preparation for mainnet. Add a visible Cross Chain testnet shortcut while preserving the existing five-item dock and wallet operations. The latest request approves route exploration, live testnet wallet inspection, receipt tracking and a clearly simulated transfer walkthrough.
 
 Start with read-only Hedera testnet observations and the documented CLPRouter contract record, plus an explicitly external demo for route exploration. Neither a mirror response nor a deployed contract proves CLPR channel liveness or settlement success. Do not connect Orion’s mainnet wallet or expose signing controls here.
 

@@ -21,7 +21,6 @@ import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
-import { AiAccessProvider } from "@/components/ai-access";
 
 function NotFoundComponent() {
   return (
@@ -141,9 +140,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <GeneralPreferences />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AiAccessProvider><LockGate pathname={pathname}>
+      <LockGate pathname={pathname}>
         <Outlet />
-      </LockGate></AiAccessProvider>
+      </LockGate>
 
       <Toaster theme="dark" position="top-center" />
       <LaunchScreen />

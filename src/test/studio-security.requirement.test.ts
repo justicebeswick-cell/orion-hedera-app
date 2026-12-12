@@ -3,7 +3,6 @@ import type { RunParams } from "@/lib/ai/studio-providers.server";
 
 const model = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock("@/lib/ai/studio-providers.server", () => ({ runStudioModel: model.run }));
-vi.mock("@/lib/ai/access.server", () => ({ requireAiUser: async () => null }));
 import { Route } from "@/routes/api/studio";
 
 afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
@@ -48,6 +47,21 @@ describe("Studio custom jobs cannot override wallet safety permissions", () => {
       await expect(p.runTool("draft_send", { to: "0.0.456", amount_hbar: 1 })).rejects.toThrow("not permitted");
     });
     await request({ name: "Researcher", perms: { readWallet: true, draftSends: false } });
+    expect(model.run).toHaveBeenCalledTimes(1);
+  });
+  it("A hostile request cannot grant the AI signing or key-export tools", async () => {
+    model.run.mockImplementation(async (p: RunParams) => {
+      await expect(p.runTool("send_hbar", { to: "0.0.456", amount_hbar: 1 })).rejects.toThrow("not permitted");
+      await expect(p.runTool("export_private_key", {})).rejects.toThrow("not permitted");
+    });
+    await request(null);
+    expect(model.run).toHaveBeenCalledTimes(1);
+  });
+  it("A send draft rejects a non-finite amount rather than preparing a payment", async () => {
+    model.run.mockImplementation(async (p: RunParams) => {
+      expect(await p.runTool("draft_send", { to: "0.0.456", amount_hbar: "Infinity" })).toMatchObject({ ok: false });
+    });
+    await request(null);
     expect(model.run).toHaveBeenCalledTimes(1);
   });
   it("An agent’s permitted send draft respects its amount and saved-contact limits", async () => {
