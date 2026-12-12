@@ -79,7 +79,7 @@ function Vault() {
   const initialAmount = parsedUri?.amount ?? amount;
   const initialMemo = parsedUri?.memo ?? memo;
   const activeSection = section === "holdings" || section === "nfts" ? "assets" : section ?? (initialTo ? "send" : undefined);
-  const [visibleSection, setVisibleSection] = useState(activeSection ?? "send");
+  const [visibleSection, setVisibleSection] = useState("send");
   const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
