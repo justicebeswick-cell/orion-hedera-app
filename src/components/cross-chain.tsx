@@ -75,7 +75,7 @@ export function CrossChain() {
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-medium"><Link2 size={20} className="text-primary" />Mainnet preparation</h2><span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">Not enabled</span></div>
         <p className="text-sm leading-relaxed text-muted-foreground">CLPR is the protocol; CLPRouter is an application built on it. Mainnet activation will require verified support, not just deployed testnet contracts.</p>
         <ul className="space-y-3 text-sm text-muted-foreground">
-          <li>Verified mainnet deployments, supported routes and contract code.</li>
+          <li>Official CLPR mainnet support, verified deployments, supported routes and contract code.</li>
           <li>Independent audit and resolution of security findings.</li>
           <li>Reliable proof delivery, return receipts, settlement and refunds.</li>
           <li>Separate test-wallet signing, clear fee previews and end-to-end checks before any real-value integration.</li>

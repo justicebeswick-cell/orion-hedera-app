@@ -98,6 +98,8 @@
 - [x] Confirm paid AI access policy — the owner chose public access with the disclosed spending risk; leave the security finding active.
 - [ ] Upgrade pinned wallet dependencies — waiting for upstream fixes and WalletConnect compatibility verification.
 - [ ] Resolve the remaining WebSocket advisory — waiting for a supported upstream dependency update; no forced overrides.
+- [x] Resolve Studio instruction warnings by keeping custom jobs and contact names out of trusted instructions, with handler-level permission checks and hostile-request coverage.
+- [x] Recheck supported dependency upgrades without changing wallet keys, recovery or connected-wallet compatibility; supported patch commands made no changes, and exact upstream pins still block safe resolution. Dependency advisories remain active.
 
 ## CLPR cross-chain integration
 - [x] Review the supplied brief against CLPR and CLPRouter source documentation; CLPRouter explicitly limits use to testnets/local networks and prohibits real-value routing.
@@ -106,3 +108,6 @@
 - [x] Verify real testnet records, failure handling, wallet isolation and desktop/phone layouts; both Cross Chain requirements are met and all 257 tests pass. No transactions submitted; external demo signing not tested. The earlier chart-check teardown error did not recur in this full run; no unrelated code changed.
 - [ ] Integrate native CLPR test-wallet signing and end-to-end messaging/settlement — awaits verified supported APIs, current channel/proof support and separate test-wallet design; no live-wallet signing reuse.
 - [ ] Enable real-value mainnet routing — awaits verified deployments, independent audit, reliable proofs/receipts/refunds and owner approval.
+- [x] Prepare the non-disruptive mainnet-readiness plan with official support, independent audits, proof/receipt/refund safeguards and explicit approval gates. Mainnet routing remains disabled.
+- [x] Follow the owner’s latest correction: focus on live-launch preparation, stop extending the existing testnet section and leave the existing wallet unchanged.
+- [x] Verify the Studio safety requirement and all 261 regression cases, including keys, recovery and biometrics; no funds moved and no wallet migration performed.

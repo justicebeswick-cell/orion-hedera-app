@@ -58,3 +58,18 @@ The owner requested both a dedicated Cross Chain testnet section and preparation
 Start with read-only Hedera testnet observations and the documented CLPRouter contract record, plus an explicitly external demo for route exploration. Neither a mirror response nor a deployed contract proves CLPR channel liveness or settlement success. Do not connect Orion’s mainnet wallet or expose signing controls here.
 
 CLPRouter’s source documentation identifies testnet-only use, no independent audit, return-proof limitations and incomplete settlement. Native test-wallet operations need current supported APIs, validated deployments/channels, an isolated signer and end-to-end proof/receipt/refund verification. Real-value mainnet activation additionally requires verified mainnet support, independent security review and explicit approval. No launch date is assumed.
+
+### Mainnet launch gates — all required, no automatic activation
+
+1. Confirm official CLPR support for the intended mainnet networks and supported SDKs; record first-party deployment addresses, code hashes, versions and upgrade/admin controls. A third-party demo or testnet deployment is not official mainnet support.
+2. Obtain an independent audit covering the deployed protocol, router, relayers, settlement and refunds; verify remediation against the exact deployed versions.
+3. Prove continuous channel/proof updates, expiry handling, return receipts, settlement and refunds with separate test wallets. Test dropped messages, unavailable relayers, duplicate delivery, stale quotes and failed destination execution. Never show delivered as settled without the origin receipt.
+4. Define asset availability, fee/slippage caps, recipient validation, network checks and explicit approval previews. Keep test identities, endpoints, tokens and signing separate from existing Orion wallets; do not migrate keys, recovery or backups.
+5. Review incident response, route-disable controls and monitoring that cannot authorize payments. Verify both signing modes and recovery regressions before requesting owner approval.
+6. Enable only reviewed routes after explicit approval; keep mainnet execution absent until these gates are evidenced. Do not auto-enable on a date, remote status or successful mirror response.
+
+### Security follow-up boundaries
+
+Studio custom jobs and contact names must remain user-context data, not trusted instructions. Permission checks run in the tool handler as well as the advertised tool list. Public AI access remains the owner’s explicit choice; spending exposure is not fixed by prompt separation.
+
+The registry currently lists @hashgraph/sdk 2.81.0 with exact vulnerable transport/protobuf pins. WalletConnect 2.1.3 requires @hiero-ledger/sdk exactly 2.79.0; a newer Hiero SDK alone would violate that compatibility contract. The supported recursive patch command made no changes. Keep dependency findings active until supported upstream upgrades pass recovery, serialization and both signer regressions; do not force overrides or claim these advisories resolved.
