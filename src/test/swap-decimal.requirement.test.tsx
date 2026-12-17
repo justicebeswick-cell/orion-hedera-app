@@ -10,6 +10,38 @@ function Amount() {
 afterEach(cleanup);
 
 describe("Swap accepts comma decimals without increasing the amount", () => {
+  it("A user appends a digit to 1,000 and the exact swap amount becomes 10000", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.change(input, { target: { value: "1,0000" } });
+    expect(input).toHaveValue("10,000");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^10000$/);
+  });
+  it("A user deletes the last digit from 1,000 and the exact swap amount becomes 100", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.change(input, { target: { value: "1,00" } });
+    expect(input).toHaveValue("100");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^100$/);
+  });
+  it("A user inserts a digit inside 1,000 and the exact swap amount becomes 12000", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.change(input, { target: { value: "1,2000", selectionStart: 3 } });
+    expect(input).toHaveValue("12,000");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^12000$/);
+  });
+  it("A user appends a digit to 1,000,000 and the exact swap amount becomes 10000000", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000000" } });
+    fireEvent.change(input, { target: { value: "1,000,0000" } });
+    expect(input).toHaveValue("10,000,000");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^10000000$/);
+  });
   it("A user types 1 comma 5 and the swap amount stays 1.5", () => {
     render(<Amount />);
     const input = screen.getByRole("textbox", { name: "Swap amount" });

@@ -31,7 +31,8 @@ export function SwapAmountInput({ value, onChange, density }: { value: string; o
     const typedComma = !value.includes(".") && entered.length === previous.length + 1
       && entered[position - 1] === ","
       && entered.slice(0, position - 1) + entered.slice(position) === previous;
-    const commaDecimal = !entered.includes(".") && entered.includes(",")
+    // Editing an already-grouped value must never reinterpret its commas.
+    const commaDecimal = !previous.includes(",") && !entered.includes(".") && entered.includes(",")
       && !/^\d{1,3}(,\d{3})+$/.test(entered);
     const decimalPosition = typedComma ? position - 1 : commaDecimal ? entered.lastIndexOf(",") : -1;
     const raw = decimalPosition >= 0
