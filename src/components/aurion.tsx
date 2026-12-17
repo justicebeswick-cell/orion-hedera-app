@@ -6,8 +6,7 @@ import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { StudioNightSky } from "@/components/studio-night-sky";
-import orionLogoAsset from "@/assets/orion-logo-v61.png.asset.json";
-import orionOrbitLightAsset from "@/assets/orion-orbit-v61-purple.png.asset.json";
+import orionLogoAsset from "@/assets/orion-ringed-planet-v62.jpeg.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { listSavedAccounts } from "@/lib/keystore";
@@ -37,31 +36,19 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
   );
 }
 
-export function AurionLogo({ className = "", orbit = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
+export function AurionLogo({ className = "" }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean }) {
   return <span className={`orion-logo-frame orion-home-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    <span className="orion-reference-sphere"><img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} className="orion-reference-image" /></span>
-    <span className={`orion-light-layer relative inline-flex h-full w-full ${orbit ? "launch-orbit-rotor" : ""}`}>
     <img
       src={orionLogoAsset.url}
       alt=""
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      className="orion-reference-image orion-reference-orbit"
+      fetchPriority="high"
+      width={1024}
+      height={1024}
+      className="orion-planet-image"
     />
-    {/* Light surfaces wash the white orbital light out, so the shooting star
-        swaps to its deep purple twin there. */}
-    <img
-      src={orionOrbitLightAsset.url}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      decoding="async"
-      className="orion-reference-image orion-reference-orbit orion-orbit-light"
-    />
-    <span aria-hidden="true" className="orion-orb-glow" />
-    <span aria-hidden="true" className="orion-orb-accent" />
-    </span>
   </span>;
 }
 

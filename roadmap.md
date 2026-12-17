@@ -125,3 +125,8 @@
 - [x] Bound AI spending: every image and chat request is counted against a per-visitor and app-wide daily budget in the database, so a visitor cannot drain the owner's credits; the app's AI stays available when the counter is unreachable.
 - [x] Close the wallet-privacy lock hole: unlock authority lives only in memory from a real unlock, browser markers and the old lock-off preference can revoke but never grant access; the setting that allowed it was removed.
 - [x] Make the embedded CLPRRouter planner match Orion: black page, white text, purple accents in place of orange.
+
+## New ringed-planet branding
+- [x] Replace all active in-app logos and connection previews with the uploaded IMG_0429 artwork.
+- [x] Use the exact image for web and native app icons and update native startup artwork.
+- [x] Make the presentation elegant and sleek without changing screen layouts; checked welcome, Home, Vault, Stake, Studio, Settings and public pages, plus fetchable installed-icon links. Native artwork is prepared; physical-device installation requires a new native release.
