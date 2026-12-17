@@ -26,7 +26,8 @@ import { Route } from "@/routes/index";
 
 const Home = Route.options.component as unknown as () => React.ReactElement;
 
-afterEach(() => {
+afterEach(async () => {
+  await vi.dynamicImportSettled();
   cleanup();
   localStorage.clear();
   vi.unstubAllGlobals();
