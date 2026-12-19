@@ -1025,7 +1025,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-chart { margin: 0 0 8px; }
 .home-classic .home-chart .portfolio-plot { height: 76px !important; }
 .home-classic .performance-caption { min-height: 20px; }
-.home-classic .performance-ranges { margin-top: 14px; }
+.home-classic .performance-ranges { margin-top: 8px; }
 .home-classic .performance-range { height: 32px; font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
 .home-classic .home-balance-label { letter-spacing: 0; font-weight: 500; }
 .home-classic .home-balance > span:last-child { font-family: var(--font-sans); font-weight: 400; }
@@ -1037,13 +1037,17 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-actions { margin-bottom: 0; }
 .home-classic .home-overview { gap: 12px; }
 .home-classic .home-holdings { padding-top: 0; }
+.home-classic .home-asset { padding-block: 12px; }
+.home-classic .home-staking { margin-top: 8px; }
+.home-classic .home-staking > a { min-height: 44px; padding-block: 10px; }
+.home-classic .home-activity-heading { margin-top: 14px; margin-bottom: 8px; }
 @media (min-width: 680px) {
   .home-classic .home-balance-number { font-size: 38px; }
-  .home-classic .home-actions { margin-top: 24px; }
+  .home-classic .home-actions { margin-top: 12px; }
   .home-classic .home-chart .portfolio-plot { height: 104px !important; }
-  .home-classic .performance-ranges { margin-top: 20px; }
-  .home-classic .home-overview { column-gap: 32px; }
-  .home-classic .home-holdings { padding-top: 8px; }
+  .home-classic .performance-ranges { margin-top: 8px; }
+  .home-classic .home-overview { column-gap: 24px; }
+  .home-classic .home-holdings { padding: 0 0 0 20px; }
 }
 
 /* Side mode: controls sit at the top of the iOS status strip, just under the clock and signal, evenly spaced. */

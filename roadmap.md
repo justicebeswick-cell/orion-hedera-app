@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Compact Home spacing
+- [x] Tighten holdings, staking and recent-activity spacing in folded/unfolded views without changing controls or either dock.
+- [x] Verify Home grouping, Swap navigation and no horizontal overflow at 466px, 768px and 1280px with both docks; five dock checks pass. Physical iPhone behavior remains unverified.
+
 ## Vault visual upgrade
 - [x] Refine Vault navigation, typography, glass finishes and shared form controls across phone and wider screens.
 - [x] Redesign Send, Receive, Swap, Market & ETF, Buy, Payments, Pact, Limits and Events without changing signing or payment rules.
