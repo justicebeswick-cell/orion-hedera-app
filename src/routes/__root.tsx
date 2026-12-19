@@ -21,6 +21,7 @@ import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
+import orionLogoAsset from "@/assets/orion-logo-v61.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -94,6 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#000000" },
     ],
     links: [
+      { rel: "preload", as: "image", href: orionLogoAsset.url, fetchPriority: "high" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@300;400&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@100;200;300;400;500&family=Sora:wght@400;500;600&display=swap" },

@@ -43,7 +43,7 @@ export function LaunchScreen() {
           <span className="launch-halo launch-halo-late" />
         </div>
         <div className="launch-logo relative" role="img" aria-label="Orion logo">
-          <AurionLogo className="h-full w-full" sizes="148px" />
+          <AurionLogo className="h-full w-full" sizes="148px" priority />
           <span className="launch-sheen" aria-hidden="true" />
         </div>
         <div className="launch-wordmark">

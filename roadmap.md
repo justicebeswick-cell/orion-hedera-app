@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Faster Home LCP
+- [ ] Paint the approved opening logo immediately while preserving the surrounding launch presentation.
+- [ ] Verify the LCP element and timing on phone and desktop, then run the existing launch checks.
+
 ## Stationary AI Studio
 - [x] Keep Studio’s outer screen still, raise the chat area and contain scrolling within panels and conversation history.
 - [x] Check 466px, 538px, 768px and desktop views with both docks, visible typing and internally scrolling long conversations; 11 existing checks pass. Physical iPhone keyboard and elastic scrolling remain unverified.
