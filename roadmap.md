@@ -6,6 +6,7 @@
 - [x] Verify LCP timing on phone and desktop, static build output, and the existing launch checks.
 
 ## Stationary AI Studio
+- [x] Keep the phone chat Send button clear of the side dock without moving the dock or changing the stationary chat layout; verified at 320px, 390px, 669px, 679/680px and desktop, plus the unchanged bottom dock. Nine focused checks pass.
 - [x] Keep Studio’s outer screen still, raise the chat area and contain scrolling within panels and conversation history.
 - [x] Check 466px, 538px, 768px and desktop views with both docks, visible typing and internally scrolling long conversations; 11 existing checks pass. Physical iPhone keyboard and elastic scrolling remain unverified.
 

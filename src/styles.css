@@ -1669,6 +1669,14 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .app-shell[data-screen="page"] .studio-composer-shell button[type="submit"] { min-height: 44px; width: 44px; height: 44px; background: var(--page-action); box-shadow: var(--page-shadow); }
 .app-shell[data-screen="page"].studio-screen :is(input:not([type="file"]),textarea,[contenteditable="true"]) { font-size: 16px; }
 .studio-thread-screen .studio-composer-shell { margin-bottom: 12px; }
+@media (max-width: 679px) {
+  :root[data-dock="side"] .studio-thread-screen .studio-composer-shell { width: calc(100% - 40px); margin-right: 40px; }
+}
+@media (max-width: 359px) {
+  :root[data-dock="side"] .studio-thread-screen .studio-composer-shell :is(button[aria-label="Take a photo"], button[aria-label="Attach photo or file"]) {
+    width: 44px; justify-content: center; gap: 0; padding-inline: 0; font-size: 0;
+  }
+}
 .studio-screen .studio-view { min-width: 0; }
 .app-shell[data-screen="page"] .studio-starters { gap: 8px; }
 .app-shell[data-screen="page"] .studio-chip { border-radius: 999px; background: var(--page-surface); border-color: var(--page-edge); min-height: 40px; padding: 10px 12px; }
