@@ -181,6 +181,8 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
             <Link
               key={d.to}
               to={d.to}
+              aria-label={d.label}
+              title={d.label}
               data-dock-preview={`bottom-${d.to}`}
               data-preview={dockPreview === `bottom-${d.to}` ? "true" : undefined}
               onFocus={() => setDockPreview(`bottom-${d.to}`)}
