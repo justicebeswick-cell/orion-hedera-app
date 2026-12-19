@@ -1772,10 +1772,10 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .launch-screen .launch-logo { margin-bottom: -14px; }
 .launch-sheen { position: absolute; inset: 22%; border-radius: 50%; pointer-events: none; overflow: hidden;
   background: linear-gradient(115deg, transparent 35%, color-mix(in oklab, var(--orbit-white) 55%, transparent) 50%, transparent 65%) no-repeat;
-  background-size: 260% 100%; mix-blend-mode: screen; opacity: 0; animation: launch-sheen 1.3s ease-in-out .75s both; }
+  background-size: 260% 100%; mix-blend-mode: screen; opacity: 0; animation: launch-sheen 1s ease-in-out .45s both; }
 .launch-screen .launch-name { animation: launch-name-focus .9s cubic-bezier(.2,.7,.2,1) .45s both; }
 .launch-screen .launch-rule { position: relative; overflow: hidden; width: 72px; background: color-mix(in oklab, var(--orbit-white) 12%, transparent); animation: launch-fade .5s ease .6s both; }
-.launch-progress { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, transparent, var(--primary), var(--orbit-white)); animation: launch-progress 1.5s cubic-bezier(.45,.05,.25,1) .6s both; }
+.launch-progress { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, transparent, var(--primary), var(--orbit-white)); animation: launch-progress 1s cubic-bezier(.45,.05,.25,1) .45s both; }
 .launch-screen .launch-tag { animation: launch-fade .7s ease .8s both; }
 @keyframes launch-aura-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes launch-aura-breathe { 0%,100% { opacity: 1; } 50% { opacity: .72; } }

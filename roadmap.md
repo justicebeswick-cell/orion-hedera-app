@@ -1,8 +1,9 @@
 # Orion Improvement Roadmap
 
 ## Faster Home LCP
-- [ ] Paint the approved opening logo immediately while preserving the surrounding launch presentation.
-- [ ] Verify the LCP element and timing on phone and desktop, then run the existing launch checks.
+- [x] Prioritize the approved opening logo and remove its delayed fade/blur while retaining the surrounding presentation.
+- [x] Serve Home's visitor-independent HTML statically and shorten the opening hold without changing wallet behavior.
+- [x] Verify LCP timing on phone and desktop, static build output, and the existing launch checks.
 
 ## Stationary AI Studio
 - [x] Keep Studio’s outer screen still, raise the chat area and contain scrolling within panels and conversation history.

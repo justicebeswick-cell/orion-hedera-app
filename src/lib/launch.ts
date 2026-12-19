@@ -25,7 +25,7 @@ export function prepareLaunchAssets(urls: string[], signal: AbortSignal, timeout
 
 /** Background time never consumes the visible single-orbit presentation. */
 export function runLaunchTimeline(onFade: () => void, onComplete: () => void, reducedMotion: boolean) {
-  const hold = reducedMotion ? 450 : 2100;
+  const hold = reducedMotion ? 450 : 1500;
   const fade = reducedMotion ? 150 : 480;
   let elapsed = 0;
   let previous: number | undefined;
