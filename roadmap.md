@@ -1,15 +1,8 @@
 # Orion Improvement Roadmap
 
-## Larger, softer Saturn branding
-- [x] Use the softer supplied video and enlarge its splash presentation by 25%, keeping original motion and Orion lettering.
-- [x] Tighten artwork framing and enlarge the visible shared logo, with matching web/native icons and unchanged controls.
-- [x] Verify 390px, 669px and desktop playback, completion, reduced motion and ten icon/launch checks; physical native installation remains unverified.
-
-## Supplied Saturn splash and branding
-- [x] Compare both supplied versions; recommend the larger Saturn for stronger contrast and clearer small-icon recognition.
-- [x] Use the original supplied video with only original Orion-style wording in its lettering area.
-- [x] Replace shared app logos, wallet connection artwork, web icons and native icon/startup artwork with its Saturn logo.
-- [x] Verify original four-second playback, completion, reduced motion and 390px/669px/1280px layouts; ten launch/icon/wallet-connection checks pass. Physical native installation remains unverified.
+## Original white-orbit branding restoration
+- [x] Stop Saturn refinements and restore the original white-orbit logo, splash and web/native icons without undoing other app improvements.
+- [x] Verify original splash completion and Home, Vault, Stake, Studio, Settings and Company at phone, unfolded and desktop sizes; ten branding/launch checks pass. Installed native appearance remains unverified.
 
 ## Faster Home LCP
 - [x] Prioritize the approved opening logo and remove its delayed fade/blur while retaining the surrounding presentation.

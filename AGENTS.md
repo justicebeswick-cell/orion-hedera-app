@@ -22,8 +22,8 @@
 - WalletConnect signing uses @hiero-ledger/sdk classes (the version hedera-wallet-connect depends on); local-key signing uses @hashgraph/sdk. Mixing them fails type checks.
 - AI activity answers: server route /api/ask fetches mirror-node data itself (never trusts client-supplied history) and streams via the Responses API.
 - Biometric unlock seals only a verified code after saving the key, binds the local WebAuthn PRF seal to that encrypted wallet revision, and validates legacy seals before migration; this prevents stale or another wallet's code reaching signers without weakening device-local custody.
-- Shared AurionLogo uses supplied Saturn artwork; LaunchScreen plays its video once with OrionName wording and a still reduced-motion/offline fallback. Versioned icons preserve installs.
-- Initial loads/BFCache restores use LaunchScreen above docks; pause splash playback while hidden and reset playback on restores to preserve the supplied sequence.
+- Shared AurionLogo uses the approved v61 white-orbit artwork across screens and installed icons; LaunchScreen retains the original Orion lettering and white-orbit presentation. Versioned icons preserve installs.
+- Initial loads/BFCache restores use LaunchScreen above docks; pause launch timing while hidden and reset playback on restores to preserve the original sequence.
 - Manifest any-purpose icons use transparent launch artwork and maskable icons retain the installed tile; Android generates its own unavoidable pre-page splash, so it cannot be replaced by React.
 - Vault keeps Embla sections mounted/inert; Assets combines tokens/NFTs with legacy section aliases to preserve drafts and entry links.
 - Staking company images use the shared NodeLogo with first-party council artwork and verified brand assets stored as project CDN pointers; preserve SVG detail and native aspect ratios, with legacy assets/initials as fallback, avoiding third-party image requests in the wallet. Chain node records can carry older brand names, so node-logo.tsx maps them to the company's current name and artwork; keep that mapping the single source for displayed node names.
