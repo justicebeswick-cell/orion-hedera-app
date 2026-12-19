@@ -206,7 +206,7 @@ function ChatWindow({
   }, [q, initial.length, sendMessage, threadId]);
 
   return (
-    <div className="studio-chat flex h-[calc(100dvh-14.5rem)] min-h-[380px] flex-col">
+    <div className="studio-chat flex min-h-0 flex-1 flex-col">
       <Conversation className="flex-1">
         <ConversationContent>
           {messages.length === 0 && legacyImages.length === 0 && (

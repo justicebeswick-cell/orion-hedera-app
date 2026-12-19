@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Stationary AI Studio
+- [x] Keep Studio’s outer screen still, raise the chat area and contain scrolling within panels and conversation history.
+- [x] Check 466px, 538px, 768px and desktop views with both docks, visible typing and internally scrolling long conversations; 11 existing checks pass. Physical iPhone keyboard and elastic scrolling remain unverified.
+
 ## Compact Home spacing
 - [x] Tighten holdings, staking and recent-activity spacing in folded/unfolded views without changing controls or either dock.
 - [x] Verify Home grouping, Swap navigation and no horizontal overflow at 466px, 768px and 1280px with both docks; five dock checks pass. Physical iPhone behavior remains unverified.
