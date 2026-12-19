@@ -1,57 +1,57 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HederaMark } from "@/components/hbar";
-import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
-import lettering from "@/assets/orion-lettering-complete.png";
-import orionLogoAsset from "@/assets/orion-logo-v61.png.asset.json";
-import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
+import splash from "@/assets/orion-splash-v63.mp4.asset.json";
+import poster from "@/assets/orion-splash-poster-v63.png.asset.json";
+import stillPoster from "@/assets/orion-splash-still-v63.png.asset.json";
+import { runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
   const [visible, setVisible] = useState(true);
-  const [leaving, setLeaving] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [generation, setGeneration] = useState(0);
+  const [still, setStill] = useState(false);
+  const [wordingOpacity, setWordingOpacity] = useState(0);
+  const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
-      setVisible(true); setLeaving(false); setReady(false); setGeneration((value) => value + 1);
+      setVisible(true); setWordingOpacity(0); setGeneration((value) => value + 1);
     };
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, []);
   useEffect(() => {
-    const controller = new AbortController();
-    let stopTimeline: (() => void) | undefined;
-    const syncVisibility = () => setPaused(document.visibilityState === "hidden");
-    syncVisibility();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setStill(reduced);
+    const syncVisibility = () => {
+      if (document.visibilityState === "hidden") video.current?.pause();
+      else if (!reduced) video.current?.play().catch(() => setStill(true));
+    };
     document.addEventListener("visibilitychange", syncVisibility);
-    prepareLaunchAssets([lettering, orionLogoAsset.url], controller.signal).then(() => {
-      if (controller.signal.aborted) return;
-      setReady(true);
-      stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    });
-    return () => { controller.abort(); stopTimeline?.(); document.removeEventListener("visibilitychange", syncVisibility); };
+    syncVisibility();
+    // A stalled or unavailable media request must never trap wallet startup.
+    const fallback = window.setTimeout(() => setVisible(false), 12000);
+    return () => { window.clearTimeout(fallback); document.removeEventListener("visibilitychange", syncVisibility); };
   }, [generation]);
+  useEffect(() => {
+    if (!still) return;
+    video.current?.pause();
+    setWordingOpacity(1);
+    return runLaunchTimeline(() => {}, () => setVisible(false), true);
+  }, [still, generation]);
   if (!visible) return null;
   return (
-    <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
-      <div key={generation} className="launch-brand">
-        <div className="launch-stage" aria-hidden="true">
-          <span className="launch-aura" />
-          <span className="launch-halo" />
-          <span className="launch-halo launch-halo-late" />
-        </div>
-        <div className="launch-logo relative" role="img" aria-label="Orion logo">
-          <AurionLogo className="h-full w-full" sizes="148px" priority />
-          <span className="launch-sheen" aria-hidden="true" />
-        </div>
-        <div className="launch-wordmark">
-          <div className="launch-name"><OrionName className="mx-auto w-32" /></div>
-          <div className="launch-rule"><span className="launch-progress" /></div>
-          <p className="launch-tag flex items-center justify-center gap-2 text-muted-foreground">
-            <HederaMark size={13} /> Powered by Hedera
-          </p>
+    <div className="launch-screen launch-ready launch-saturn" role="status" aria-label="Opening Orion">
+      <div className="launch-saturn-frame">
+        {still ? <img src={stillPoster.url} width={1080} height={1920} alt="" className="launch-saturn-video" /> : <video key={generation} ref={video} className="launch-saturn-video" src={splash.url} poster={poster.url} autoPlay muted playsInline preload="auto" aria-hidden="true"
+          onEnded={() => setVisible(false)} onError={() => setStill(true)}
+          onTimeUpdate={(event) => setWordingOpacity(Math.min(1, Math.max(0, (event.currentTarget.currentTime - 1.25) / .6)))} />}
+        <div className="launch-saturn-wording">
+          <div style={{ opacity: wordingOpacity }}>
+            <OrionName className="launch-saturn-name" />
+            <div className="launch-saturn-rule" />
+            <p className="launch-saturn-tag"><HederaMark size={10} /> Powered by Hedera</p>
+          </div>
         </div>
       </div>
     </div>

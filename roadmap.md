@@ -1,5 +1,11 @@
 # Orion Improvement Roadmap
 
+## Supplied Saturn splash and branding
+- [x] Compare both supplied versions; recommend the larger Saturn for stronger contrast and clearer small-icon recognition.
+- [x] Use the original supplied video with only original Orion-style wording in its lettering area.
+- [x] Replace shared app logos, wallet connection artwork, web icons and native icon/startup artwork with its Saturn logo.
+- [x] Verify original four-second playback, completion, reduced motion and 390px/669px/1280px layouts; ten launch/icon/wallet-connection checks pass. Physical native installation remains unverified.
+
 ## Faster Home LCP
 - [x] Prioritize the approved opening logo and remove its delayed fade/blur while retaining the surrounding presentation.
 - [x] Serve Home's visitor-independent HTML statically and shorten the opening hold without changing wallet behavior.

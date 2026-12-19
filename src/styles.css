@@ -1792,3 +1792,14 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 @keyframes launch-name-focus { from { opacity: 0; letter-spacing: .5em; filter: blur(6px); } to { opacity: 1; letter-spacing: normal; filter: blur(0); } }
 @keyframes launch-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes launch-exit-soft { to { opacity: 0; transform: scale(1.03); filter: blur(4px); visibility: hidden; } }
+
+/* Supplied Saturn artwork: no recoloring, synthetic orbit or added glow. */
+.orion-saturn-logo { aspect-ratio: 1; }
+.orion-saturn-image { width: 100%; height: 100%; object-fit: contain; mask-image: radial-gradient(ellipse, black 48%, transparent 72%); }
+.launch-screen.launch-saturn { padding: 0; background: #000; }
+.launch-saturn-frame { position: relative; width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; flex-shrink: 0; }
+.launch-saturn-video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.launch-saturn-wording { position: absolute; inset: 64% 24% auto; height: 13%; background: #000; text-align: center; padding-top: 1.2%; }
+.launch-saturn-name { width: 76%; margin-inline: auto; }
+.launch-saturn-rule { width: 18%; height: 1px; margin: 6% auto 5%; background: linear-gradient(90deg, transparent, #8760eb, #fff); }
+.launch-saturn-tag { display: flex; align-items: center; justify-content: center; gap: 4px; color: #aaa; font-size: clamp(4px, 1.2vw, 7px); letter-spacing: .22em; text-transform: uppercase; }
