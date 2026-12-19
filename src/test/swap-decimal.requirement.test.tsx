@@ -54,6 +54,41 @@ describe("Swap accepts comma decimals without increasing the amount", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "1,5" } });
     expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^1\.5$/);
   });
+  it("A user replaces 1,000 by pasting 2,5 and the exact swap amount becomes 2.5", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.paste(input);
+    fireEvent.change(input, { target: { value: "2,5" } });
+    expect(input).toHaveValue("2.5");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^2\.5$/);
+  });
+  it("A user replaces 1,000 by pasting 1,5 and the exact swap amount becomes 1.5", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.paste(input);
+    fireEvent.change(input, { target: { value: "1,5" } });
+    expect(input).toHaveValue("1.5");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^1\.5$/);
+  });
+  it("A user autofills 2,5 over 1,000 and the exact swap amount becomes 2.5", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.input(input, { target: { value: "2,5" }, inputType: "insertReplacementText" });
+    expect(input).toHaveValue("2.5");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^2\.5$/);
+  });
+  it("A user pastes 2,500 over 1,000 and the exact swap amount stays 2500", () => {
+    render(<Amount />);
+    const input = screen.getByRole("textbox", { name: "Swap amount" });
+    fireEvent.change(input, { target: { value: "1000" } });
+    fireEvent.paste(input);
+    fireEvent.change(input, { target: { value: "2,500" } });
+    expect(input).toHaveValue("2,500");
+    expect(screen.getByLabelText("Exact swap amount")).toHaveTextContent(/^2500$/);
+  });
   it("A user types a comma after a grouped amount and keeps the fractional value", () => {
     render(<Amount />);
     const input = screen.getByRole("textbox");
