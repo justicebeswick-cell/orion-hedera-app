@@ -1171,13 +1171,15 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   padding: 4px !important;
 }
 :root:not([data-dock="side"]) .app-dock-nav {
-  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  bottom: calc(2px + env(safe-area-inset-bottom)) !important;
 }
 :root[data-dock="side"] .app-dock-nav {
   display: block !important;
   top: auto !important;
   bottom: calc(6px + env(safe-area-inset-bottom)) !important;
-  right: calc(4px + env(safe-area-inset-right)) !important;
+  /* Center in a host's right system strip instead of adding the strip's full
+     width, which pushes the dock over the wallet on narrow unfolded views. */
+  right: max(0px, calc((var(--safe-right) - 52px) / 2)) !important;
   left: auto !important;
   width: 52px !important;
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);

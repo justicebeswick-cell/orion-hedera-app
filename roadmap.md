@@ -130,6 +130,7 @@
 - [x] Restore the previous orbital logo, web/native icons and startup artwork without undoing the swap correction.
 
 ## Matte-glass dock
+- [x] Lower Bottom by 10px and align Side within the right system inset rather than outside it; normal layouts at 390px, 461px, 768px and 1280px, simulated 80px right inset and Settings navigation passed. Physical iOS alignment remains unverified.
 - [x] Match the supplied capsule finish in bottom and side positions with full-width content behind it.
 - [x] Check folded (390px), unfolded (768px) and desktop (1280px) layouts and Settings navigation in both positions; five dock preference checks pass. Physical iPhone/OS behavior is not verified.
 - [x] Refine Side to IMG_0445’s slim icon-only capsule and rounded selected item, retaining purple and matte glass; both orientations verified at 390px, 669px, 768px and 1280px, with Settings navigation and five dock checks passing.
