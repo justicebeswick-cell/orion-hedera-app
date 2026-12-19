@@ -128,3 +128,7 @@
 
 ## Logo restoration
 - [x] Restore the previous orbital logo, web/native icons and startup artwork without undoing the swap correction.
+
+## Matte-glass dock
+- [x] Match the supplied capsule finish in bottom and side positions with full-width content behind it.
+- [x] Check folded (390px), unfolded (768px) and desktop (1280px) layouts and Settings navigation in both positions; five dock preference checks pass. Physical iPhone/OS behavior is not verified.

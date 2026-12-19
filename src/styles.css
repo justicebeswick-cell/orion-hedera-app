@@ -1153,7 +1153,55 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .glass-control, .home-account, .performance-tooltip, .side-orb, .stake-hero,
 .home-reference .home-holdings,
 .app-shell :is(.panel, .card-surface, .hero-card, .stat-tile, .deck-surface) { backdrop-filter: none !important; }
-:root:not([data-dock="side"]) .app-dock-nav { backdrop-filter: none !important; }
+:root {
+  --dock-matte-finish: linear-gradient(165deg, oklch(1 0 0 / 8%), oklch(1 0 0 / 2%) 55%), color-mix(in oklab, var(--background) 46%, transparent);
+  --dock-matte-edge: oklch(1 0 0 / 17%);
+  --dock-matte-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), inset 0 -1px 0 oklch(1 0 0 / 3%), 0 8px 28px -12px oklch(0 0 0 / 45%);
+  --dock-matte-selected: color-mix(in oklab, var(--background) 68%, transparent);
+}
+/* A single floating capsule in either orientation; only its footprint blurs
+   the page. No opaque full-width backing or reserved side column. */
+:root:not([data-dock="side"]) .app-dock-nav,
+:root[data-dock="side"] .app-dock-nav {
+  background: var(--dock-matte-finish) !important;
+  backdrop-filter: blur(18px) saturate(115%) !important;
+  border: 1px solid var(--dock-matte-edge) !important;
+  box-shadow: var(--dock-matte-shadow) !important;
+  border-radius: 999px;
+  padding: 4px !important;
+}
+:root:not([data-dock="side"]) .app-dock-nav {
+  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+}
+:root[data-dock="side"] .app-dock-nav {
+  display: block !important;
+  top: auto !important;
+  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  right: calc(10px + env(safe-area-inset-right)) !important;
+  left: auto !important;
+  width: 68px !important;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  transform: none;
+}
+:root[data-dock="side"] .app-dock {
+  display: flex; flex-direction: column; gap: 2px;
+  height: auto; max-height: inherit; overflow-y: auto;
+}
+:root[data-dock="side"] :is(.side-orbs, .side-orb-solo) { display: none !important; }
+:root[data-dock="side"] .dock-link {
+  margin: 0; padding: 10px 2px; min-height: 54px; border-radius: 999px;
+}
+.app-dock-nav .dock-link { color: var(--foreground); }
+:root .app-dock-nav .dock-link.dock-active {
+  color: var(--primary); background: var(--dock-matte-selected);
+  box-shadow: none;
+}
+.app-dock-nav .dock-glide {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  border-color: var(--dock-matte-edge); box-shadow: none;
+}
+:root[data-dock="side"] .app-shell { padding-right: var(--app-gutter) !important; }
+:root[data-dock="side"] :is(.performance-ranges, .home-receipts) { margin-right: 0 !important; }
 
 /* Revamped AI Studio surfaces */
 .studio-pill {
