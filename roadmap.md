@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## Larger, softer Saturn branding
+- [x] Use the softer supplied video and enlarge its splash presentation by 25%, keeping original motion and Orion lettering.
+- [x] Tighten artwork framing and enlarge the visible shared logo, with matching web/native icons and unchanged controls.
+- [x] Verify 390px, 669px and desktop playback, completion, reduced motion and ten icon/launch checks; physical native installation remains unverified.
+
 ## Supplied Saturn splash and branding
 - [x] Compare both supplied versions; recommend the larger Saturn for stronger contrast and clearer small-icon recognition.
 - [x] Use the original supplied video with only original Orion-style wording in its lettering area.

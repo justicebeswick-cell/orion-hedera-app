@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { HederaMark } from "@/components/hbar";
 import { OrionName } from "@/components/orion-name";
-import splash from "@/assets/orion-splash-v63.mp4.asset.json";
-import poster from "@/assets/orion-splash-poster-v63.png.asset.json";
-import stillPoster from "@/assets/orion-splash-still-v63.png.asset.json";
+import splash from "@/assets/orion-splash-v64.mp4.asset.json";
+import poster from "@/assets/orion-splash-poster-v64.png.asset.json";
+import stillPoster from "@/assets/orion-splash-still-v64.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
