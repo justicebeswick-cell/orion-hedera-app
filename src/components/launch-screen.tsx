@@ -3,7 +3,7 @@ import { HederaMark } from "@/components/hbar";
 import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import lettering from "@/assets/orion-lettering-complete.png";
-import orionLogoAsset from "@/assets/orium-logo-purple-white-v66.png.asset.json";
+import orionLogoAsset from "@/assets/orium-logo-white-v67.png.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
