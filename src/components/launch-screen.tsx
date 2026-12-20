@@ -44,7 +44,9 @@ export function LaunchScreen() {
         </div>
         <div className="launch-logo relative" role="img" aria-label="ORIUM logo">
           <AurionLogo className="h-full w-full" sizes="240px" priority />
-          <span className="launch-sheen" aria-hidden="true" />
+          <span className="launch-current" aria-hidden="true">
+            <AurionLogo className="h-full w-full" sizes="240px" priority />
+          </span>
         </div>
         <div className="launch-wordmark">
           <div className="launch-name"><OrionName className="mx-auto w-44" /></div>
