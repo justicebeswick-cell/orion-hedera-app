@@ -22,7 +22,7 @@
 - WalletConnect signing uses @hiero-ledger/sdk classes (the version hedera-wallet-connect depends on); local-key signing uses @hashgraph/sdk. Mixing them fails type checks.
 - AI activity answers: server route /api/ask fetches mirror-node data itself (never trusts client-supplied history) and streams via the Responses API.
 - Biometric unlock seals only a verified code after saving the key, binds the local WebAuthn PRF seal to that encrypted wallet revision, and validates legacy seals before migration; this prevents stale or another wallet's code reaching signers without weakening device-local custody.
-- Shared AurionLogo uses the ORIUM loop across screens and icons; OrionName moves the orbital O to ORIUM’s first letter. LaunchScreen supports reduced motion and hidden-page pausing; versioned icons preserve installs.
+- AurionLogo uses the ORIUM loop across screens and icons; OrionName moves the orbital O to ORIUM’s first letter. LaunchScreen supports reduced motion and hidden-page pausing; versioned icons preserve installs.
 - Initial loads/BFCache restores use LaunchScreen above docks; pause launch timing while hidden and reset playback on restores to preserve the original sequence.
 - Manifest any-purpose icons use transparent launch artwork and maskable icons retain the installed tile; Android generates its own unavoidable pre-page splash, so it cannot be replaced by React.
 - Vault keeps Embla sections mounted/inert; Assets combines tokens/NFTs with legacy section aliases to preserve drafts and entry links.
