@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Premium splash refinement
+- [x] Refine the lavender atmosphere, flowing highlight, logo reveal and lettering without changing branding or startup timing.
+- [x] Verify phone, unfolded and desktop startup, reduced motion and all ten existing launch/branding checks; physical native startup remains unverified.
+
 ## Purple logo and Orion name restoration
 - [x] Restore the original purple loop across app screens, splash and icons while preserving logo size and splash timing.
 - [x] Restore the Orion app name and original Orion lettering throughout visible copy and native display names.

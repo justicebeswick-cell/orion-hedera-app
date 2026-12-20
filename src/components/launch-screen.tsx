@@ -36,13 +36,10 @@ export function LaunchScreen() {
   if (!visible) return null;
   return (
     <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
+      <div className="launch-atmosphere" aria-hidden="true" />
       <div key={generation} className="launch-brand">
-        <div className="launch-stage" aria-hidden="true">
-          <span className="launch-aura" />
-          <span className="launch-halo" />
-          <span className="launch-halo launch-halo-late" />
-        </div>
         <div className="launch-logo relative" role="img" aria-label="Orion logo">
+          <span className="launch-aura" aria-hidden="true" />
           <AurionLogo className="h-full w-full" sizes="240px" priority />
           <span className="launch-current" aria-hidden="true">
             <AurionLogo className="h-full w-full" sizes="240px" priority />
