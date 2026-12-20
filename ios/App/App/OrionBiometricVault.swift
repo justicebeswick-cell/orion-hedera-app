@@ -59,7 +59,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        authenticate(reason: "Use Face ID or Touch ID to enable ORIUM biometric unlock") { [weak self] result in
+        authenticate(reason: "Use Face ID or Touch ID to enable Orion biometric unlock") { [weak self] result in
             guard let self else { return }
             switch result {
             case .failure(let error):
@@ -96,7 +96,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
 
         var query = baseQuery
         query[kSecAttrAccessControl as String] = accessControl
-        query[kSecAttrLabel as String] = "ORIUM biometric wallet unlock"
+        query[kSecAttrLabel as String] = "Orion biometric wallet unlock"
         query[kSecValueData as String] = data
 
         let status = SecItemAdd(query, nil)
@@ -123,7 +123,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         query[kSecUseAuthenticationContext as String] = context
-        query[kSecUseOperationPrompt as String] = "Use Face ID or Touch ID to unlock ORIUM"
+        query[kSecUseOperationPrompt as String] = "Use Face ID or Touch ID to unlock Orion"
 
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)

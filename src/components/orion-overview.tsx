@@ -23,11 +23,11 @@ const FAQS = [
   },
   {
     q: "Who holds my keys?",
-    a: "Only you. Your private keys are encrypted on your device and never leave it. ORIUM cannot see your keys, move your HBAR, or recover a lost recovery phrase.",
+    a: "Only you. Your private keys are encrypted on your device and never leave it. Orion cannot see your keys, move your HBAR, or recover a lost recovery phrase.",
   },
   {
     q: "What does it cost?",
-    a: "ORIUM is free to use for holding, sending, staking, and scheduling payments. You only pay tiny Hedera network fees (typically fractions of a cent), and any swap fee is shown clearly before you approve.",
+    a: "Orion is free to use for holding, sending, staking, and scheduling payments. You only pay tiny Hedera network fees (typically fractions of a cent), and any swap fee is shown clearly before you approve.",
   },
 ];
 

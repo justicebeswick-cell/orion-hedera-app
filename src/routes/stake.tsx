@@ -34,9 +34,9 @@ export const Route = createFileRoute("/stake")({
   validateSearch: (search: Record<string, unknown>): { view?: "nodes" } => search["view"] === "nodes" ? { view: "nodes" } : {},
   head: () => ({
     meta: [
-      { title: "Stake — ORIUM" },
+      { title: "Stake — Orion" },
       { name: "description", content: "See which Hedera node you stake to, track your rewards, and switch nodes anytime without locking your HBAR." },
-      { property: "og:title", content: "Stake — ORIUM" },
+      { property: "og:title", content: "Stake — Orion" },
       { property: "og:description", content: "Earn rewards on your HBAR while keeping full control of your wallet." },
       { property: "og:url", content: "https://orion-hedera.app/stake" },
       { property: "og:type", content: "website" },

@@ -22,9 +22,9 @@ import { DappBrowser } from "@/components/dapp-browser";
 export const Route = createFileRoute("/studio/")({
   head: () => ({
     meta: [
-      { title: "AI Studio — ORIUM" },
-      { name: "description", content: "Ask about your wallet, draft sends, write memos and create images with ORIUM's built-in AI." },
-      { property: "og:title", content: "ORIUM AI Studio" },
+      { title: "AI Studio — Orion" },
+      { name: "description", content: "Ask about your wallet, draft sends, write memos and create images with Orion's built-in AI." },
+      { property: "og:title", content: "Orion AI Studio" },
       { property: "og:description", content: "Your Hedera wallet assistant, writer and image creator." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -176,7 +176,7 @@ function Studio() {
             </div>
           )}
           <textarea
-            aria-label="Message to ORIUM"
+            aria-label="Message to Orion"
             rows={3}
             className="min-h-[88px] max-h-48 w-full resize-none border-0 bg-transparent text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/75"
             placeholder={`Ask ${activeModel.shortName} anything, or snap a photo to edit…`}

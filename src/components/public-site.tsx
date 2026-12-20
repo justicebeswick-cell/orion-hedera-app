@@ -11,14 +11,14 @@ export function publicHead(title: string, description: string, path?: string) {
   const url = path ? `https://orion-hedera.app${path}` : undefined;
   return {
     meta: [
-      { title: `${title} — ORIUM` },
+      { title: `${title} — Orion` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} — ORIUM` },
+      { property: "og:title", content: `${title} — Orion` },
       { property: "og:description", content: description },
       ...(url ? [{ property: "og:url", content: url }] : []),
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: `${title} — ORIUM` },
+      { name: "twitter:title", content: `${title} — Orion` },
       { name: "twitter:description", content: description },
     ],
     ...(url ? { links: [{ rel: "canonical", href: url }] } : {}),
@@ -28,7 +28,7 @@ export function publicHead(title: string, description: string, path?: string) {
 export function PublicSite({ children }: { children: ReactNode }) {
   return <div data-screen="page" className="app-shell public-screen app-safe-screen min-h-dvh w-full max-w-full bg-background px-5 sm:px-10">
     <header className="flex flex-wrap items-center justify-between gap-4 border-b py-6">
-      <Link to="/company" className="flex items-center gap-3" aria-label="ORIUM company website">
+      <Link to="/company" className="flex items-center gap-3" aria-label="Orion company website">
         <AurionLogo className="h-12 w-12" />
         <OrionName className="w-32" />
       </Link>
@@ -51,7 +51,7 @@ export function PublicSite({ children }: { children: ReactNode }) {
 export function PolicyPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return <PublicSite><article className="mx-auto max-w-3xl">
     <p className="mb-4 text-sm text-signal">
-      {PUBLIC_PROFILE.company?.name ?? "ORIUM"} · Effective {POLICY_EFFECTIVE_DATE}
+      {PUBLIC_PROFILE.company?.name ?? "Orion"} · Effective {POLICY_EFFECTIVE_DATE}
     </p>
     <h1 className="text-4xl font-display sm:text-5xl">{title}</h1>
     <p className="mt-5 text-base leading-7 text-muted-foreground">{intro}</p>

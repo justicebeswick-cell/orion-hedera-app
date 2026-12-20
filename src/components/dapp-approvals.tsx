@@ -73,7 +73,7 @@ export function DappApprovals() {
           </div>
           {p.verify === "verified" ? <p className="mb-3 flex items-center gap-2 text-xs text-emerald-400"><ShieldCheck size={14} /> Domain verified</p>
             : <div role="alert" className="mb-3 rounded-xl border border-destructive/60 bg-destructive/15 p-3 text-xs font-medium text-destructive">
-                {p.verify === "scam" ? "Known phishing site. Connecting is blocked." : p.verify === "mismatch" ? "Domain mismatch: this request doesn't come from the site it claims." : "Unverified site. ORIUM couldn't confirm where this request comes from."}
+                {p.verify === "scam" ? "Known phishing site. Connecting is blocked." : p.verify === "mismatch" ? "Domain mismatch: this request doesn't come from the site it claims." : "Unverified site. Orion couldn't confirm where this request comes from."}
               </div>}
           <p className="mb-2 text-sm">It will see account <span className="font-mono">{account ?? "—"}</span> on Hedera mainnet and may ask you to:</p>
           <ul className="mb-4 list-disc pl-5 text-xs text-muted-foreground">{[...new Set(p.methods)].map((m) => <li key={m}>{m.replace("hedera_", "").replace(/([A-Z])/g, " $1").toLowerCase()}</li>)}</ul>

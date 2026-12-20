@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export const CLPROUTER_PLANNER_URL = "https://clprouter-demo.doyoka-platform.workers.dev/#planner";
 
-/** The upstream browser planner is cross-origin and sandboxed away from ORIUM. */
+/** The upstream browser planner is cross-origin and sandboxed away from Orion. */
 export function CrossChain({ active = true }: { active?: boolean }) {
   const [hasOpened, setHasOpened] = useState(active);
   const [loaded, setLoaded] = useState(false);
@@ -30,7 +30,7 @@ export function CrossChain({ active = true }: { active?: boolean }) {
       <div className="cross-chain-intro">
         <p className="cross-chain-eyebrow">One planner. Every network.</p>
         <h3>Cross-chain, without the complexity.</h3>
-        <p>Choose your networks and explore a route with CLPRRouter, right here in ORIUM.</p>
+        <p>Choose your networks and explore a route with CLPRRouter, right here in Orion.</p>
       </div>
 
       <div role="note" aria-label="Testnet safety" className="cross-chain-warning">

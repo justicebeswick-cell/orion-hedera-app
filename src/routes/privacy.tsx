@@ -4,7 +4,7 @@ import { PublicContact, PublicIdentity } from "@/components/public-details";
 import { POLICY_EFFECTIVE_DATE, PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => publicHead("Privacy Policy", "ORIUM Privacy Policy covering device-local wallet data, public Hedera records, optional AI features, and external services.", "/privacy"),
+  head: () => publicHead("Privacy Policy", "Orion Privacy Policy covering device-local wallet data, public Hedera records, optional AI features, and external services.", "/privacy"),
   component: Privacy,
 });
 
@@ -16,14 +16,14 @@ function Privacy() {
     >
       <section>
         <h2>1. About this notice</h2>
-        <p>This Privacy Policy applies to the ORIUM wallet and website operated by {PUBLIC_PROFILE.company?.name ?? "Orion Labs"}, effective {POLICY_EFFECTIVE_DATE}.</p>
+        <p>This Privacy Policy applies to the Orion wallet and website operated by {PUBLIC_PROFILE.company?.name ?? "Orion Labs"}, effective {POLICY_EFFECTIVE_DATE}.</p>
         {PUBLIC_PROFILE.company && <div className="mt-4"><PublicIdentity companyOnly /></div>}
         {PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail ? <p className="mt-4">Privacy contact: <PublicContact purpose="privacy" /></p> : null}
       </section>
       <section>
         <h2>2. Keys and device data</h2>
         <p>
-          ORIUM is self-custodial. ORIUM never holds your private keys or recovery phrase. Encrypted wallet keys,
+          Orion is self-custodial. Orion never holds your private keys or recovery phrase. Encrypted wallet keys,
           saved accounts, contacts, recovery backup markers, and wallet preferences are stored locally in your
           browser&apos;s storage on your device. Removing browser data, losing your device, or uninstalling the app can
           remove locally stored information. Keep an independent recovery backup.
@@ -36,7 +36,7 @@ function Privacy() {
         <p>
           Wallet balances, account identifiers, token associations, transactions, and staking activity are public
           Hedera records. Reading an account sends requests to Hedera network services, and transactions you approve are
-          submitted to Hedera. Public blockchain records cannot be erased by ORIUM, and a public address should not be
+          submitted to Hedera. Public blockchain records cannot be erased by Orion, and a public address should not be
           treated as anonymous.
         </p>
       </section>
@@ -69,14 +69,14 @@ function Privacy() {
           Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same
           version of the site. It holds no information about you and expires within 7 days.
         </p>
-        <p>Separately, ORIUM records up to 100 recent, allowlisted feature events in local device storage, such as opening a feature or sharing a payment link. These records do not include wallet addresses, keys, balances, or payment amounts. Settings → General lets you disable this product tracking or clear its local records. That control is separate from the website visit statistics described above.</p>
-        <p>If an external product-analytics destination is configured, ORIUM sends only the event name and an optional fixed step label to that service. The receiving service also receives standard connection information. Provider-specific processing and retention must be disclosed before enabling such a destination.</p>
+        <p>Separately, Orion records up to 100 recent, allowlisted feature events in local device storage, such as opening a feature or sharing a payment link. These records do not include wallet addresses, keys, balances, or payment amounts. Settings → General lets you disable this product tracking or clear its local records. That control is separate from the website visit statistics described above.</p>
+        <p>If an external product-analytics destination is configured, Orion sends only the event name and an optional fixed step label to that service. The receiving service also receives standard connection information. Provider-specific processing and retention must be disclosed before enabling such a destination.</p>
       </section>
       <section>
         <h2>5. Optional AI features</h2>
         <p>
           Using AI Studio chat, image generation, or Ask sends your prompts, uploaded images, and chat history through
-          ORIUM&apos;s server to an external AI model provider. Wallet-related questions may include public Hedera
+          Orion&apos;s server to an external AI model provider. Wallet-related questions may include public Hedera
           balances, staking status, transaction counterparties, and memos retrieved for the answer. Do not include
           confidential information or private keys.
         </p>
@@ -98,7 +98,7 @@ function Privacy() {
           </li>
           <li>
             <strong className="text-foreground">Fiat on-ramp providers (Banxa, Transak, Alchemy Pay):</strong> Opening
-            a buy checkout leaves ORIUM; the provider you choose handles payment, identity verification (KYC), and
+            a buy checkout leaves Orion; the provider you choose handles payment, identity verification (KYC), and
             delivery under its own privacy policy.
           </li>
           <li>
@@ -113,7 +113,7 @@ function Privacy() {
           You can remove locally stored wallet data through app settings or browser controls after securing your
           recovery backup. This does not delete public blockchain records or data held by third-party services.
         </p>
-        <p>Depending on where you live, you may have rights to request access to, correction of, or deletion of personal information we hold. Nothing in this policy limits rights granted by applicable law. ORIUM is not directed to children under 13 (or the minimum age required in your jurisdiction).</p>
+        <p>Depending on where you live, you may have rights to request access to, correction of, or deletion of personal information we hold. Nothing in this policy limits rights granted by applicable law. Orion is not directed to children under 13 (or the minimum age required in your jurisdiction).</p>
         {(PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail) && <p>For privacy requests, contact <PublicContact purpose="privacy" />. Do not include recovery information or passwords.</p>}
       </section>
     </PolicyPage>

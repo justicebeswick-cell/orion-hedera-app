@@ -1,8 +1,9 @@
-# ORIUM Improvement Roadmap
+# Orion Improvement Roadmap
 
-## All-white luminous logo
-- [x] Replace purple-white logo with an entirely white luminous loop across the app, splash and icons; preserve app accents, sizes and animation timing.
-- [x] Verify phone and desktop appearance across five app screens, splash completion and ten branding checks; installed native appearance remains unverified.
+## Purple logo and Orion name restoration
+- [x] Restore the original purple loop across app screens, splash and icons while preserving logo size and splash timing.
+- [x] Restore the Orion app name and original Orion lettering throughout visible copy and native display names.
+- [x] Verify Home, Vault, Stake, Studio and Settings at 535px and desktop, splash completion, matching icons and all 295 existing tests. Physical installed icons remain unverified.
 
 ## ORIUM branding
 - [x] Rename visible app identity while preserving wallet access, domains and operator information.

@@ -6,9 +6,9 @@ import { PUBLIC_PROFILE } from "@/lib/public-profile";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — ORIUM" },
+      { title: "About — Orion" },
       { name: "description", content: "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device." },
-      { property: "og:title", content: "About — ORIUM" },
+      { property: "og:title", content: "About — Orion" },
       { property: "og:description", content: "A self-custody HBAR wallet on Hedera where you approve every payment yourself." },
       { property: "og:url", content: "https://orion-hedera.app/about" },
       { property: "og:type", content: "website" },
@@ -24,7 +24,7 @@ function About() {
     <Shell title="About">
       <Panel>
         <p className="text-lg leading-relaxed">
-          ORIUM is a self-custody HBAR wallet on Hedera. Store, stake, swap, and schedule payments from one account,
+          Orion is a self-custody HBAR wallet on Hedera. Store, stake, swap, and schedule payments from one account,
           with spending limits and recipient checks before any transfer leaves your wallet.
         </p>
       </Panel>

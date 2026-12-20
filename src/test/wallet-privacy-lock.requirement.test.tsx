@@ -28,7 +28,7 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
   it("A person cannot reveal wallet activity by editing the browser unlock marker", async () => {
     sessionStorage.setItem(UNLOCKED, "1");
     show();
-    expect(await screen.findByRole("dialog", { name: "Unlock ORIUM" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
 
@@ -36,7 +36,7 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     localStorage.setItem("aurion.lockOnClose", "0");
     sessionStorage.setItem(UNLOCKED, "1");
     show();
-    expect(await screen.findByRole("dialog", { name: "Unlock ORIUM" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
 
@@ -46,7 +46,7 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     expect(await screen.findByText("Private wallet activity")).toBeVisible();
     view.rerender(<QueryClientProvider client={new QueryClient()}><LockGate pathname="/vault"><p>Private wallet activity</p></LockGate></QueryClientProvider>);
     expect(screen.getByText("Private wallet activity")).toBeVisible();
-    expect(screen.queryByRole("dialog", { name: "Unlock ORIUM" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Unlock Orion" })).not.toBeInTheDocument();
   });
 
   it("The owner must unlock a different encrypted wallet before its activity appears", async () => {
@@ -55,21 +55,21 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     expect(await screen.findByText("Private wallet activity")).toBeVisible();
     localStorage.setItem("aurion.keystore", JSON.stringify({ ...JSON.parse(blob), salt: "another-wallet" }));
     fireEvent(window, new Event("aurion-account"));
-    expect(await screen.findByRole("dialog", { name: "Unlock ORIUM" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
 
   it("A visitor can still read public security information without unlocking", async () => {
     show("/security");
     expect(await screen.findByText("Private wallet activity")).toBeVisible();
-    expect(screen.queryByRole("dialog", { name: "Unlock ORIUM" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Unlock Orion" })).not.toBeInTheDocument();
   });
 
   it("A person returning from a public page must unlock before seeing wallet activity", async () => {
     const view = show("/security");
     expect(await screen.findByText("Private wallet activity")).toBeVisible();
     view.rerender(<QueryClientProvider client={new QueryClient()}><LockGate pathname="/vault"><p>Private wallet activity</p></LockGate></QueryClientProvider>);
-    expect(await screen.findByRole("dialog", { name: "Unlock ORIUM" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
 });

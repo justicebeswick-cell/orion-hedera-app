@@ -165,7 +165,7 @@ function DirectOnRamp({ id }: { id: string }) {
       <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/70 bg-background/40 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
         <ShieldAlert size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          Payment, identity verification (KYC), and HBAR delivery are handled by <strong className="font-medium text-foreground">{provider.name}</strong>, not ORIUM. Final fees and exchange rate are confirmed on {provider.name}&apos;s checkout screen before you pay.
+          Payment, identity verification (KYC), and HBAR delivery are handled by <strong className="font-medium text-foreground">{provider.name}</strong>, not Orion. Final fees and exchange rate are confirmed on {provider.name}&apos;s checkout screen before you pay.
         </p>
       </div>
     </Panel>

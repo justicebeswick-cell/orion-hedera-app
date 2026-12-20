@@ -13,7 +13,7 @@ import {
 } from "./analytics";
 
 describe("Phase 8 payment links and deep-link parsing", () => {
-  it("builds a shareable ORIUM payment link with recipient, amount, and note", () => {
+  it("builds a shareable Orion payment link with recipient, amount, and note", () => {
     const url = buildPaymentRequestUrl(
       { to: "0.0.12345", amount: "25.5", memo: "Coffee" },
       "https://orion-hedera.app",
@@ -21,7 +21,7 @@ describe("Phase 8 payment links and deep-link parsing", () => {
     expect(url).toBe("https://orion-hedera.app/vault?section=send&to=0.0.12345&amount=25.5&memo=Coffee");
   });
 
-  it("parses an ORIUM payment link back into recipient, amount, and memo", () => {
+  it("parses an Orion payment link back into recipient, amount, and memo", () => {
     const parsed = parsePaymentRequest(
       "https://orion-hedera.app/vault?section=send&to=0.0.54321&amount=10&memo=Rent",
     );

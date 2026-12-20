@@ -58,9 +58,9 @@ export const Route = createFileRoute("/vault")({
   }),
   head: () => ({
     meta: [
-      { title: "Vault — ORIUM" },
+      { title: "Vault — Orion" },
       { name: "description", content: "Send, receive, swap, stake, and schedule HBAR payments on Hedera. Approve every payment yourself." },
-      { property: "og:title", content: "Vault — ORIUM" },
+      { property: "og:title", content: "Vault — Orion" },
       { property: "og:description", content: "Hold HBAR on Hedera. Nothing moves unless you approve it." },
       { property: "og:url", content: "https://orion-hedera.app/vault" },
       { property: "og:type", content: "website" },
@@ -508,7 +508,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
           <Row k="Price impact" v={`${(live.impact * 100).toFixed(2)}%`} warn={live.impact > 0.03} />
           <Row k="Minimum received" v={`${fmtUnits(minOut, out.decimals)} ${out.symbol}`} />
           <Row k={`Pool fee (${(LP_FEE * 100).toFixed(1)}% × ${live.hops})`} v="included in rate" />
-          <Row k={`ORIUM fee (${SERVICE_FEE * 100}%)`} v={`${fmtUnits(live.fee, 8)} ℏ`} />
+          <Row k={`Orion fee (${SERVICE_FEE * 100}%)`} v={`${fmtUnits(live.fee, 8)} ℏ`} />
           <Row k="Network fee" v={tIn.id === "HBAR" ? "≈ 0.3–0.5 ℏ" : "≈ 1–1.5 ℏ (plus ≈ 0.5 ℏ the first time you allow a token)"} />
           {tIn.id !== "HBAR" && Number(live.hbarValue) / 1e8 < 3 && <p className="text-destructive">This swap is worth less than the network fee to make it. Swapping a bigger amount is cheaper per HBAR.</p>}
           <p className="pt-1 text-muted-foreground">Route: {live.route.join(" → ")} on SaucerSwap. Price refreshes every 10 seconds.</p>

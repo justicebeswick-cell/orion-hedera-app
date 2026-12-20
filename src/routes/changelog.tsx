@@ -5,7 +5,7 @@ export const Route = createFileRoute("/changelog")({
   head: () =>
     publicHead(
       "Changelog",
-      "Version history and release notes for the ORIUM self-custody HBAR wallet on Hedera.",
+      "Version history and release notes for the Orion self-custody HBAR wallet on Hedera.",
       "/changelog",
     ),
   component: ChangelogPage,
@@ -63,7 +63,7 @@ function ChangelogPage() {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Looking for how ORIUM protects keys? Read the{" "}
+          Looking for how Orion protects keys? Read the{" "}
           <Link to="/security" className="text-signal underline underline-offset-4">
             Security page
           </Link>

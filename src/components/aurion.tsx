@@ -6,7 +6,7 @@ import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { StudioNightSky } from "@/components/studio-night-sky";
-import orionLogoAsset from "@/assets/orium-logo-white-v67.png.asset.json";
+import orionLogoAsset from "@/assets/orium-loop-clean-v65.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { listSavedAccounts } from "@/lib/keystore";
@@ -37,7 +37,7 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
 }
 
 export function AurionLogo({ className = "", priority = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean; priority?: boolean }) {
-  return <span className={`orion-logo-frame orium-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="ORIUM logo">
+  return <span className={`orion-logo-frame orium-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
     <img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} width={1024} height={1024}
       fetchPriority={priority ? "high" : undefined} decoding="async" className="orium-logo-image" />
   </span>;
@@ -114,7 +114,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
       {id && title !== "Home" && <PortfolioTracker key={id} accountId={id} />}
       <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         {!hideBranding && title !== "Home" && <div className="page-identity flex min-w-0 items-center gap-3">
-          <Button variant="ghost" size="icon" aria-label="ORIUM — open menu" onClick={() => setOpen(true)} className="page-menu shrink-0 rounded-lg"><AurionLogo className="h-8 w-8" /></Button>
+          <Button variant="ghost" size="icon" aria-label="Orion — open menu" onClick={() => setOpen(true)} className="page-menu shrink-0 rounded-lg"><AurionLogo className="h-8 w-8" /></Button>
           <span className="page-title truncate">{title === "Studio" ? "AI Studio" : title}</span>
         </div>}
         {!hideBranding && title === "Home" && <div className="flex min-w-0 items-center gap-3">
@@ -127,7 +127,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
             onContextMenu={(e) => e.preventDefault()}
             className="h-auto select-none p-0 font-brand text-lg font-medium tracking-normal text-foreground hover:bg-transparent"
             onClick={() => setOpen(true)}
-            aria-label="ORIUM — open menu"
+            aria-label="Orion — open menu"
           >
             <OrionName className="shell-wordmark w-[88px]" />
           </Button>

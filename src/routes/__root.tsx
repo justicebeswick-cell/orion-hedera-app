@@ -21,7 +21,7 @@ import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
-import orionLogoAsset from "@/assets/orium-logo-white-v67.png.asset.json";
+import orionLogoAsset from "@/assets/orium-loop-clean-v65.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -87,9 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { title: "ORIUM — Self-Custody HBAR Wallet" },
+      { title: "Orion — Self-Custody HBAR Wallet" },
       { name: "description", content: "Store, send, swap and stake HBAR with keys that stay on your device." },
-      { property: "og:title", content: "ORIUM — Self-Custody HBAR Wallet" },
+      { property: "og:title", content: "Orion — Self-Custody HBAR Wallet" },
       { property: "og:description", content: "Store, send, swap and stake HBAR with keys that stay on your device." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "ORIUM" },
+      { name: "apple-mobile-web-app-title", content: "Orion" },
       { name: "theme-color", content: "#000000" },
     ],
     links: [

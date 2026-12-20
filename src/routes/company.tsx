@@ -33,7 +33,7 @@ function Company() {
       <OrionOverview />
     </section>
     <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
-      <div><h2 className="text-2xl font-display">Your keys. Your responsibility.</h2><p className="mt-4 leading-7 text-muted-foreground">ORIUM never holds your private keys or seed phrase. Losing your seed phrase and all other recovery access can permanently mean losing your funds. ORIUM cannot recover them.</p></div>
+      <div><h2 className="text-2xl font-display">Your keys. Your responsibility.</h2><p className="mt-4 leading-7 text-muted-foreground">Orion never holds your private keys or seed phrase. Losing your seed phrase and all other recovery access can permanently mean losing your funds. Orion cannot recover them.</p></div>
       <div>
         <h2 className="text-2xl font-display">Trust, security &amp; legal</h2>
         <div className="mt-4 flex flex-col items-start gap-3 text-signal">

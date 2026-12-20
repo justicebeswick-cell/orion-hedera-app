@@ -3,7 +3,7 @@ import { HederaMark } from "@/components/hbar";
 import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
 import lettering from "@/assets/orion-lettering-complete.png";
-import orionLogoAsset from "@/assets/orium-logo-white-v67.png.asset.json";
+import orionLogoAsset from "@/assets/orium-loop-clean-v65.png.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
@@ -35,14 +35,14 @@ export function LaunchScreen() {
   }, [generation]);
   if (!visible) return null;
   return (
-    <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening ORIUM">
+    <div className={`launch-screen ${ready ? "launch-ready" : ""} ${paused ? "launch-paused" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
         <div className="launch-stage" aria-hidden="true">
           <span className="launch-aura" />
           <span className="launch-halo" />
           <span className="launch-halo launch-halo-late" />
         </div>
-        <div className="launch-logo relative" role="img" aria-label="ORIUM logo">
+        <div className="launch-logo relative" role="img" aria-label="Orion logo">
           <AurionLogo className="h-full w-full" sizes="240px" priority />
           <span className="launch-current" aria-hidden="true">
             <AurionLogo className="h-full w-full" sizes="240px" priority />

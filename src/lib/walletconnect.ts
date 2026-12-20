@@ -19,7 +19,7 @@ export async function getConnector() {
     const sdk = await import("@hiero-ledger/sdk");
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const c = new wc.DAppConnector(
-      { name: "ORIUM", description: `A Hashgraph Wallet on ${NETWORK.label}`, url: window.location.origin, icons: [new URL(WALLET_CONNECTION_ICON, window.location.origin).href] },
+      { name: "Orion", description: `A Hashgraph Wallet on ${NETWORK.label}`, url: window.location.origin, icons: [new URL(WALLET_CONNECTION_ICON, window.location.origin).href] },
       IS_TESTNET ? sdk.LedgerId.TESTNET : sdk.LedgerId.MAINNET,
       projectId,
       Object.values(wc.HederaJsonRpcMethod),

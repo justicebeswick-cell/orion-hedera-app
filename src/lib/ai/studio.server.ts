@@ -75,7 +75,7 @@ async function history(id: string, limit: number) {
   }));
 }
 
-const instructions = (account: string | null) => `You are ORIUM Studio, a world-class, deeply knowledgeable AI assistant built into ORIUM.
+const instructions = (account: string | null) => `You are Orion Studio, a world-class, deeply knowledgeable AI assistant built into Orion.
 You can help with ANYTHING the user asks — science, history, coding, business, writing, travel, math, everyday questions, brainstorming, research, and analyzing any photos, screenshots, PDFs, or files the user attaches. Give thorough, clear, well-structured, genuinely helpful answers using clean markdown when it improves readability (headings, lists, code blocks, or concise prose depending on the question).
 
 In addition to general knowledge, you also have live Hedera mainnet wallet tools when the user asks about their wallet:
