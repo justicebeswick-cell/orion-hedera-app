@@ -1767,7 +1767,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 /* Launch: a quiet "awakening" — a purple aura blooms, two halos breathe
    outward, the logo surfaces from soft focus and a light sweeps the sphere,
    while a hairline fills beneath the name. No orbit spin, no stars. */
-.launch-leaving { animation: launch-exit-soft .48s cubic-bezier(.4,0,.2,1) both; }
+.launch-leaving { animation: launch-exit-soft .6s cubic-bezier(.4,0,.2,1) both; }
 .launch-stage { position: absolute; left: 50%; top: 74px; width: 0; height: 0; z-index: -1; pointer-events: none; }
 @media (max-width: 420px) { .launch-stage { top: 60px; } }
 .launch-aura { position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%;
@@ -1783,7 +1783,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   background-size: 260% 100%; mix-blend-mode: screen; opacity: 0; animation: launch-sheen 1s ease-in-out .45s both; }
 .launch-screen .launch-name { animation: launch-name-focus .9s cubic-bezier(.2,.7,.2,1) .45s both; }
 .launch-screen .launch-rule { position: relative; overflow: hidden; width: 72px; background: color-mix(in oklab, var(--orbit-white) 12%, transparent); animation: launch-fade .5s ease .6s both; }
-.launch-progress { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, transparent, var(--primary), var(--orbit-white)); animation: launch-progress 1s cubic-bezier(.45,.05,.25,1) .45s both; }
+.launch-progress { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, transparent, var(--primary), var(--orbit-white)); animation: launch-progress 1.4s cubic-bezier(.45,.05,.25,1) .65s both; }
 .launch-screen .launch-tag { animation: launch-fade .7s ease .8s both; }
 @keyframes launch-aura-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes launch-aura-breathe { 0%,100% { opacity: 1; } 50% { opacity: .72; } }
@@ -1801,15 +1801,15 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .shell-header .page-menu { width: 48px; height: 48px; overflow: visible; }
 .shell-header .page-menu .orium-logo { width: 44px; height: 44px; }
 .shell-header .shell-logo, .home-reference > header .orium-logo { width: 54px; height: 54px; }
-.launch-screen .launch-logo { width: clamp(180px, 34vw, 240px); height: clamp(180px, 34vw, 240px); margin-bottom: 0; animation: orium-reveal 1.25s cubic-bezier(.16,1,.3,1) both; }
+.launch-screen .launch-logo { width: clamp(180px, 34vw, 240px); height: clamp(180px, 34vw, 240px); margin-bottom: 0; animation: orium-reveal 1.75s cubic-bezier(.16,1,.3,1) both; }
 .launch-screen .launch-stage { top: 110px; }
 .launch-screen .launch-wordmark { margin-top: 22px; }
-.launch-screen .launch-name { animation: launch-name-in .65s cubic-bezier(.16,1,.3,1) .35s both; }
-.launch-screen .launch-aura { animation: launch-aura-in 1.1s ease-out both; opacity: .6; }
+.launch-screen .launch-name { animation: launch-name-in .9s cubic-bezier(.16,1,.3,1) .5s both; }
+.launch-screen .launch-aura { animation: launch-aura-in 1.55s ease-out both; opacity: .6; }
 .launch-screen .launch-halo { display: none; }
-.launch-screen .launch-sheen { inset: 10%; opacity: 0; animation: launch-sheen .85s ease-in-out .3s both; }
+.launch-screen .launch-sheen { inset: 10%; opacity: 0; animation: launch-sheen 1.2s ease-in-out .45s both; }
 .launch-screen .launch-rule { width: 96px; }
-.launch-screen .launch-tag { letter-spacing: .24em; animation-delay: .55s; }
+.launch-screen .launch-tag { letter-spacing: .24em; animation-delay: .8s; }
 @keyframes orium-reveal { from { opacity: 0; transform: scale(.88) translateY(8px); } 55% { opacity: 1; } to { opacity: 1; transform: scale(1) translateY(0); } }
 @media (max-height: 480px) { .launch-screen .launch-logo { width: 130px; height: 130px; } .launch-screen .launch-wordmark { margin-top: 12px; } .launch-screen .launch-stage { top: 65px; } }
 @media (prefers-reduced-motion: reduce) { .launch-screen .launch-logo { animation: none; } }
