@@ -1799,8 +1799,9 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .orium-letter-strokes { color: var(--orbit-white); }
 :root:not([data-theme="default"]) .orium-logo-image, .launch-screen .orium-logo-image { mix-blend-mode: screen; }
 .shell-header .page-menu { width: 48px; height: 48px; overflow: visible; }
-.shell-header .page-menu .orium-logo { width: 44px; height: 44px; }
-.shell-header .shell-logo, .home-reference > header .orium-logo { width: 54px; height: 54px; }
+.shell-header .page-menu .orium-logo { width: 36px; height: 36px; }
+.shell-header .shell-logo, .home-reference > header .orium-logo { width: 44px; height: 44px; }
+.shell-header .orium-logo-image, .home-reference > header .orium-logo-image { transform: none; }
 .launch-screen .launch-logo { width: clamp(180px, 34vw, 240px); height: clamp(180px, 34vw, 240px); margin-bottom: 0; animation: orium-reveal 1.75s cubic-bezier(.16,1,.3,1) both; }
 .launch-screen .launch-stage { top: 110px; }
 .launch-screen .launch-wordmark { margin-top: 22px; }
