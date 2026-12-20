@@ -1,5 +1,9 @@
 # ORIUM Improvement Roadmap
 
+## Purple-white luminous logo
+- [x] Refine the approved loop with pearl-white highlights and violet glow across the app, splash and icons, preserving header sizes and animation timing.
+- [x] Verify phone and desktop appearance across Home, Vault, Stake, Studio and Settings, splash completion and ten existing branding checks. Installed native appearance remains unverified.
+
 ## ORIUM branding
 - [x] Rename visible app identity while preserving wallet access, domains and operator information.
 - [x] Integrate the supplied loop logo, first-O wordmark, premium splash and matching installed icons.
