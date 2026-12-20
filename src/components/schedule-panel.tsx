@@ -312,7 +312,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
           Hedera scheduled payment limits
         </p>
         <p className="mt-1 leading-relaxed">
-          Hedera holds scheduled transactions for up to {HEDERA_SCHEDULE_LIMITS.protocolMaxDays} days (Orion schedules up to{" "}
+          Hedera holds scheduled transactions for up to {HEDERA_SCHEDULE_LIMITS.protocolMaxDays} days (ORIUM schedules up to{" "}
           {HEDERA_SCHEDULE_LIMITS.windowDays} days ahead, up to {HEDERA_SCHEDULE_LIMITS.maxBatchCount} at once). Repeating plans
           past {HEDERA_SCHEDULE_LIMITS.windowDays} days schedule the upcoming window now and prompt you here to approve the next
           batch. Typical network fee is ~{HEDERA_SCHEDULE_LIMITS.typicalFeeHbar} ℏ each; keep enough HBAR in your wallet on

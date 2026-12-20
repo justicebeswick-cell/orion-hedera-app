@@ -17,10 +17,10 @@ import { ExternalLink, Check, Copy } from "lucide-react";
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet — Orion" },
+      { title: "Wallet — ORIUM" },
       { name: "description", content: "Create a new Hedera wallet on this device or restore an existing one." },
-      { property: "og:title", content: "Wallet — Orion" },
-      { property: "og:description", content: "Your key is made on your device. Orion never sees it." },
+      { property: "og:title", content: "Wallet — ORIUM" },
+      { property: "og:description", content: "Your key is made on your device. ORIUM never sees it." },
       { property: "og:url", content: "https://orion-hedera.app/wallet" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -100,7 +100,7 @@ function Wallet() {
       </div>
       <p className="mb-4 rounded-md border border-primary/30 bg-primary/5 p-3 text-xs text-muted-foreground">
         {mode === "watch"
-          ? "Connect a Ledger, Tangem or other cold wallet by its 0.0 account ID or 0x address. No keys or phrases are needed. Orion tracks balances, tokens and staking rewards, and prepares unsigned payments for your device to sign."
+          ? "Connect a Ledger, Tangem or other cold wallet by its 0.0 account ID or 0x address. No keys or phrases are needed. ORIUM tracks balances, tokens and staking rewards, and prepares unsigned payments for your device to sign."
           : "Face ID / fingerprint signing works once the wallet's key is saved on this device."}
       </p>
       {mode === "create" && <Create onPending={setPending} />}
@@ -172,7 +172,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-destructive">Write it down. Orion cannot restore it. Anyone with it can move your HBAR.</p>
+      <p className="mt-3 text-xs text-destructive">Write it down. ORIUM cannot restore it. Anyone with it can move your HBAR.</p>
       {!wrote && <BackupCheck words={words} onPass={() => setWrote(true)} />}
       {wrote && <p className="mt-4 text-sm text-success">Backup checked.</p>}
       {wrote && (
@@ -371,7 +371,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
           ) : (
             <div className="space-y-3">
               <label className="block text-xs text-muted-foreground">
-                <span>Choose your Orion encrypted backup file (.json)</span>
+                <span>Choose your ORIUM encrypted backup file (.json)</span>
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -399,7 +399,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
                 value={backupPass}
                 onChange={(e) => { setBackupPass(e.target.value); setErr(""); }}
               />
-              <p className="text-xs text-muted-foreground">Decrypted entirely on this device. Orion never sees your backup file or passphrase.</p>
+              <p className="text-xs text-muted-foreground">Decrypted entirely on this device. ORIUM never sees your backup file or passphrase.</p>
               <button type="button" className="btn w-full" disabled={!backupJson.trim() || !backupPass || busy} onClick={unlockBackup}>
                 {busy ? "Decrypting backup…" : "Unlock encrypted backup"}
               </button>

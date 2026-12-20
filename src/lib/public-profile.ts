@@ -30,7 +30,7 @@ export const PUBLIC_PROFILE: PublicProfile = {
   founder: {
     name: "Justice Beswick",
     role: "Founder, Orion Labs",
-    bio: "Building Orion so anyone on Hedera can store, stake, swap, and schedule HBAR payments without handing over their keys.",
+    bio: "Building ORIUM so anyone on Hedera can store, stake, swap, and schedule HBAR payments without handing over their keys.",
   },
   supportEmail: "Orion-Labs@Outlook.com",
   privacyEmail: "Orion-Labs@Outlook.com",

@@ -44,7 +44,7 @@ const TIPS: Record<TipId, { label: string; steps: readonly StepCopy[] }> = {
       },
       {
         title: "Hedera sends it automatically",
-        body: "Your payment runs even if Orion is closed. You can cancel any waiting payment before it sends.",
+        body: "Your payment runs even if ORIUM is closed. You can cancel any waiting payment before it sends.",
       },
     ],
   },

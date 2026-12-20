@@ -1,5 +1,5 @@
 /**
- * Baseline HTTP security headers applied to responses from Orion's server.
+ * Baseline HTTP security headers applied to responses from ORIUM's server.
  * Frame-ancestors and strict script nonces are intentionally deferred so the
  * editor preview and TanStack Start hydration scripts continue to work.
  */

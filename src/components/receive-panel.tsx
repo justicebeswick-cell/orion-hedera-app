@@ -60,7 +60,7 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
         <p className="vault-receive-id mt-5 tnum">{accountId}</p>
         <p className="mt-1 text-center text-xs text-muted-foreground">
           {hasRequestDetails
-            ? "QR encodes your Orion payment request link"
+            ? "QR encodes your ORIUM payment request link"
             : "Hedera · HBAR and allowed tokens"}
         </p>
         <div className="mt-4 w-full max-w-xs">

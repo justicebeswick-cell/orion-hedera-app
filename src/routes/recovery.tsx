@@ -19,10 +19,10 @@ import {
 export const Route = createFileRoute("/recovery")({
   head: () => ({
     meta: [
-      { title: "Recovery & Backup — Orion" },
+      { title: "Recovery & Backup — ORIUM" },
       { name: "description", content: "What happens if you lose your phone, your backup status, passkey unlock, and client-side encrypted backups for your Hedera wallet." },
-      { property: "og:title", content: "Recovery & Backup — Orion" },
-      { property: "og:description", content: "Understand how Orion recovery works and back up your Hedera wallet without sharing keys." },
+      { property: "og:title", content: "Recovery & Backup — ORIUM" },
+      { property: "og:description", content: "Understand how ORIUM recovery works and back up your Hedera wallet without sharing keys." },
       { property: "og:url", content: "https://orion-hedera.app/recovery" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -76,7 +76,7 @@ function Recovery() {
             Your HBAR lives on the Hedera network, not inside this phone. If your phone is lost, broken, or wiped, your HBAR is still safe — as long as you have a backup.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Because Orion never stores your keys, <strong className="font-medium text-foreground">only you</strong> can restore your wallet on a new device using your <strong className="font-medium text-foreground">24-word recovery phrase</strong> or your <strong className="font-medium text-foreground">encrypted backup file</strong>.
+            Because ORIUM never stores your keys, <strong className="font-medium text-foreground">only you</strong> can restore your wallet on a new device using your <strong className="font-medium text-foreground">24-word recovery phrase</strong> or your <strong className="font-medium text-foreground">encrypted backup file</strong>.
           </p>
           {!meta && (
             <p className="mt-3 rounded-lg bg-secondary/50 p-3 text-xs text-muted-foreground">
@@ -99,7 +99,7 @@ function Recovery() {
             <span>Restore on a new device</span>
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            On your new phone or browser, open Orion, tap <strong className="font-medium text-foreground">I have a wallet</strong>, and restore with either your 24-word recovery phrase or your encrypted backup file.
+            On your new phone or browser, open ORIUM, tap <strong className="font-medium text-foreground">I have a wallet</strong>, and restore with either your 24-word recovery phrase or your encrypted backup file.
           </p>
           <Button asChild variant="outline" className="mt-3 w-full">
             <Link to="/wallet">Open restore flow</Link>
@@ -126,7 +126,7 @@ function PasskeyCard({ bio, onChanged }: { bio: boolean; onChanged: () => void }
         <StatusPill ok={bio} label={bio ? "Active" : "Off"} />
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-        Unlocks Orion on this device with Face ID, fingerprint, or your device passkey. Convenient for daily use, but keep an encrypted backup or recovery phrase in case you lose this device.
+        Unlocks ORIUM on this device with Face ID, fingerprint, or your device passkey. Convenient for daily use, but keep an encrypted backup or recovery phrase in case you lose this device.
       </p>
       {bio ? (
         <Button variant="ghost" size="sm" className="mt-3" onClick={() => { bioRemove(); onChanged(); }}>
@@ -196,7 +196,7 @@ function EncryptedBackupCard({ savedAt }: { savedAt?: number | undefined }) {
         <StatusPill ok={!!savedAt} label={savedAt ? "Saved" : "Not saved"} />
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-        Encrypted right on this device with a passphrase only you know. Orion never sees your file or keys.
+        Encrypted right on this device with a passphrase only you know. ORIUM never sees your file or keys.
         {savedAt ? ` Last saved ${new Date(savedAt).toLocaleDateString()}.` : ""}
       </p>
       <div className="mt-3 space-y-2.5">
@@ -251,7 +251,7 @@ function PhraseVerifyCard({ publicKey, verifiedAt }: { publicKey: string; verifi
         <StatusPill ok={!!verifiedAt} label={verifiedAt ? "Verified" : "Unverified"} />
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-        Your written recovery phrase works in Orion and any standard Hedera wallet. Keep it offline on paper or metal.
+        Your written recovery phrase works in ORIUM and any standard Hedera wallet. Keep it offline on paper or metal.
         {verifiedAt ? ` Verified ${new Date(verifiedAt).toLocaleDateString()}.` : ""}
       </p>
       {!verifiedAt && !open && (

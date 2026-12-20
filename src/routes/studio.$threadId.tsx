@@ -37,9 +37,9 @@ export const Route = createFileRoute("/studio/$threadId")({
   }),
   head: () => ({
     meta: [
-      { title: "Studio chat — Orion" },
-      { name: "description", content: "Chat with Orion's AI about your Hedera wallet." },
-      { property: "og:title", content: "Orion Studio chat" },
+      { title: "Studio chat — ORIUM" },
+      { name: "description", content: "Chat with ORIUM's AI about your Hedera wallet." },
+      { property: "og:title", content: "ORIUM Studio chat" },
       { property: "og:description", content: "Ask, draft, write and create." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -337,7 +337,7 @@ function ChatWindow({
           sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });
         }}>
         <AttachmentChips />
-        <PromptInputTextarea aria-label="Message to Orion" placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
+        <PromptInputTextarea aria-label="Message to ORIUM" placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
         <PromptInputFooter className="justify-between">
           <div className="flex items-center gap-1">
             <CameraButton />

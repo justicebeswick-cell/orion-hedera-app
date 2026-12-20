@@ -1,16 +1,74 @@
 {
   "id": "/?app=aurion",
-  "name": "Orion — A Hashgraph Wallet",
-  "short_name": "Orion",
-  "description": "A Hashgraph Wallet. Store, send, swap and stake on Hedera.",
+  "name": "ORIUM \u2014 Self-Custody HBAR Wallet",
+  "short_name": "ORIUM",
+  "description": "Earn on your HBAR and schedule payments, without giving anyone your keys.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "orientation": "portrait",
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Send HBAR",
+      "short_name": "Send",
+      "description": "Send HBAR or tokens on Hedera",
+      "url": "/vault?section=send"
+    },
+    {
+      "name": "Receive HBAR",
+      "short_name": "Receive",
+      "description": "Show your account QR code or request HBAR",
+      "url": "/vault?section=receive"
+    },
+    {
+      "name": "Stake HBAR",
+      "short_name": "Stake",
+      "description": "Earn staking rewards and claim payouts",
+      "url": "/stake"
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+hedera",
+      "url": "/vault?section=send&uri=%s"
+    }
+  ],
   "icons": [
-    { "src": "/theme-icons/v60/splash-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/theme-icons/v60/splash-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/theme-icons/v60/default-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/theme-icons/v60/default-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "/theme-icons/v65/splash-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v65/splash-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v65/splash-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v65/default-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/theme-icons/v65/default-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "scope": "/"
 }

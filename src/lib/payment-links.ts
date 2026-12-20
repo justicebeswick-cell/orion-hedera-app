@@ -25,7 +25,7 @@ function cleanMemo(raw: string | null | undefined): string | undefined {
   return trimmed || undefined;
 }
 
-/** Build a shareable Orion deep link that opens Send prefilled with recipient, optional amount, and optional note. */
+/** Build a shareable ORIUM deep link that opens Send prefilled with recipient, optional amount, and optional note. */
 export function buildPaymentRequestUrl(req: PaymentRequest, origin = CANONICAL_ORIGIN): string {
   const to = req.to.trim();
   if (!isHbarRecipient(to)) throw new Error("Invalid Hedera recipient address.");
@@ -38,12 +38,12 @@ export function buildPaymentRequestUrl(req: PaymentRequest, origin = CANONICAL_O
   return `${base}/vault?${params.toString()}`;
 }
 
-/** Parse an Orion payment URL, hedera:/web+hedera: URI, or raw QR payload into a structured payment request. */
+/** Parse an ORIUM payment URL, hedera:/web+hedera: URI, or raw QR payload into a structured payment request. */
 export function parsePaymentRequest(input: string, allowEvm = true): PaymentRequest | null {
   const raw = input.trim();
   if (!raw) return null;
 
-  // 1. Orion or any http(s) URL carrying query params (?to=...&amount=...&memo=... or ?uri=...)
+  // 1. ORIUM or any http(s) URL carrying query params (?to=...&amount=...&memo=... or ?uri=...)
   if (/^https?:\/\//i.test(raw)) {
     try {
       const u = new URL(raw);
@@ -84,7 +84,7 @@ export function parsePaymentRequest(input: string, allowEvm = true): PaymentRequ
 export function buildShareText(req: PaymentRequest, url: string): string {
   const amount = cleanAmount(req.amount);
   const memo = cleanMemo(req.memo);
-  if (amount && memo) return `Requesting ${amount} HBAR (${memo}) via Orion: ${url}`;
-  if (amount) return `Requesting ${amount} HBAR via Orion: ${url}`;
-  return `Send HBAR to my Hedera account (${req.to}) via Orion: ${url}`;
+  if (amount && memo) return `Requesting ${amount} HBAR (${memo}) via ORIUM: ${url}`;
+  if (amount) return `Requesting ${amount} HBAR via ORIUM: ${url}`;
+  return `Send HBAR to my Hedera account (${req.to}) via ORIUM: ${url}`;
 }

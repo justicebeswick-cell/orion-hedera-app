@@ -38,7 +38,7 @@ export const SCHED_KEY = "aurion.scheduled";
 
 /**
  * Verified Hedera mainnet HIP-423 scheduled transaction limits.
- * Hedera allows up to 62 days max expiration; Orion uses a 60-day buffer
+ * Hedera allows up to 62 days max expiration; ORIUM uses a 60-day buffer
  * so clock skew never causes a transaction to be rejected at submission.
  */
 export const HEDERA_SCHEDULE_LIMITS = Object.freeze({

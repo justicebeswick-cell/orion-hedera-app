@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { IS_TESTNET } from "@/lib/network";
 import { usePwaStatus } from "@/lib/pwa";
 
-/** Visible banner shown only when Orion is explicitly configured for Hedera Testnet QA. */
+/** Visible banner shown only when ORIUM is explicitly configured for Hedera Testnet QA. */
 export function TestnetBanner() {
   if (!IS_TESTNET) return null;
   return (
@@ -38,21 +38,21 @@ export function OfflineBanner() {
   );
 }
 
-/** Non-intrusive, dismissible prompt to install Orion as an app on supported phones and browsers. */
+/** Non-intrusive, dismissible prompt to install ORIUM as an app on supported phones and browsers. */
 export function PwaInstallBanner() {
   const { canInstall, iosSafari, standalone, dismissed, install, dismiss } = usePwaStatus();
   if (standalone || dismissed || (!canInstall && !iosSafari)) return null;
 
   return (
-    <div className="panel mb-5 flex items-start gap-3 p-3.5 text-left" role="region" aria-label="Install Orion">
+    <div className="panel mb-5 flex items-start gap-3 p-3.5 text-left" role="region" aria-label="Install ORIUM">
       <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
         {canInstall ? <Download size={16} aria-hidden="true" /> : <Share size={16} aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-foreground">Install Orion on your home screen</p>
+        <p className="text-sm font-medium text-foreground">Install ORIUM on your home screen</p>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
           {canInstall
-            ? "Open Orion full-screen like a native app with quick shortcuts for Send, Receive, and Stake."
+            ? "Open ORIUM full-screen like a native app with quick shortcuts for Send, Receive, and Stake."
             : "In Safari, tap Share then Add to Home Screen for full-screen access."}
         </p>
         {canInstall && (

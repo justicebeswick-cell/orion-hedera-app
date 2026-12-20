@@ -29,7 +29,7 @@ export function GeneralSettings() {
     <div className="grid grid-cols-3 gap-2 py-3" role="radiogroup" aria-label="Theme">
       {THEME_OPTIONS.map((theme) => <Button key={theme.id} variant="outline" role="radio" aria-label={theme.label} aria-checked={(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id} onClick={() => savePreferences({ theme: theme.id })} className={`h-24 min-w-0 w-full flex-col gap-2 rounded-lg px-2 ${(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? "border-primary ring-1 ring-primary" : ""}`}><span aria-hidden="true" className={`theme-swatch theme-swatch-${theme.id}`}>{(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? <Check size={18} /> : "Aa"}</span><span className="text-xs font-semibold">{theme.label}</span></Button>)}
     </div>
-    <p className="py-2 text-xs text-muted-foreground">Your phone saves the Orion icon when you add it. Keep your recovery phrase backed up before removing an installed app. Removing app data can erase this device’s wallet.</p>
+    <p className="py-2 text-xs text-muted-foreground">Your phone saves the ORIUM icon when you add it. Keep your recovery phrase backed up before removing an installed app. Removing app data can erase this device’s wallet.</p>
     {prefs.theme === "custom" && <><div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-3"><label htmlFor="custom-theme-bg" className="text-sm">Background color</label><div className="flex items-center gap-3"><span className="font-mono text-xs text-muted-foreground">{prefs.customBackground.toUpperCase()}</span><input id="custom-theme-bg" aria-label="Background color" type="color" value={prefs.customBackground} onChange={(event) => savePreferences({ customBackground: event.target.value })} className="h-11 w-14 cursor-pointer rounded-md border border-input bg-background p-1" /></div></div><div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-3"><label htmlFor="custom-theme-color" className="text-sm">Accent color</label><div className="flex items-center gap-3"><span className="font-mono text-xs text-muted-foreground">{prefs.customColor.toUpperCase()}</span><input id="custom-theme-color" aria-label="Accent color" type="color" value={prefs.customColor} onChange={(event) => savePreferences({ customColor: event.target.value })} className="h-11 w-14 cursor-pointer rounded-md border border-input bg-background p-1" /></div></div></>}
     {heading("Transactions & Events")}
     {toggle("Hide spam/scam events", "hideSpam")}
@@ -42,15 +42,15 @@ export function GeneralSettings() {
     {heading("App & Privacy")}
     <div className="flex min-h-16 items-center justify-between gap-5 py-3">
       <span className="min-w-0 text-sm">
-        Install Orion
+        Install ORIUM
         <span className="block text-xs text-muted-foreground">
           {pwa.standalone
             ? "Installed on this device."
             : pwa.canInstall
-              ? "Add Orion to your home screen for full-screen access."
+              ? "Add ORIUM to your home screen for full-screen access."
               : pwa.iosSafari
                 ? "In Safari, tap Share → Add to Home Screen."
-                : "Open Orion in Chrome, Edge, or Safari on your phone to install."}
+                : "Open ORIUM in Chrome, Edge, or Safari on your phone to install."}
         </span>
       </span>
       {!pwa.standalone && pwa.canInstall && (

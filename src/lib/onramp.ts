@@ -20,7 +20,7 @@ export type OnRampProvider = {
   buildUrl: (params: OnRampBuildParams) => string;
 };
 
-/** Default provider — change this single ID to swap Orion's default fiat on-ramp. */
+/** Default provider — change this single ID to swap ORIUM's default fiat on-ramp. */
 export const DEFAULT_ONRAMP_ID: OnRampProviderId = "banxa";
 
 const env = (key: string): string => {

@@ -1,4 +1,4 @@
-// Browser-only. Orion acting as a WalletConnect v2 wallet for Hedera mainnet dApps.
+// Browser-only. ORIUM acting as a WalletConnect v2 wallet for Hedera mainnet dApps.
 import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connect";
 import { WC_PROJECT_ID } from "./walletconnect";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
@@ -46,11 +46,11 @@ function describe(body: any, method: string): { lines: string[]; preview: ReqPre
   }
   if (body instanceof Uint8Array) {
     return {
-      lines: ["Sign transaction bytes (not submitted by Orion)"],
+      lines: ["Sign transaction bytes (not submitted by ORIUM)"],
       preview: {
         action: "Sign raw transaction bytes",
         warnings: ["This dApp asked to sign raw transaction bytes. Only approve if you trust the app."],
-        danger: "Orion can't decode these bytes. Signing blindly can give away your funds.",
+        danger: "ORIUM can't decode these bytes. Signing blindly can give away your funds.",
       },
     };
   }
@@ -136,7 +136,7 @@ export async function startWallet() {
   init ??= (async () => {
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const w = await wc.Wallet.create(WC_PROJECT_ID, {
-      name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}${WALLET_CONNECTION_ICON}`],
+      name: "ORIUM", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}${WALLET_CONNECTION_ICON}`],
     }, [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet]);
     w.on("session_proposal", (p: any) => {
       const m = p.params.proposer.metadata;

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/security")({
   head: () =>
     publicHead(
       "Security",
-      "How Orion protects your HBAR: device-only key encryption, what Orion can and cannot access, threat model basics, and responsible vulnerability disclosure.",
+      "How ORIUM protects your HBAR: device-only key encryption, what ORIUM can and cannot access, threat model basics, and responsible vulnerability disclosure.",
       "/security",
     ),
   component: SecurityPage,
@@ -19,9 +19,9 @@ function SecurityPage() {
       <article className="mx-auto max-w-3xl space-y-12">
         <header className="border-b pb-8">
           <p className="mb-3 text-xs uppercase tracking-widest text-signal">Trust &amp; Transparency</p>
-          <h1 className="font-display text-4xl sm:text-5xl">Security at Orion</h1>
+          <h1 className="font-display text-4xl sm:text-5xl">Security at ORIUM</h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Orion is a self-custody HBAR wallet on Hedera. Your private keys are created and encrypted on your own
+            ORIUM is a self-custody HBAR wallet on Hedera. Your private keys are created and encrypted on your own
             device, and every transaction requires your direct approval.
           </p>
         </header>
@@ -32,12 +32,12 @@ function SecurityPage() {
             1. Self-custody model
           </h2>
           <p className="leading-7 text-muted-foreground">
-            Orion never holds, stores, or transmits your private keys or recovery phrase. Signing happens locally on
+            ORIUM never holds, stores, or transmits your private keys or recovery phrase. Signing happens locally on
             your device (or inside a connected external wallet) only after you approve with your fingerprint, Face ID,
             passkey, or device passphrase.
           </p>
           <p className="leading-7 text-muted-foreground">
-            Because Orion cannot access your keys, Orion cannot freeze your account, reverse a confirmed Hedera
+            Because ORIUM cannot access your keys, ORIUM cannot freeze your account, reverse a confirmed Hedera
             transfer, or recover a lost recovery phrase. Learn how to protect access on the{" "}
             <Link to="/recovery" className="text-signal underline underline-offset-4">
               Recovery guide
@@ -65,7 +65,7 @@ function SecurityPage() {
             <li>
               <strong className="text-foreground">Encrypted backups you control:</strong> Optional backup files are
               encrypted in your browser with Argon2id + AES-256-GCM using a separate backup passphrase before download.
-              Orion never sees the file or passphrase.
+              ORIUM never sees the file or passphrase.
             </li>
           </ul>
         </section>
@@ -73,11 +73,11 @@ function SecurityPage() {
         <section className="space-y-4">
           <h2 className="flex items-center gap-2 text-xl font-medium">
             <EyeOff size={18} className="text-signal" />
-            3. What Orion can and cannot access
+            3. What ORIUM can and cannot access
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-border p-4">
-              <p className="text-sm font-medium text-foreground">Orion cannot access</p>
+              <p className="text-sm font-medium text-foreground">ORIUM cannot access</p>
               <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
                 <li>Your private key or 12/24-word recovery phrase</li>
                 <li>Your device unlock code or backup passphrase</li>
@@ -103,7 +103,7 @@ function SecurityPage() {
           </h2>
           <ul className="list-disc space-y-2 pl-5 leading-7 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Security safeguards:</strong> Keys are kept off Orion&apos;s servers,
+              <strong className="text-foreground">Security safeguards:</strong> Keys are kept off ORIUM&apos;s servers,
               signing requires your approval, and key derivation slows offline password guessing. These measures reduce
               risk; they do not guarantee protection against every attack.
             </li>
@@ -113,7 +113,7 @@ function SecurityPage() {
               support, or phishing sites, and storing an offline backup.
             </li>
             <li>
-              <strong className="text-foreground">Browser storage limit:</strong> Because Orion runs in a web browser,
+              <strong className="text-foreground">Browser storage limit:</strong> Because ORIUM runs in a web browser,
               encrypted key blobs live in local storage and rely on browser origin isolation and HTTPS. For very large
               balances, consider pairing a hardware wallet or dedicated device.
             </li>
@@ -146,7 +146,7 @@ function SecurityPage() {
             6. Responsible disclosure &amp; reporting vulnerabilities
           </h2>
           <p className="leading-7 text-muted-foreground">
-            If you discover a security vulnerability in Orion, please report it privately so we can investigate and fix
+            If you discover a security vulnerability in ORIUM, please report it privately so we can investigate and fix
             it before public disclosure.
           </p>
           <div className="border-l-2 border-signal pl-4 text-sm">

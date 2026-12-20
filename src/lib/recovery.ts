@@ -190,10 +190,10 @@ export async function decryptEncryptedBackup(rawJson: string, backupPassphrase: 
   try {
     parsed = JSON.parse(rawJson) as Partial<EncryptedBackupFile>;
   } catch {
-    throw new Error("That file is not valid JSON. Choose an Orion encrypted backup file.");
+    throw new Error("That file is not valid JSON. Choose an ORIUM encrypted backup file.");
   }
   if (parsed.format !== BACKUP_FORMAT || parsed.v !== 1 || !parsed.salt || !parsed.iv || !parsed.ct || !parsed.publicKey) {
-    throw new Error("This does not look like a supported Orion encrypted backup file.");
+    throw new Error("This does not look like a supported ORIUM encrypted backup file.");
   }
   if (!backupPassphrase) throw new Error("Enter the backup passphrase you chose when creating this file.");
 

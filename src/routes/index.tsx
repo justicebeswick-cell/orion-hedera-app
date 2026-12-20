@@ -42,13 +42,13 @@ import { REFRESH_MS } from "@/lib/refresh";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Orion — Earn on your HBAR without giving up your keys" },
+      { title: "ORIUM — Earn on your HBAR without giving up your keys" },
       {
         name: "description",
         content:
           "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
       },
-      { property: "og:title", content: "Orion — Earn on your HBAR without giving up your keys" },
+      { property: "og:title", content: "ORIUM — Earn on your HBAR without giving up your keys" },
       {
         property: "og:description",
         content:
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://orion-hedera.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Orion — Earn on your HBAR without giving up your keys" },
+      { name: "twitter:title", content: "ORIUM — Earn on your HBAR without giving up your keys" },
       {
         name: "twitter:description",
         content:

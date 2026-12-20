@@ -1,4 +1,9 @@
-# Orion Improvement Roadmap
+# ORIUM Improvement Roadmap
+
+## ORIUM branding
+- [x] Rename visible app identity while preserving wallet access, domains and operator information.
+- [x] Integrate the supplied loop logo, first-O wordmark, premium splash and matching installed icons.
+- [x] Verify phone, unfolded and desktop presentation and reduced motion; 295 regression tests and 13 final branding checks pass. Installed native appearance remains unverified.
 
 ## Standard Home features
 - [x] Remove Home Screen switches from General and enable all four features, including previously disabled saved choices.
