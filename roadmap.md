@@ -2,7 +2,7 @@
 
 ## All-white luminous logo
 - [x] Replace purple-white logo with an entirely white luminous loop across the app, splash and icons; preserve app accents, sizes and animation timing.
-- [ ] Verify phone and desktop appearance, splash completion and branding checks.
+- [x] Verify phone and desktop appearance across five app screens, splash completion and ten branding checks; installed native appearance remains unverified.
 
 ## ORIUM branding
 - [x] Rename visible app identity while preserving wallet access, domains and operator information.
