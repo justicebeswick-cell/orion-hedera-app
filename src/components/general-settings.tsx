@@ -25,11 +25,6 @@ export function GeneralSettings() {
     <div className="flex min-h-16 items-center justify-between gap-5"><span className="text-sm">Currency</span><Select value={prefs.currency} onValueChange={(currency) => savePreferences({ currency })}><SelectTrigger aria-label="Currency" className="w-28"><SelectValue /></SelectTrigger><SelectContent>{["USD", "EUR", "GBP", "CAD", "AUD", "JPY"].map((code) => <SelectItem key={code} value={code}>{code}</SelectItem>)}</SelectContent></Select></div>
     {toggle("Use system currency format", "systemFormat")}
     <div className="flex min-h-16 items-center justify-between gap-5 py-3"><span className="text-sm">Hide decimals</span><Switch aria-label="Hide decimals" checked={round} onCheckedChange={(value) => { setRound(value); setRounded(value); }} /></div>
-    {heading("Home Screen")}
-    {toggle('“Portfolio balance” on home screen', "showWorth")}
-    {toggle("Show portfolio chart", "showChart")}
-    {toggle("Show asset prices on home screen", "showPrices")}
-    {toggle("Show reserve value on home screen", "showReserve")}
     {heading("Theme")}
     <div className="grid grid-cols-3 gap-2 py-3" role="radiogroup" aria-label="Theme">
       {THEME_OPTIONS.map((theme) => <Button key={theme.id} variant="outline" role="radio" aria-label={theme.label} aria-checked={(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id} onClick={() => savePreferences({ theme: theme.id })} className={`h-24 min-w-0 w-full flex-col gap-2 rounded-lg px-2 ${(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? "border-primary ring-1 ring-primary" : ""}`}><span aria-hidden="true" className={`theme-swatch theme-swatch-${theme.id}`}>{(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? <Check size={18} /> : "Aa"}</span><span className="text-xs font-semibold">{theme.label}</span></Button>)}

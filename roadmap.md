@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Standard Home features
+- [x] Remove Home Screen switches from General and enable all four features, including previously disabled saved choices.
+- [x] Verify General and Home in the running app with old disabled settings; all 29 focused checks pass.
+
 ## Original white-orbit branding restoration
 - [x] Stop Saturn refinements and restore the original white-orbit logo, splash and web/native icons without undoing other app improvements.
 - [x] Verify original splash completion and Home, Vault, Stake, Studio, Settings and Company at phone, unfolded and desktop sizes; ten branding/launch checks pass. Installed native appearance remains unverified.
