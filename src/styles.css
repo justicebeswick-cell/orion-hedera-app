@@ -1036,11 +1036,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-receipt-amount { font-family: var(--font-sans); font-size: 14px; font-weight: 500; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
 .home-classic .home-actions { margin-bottom: 0; }
 .home-classic .home-overview { gap: 12px; }
-.home-classic .home-holdings { padding-top: 0; }
+.home-classic .home-holdings { min-height: 0; padding-top: 0; }
 .home-classic .home-asset { padding-block: 12px; }
-.home-classic .home-staking { margin-top: 8px; }
+.home-classic .home-staking { margin-top: 8px; padding-top: 0; }
 .home-classic .home-staking > a { min-height: 44px; padding-block: 10px; }
-.home-classic .home-activity-heading { margin-top: 14px; margin-bottom: 8px; }
+.home-classic .home-activity-heading { margin-top: 8px; margin-bottom: 8px; }
 @media (min-width: 680px) {
   .home-classic .home-balance-number { font-size: 38px; }
   .home-classic .home-actions { margin-top: 12px; }
