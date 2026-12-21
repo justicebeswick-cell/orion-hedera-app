@@ -59,9 +59,10 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(await screen.findByText(/per HBAR/)).toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner sees reserve information despite a previously disabled choice", async () => {
+  it("A wallet owner no longer sees the removed HBAR reserve row on Home", async () => {
     const client = openHome();
-    expect(await screen.findByText("Required HBAR reserve")).toBeInTheDocument();
+    await screen.findByText("Total balance");
+    expect(screen.queryByText("Required HBAR reserve")).not.toBeInTheDocument();
     client.clear();
   });
   it("A wallet owner opens General without any Home Screen switches", () => {
