@@ -219,7 +219,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
       <nav aria-label="Main" className="app-dock-nav fixed inset-x-0 bottom-0 z-40" data-engaged={mainDockEngaged ? "true" : undefined} {...dockFeedback}>
         <motion.span
           className="dock-glide" data-dock-lens="main" data-axis={lensAxis} data-target={mainDockEngaged ? dockPreview ?? undefined : undefined} aria-hidden="true"
-          style={lensAxis === "y" ? { y: lensPosition, height: lensSize } : { x: lensPosition, width: lensSize }}
+          style={lensAxis === "y" ? { x: 0, y: lensPosition, height: lensSize, width: "auto" } : { x: lensPosition, y: 0, width: lensSize, height: "auto" }}
           initial={false}
           animate={{ opacity: mainDockEngaged ? 1 : 0, scale: mainDockEngaged ? 1 : 0.82 }}
           transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30, mass: 0.5 }}
