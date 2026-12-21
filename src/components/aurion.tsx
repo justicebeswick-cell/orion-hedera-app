@@ -6,7 +6,7 @@ import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { StudioNightSky } from "@/components/studio-night-sky";
-import orionLogoAsset from "@/assets/orion-loop-lavender-v69.png.asset.json";
+import orionLogoAsset from "@/assets/orion-exact-lavender-v70.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { listSavedAccounts } from "@/lib/keystore";

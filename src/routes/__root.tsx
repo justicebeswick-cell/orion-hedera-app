@@ -21,7 +21,7 @@ import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
-import orionLogoAsset from "@/assets/orion-loop-lavender-v69.png.asset.json";
+import orionLogoAsset from "@/assets/orion-exact-lavender-v70.png.asset.json";
 
 function NotFoundComponent() {
   return (
