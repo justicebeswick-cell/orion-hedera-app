@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Liquid-glass Home docks
+- [x] Match the supplied recording on Bottom and Side with visible labels, a gliding magnifying lens and a subtle refractive glass rim.
+- [x] Verify simulated finger slides and mouse drags do not navigate, deliberate taps still work, reduced motion remains respected, and both docks fit 390px, 669px and desktop screens; physical iPhone behavior remains unverified.
+
 ## Premium splash refinement
 - [x] Refine the lavender atmosphere, flowing highlight, logo reveal and lettering without changing branding or startup timing.
 - [x] Verify phone, unfolded and desktop startup, reduced motion and all ten existing launch/branding checks; physical native startup remains unverified.

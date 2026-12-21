@@ -1165,6 +1165,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   --dock-matte-edge: oklch(1 0 0 / 17%);
   --dock-matte-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), inset 0 -1px 0 oklch(1 0 0 / 3%), 0 8px 28px -12px oklch(0 0 0 / 45%);
   --dock-matte-selected: color-mix(in oklab, var(--background) 68%, transparent);
+  --dock-lens-fill: radial-gradient(120% 90% at 28% 10%, color-mix(in oklab, var(--foreground) 15%, transparent), transparent 52%), color-mix(in oklab, var(--foreground) 7%, transparent);
+  --dock-lens-rim: conic-gradient(from 210deg, transparent 0 8%, oklch(0.88 0.09 225 / 70%) 15%, oklch(0.9 0.08 85 / 62%) 22%, oklch(0.83 0.1 350 / 58%) 29%, transparent 40% 68%, color-mix(in oklab, var(--foreground) 42%, transparent) 82%, transparent 96%);
+  --dock-lens-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 24%, transparent), inset 0 -1px 1px color-mix(in oklab, var(--foreground) 9%, transparent), 0 5px 14px -8px color-mix(in oklab, var(--launch) 85%, transparent);
 }
 /* A single floating capsule in either orientation; only its footprint blurs
    the page. No opaque full-width backing or reserved side column. */
@@ -1186,9 +1189,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   bottom: calc(6px + env(safe-area-inset-bottom)) !important;
   /* Center in a host's right system strip instead of adding the strip's full
      width, which pushes the dock over the wallet on narrow unfolded views. */
-  right: max(0px, calc((var(--safe-right) - 52px) / 2)) !important;
+  right: max(0px, calc((var(--safe-right) - 64px) / 2)) !important;
   left: auto !important;
-  width: 52px !important;
+  width: 64px !important;
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
   transform: none;
 }
@@ -1198,32 +1201,76 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 :root[data-dock="side"] :is(.side-orbs, .side-orb-solo) { display: none !important; }
 :root[data-dock="side"] .dock-link {
-  margin: 0; padding: 0; min-height: 44px; gap: 0;
+  margin: 0; padding: 7px 2px; min-height: 58px; gap: 3px;
   justify-content: center; border-radius: 999px;
 }
 :root[data-dock="side"] .dock-link > svg { width: 22px; height: 22px; }
-/* Keep link names available while matching X's compact icon-only silhouette. */
+/* The supplied reference keeps every label visible beneath its icon. */
 :root[data-dock="side"] .dock-label {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  position: relative; width: auto; height: auto; padding: 0; margin: 0;
+  overflow: visible; clip-path: none; white-space: nowrap; border: 0;
+  font-size: 9px; line-height: 1.1; letter-spacing: -0.01em;
 }
 .app-dock-nav .dock-link { color: var(--foreground); }
 :root .app-dock-nav .dock-link.dock-active {
   color: var(--primary); background: var(--dock-matte-selected);
   box-shadow: none;
 }
+.app-dock-nav, .app-dock, .dock-link {
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: contain;
+}
 .app-dock-nav .dock-glide {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  border-color: var(--dock-matte-edge); box-shadow: none;
+  inset: -4px -2px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 32px;
+  background: var(--dock-lens-fill);
+  backdrop-filter: blur(2px) saturate(165%) brightness(1.18);
+  box-shadow: var(--dock-lens-shadow);
+  animation: dock-lens-arrive 320ms var(--motion-ease) both;
+}
+.app-dock-nav .dock-glide::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: var(--dock-lens-rim);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.app-dock-nav .dock-glide::after {
+  content: ""; position: absolute; inset: 1px; border-radius: inherit;
+  background: radial-gradient(90% 55% at 50% 0%, color-mix(in oklab, var(--foreground) 13%, transparent), transparent 72%);
+}
+.app-dock-nav .dock-link > svg,
+.app-dock-nav .dock-link .dock-label {
+  transition: transform 300ms var(--motion-ease), color 180ms ease, text-shadow 240ms ease;
+  transform-origin: center;
+}
+.app-dock-nav .dock-link[data-preview="true"] { color: var(--foreground); }
+.app-dock-nav .dock-link[data-preview="true"] > svg { transform: translateY(-1px) scale(1.22); }
+.app-dock-nav .dock-link[data-preview="true"] .dock-label {
+  color: var(--foreground); transform: translateY(-1px) scale(1.08);
+  text-shadow: 0 0 10px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+@keyframes dock-lens-arrive {
+  from { opacity: .72; filter: saturate(180%) brightness(1.32); }
+  to { opacity: 1; filter: saturate(100%) brightness(1); }
 }
 :root[data-dock="side"] .app-dock-nav .dock-link { color: var(--muted-foreground); }
 :root[data-dock="side"] .app-dock-nav .dock-link.dock-active {
   color: var(--primary);
-  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
+:root[data-dock="side"] .app-dock-nav .dock-link[data-preview="true"] { color: var(--foreground); }
 :root[data-dock="side"] .app-dock-nav .dock-glide {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  inset: -3px -4px;
+  background: var(--dock-lens-fill);
   border-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-dock-nav .dock-glide { animation: none; }
+  .app-dock-nav .dock-link > svg,
+  .app-dock-nav .dock-link .dock-label { transition: none; transform: none !important; text-shadow: none; }
 }
 :root[data-dock="side"] .app-shell { padding-right: var(--app-gutter) !important; }
 :root[data-dock="side"] :is(.performance-ranges, .home-receipts) { margin-right: 0 !important; }

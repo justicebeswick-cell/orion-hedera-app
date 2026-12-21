@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
 import { ACCOUNT_RE } from "@/lib/hedera";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
@@ -90,21 +90,35 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
   useEffect(() => { setWalletLabel(id ? listSavedAccounts().find((account) => account.id === id)?.label || "Wallet" : "Wallet"); }, [id]);
   const [open, setOpen] = useState(false);
   const [dockPreview, setDockPreview] = useState<string | null>(null);
+  const dockGesture = useRef<{ pointerId: number; x: number; y: number; dragged: boolean } | null>(null);
   const reduceMotion = useReducedMotion();
   const previewDock = (event: PointerEvent<HTMLElement>) => {
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLAnchorElement>("a[data-dock-preview]");
+    const gesture = dockGesture.current;
+    if (gesture?.pointerId === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) gesture.dragged = true;
+    const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? (event.target instanceof Element ? event.target : null);
+    const target = hit?.closest<HTMLAnchorElement>("a[data-dock-preview]");
     setDockPreview(target && event.currentTarget.contains(target) ? target.dataset["dockPreview"] ?? null : null);
+  };
+  const beginDockGesture = (event: PointerEvent<HTMLElement>) => {
+    dockGesture.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
+    previewDock(event);
+  };
+  const finishDockGesture = (event: ReactMouseEvent<HTMLElement>) => {
+    const dragged = dockGesture.current?.dragged ?? false;
+    dockGesture.current = null;
+    if (dragged) { event.preventDefault(); event.stopPropagation(); }
   };
   const dockFeedback = {
     onPointerMove: previewDock,
-    onPointerDown: previewDock,
+    onPointerDown: beginDockGesture,
     onPointerLeave: () => setDockPreview(null),
     onPointerUp: () => setDockPreview(null),
-    onPointerCancel: () => setDockPreview(null),
+    onPointerCancel: () => { dockGesture.current = null; setDockPreview(null); },
+    onClickCapture: finishDockGesture,
   };
   const glide = (key: string, group: string) => dockPreview === key ? <motion.span
-    className="dock-glide" layoutId={`dock-glide-${group}`} aria-hidden="true"
-    transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 430, damping: 34 }}
+    className="dock-glide" data-dock-lens={group} layoutId={`dock-glide-${group}`} aria-hidden="true"
+    transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38, mass: 0.65 }}
   /> : null;
   const timer = useRef<number>(undefined);
   const nav = useNavigate();
@@ -161,6 +175,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
               to={d.to}
               aria-label={d.label}
               title={d.label}
+              draggable={false}
               data-dock-preview={`bottom-${d.to}`}
               data-preview={dockPreview === `bottom-${d.to}` ? "true" : undefined}
               onFocus={() => setDockPreview(`bottom-${d.to}`)}
@@ -169,7 +184,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
               activeProps={{ className: "dock-active text-primary font-medium", "aria-current": "page" }}
               activeOptions={{ exact: true }}
             >
-              {glide(`bottom-${d.to}`, "bottom")}
+              {glide(`bottom-${d.to}`, "main")}
               <d.icon size={20} strokeWidth={1.6} /><span className="dock-label">{d.label}</span>
             </Link>
           ))}
@@ -177,7 +192,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
       </nav>
       <nav aria-label="Main" className="side-orbs" {...dockFeedback}>
         {dock.filter((d) => d.to !== "/stake" && d.to !== "/settings").map((d) => (
-          <Link key={d.to} to={d.to} aria-label={d.label} title={d.label} className="side-orb" data-dock-preview={`side-${d.to}`} data-preview={dockPreview === `side-${d.to}` ? "true" : undefined} onFocus={() => setDockPreview(`side-${d.to}`)} onBlur={() => setDockPreview(null)} activeProps={{ className: "side-orb-active", "aria-current": "page" }} activeOptions={{ exact: true }}>
+          <Link key={d.to} to={d.to} aria-label={d.label} title={d.label} draggable={false} className="side-orb" data-dock-preview={`side-${d.to}`} data-preview={dockPreview === `side-${d.to}` ? "true" : undefined} onFocus={() => setDockPreview(`side-${d.to}`)} onBlur={() => setDockPreview(null)} activeProps={{ className: "side-orb-active", "aria-current": "page" }} activeOptions={{ exact: true }}>
             {glide(`side-${d.to}`, "side")}
             <d.icon size={24} strokeWidth={1.7} />
           </Link>
