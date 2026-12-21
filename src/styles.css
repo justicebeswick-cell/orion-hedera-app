@@ -1189,11 +1189,19 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   bottom: calc(6px + env(safe-area-inset-bottom)) !important;
   /* Center in a host's right system strip instead of adding the strip's full
      width, which pushes the dock over the wallet on narrow unfolded views. */
-  right: max(0px, calc((var(--safe-right) - 64px) / 2)) !important;
+  right: max(0px, calc((var(--safe-right) - 46px) / 2)) !important;
   left: auto !important;
-  width: 64px !important;
+  width: 46px !important;
+  transition: width 340ms var(--motion-ease), right 340ms var(--motion-ease);
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
   transform: none;
+}
+/* Following the X recording, the capsule rests slim and icon-only, then grows
+   and shows its labels while a finger or pointer is on it. Row heights never
+   change, so the option under the finger stays under the finger. */
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] {
+  right: max(0px, calc((var(--safe-right) - 64px) / 2)) !important;
+  width: 64px !important;
 }
 :root[data-dock="side"] .app-dock {
   display: flex; flex-direction: column; gap: 2px;
@@ -1201,16 +1209,20 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 :root[data-dock="side"] :is(.side-orbs, .side-orb-solo) { display: none !important; }
 :root[data-dock="side"] .dock-link {
-  margin: 0; padding: 7px 2px; min-height: 58px; gap: 3px;
+  margin: 0; padding: 0; min-height: 48px; height: 48px; gap: 0;
   justify-content: center; border-radius: 999px;
 }
-:root[data-dock="side"] .dock-link > svg { width: 22px; height: 22px; }
-/* The supplied reference keeps every label visible beneath its icon. */
+:root[data-dock="side"] .dock-link > svg { width: 20px; height: 20px; }
 :root[data-dock="side"] .dock-label {
-  position: relative; width: auto; height: auto; padding: 0; margin: 0;
+  position: absolute; left: 0; right: 0; bottom: 6px; width: auto; height: auto; padding: 0; margin: 0;
   overflow: visible; clip-path: none; white-space: nowrap; border: 0;
   font-size: 9px; line-height: 1.1; letter-spacing: -0.01em;
+  opacity: 0; transform: translateY(3px) scale(.86);
 }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link > svg { transform: translateY(-6px); }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-label { opacity: 1; transform: none; }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] > svg { transform: translateY(-7px) scale(1.2); }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] .dock-label { transform: scale(1.08); }
 .app-dock-nav .dock-link { color: var(--foreground); }
 :root .app-dock-nav .dock-link.dock-active {
   color: var(--primary); background: var(--dock-matte-selected);
@@ -1221,16 +1233,19 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   user-select: none;
   overscroll-behavior: contain;
 }
+/* The lens belongs to the capsule and follows the finger with a transform
+   only; no blur or filter on the moving layer keeps it fluid on phones. */
+.app-dock-nav .app-dock { position: relative; z-index: 1; }
 .app-dock-nav .dock-glide {
-  inset: -4px -2px;
+  inset: 1px auto 1px 0;
   overflow: hidden;
   border: 0;
   border-radius: 32px;
   background: var(--dock-lens-fill);
-  backdrop-filter: blur(2px) saturate(165%) brightness(1.18);
   box-shadow: var(--dock-lens-shadow);
-  animation: dock-lens-arrive 320ms var(--motion-ease) both;
+  will-change: transform, opacity;
 }
+.app-dock-nav .dock-glide[data-axis="y"] { inset: 0 1px auto 1px; }
 .app-dock-nav .dock-glide::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
   background: var(--dock-lens-rim);
@@ -1243,7 +1258,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 .app-dock-nav .dock-link > svg,
 .app-dock-nav .dock-link .dock-label {
-  transition: transform 300ms var(--motion-ease), color 180ms ease, text-shadow 240ms ease;
+  transition: transform 340ms var(--motion-ease), opacity 240ms var(--motion-ease), color 180ms ease, text-shadow 240ms ease;
   transform-origin: center;
 }
 .app-dock-nav .dock-link[data-preview="true"] { color: var(--foreground); }
@@ -1252,23 +1267,14 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   color: var(--foreground); transform: translateY(-1px) scale(1.08);
   text-shadow: 0 0 10px color-mix(in oklab, var(--foreground) 20%, transparent);
 }
-@keyframes dock-lens-arrive {
-  from { opacity: .72; filter: saturate(180%) brightness(1.32); }
-  to { opacity: 1; filter: saturate(100%) brightness(1); }
-}
 :root[data-dock="side"] .app-dock-nav .dock-link { color: var(--muted-foreground); }
 :root[data-dock="side"] .app-dock-nav .dock-link.dock-active {
   color: var(--primary);
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 :root[data-dock="side"] .app-dock-nav .dock-link[data-preview="true"] { color: var(--foreground); }
-:root[data-dock="side"] .app-dock-nav .dock-glide {
-  inset: -3px -4px;
-  background: var(--dock-lens-fill);
-  border-color: transparent;
-}
 @media (prefers-reduced-motion: reduce) {
-  .app-dock-nav .dock-glide { animation: none; }
+  :root[data-dock="side"] .app-dock-nav { transition: none; }
   .app-dock-nav .dock-link > svg,
   .app-dock-nav .dock-link .dock-label { transition: none; transform: none !important; text-shadow: none; }
 }

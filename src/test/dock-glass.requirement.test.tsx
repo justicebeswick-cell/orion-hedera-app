@@ -32,7 +32,7 @@ describe("Both Home docks follow a sliding finger with a glass highlight", () =>
     elementFromPoint.mockReturnValue(vault);
     fireEvent.pointerMove(bottom!, { pointerId: 1, clientX: 100, clientY: 800 });
     expect(vault).toHaveAttribute("data-preview", "true");
-    expect(vault.querySelector("[data-dock-lens='main']")).toBeInTheDocument();
+    expect(bottom!.querySelector("[data-dock-lens='main']")).toHaveAttribute("data-target", "bottom-/vault");
   });
 
   it("A finger sliding up the side dock moves the same glass lens to Studio", async () => {
@@ -44,6 +44,17 @@ describe("Both Home docks follow a sliding finger with a glass highlight", () =>
     elementFromPoint.mockReturnValue(studio);
     fireEvent.pointerMove(side!, { pointerId: 2, clientX: 650, clientY: 650 });
     expect(studio).toHaveAttribute("data-preview", "true");
-    expect(studio.querySelector("[data-dock-lens='main']")).toBeInTheDocument();
+    expect(side!.querySelector("[data-dock-lens='main']")).toHaveAttribute("data-target", "bottom-/studio");
+  });
+
+  it("The side dock rests small and grows only while a finger is on it", async () => {
+    const [side] = await renderHome("side");
+    const home = within(side!).getByRole("link", { name: "Home" });
+    expect(side).not.toHaveAttribute("data-engaged");
+    elementFromPoint.mockReturnValue(home);
+    fireEvent.pointerDown(home, { pointerId: 3, clientX: 650, clientY: 800 });
+    expect(side).toHaveAttribute("data-engaged", "true");
+    fireEvent.pointerUp(home, { pointerId: 3, clientX: 650, clientY: 800 });
+    expect(side).not.toHaveAttribute("data-engaged");
   });
 });
