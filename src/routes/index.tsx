@@ -255,7 +255,7 @@ function Home() {
         <ClaimRewards key={id} compact accountId={id} pendingReward={acct.isError ? undefined : acct.data?.pendingReward} />
       </div>
       </div>
-      </div>
+      <div className="home-activity">
       <Updated at={acct.dataUpdatedAt} fetching={acct.isFetching} />
       <div className="home-activity-heading mb-3 mt-9 flex items-center justify-between">
         <h2 className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Recent activity</h2>
@@ -294,6 +294,8 @@ function Home() {
             </a>
           );
         })}
+      </div>
+      </div>
       </div>
       <Button variant="outline" onClick={signOut} className="mt-9 w-full text-muted-foreground">
         Sign out

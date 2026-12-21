@@ -1040,14 +1040,17 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-asset { padding-block: 12px; }
 .home-classic .home-staking { margin-top: 8px; padding-top: 0; }
 .home-classic .home-staking > a { min-height: 44px; padding-block: 10px; }
+.home-classic .home-activity { min-width: 0; }
 .home-classic .home-activity-heading { margin-top: 8px; margin-bottom: 8px; }
-@media (min-width: 680px) {
+@media (min-width: 640px) {
   .home-classic .home-balance-number { font-size: 38px; }
   .home-classic .home-actions { margin-top: 12px; }
   .home-classic .home-chart .portfolio-plot { height: 104px !important; }
   .home-classic .performance-ranges { margin-top: 8px; }
-  .home-classic .home-overview { column-gap: 24px; }
-  .home-classic .home-holdings { padding: 0 0 0 20px; }
+  .home-classic .home-overview { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .home-classic .home-summary { grid-column: 1; grid-row: 1; }
+  .home-classic .home-holdings { grid-column: 2; grid-row: 1 / 3; padding: 0 0 0 20px; border-left: 1px solid var(--glass-edge); }
+  .home-classic .home-activity { grid-column: 1; grid-row: 2; }
 }
 
 /* Side mode: controls sit at the top of the iOS status strip, just under the clock and signal, evenly spaced. */
