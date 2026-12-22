@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ChartLine, Wallet } from "lucide-react";
 import { VaultDeck } from "@/components/vault-deck";
 import { HbarMarket } from "@/components/hbar-market";
+import { CrossChain } from "@/components/cross-chain";
 
 const carousel = vi.hoisted(() => {
   let selected = 0;
@@ -49,5 +50,39 @@ describe("Exploring chart price history must not switch Vault tabs", () => {
     openMarket();
     fireEvent.mouseDown(screen.getByText("HBAR / USD"), { clientX: 200, clientY: 50 });
     expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+function openCrossChain() {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  Element.prototype.scrollIntoView = vi.fn();
+  render(<VaultDeck pages={[
+    { key: "cross-chain", label: "Cross Chain", icon: ChartLine, content: <><CrossChain active /><button type="button">Review</button><input aria-label="Amount" /></> },
+    { key: "assets", label: "Assets", icon: Wallet, content: <p>Account assets</p> },
+  ]} />);
+}
+
+describe("Every Vault section swipes to the next one", () => {
+  it("A wallet holder swipes from the Cross Chain text and moves to the next section", () => {
+    openCrossChain();
+    fireEvent.mouseDown(screen.getByText("Cross-chain, without the complexity."), { clientX: 200, clientY: 50 });
+    expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
+  });
+  it("A wallet holder swipes from the edge of the Cross Chain planner and moves to the next section", () => {
+    openCrossChain();
+    const edge = document.querySelector('[data-swipe-edge][data-side="right"]');
+    if (!edge) throw new Error("Planner swipe edge did not render");
+    fireEvent.mouseDown(edge, { clientX: 300, clientY: 300 });
+    expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
+  });
+  it("A wallet holder swipes starting on a button and moves to the next section", () => {
+    openCrossChain();
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Review" }), { clientX: 200, clientY: 50 });
+    expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
+  });
+  it("A wallet holder dragging inside a text field stays on the same section", () => {
+    openCrossChain();
+    fireEvent.mouseDown(screen.getByLabelText("Amount"), { clientX: 200, clientY: 50 });
+    expect(screen.getByRole("tab", { name: "Cross Chain" })).toHaveAttribute("aria-selected", "true");
   });
 });

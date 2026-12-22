@@ -20,7 +20,7 @@ export function CrossChain({ active = true }: { active?: boolean }) {
   };
 
   return (
-    <section className="cross-chain-vault" aria-label="Cross Chain testnet" data-no-swipe>
+    <section className="cross-chain-vault" aria-label="Cross Chain testnet">
       <div className="vault-tool-heading">
         <span className="vault-tool-icon"><Network size={22} /></span>
         <div><h2>Cross Chain</h2><p>Powered by CLPRRouter</p></div>
@@ -55,6 +55,9 @@ export function CrossChain({ active = true }: { active?: boolean }) {
             referrerPolicy="no-referrer"
             sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin"
           /></div>}
+          {/* The planner is another site's page and swallows touches, so these edge grips hand a sideways swipe back to Vault. */}
+          <span className="cross-chain-swipe-edge" data-side="left" data-swipe-edge aria-hidden="true" />
+          <span className="cross-chain-swipe-edge" data-side="right" data-swipe-edge aria-hidden="true" />
         </div>
       </div>
 
