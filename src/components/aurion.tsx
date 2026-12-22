@@ -126,11 +126,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
     setDockPreview(key);
   };
   const clearDockPreview = () => { lensShown.current = false; setDockPreview(null); };
-  const previewDock = (event: PointerEvent<HTMLElement>) => {
-    const gesture = dockGesture.current;
-    const pressed = gesture?.pointerId === event.pointerId;
-    if (pressed && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) gesture.dragged = true;
-    const nav = event.currentTarget;
+  const dockTargetAt = (nav: HTMLElement, event: PointerEvent<HTMLElement>) => {
     const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? (event.target instanceof Element ? event.target : null);
     let target = hit?.closest<HTMLAnchorElement>("a[data-dock-preview]") ?? null;
     if (target && !nav.contains(target)) target = null;
@@ -145,7 +141,31 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
         if (distance < best) { best = distance; target = link; }
       }
     }
-    showDockPreview(target, nav, pressed || event.pointerType !== "mouse" ? { x: event.clientX, y: event.clientY } : null);
+    return target;
+  };
+  const previewDock = (event: PointerEvent<HTMLElement>) => {
+    const gesture = dockGesture.current;
+    const pressed = gesture?.pointerId === event.pointerId;
+    if (pressed && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 8) gesture.dragged = true;
+    const nav = event.currentTarget;
+    showDockPreview(dockTargetAt(nav, event), nav, pressed || event.pointerType !== "mouse" ? { x: event.clientX, y: event.clientY } : null);
+  };
+  // Lifting a finger after a glide opens the option the lens ended on; a finger
+  // that wandered well away from the dock lets go without opening anything.
+  const releaseDock = (event: PointerEvent<HTMLElement>) => {
+    const gesture = dockGesture.current;
+    // A touch tap is opened here too, so it never depends on a follow-up click the browser may skip after a glide.
+    if (gesture?.pointerId === event.pointerId && (gesture.dragged || event.pointerType !== "mouse")) {
+      gesture.dragged = true;
+      const target = dockTargetAt(event.currentTarget, event);
+      const box = target?.getBoundingClientRect();
+      const side = document.documentElement.dataset["dock"] === "side";
+      const away = box ? (side ? Math.max(box.left - event.clientX, event.clientX - box.right) : Math.max(box.top - event.clientY, event.clientY - box.bottom)) : Infinity;
+      const key = target?.dataset["dockPreview"];
+      const destination = key === "solo-settings" ? "/settings" : dock.find((d) => key === `bottom-${d.to}` || key === `side-${d.to}`)?.to;
+      if (destination && away <= 80) void nav({ to: destination });
+    }
+    clearDockPreview();
   };
   const beginDockGesture = (event: PointerEvent<HTMLElement>) => {
     dockGesture.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
@@ -160,7 +180,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
     onPointerMove: previewDock,
     onPointerDown: beginDockGesture,
     onPointerLeave: clearDockPreview,
-    onPointerUp: clearDockPreview,
+    onPointerUp: releaseDock,
     onPointerCancel: () => { dockGesture.current = null; clearDockPreview(); },
     onClickCapture: finishDockGesture,
   };

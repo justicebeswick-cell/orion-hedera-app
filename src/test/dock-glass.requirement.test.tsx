@@ -10,6 +10,15 @@ import { Shell } from "@/components/aurion";
 const elementFromPoint = vi.fn();
 Object.defineProperty(document, "elementFromPoint", { configurable: true, value: elementFromPoint });
 
+// The test browser has no pointer events, so finger positions would otherwise be lost.
+class TestPointerEvent extends MouseEvent {
+  pointerId: number;
+  pointerType: string;
+  constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 0; this.pointerType = init.pointerType ?? "touch"; }
+}
+Object.defineProperty(window, "PointerEvent", { configurable: true, value: TestPointerEvent });
+
+const navigate = vi.fn();
 beforeEach(() => elementFromPoint.mockReset());
 
 async function renderHome(mode: "bottom" | "side" = "bottom") {
@@ -19,6 +28,8 @@ async function renderHome(mode: "bottom" | "side" = "bottom") {
   await router.load();
   render(<RouterProvider router={router} />);
   await screen.findByRole("button", { name: "Orion — open menu" });
+  navigate.mockClear();
+  vi.spyOn(router, "navigate").mockImplementation(async (options) => { navigate(options.to); });
   return screen.getAllByRole("navigation", { name: "Main" });
 }
 
@@ -56,5 +67,38 @@ describe("Both Home docks follow a sliding finger with a glass highlight", () =>
     expect(side).toHaveAttribute("data-engaged", "true");
     fireEvent.pointerUp(home, { pointerId: 3, clientX: 650, clientY: 800 });
     expect(side).not.toHaveAttribute("data-engaged");
+  });
+
+  it("Lifting a finger after gliding along the bottom dock opens the section it ended on", async () => {
+    const [bottom] = await renderHome();
+    const home = within(bottom!).getByRole("link", { name: "Home" });
+    const vault = within(bottom!).getByRole("link", { name: "Vault" });
+    fireEvent.pointerDown(home, { pointerId: 4, clientX: 30, clientY: 0 });
+    elementFromPoint.mockReturnValue(vault);
+    fireEvent.pointerMove(bottom!, { pointerId: 4, clientX: 100, clientY: 0 });
+    fireEvent.pointerUp(bottom!, { pointerId: 4, clientX: 100, clientY: 0 });
+    expect(navigate).toHaveBeenCalledWith("/vault");
+  });
+
+  it("Lifting a finger after gliding up the side dock opens the section it ended on", async () => {
+    const [side] = await renderHome("side");
+    const home = within(side!).getByRole("link", { name: "Home" });
+    const studio = within(side!).getByRole("link", { name: "Studio" });
+    fireEvent.pointerDown(home, { pointerId: 5, clientX: 0, clientY: 200 });
+    elementFromPoint.mockReturnValue(studio);
+    fireEvent.pointerMove(side!, { pointerId: 5, clientX: 0, clientY: 60 });
+    fireEvent.pointerUp(side!, { pointerId: 5, clientX: 0, clientY: 60 });
+    expect(navigate).toHaveBeenCalledWith("/studio");
+  });
+
+  it("A finger that drifts far away from the dock before lifting opens nothing", async () => {
+    const [bottom] = await renderHome();
+    const home = within(bottom!).getByRole("link", { name: "Home" });
+    const vault = within(bottom!).getByRole("link", { name: "Vault" });
+    fireEvent.pointerDown(home, { pointerId: 6, clientX: 30, clientY: 0 });
+    elementFromPoint.mockReturnValue(vault);
+    fireEvent.pointerMove(bottom!, { pointerId: 6, clientX: 100, clientY: 0 });
+    fireEvent.pointerUp(bottom!, { pointerId: 6, clientX: 100, clientY: -300 });
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
