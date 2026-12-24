@@ -4,6 +4,7 @@ import { OrionName } from "@/components/orion-name";
 import logo from "@/assets/orion-logo-v72.png.asset.json";
 import animation from "@/assets/orion-splash-v72.mp4.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
+import { LAUNCH_PLAYBACK_RATE, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
 export function LaunchScreen() {
   const video = useRef<HTMLVideoElement>(null);
@@ -38,8 +39,9 @@ export function LaunchScreen() {
       started = true;
       window.clearTimeout(fallback);
       setReady(true);
+      if (media) media.playbackRate = LAUNCH_PLAYBACK_RATE;
       syncVisibility();
-      stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), prefersReduced, 6042);
+      stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), prefersReduced, LAUNCH_VISIBLE_HOLD_MS);
     };
     document.addEventListener("visibilitychange", syncVisibility);
     prepareLaunchAssets([logo.url], controller.signal).then(() => {
