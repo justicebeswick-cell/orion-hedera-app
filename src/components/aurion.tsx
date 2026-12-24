@@ -6,7 +6,7 @@ import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
 import { StudioNightSky } from "@/components/studio-night-sky";
-import orionLogoAsset from "@/assets/orion-exact-lavender-v70.png.asset.json";
+import orionLogoAsset from "@/assets/orion-original-logo-v71.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
 import { listSavedAccounts } from "@/lib/keystore";
@@ -38,7 +38,7 @@ function VaultGlyph({ size = 24, strokeWidth }: { size?: number; strokeWidth?: n
 
 export function AurionLogo({ className = "", priority = false }: { className?: string; sizes?: string; orbit?: boolean; crisp?: boolean; priority?: boolean }) {
   return <span className={`orion-logo-frame orium-logo relative inline-flex shrink-0 ${className}`} role="img" aria-label="Orion logo">
-    <img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} width={1024} height={1024}
+    <img src={orionLogoAsset.url} alt="" aria-hidden="true" draggable={false} width={544} height={544}
       fetchPriority={priority ? "high" : undefined} decoding="async" className="orium-logo-image" />
   </span>;
 }

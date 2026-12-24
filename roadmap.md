@@ -175,3 +175,7 @@
 - [x] Check folded (390px), unfolded (768px) and desktop (1280px) layouts and Settings navigation in both positions; five dock preference checks pass. Physical iPhone/OS behavior is not verified.
 - [x] Refine Side to IMG_0445’s slim icon-only capsule and rounded selected item, retaining purple and matte glass; both orientations verified at 390px, 669px, 768px and 1280px, with Settings navigation and five dock checks passing.
 - [x] Move Side to the far-right safe edge and reduce its footprint following IMG_0446, preserving see-through content and 44px touch targets; physical iOS system-area positioning remains host-controlled and unverified.
+
+## Exact December 24 logo and splash
+- [x] Use the original supplied video and unchanged opening frame across app branding and installed icons.
+- [x] Verify full playback, reduced motion, background pause, startup completion and branding checks; physical installed iPhone appearance remains unverified.

@@ -1862,9 +1862,9 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 
 /* Orion: supplied luminous loop, unboxed and legible at every scale. */
 .orium-logo { isolation: isolate; }
-.orium-logo-image { width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); pointer-events: none; user-select: none; }
+.orium-logo-image { width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
 .orium-letter-strokes { color: var(--orbit-white); }
-:root:not([data-theme="default"]) .orium-logo-image, .launch-screen .orium-logo-image { mix-blend-mode: screen; }
+.orium-logo-image { mix-blend-mode: normal; filter: none; }
 .shell-header .page-menu { width: 48px; height: 48px; overflow: visible; }
 .shell-header .page-menu .orium-logo { width: 36px; height: 36px; }
 .shell-header .shell-logo, .home-reference > header .orium-logo { width: 44px; height: 44px; }
@@ -1883,3 +1883,8 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 @keyframes orium-reveal { from { opacity: 0; transform: translateY(14px) scale(.94); filter: blur(5px); } 60% { opacity: 1; } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @media (max-height: 480px) { .launch-screen .launch-logo { width: 114px; height: 114px; } .launch-screen .launch-wordmark { margin-top: 12px; } .launch-screen .launch-rule { margin: 14px auto; } }
 @media (prefers-reduced-motion: reduce) { .launch-screen *, .launch-screen *::before { animation: none !important; } .launch-current { display: none; } .launch-aura { opacity: .65; } }
+
+/* Original uploaded animation: no recoloring, masks or simulated light layers. */
+.launch-original-media { display: block; width: min(72vw, 320px, 48vh); height: auto; aspect-ratio: 1; object-fit: contain; }
+.launch-original .launch-wordmark { margin-top: 24px; }
+.launch-original .launch-name, .launch-original .launch-tag { animation: none; }
