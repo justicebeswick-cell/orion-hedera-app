@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LaunchScreen } from "@/components/launch-screen";
-import animation from "@/assets/orion-original-launch-v71.mp4.asset.json";
-import logo from "@/assets/orion-original-logo-v71.png.asset.json";
+import animation from "@/assets/orion-splash-v72.mp4.asset.json";
+import logo from "@/assets/orion-logo-v72.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
 
 vi.mock("@/lib/launch", () => ({ prepareLaunchAssets: vi.fn(async () => {}), runLaunchTimeline: vi.fn(() => () => {}) }));

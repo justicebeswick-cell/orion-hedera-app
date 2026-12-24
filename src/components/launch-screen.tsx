@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { HederaMark } from "@/components/hbar";
 import { OrionName } from "@/components/orion-name";
-import logo from "@/assets/orion-original-logo-v71.png.asset.json";
-import animation from "@/assets/orion-original-launch-v71.mp4.asset.json";
+import logo from "@/assets/orion-logo-v72.png.asset.json";
+import animation from "@/assets/orion-splash-v72.mp4.asset.json";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
 
 export function LaunchScreen() {
@@ -61,8 +61,8 @@ export function LaunchScreen() {
   return (
     <div className={`launch-screen launch-original ${ready ? "launch-ready" : ""} ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
-        {reduced ? <img className="launch-original-media" src={logo.url} alt="Orion logo" width={544} height={544} fetchPriority="high" /> :
-          <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} muted playsInline preload="auto" width={544} height={544} aria-label="Orion logo animation" />}
+        {reduced ? <img className="launch-original-media" src={logo.url} alt="Orion logo" width={428} height={428} fetchPriority="high" /> :
+          <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} muted playsInline preload="auto" width={448} height={448} aria-label="Orion logo animation" />}
         <div className="launch-wordmark">
           <div className="launch-name"><OrionName className="mx-auto w-44" /></div>
           <p className="launch-tag flex items-center justify-center gap-2 text-muted-foreground"><HederaMark size={13} /> Powered by Hedera</p>
