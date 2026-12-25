@@ -34,12 +34,49 @@ describe("Orion opens with the exact supplied logo animation", () => {
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 
+  it("A visitor starts muted inline playback immediately without waiting for canplay", async () => {
+    render(<LaunchScreen />);
+    const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
+    expect(video).toHaveAttribute("autoplay");
+    expect(video.muted).toBe(true);
+    expect(video.playsInline).toBe(true);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
+  });
+
+  it("A visitor sees the moving video when playback starts before the browser delivers a playing event", async () => {
+    render(<LaunchScreen />);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
+    expect(screen.getByLabelText("Orion logo animation")).toBeInTheDocument();
+  });
+
+  it("A visitor whose browser rejects the first playback attempt gets another attempt when the video loads", async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("Playback blocked"));
+    render(<LaunchScreen />);
+    await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce());
+    await Promise.resolve();
+    fireEvent.loadedData(screen.getByLabelText("Orion logo animation"));
+    await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2));
+    fireEvent.playing(screen.getByLabelText("Orion logo animation"));
+    expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
+  });
+
+  it("A visitor with less than half a second left still gets playback instead of a skipped animation", async () => {
+    vi.stubGlobal("performance", { now: () => 3000, getEntriesByType: () => [{ name: "first-contentful-paint", startTime: 100 }] });
+    render(<LaunchScreen />);
+    const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+    expect(video.playbackRate).toBe(4);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
+  });
+
   it("A visitor switching away pauses the video and returning resumes it", async () => {
     const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     render(<LaunchScreen />);
     await waitFor(() => expect(screen.getByLabelText("Orion logo animation")).toBeInTheDocument());
     fireEvent.canPlay(screen.getByLabelText("Orion logo animation"));
     await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled());
+    await Promise.resolve();
     visibility.mockReturnValue("hidden");
     fireEvent(document, new Event("visibilitychange"));
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
@@ -64,23 +101,25 @@ describe("The splash shows the logo immediately and finishes under four seconds"
     expect(LAUNCH_PLAYBACK_RATE).toBeLessThan(6042 / 2400);
   });
 
-  it("A visitor sees the logo while the video is still loading without an extra startup wait", () => {
+  it("A visitor sees the logo while the video is still loading without an extra startup wait", async () => {
     render(<LaunchScreen />);
     expect(screen.getByRole("status", { name: "Opening Orion" })).toHaveClass("launch-ready");
     expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", logo.url);
     expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
-  it("A visitor keeps seeing the still logo until video playback actually begins", () => {
+  it("A visitor keeps seeing the still logo until video playback actually begins", async () => {
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation");
     fireEvent.canPlay(video);
     expect(screen.getByRole("img", { name: "Orion logo" })).toBeInTheDocument();
     fireEvent.playing(video);
     expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
-  it("A visitor whose app takes time to start has that time counted inside the splash limit", () => {
+  it("A visitor whose app takes time to start has that time counted inside the splash limit", async () => {
     vi.stubGlobal("performance", { now: () => 500, getEntriesByType: () => [{ name: "first-contentful-paint", startTime: 100 }] });
     render(<LaunchScreen />);
     expect(screen.getByRole("img", { name: "Orion logo" })).toBeInTheDocument();
@@ -88,6 +127,7 @@ describe("The splash shows the logo immediately and finishes under four seconds"
     const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
     fireEvent.canPlay(video);
     expect(LAUNCH_SOURCE_MS / video.playbackRate).toBeCloseTo(LAUNCH_VISIBLE_HOLD_MS - 400);
+    await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
   it("The opening animation plays at the speed that fits all of it into that shorter hold", async () => {

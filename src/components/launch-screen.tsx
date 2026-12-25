@@ -31,6 +31,8 @@ export function LaunchScreen() {
     const initialElapsed = firstPaint === undefined ? 0 : Math.max(0, now - firstPaint);
     const stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), prefersReduced, Math.max(0, LAUNCH_VISIBLE_HOLD_MS - initialElapsed));
     let started = false;
+    let pending = false;
+    let disposed = false;
     let elapsed = initialElapsed;
     let previous = now;
     let wasVisible = document.visibilityState !== "hidden";
@@ -44,25 +46,43 @@ export function LaunchScreen() {
       updateClock();
       if (!media || prefersReduced) return;
       if (document.visibilityState === "hidden") media.pause();
-      else if (started) void media.play().catch(() => {});
+      else start();
     };
     const start = () => {
-      if (started || prefersReduced || !media) return;
+      if (disposed || pending || prefersReduced || !media || document.visibilityState === "hidden") return;
+      if (started && !media.paused) { setPlaying(true); return; }
       updateClock();
-      const remaining = LAUNCH_VISIBLE_HOLD_MS - elapsed;
-      if (remaining < 600) return;
-      started = true;
-      // Loading uses the same opening budget, never an extra blank-screen delay.
-      media.playbackRate = LAUNCH_PLAYBACK_RATE * LAUNCH_VISIBLE_HOLD_MS / remaining;
-      syncVisibility();
+      const remaining = Math.max(1, LAUNCH_VISIBLE_HOLD_MS - elapsed);
+      // Set the DOM properties before play as well as the JSX attributes for iOS.
+      media.muted = true;
+      media.defaultMuted = true;
+      media.playsInline = true;
+      // Never skip playback after a slow load or request an extreme decoder speed.
+      const rate = LAUNCH_PLAYBACK_RATE * LAUNCH_VISIBLE_HOLD_MS / remaining;
+      media.playbackRate = Math.min(4, rate);
+      if (!started && rate > 4 && media.readyState >= 1) {
+        media.currentTime = Math.max(0, media.duration - remaining * 4 / 1000);
+      }
+      pending = true;
+      void media.play().then(() => {
+        if (!disposed) { started = true; setPlaying(true); }
+      }).catch(() => {
+        // A later readiness, visibility or user-interaction event can retry.
+      }).finally(() => { pending = false; });
     };
     document.addEventListener("visibilitychange", syncVisibility);
-    media?.addEventListener("canplay", start, { once: true });
-    if (media && media.readyState >= 3) start();
+    document.addEventListener("pointerdown", start);
+    media?.addEventListener("loadeddata", start);
+    media?.addEventListener("canplay", start);
+    start();
     return () => {
+      disposed = true;
       stopTimeline();
-      media?.pause(); media?.removeEventListener("canplay", start);
+      media?.pause();
+      media?.removeEventListener("loadeddata", start);
+      media?.removeEventListener("canplay", start);
       document.removeEventListener("visibilitychange", syncVisibility);
+      document.removeEventListener("pointerdown", start);
     };
   }, [generation]);
   if (!visible) return null;
@@ -70,7 +90,7 @@ export function LaunchScreen() {
     <div className={`launch-screen launch-original launch-ready ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
         <div className="launch-media-frame">
-          {!reduced && <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} muted playsInline preload="auto" width={448} height={448} aria-label="Orion logo animation" onPlaying={() => setPlaying(true)} />}
+          {!reduced && <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} autoPlay muted playsInline preload="auto" width={448} height={448} aria-label="Orion logo animation" onPlaying={() => setPlaying(true)} />}
           {(reduced || !playing) && <img className="launch-original-media launch-poster" src={logo.url} alt="Orion logo" width={428} height={428} fetchPriority="high" />}
         </div>
         <div className="launch-wordmark">
