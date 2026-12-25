@@ -4,7 +4,7 @@ import { LaunchScreen } from "@/components/launch-screen";
 import animation from "@/assets/orion-splash-v72.mp4.asset.json";
 import logo from "@/assets/orion-logo-v72.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
-import { LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
+import { LAUNCH_FADE_MS, LAUNCH_PLAYBACK_RATE, LAUNCH_PLAY_MS, LAUNCH_SOURCE_MS, LAUNCH_TARGET_MS, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
 vi.mock("@/lib/launch", () => ({ prepareLaunchAssets: vi.fn(async () => {}), runLaunchTimeline: vi.fn(() => () => {}) }));
 
@@ -15,7 +15,7 @@ describe("Orion opens with the exact supplied logo animation", () => {
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-  it("A visitor sees the original video without a recreated animation and gets the full six-second playback", async () => {
+  it("A visitor sees the original video without a recreated animation and gets the whole animation rather than a truncated one", async () => {
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation");
     expect(video).toHaveAttribute("src", animation.url);
@@ -50,20 +50,27 @@ describe("Orion opens with the exact supplied logo animation", () => {
   });
 });
 
-describe("The splash screen finishes a little sooner than the original six seconds", () => {
+describe("The splash screen finishes in about three and a half seconds", () => {
   beforeEach(() => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-  it("The opening animation plays faster than its original speed and holds for the matching shorter time", async () => {
+  it("The animation and its fade together last three seconds, inside the three-and-a-half-second opening", () => {
+    expect(LAUNCH_VISIBLE_HOLD_MS + LAUNCH_FADE_MS).toBe(LAUNCH_PLAY_MS);
+    expect(LAUNCH_PLAY_MS).toBe(3000);
+    expect(LAUNCH_TARGET_MS).toBe(3500);
+    expect(LAUNCH_PLAY_MS).toBeLessThan(LAUNCH_TARGET_MS);
+  });
+
+  it("The opening animation plays at the speed that fits all of it into that shorter hold", async () => {
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
     await waitFor(() => expect(video).toBeInTheDocument());
     fireEvent.canPlay(video);
     await waitFor(() => expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS));
-    expect(video.playbackRate).toBeGreaterThan(1);
-    expect(LAUNCH_VISIBLE_HOLD_MS).toBeLessThan(6042);
+    expect(video.playbackRate).toBeCloseTo(LAUNCH_PLAYBACK_RATE, 5);
+    expect(LAUNCH_SOURCE_MS / LAUNCH_PLAYBACK_RATE).toBeCloseTo(LAUNCH_VISIBLE_HOLD_MS, 0);
   });
 });

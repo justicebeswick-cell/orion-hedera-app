@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareLaunchAssets, runLaunchTimeline } from "@/lib/launch";
+import { LAUNCH_FADE_MS, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
 describe("Startup readiness and visible playback", () => {
   beforeEach(() => {
@@ -52,6 +53,22 @@ describe("Startup readiness and visible playback", () => {
     expect(fade).toHaveBeenCalledOnce();
     expect(done).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(650);
+    expect(done).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it("presents the splash for its whole three-and-a-half-second budget, then no longer", async () => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    const fade = vi.fn();
+    const done = vi.fn();
+    const stop = runLaunchTimeline(fade, done, false, LAUNCH_VISIBLE_HOLD_MS);
+    await vi.advanceTimersByTimeAsync(LAUNCH_VISIBLE_HOLD_MS - 50);
+    expect(fade).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(fade).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(LAUNCH_FADE_MS - 50);
+    expect(done).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(100);
     expect(done).toHaveBeenCalledOnce();
     stop();
   });

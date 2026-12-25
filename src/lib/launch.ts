@@ -1,3 +1,5 @@
+import { LAUNCH_FADE_MS } from "@/lib/launch-timing";
+
 /** Decode every logo layer before starting its animation, without trapping startup offline. */
 export function prepareLaunchAssets(urls: string[], signal: AbortSignal, timeoutMs = 4000): Promise<void> {
   return new Promise((resolve) => {
@@ -26,7 +28,7 @@ export function prepareLaunchAssets(urls: string[], signal: AbortSignal, timeout
 /** Background time never consumes the visible single-orbit presentation. */
 export function runLaunchTimeline(onFade: () => void, onComplete: () => void, reducedMotion: boolean, visibleHoldMs = 2200) {
   const hold = reducedMotion ? 450 : visibleHoldMs;
-  const fade = reducedMotion ? 150 : 600;
+  const fade = reducedMotion ? 150 : LAUNCH_FADE_MS;
   let elapsed = 0;
   let previous: number | undefined;
   let fading = false;
