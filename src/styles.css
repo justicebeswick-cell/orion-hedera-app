@@ -1886,5 +1886,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 
 /* Original uploaded animation: no recoloring, masks or simulated light layers. */
 .launch-original-media { display: block; width: min(64vw, 260px, 42vh); height: auto; aspect-ratio: 1; object-fit: contain; }
+.launch-media-frame { position: relative; width: min(64vw, 260px, 42vh); aspect-ratio: 1; }
+.launch-media-frame .launch-poster { position: absolute; inset: 0; }
 .launch-original .launch-wordmark { margin-top: 24px; }
 .launch-original .launch-name, .launch-original .launch-tag { animation: none; }

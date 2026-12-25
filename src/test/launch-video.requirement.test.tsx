@@ -13,7 +13,7 @@ describe("Orion opens with the exact supplied logo animation", () => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   });
-  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
   it("A visitor sees the original video without a recreated animation and gets the whole animation rather than a truncated one", async () => {
     render(<LaunchScreen />);
@@ -50,18 +50,44 @@ describe("Orion opens with the exact supplied logo animation", () => {
   });
 });
 
-describe("The splash screen finishes in about three and a half seconds", () => {
+describe("The splash shows the logo immediately and finishes under four seconds", () => {
   beforeEach(() => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   });
-  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
-  it("The animation and its fade together last three seconds, inside the three-and-a-half-second opening", () => {
+  it("A visitor gets a smoother animation and fade lasting less than four seconds", () => {
     expect(LAUNCH_VISIBLE_HOLD_MS + LAUNCH_FADE_MS).toBe(LAUNCH_PLAY_MS);
-    expect(LAUNCH_PLAY_MS).toBe(3000);
-    expect(LAUNCH_TARGET_MS).toBe(3500);
-    expect(LAUNCH_PLAY_MS).toBeLessThan(LAUNCH_TARGET_MS);
+    expect(LAUNCH_PLAY_MS).toBe(3800);
+    expect(LAUNCH_TARGET_MS).toBeLessThan(4000);
+    expect(LAUNCH_PLAYBACK_RATE).toBeLessThan(6042 / 2400);
+  });
+
+  it("A visitor sees the logo while the video is still loading without an extra startup wait", () => {
+    render(<LaunchScreen />);
+    expect(screen.getByRole("status", { name: "Opening Orion" })).toHaveClass("launch-ready");
+    expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", logo.url);
+    expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS);
+  });
+
+  it("A visitor keeps seeing the still logo until video playback actually begins", () => {
+    render(<LaunchScreen />);
+    const video = screen.getByLabelText("Orion logo animation");
+    fireEvent.canPlay(video);
+    expect(screen.getByRole("img", { name: "Orion logo" })).toBeInTheDocument();
+    fireEvent.playing(video);
+    expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
+  });
+
+  it("A visitor whose app takes time to start has that time counted inside the splash limit", () => {
+    vi.stubGlobal("performance", { now: () => 500, getEntriesByType: () => [{ name: "first-contentful-paint", startTime: 100 }] });
+    render(<LaunchScreen />);
+    expect(screen.getByRole("img", { name: "Orion logo" })).toBeInTheDocument();
+    expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS - 400);
+    const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
+    fireEvent.canPlay(video);
+    expect(LAUNCH_SOURCE_MS / video.playbackRate).toBeCloseTo(LAUNCH_VISIBLE_HOLD_MS - 400);
   });
 
   it("The opening animation plays at the speed that fits all of it into that shorter hold", async () => {
@@ -70,7 +96,7 @@ describe("The splash screen finishes in about three and a half seconds", () => {
     await waitFor(() => expect(video).toBeInTheDocument());
     fireEvent.canPlay(video);
     await waitFor(() => expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS));
-    expect(video.playbackRate).toBeCloseTo(LAUNCH_PLAYBACK_RATE, 5);
-    expect(LAUNCH_SOURCE_MS / LAUNCH_PLAYBACK_RATE).toBeCloseTo(LAUNCH_VISIBLE_HOLD_MS, 0);
+    expect(video.playbackRate).toBeGreaterThanOrEqual(LAUNCH_PLAYBACK_RATE);
+    expect(LAUNCH_SOURCE_MS / video.playbackRate).toBeLessThanOrEqual(LAUNCH_VISIBLE_HOLD_MS);
   });
 });
