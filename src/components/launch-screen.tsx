@@ -89,9 +89,9 @@ export function LaunchScreen() {
   return (
     <div className={`launch-screen launch-original launch-ready ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
-        <div className="launch-media-frame">
+        <div className="launch-media-frame" data-playing={playing && !reduced} data-reduced={reduced}>
           {!reduced && <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} autoPlay muted playsInline preload="auto" width={448} height={448} aria-label="Orion logo animation" onPlaying={() => setPlaying(true)} />}
-          {(reduced || !playing) && <img className="launch-original-media launch-poster" src={logo.url} alt="Orion logo" width={428} height={428} fetchPriority="high" />}
+          <img className="launch-original-media launch-poster" src={logo.url} alt="Orion logo" aria-hidden={!reduced && playing} width={428} height={428} fetchPriority="high" />
         </div>
         <div className="launch-wordmark">
           <div className="launch-name"><OrionName className="mx-auto w-44" /></div>
