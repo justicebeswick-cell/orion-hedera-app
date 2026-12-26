@@ -4,7 +4,8 @@ export const SECRET_WARNING = "For your security, do not send recovery phrases o
 
 /** Conservative detection includes phrases embedded in prose and punctuation. */
 export function containsWalletSecret(text: string): boolean {
-  if (/(?:^|[^a-f0-9])(?:0x)?[a-f0-9]{64}(?=$|[^a-f0-9])/i.test(text)) return true;
+  // Raw keys use 64 hex characters; Hedera DER-encoded keys are longer (often 302e/3030...).
+  if (/(?:^|[^a-f0-9])(?:0x)?[a-f0-9]{64,}(?=$|[^a-f0-9])/i.test(text)) return true;
   const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
   let run = 0;
   for (const word of words) {

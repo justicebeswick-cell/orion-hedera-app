@@ -28,6 +28,7 @@ jobs:
       - name: Add and sync iOS
         run: |
           npx cap add ios || true
+          npm run build:native
           npx cap sync ios
 
       - name: Install Certificate and Provisioning Profile

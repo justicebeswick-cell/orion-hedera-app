@@ -194,7 +194,7 @@ function ChatWindow({
   useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
   useEffect(() => {
     if ((!q && !hasPendingAttachments(threadId)) || initial.length > 0 || startersSent.has(threadId)) return;
-    if (containsWalletSecret(q ?? "") || initial.some((m) => partsContainWalletSecret(m.parts))) { setErr(SECRET_WARNING); return; }
+    if (containsWalletSecret(q ?? "")) { setErr(SECRET_WARNING); return; }
     const t = setTimeout(() => {
       startersSent.add(threadId);
       const pendingFiles = takePendingAttachments(threadId);
@@ -337,7 +337,7 @@ function ChatWindow({
         onSubmit={async (msg) => {
           const t = msg.text?.trim() ?? "";
           if ((!t && !msg.files.length) || busy) throw new Error("Not ready to send");
-          if (containsWalletSecret(t) || messages.some((m) => partsContainWalletSecret(m.parts))) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
+          if (containsWalletSecret(t)) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
           const { parts, skipped } = await prepareFilesAsync(msg.files);
           if (partsContainWalletSecret(parts)) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
           if (msg.files.length && !parts.length) { setErr(`Can't read ${skipped.join(", ")}. Try a photo or text file.`); return; }

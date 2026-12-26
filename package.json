@@ -12,12 +12,12 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "native:sync": "bun run build:native && cap sync",
-    "ios:sync": "bun run build:native && cap sync ios",
+    "native:sync": "npm run build:native && cap sync",
+    "ios:sync": "npm run build:native && cap sync ios",
     "ios:open": "cap open ios",
-    "android:sync": "bun run build:native && cap sync android",
+    "android:sync": "npm run build:native && cap sync android",
     "android:open": "cap open android",
-    "build:native": "vite build --config vite.native.config.ts && bun scripts/package-native.ts"
+    "build:native": "vite build --config vite.native.config.ts && node scripts/package-native.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"
