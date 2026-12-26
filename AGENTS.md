@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## AURION decisions
-- Capacitor uses the hosted HTTPS origin, not static dist, for server-backed features; external sites stay outside its bridge. Native iOS biometric codes use ThisDeviceOnly Keychain with biometryCurrentSet and wallet-revision checks; only markers enter localStorage, preserving encrypted wallet storage and code recovery.
+- Capacitor packages the separate TanStack SPA build from vite.native.config.ts into dist-native with local artwork; never change the web vite.config.ts for native packaging. Native API/RPC requests use the shared api-base helper and exact-origin CORS while keeping bearer authorization and web CSRF checks; external sites stay outside the bridge.
 - Document paints full-bleed black and body owns the four safe-area insets; in-flow shells add only gutters, while fixed docks/overlays add their own insets. Capacitor uses contentInset never and black webview backing so CSS owns clearance. Scope tab-bar blur and bottom clearance to the real dock, not substring-matched tabs/navigation, to avoid restyling unrelated elements. Keep article/modal widths internal and manifest-only installability without app-shell service workers.
 - Public company and legal pages use a shared browser-safe PublicSite shell and route-specific metadata; keep the wallet first screen unchanged and unapproved legal disclosures explicitly in draft state.
 - Cards/docks share glass tokens. PortfolioTracker records real observations even with charts hidden; charts read history with minute-candle detail for short views, never synthetic ticks.
@@ -18,7 +18,7 @@
 - Hedera mainnet only; reads go through the public mirror node from the browser (no server needed for public chain data).
 - Mirror freshness checks the latest ingested block with unique supported timestamp-filter cache keys and HTTP response time (cache-busted same-origin HEAD fallback when CORS hides Date), never the device clock or last user transaction; this avoids cached or idle-network false lag alerts.
 - HBAR sends explicitly opt into fresh EVM-alias funding; other transfers retain existing-account checks, and alias lookups enforce canonical account blocklists and confirmed receipts to avoid bypassing safeguards.
-- Device keys live only in localStorage, AES-GCM encrypted with an Argon2id-derived key; never sent to the server.
+- Device keys remain AES-GCM encrypted with Argon2id and never reach the server. Web uses localStorage; native uses non-synchronized ThisDeviceOnly SecureStorage with an in-memory cache behind WalletStorageGate. Verify both legacy encrypted copies before deletion and await storage mutations; preserve the biometric Swift plugin and revision-bound seals.
 - WalletConnect signing uses @hiero-ledger/sdk classes (the version hedera-wallet-connect depends on); local-key signing uses @hashgraph/sdk. Mixing them fails type checks.
 - AI activity answers: server route /api/ask fetches mirror-node data itself (never trusts client-supplied history) and streams via the Responses API.
 - Biometric unlock seals only a verified code after saving the key, binds the local WebAuthn PRF seal to that encrypted wallet revision, and validates legacy seals before migration; this prevents stale or another wallet's code reaching signers without weakening device-local custody.

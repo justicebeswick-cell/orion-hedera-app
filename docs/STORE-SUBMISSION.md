@@ -1,8 +1,12 @@
 # Orion — App Store & Google Play Submission Guide (Capacitor)
 
-Orion already includes Capacitor 8 native projects (`ios/` and `android/`) configured in `capacitor.config.ts` (`appId: "app.orionhedera.orion"`, `server.url: "https://orion-hedera.app"`).
+Orion already includes Capacitor 8 native projects (`ios/` and `android/`) configured in `capacitor.config.ts` (`appId: "app.orionhedera.orion"`, `webDir: "dist-native"`, no `server.url`).
 
-> **Important architectural note:** As documented in `IOS-SETUP.md`, Orion loads the hosted HTTPS origin (`https://orion-hedera.app`) so server-backed features (AI Studio, exchange rates, uploads) work seamlessly and WebAuthn/localStorage stay origin-bound. Publish your latest web changes on Lovable before testing or archiving native builds.
+> **Production architecture:** `vite.native.config.ts` generates a local TanStack SPA; `build:native` packages only its client output and downloaded existing artwork into `dist-native`. The original `vite.config.ts` still builds the live web/SSR app. Native API and serialized server-function calls use `https://orion-hedera.app` with exact-origin CORS. Publish the server changes before testing native AI, market feeds and uploads.
+
+> **Existing-installation warning:** Moving from the hosted HTTPS WebView to `capacitor://localhost` changes the browser storage origin. JavaScript in the new local app cannot read the old hosted origin. Back up recovery information before upgrading, restore into the local app when necessary, and re-enroll biometrics after a confirmed unlock. Accessible local legacy copies migrate to SecureStorage only after both active/saved-account read-backs succeed; conflicts or failures keep originals. Never uninstall or clear an existing funded wallet merely to test migration.
+
+> **Offline scope:** Browser checks confirm local startup, artwork, video playback and wallet setup navigation without outside requests. Device-local decryption/signing does not require a hosted page, but fetching balances/quotes, broadcasting transactions, AI and uploads need network access. No physical-device or offline funded transaction was tested.
 
 ## 1. What you need to provide before submission
 
@@ -21,14 +25,14 @@ Orion already includes Capacitor 8 native projects (`ios/` and `android/`) confi
 - **Public legal & support URLs**:
   - Privacy Policy: `https://orion-hedera.app/privacy` (complete lawyer review before submission)
   - Terms of Service: `https://orion-hedera.app/terms` (complete lawyer review before submission)
-  - Support / Security URL: `https://orion-hedera.app/security` (replace TODO support/security email placeholders first)
+  - Support / Security URL: `https://orion-hedera.app/security` (contact: Orion-Labs@Outlook.com)
 
 ### Privacy labels & compliance
 - **Apple App Privacy / Google Play Data Safety**:
   - **Private keys & seed phrases**: stored strictly on-device (AES-256-GCM encrypted); never collected or transmitted.
   - **Anonymous product analytics**: optional, opt-out in Settings → General; counts basic UI feature usage only, never tracks wallet addresses, keys, balances, or amounts. If `VITE_ANALYTICS_ENDPOINT` is left unset, events stay local to the device and no analytics leave the app.
   - **Third-party fiat on-ramps**: Banxa, Transak, and Alchemy Pay open in external/provider checkout flows and handle payment and KYC independently.
-  - **AI Studio (optional)**: prompts sent to AI Studio are processed by the configured AI gateway; remind users never to paste keys or recovery phrases.
+  - **AI Studio (optional)**: prompts, history and selected images/text attachments are processed by Lovable AI Gateway or a configured direct provider. Requests include a selected public Hedera account ID and saved contact names/account IDs. Likely recovery phrases/raw hex keys are blocked before chat submission; image contents are not scanned for secrets. PDFs are not offered.
 - **Apple Export Compliance**: Orion uses standard HTTPS/TLS and local device encryption (exempt under standard encryption rules in most jurisdictions — confirm with your legal counsel when answering the App Store Connect export compliance prompt).
 - **Crypto wallet review notes (Apple Guideline 3.1.5 / Google Play Crypto Policy)**:
   - Clarify that Orion is a **non-custodial / self-custody wallet**: Orion never holds user funds, cannot move funds, and does not act as a money transmitter or exchange.
@@ -51,18 +55,28 @@ npm run ios:open
 ```
 In Xcode:
 1. Select **App → Signing & Capabilities** and choose your Apple Developer team.
-2. Verify `NSCameraUsageDescription` (QR scanning) and `NSFaceIDUsageDescription` (biometric approval) in `Info.plist`.
+2. Verify camera, photo-library read/add and Face ID usage descriptions in `Info.plist`; grant/deny each permission on a physical device.
 3. Test on a physical iPhone (Face ID, QR scanner, WalletConnect return, payment deep links).
 4. Choose **Product → Archive** and upload to App Store Connect / TestFlight.
 
 ### Android (requires Android Studio + JDK 21)
 ```sh
 npm install
-npx cap sync android
-npx cap open android
+npm run android:sync
+npm run android:open
 ```
 In Android Studio:
 1. Verify `applicationId` (`app.orionhedera.orion`), `versionCode`, and `versionName` in `android/app/build.gradle`.
 2. Verify camera permission declaration for QR scanning.
 3. Choose **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)**.
 4. Upload the `.aab` to Google Play Console (Internal Testing track first, then Production).
+
+## Production review gates
+
+- Both sync scripts build the local native bundle first. Keep `ios/App/App/OrionBiometricVault.swift` and its registration intact.
+- The Cross Chain planner is absent by default. `VITE_ENABLE_CROSS_CHAIN=true` is an explicit experimental opt-in, not mainnet authorization; leave it unset for submission.
+- `/fonts` is a not-found compatibility URL, with no developer sample screen; the unused MoonPay signing endpoint is removed.
+- New credentials require a strong code of at least eight digits or an alphanumeric passphrase of at least eight characters. Existing four/six-digit wallets still unlock and receive an upgrade suggestion.
+- Native encrypted active/saved-account blobs use non-synchronized ThisDeviceOnly SecureStorage. Signing algorithms and AES-GCM/Argon2id envelope formats are unchanged.
+- Operator copy uses the owner's supplied name, Orion Digital LLC. Incorporation, licensing, export classifications, privacy-label answers and legal adequacy require independent confirmation; no registry details have been invented.
+- Apple review may depend on organization enrollment, regional crypto rules and actual functionality, not just Swap wording or local packaging. These changes do not guarantee approval.

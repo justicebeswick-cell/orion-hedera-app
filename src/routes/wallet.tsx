@@ -82,9 +82,9 @@ function Wallet() {
       <Shell title="Wallet">
         <SetupProgress steps={CREATE_STEPS} current={3} note="Final step" />
         <AwaitFunding k={pending} onFound={done} />
-        <button className="btn-ghost mt-4 w-full" onClick={() => {
+        <button className="btn-ghost mt-4 w-full" onClick={async () => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
-          void clearKeystore(); setPending(null); setMode("import");
+          await clearKeystore(); setPending(null); setMode("import");
         }}>I already have a wallet — enter my phrase</button>
       </Shell>
     );

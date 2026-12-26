@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 const routing = vi.hoisted(() => ({ navigate: vi.fn(), search: { q: undefined as string | undefined, agent: undefined, model: undefined }, send: vi.fn() }));
 vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => routing.navigate, useSearch: () => routing.search, useParams: () => ({ threadId: "synthetic-thread" }), Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
@@ -10,13 +10,31 @@ vi.mock("@ai-sdk/react", () => ({ useChat: () => ({ messages: [], sendMessage: r
 import { Route } from "@/routes/studio.index";
 import { Route as ThreadRoute } from "@/routes/studio.$threadId";
 
-afterEach(() => { cleanup(); localStorage.clear(); routing.search.q = undefined; vi.clearAllMocks(); });
+beforeEach(() => { vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); });
+afterEach(() => { cleanup(); localStorage.clear(); routing.search.q = undefined; vi.clearAllMocks(); vi.unstubAllGlobals(); });
 function openStudio() { const Page = Route.options.component; if (typeof Page !== "function") throw new Error("Missing Studio page"); render(<Page />); }
-function openThread() { const Page = ThreadRoute.options.component; if (typeof Page !== "function") throw new Error("Missing thread page"); render(<Page />); }
+function openThread() { vi.spyOn(ThreadRoute, "useSearch").mockReturnValue(routing.search); vi.spyOn(ThreadRoute, "useParams").mockReturnValue({ threadId: "synthetic-thread" }); const Page = ThreadRoute.options.component; if (typeof Page !== "function") throw new Error("Missing thread page"); render(<Page />); }
 describe("AI Studio blocks recovery phrases and private keys before sending", () => {
   it("An owner cannot start a conversation containing a twelve-word recovery phrase", async () => {
     openStudio();
     fireEvent.change(screen.getByLabelText("Message to Orion"), { target: { value: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about" } });
+    fireEvent.click(screen.getByRole("button", { name: "Start conversation" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("has not been submitted");
+    expect(routing.navigate).not.toHaveBeenCalled();
+  });
+  it("An owner cannot start a conversation containing twenty-four recovery words", async () => {
+    openStudio();
+    fireEvent.change(screen.getByLabelText("Message to Orion"), { target: { value: Array(23).fill("abandon").concat("art").join(" ") } });
+    fireEvent.click(screen.getByRole("button", { name: "Start conversation" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("has not been submitted");
+    expect(routing.navigate).not.toHaveBeenCalled();
+  });
+  it("An owner cannot send a private key hidden in a text attachment", async () => {
+    openStudio();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"][multiple]');
+    if (!input) throw new Error("Missing attachment picker");
+    fireEvent.change(input, { target: { files: [new File(["a1".repeat(32)], "synthetic.txt", { type: "text/plain" })] } });
+    await screen.findByText("synthetic.txt");
     fireEvent.click(screen.getByRole("button", { name: "Start conversation" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("has not been submitted");
     expect(routing.navigate).not.toHaveBeenCalled();

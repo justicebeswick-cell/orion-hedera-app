@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { webcrypto } from "node:crypto";
 import { cleanup, render, screen } from "@testing-library/react";
 const native = vi.hoisted(() => ({ values: new Map<string, string>(), fail: false }));
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => true } }));
@@ -10,8 +11,8 @@ vi.mock("@aparajita/capacitor-secure-storage", () => ({
     removeItem: vi.fn(async (key: string) => { native.values.delete(key); }),
   },
 }));
-beforeEach(() => { vi.resetModules(); native.values.clear(); native.fail = false; localStorage.clear(); });
-afterEach(cleanup);
+beforeEach(() => { vi.resetModules(); native.values.clear(); native.fail = false; localStorage.clear(); vi.stubGlobal("crypto", webcrypto); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("Native wallet migration preserves encrypted keys until secure storage is verified", () => {
   it("An owner sees the wallet only after both encrypted copies migrate successfully", async () => {
     localStorage.setItem("aurion.keystore", JSON.stringify({ ct: "synthetic-encrypted-key" }));
@@ -44,4 +45,17 @@ describe("Native wallet migration preserves encrypted keys until secure storage 
     expect(localStorage.getItem("aurion.keystore")).toBe(original);
     expect(native.values.get("aurion.keystore")).toContain("secure-copy");
   });
+  it("An owner’s new encrypted key and saved account are stored only in native secure storage", async () => {
+    const { WalletStorageGate } = await import("@/components/wallet-storage-gate");
+    render(<WalletStorageGate><p>Wallet available</p></WalletStorageGate>);
+    await screen.findByText("Wallet available");
+    const wallet = await import("@/lib/keystore");
+    await wallet.saveKeystore("synthetic-unfunded-key", "48291736", { publicKey: "synthetic", evm: "synthetic", accountId: "0.0.123", codeLength: 8 });
+    expect(native.values.get("aurion.keystore")).toContain('"ct"');
+    expect(native.values.get("aurion.accounts")).toContain("0.0.123");
+    expect(localStorage.getItem("aurion.keystore")).toBeNull();
+    expect(localStorage.getItem("aurion.accounts")).toBeNull();
+    expect(await wallet.unlockKeystore("48291736")).toBe("synthetic-unfunded-key");
+  });
+
 });

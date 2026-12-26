@@ -78,8 +78,8 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     clearUnlock();
     show();
     expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
-    expect(await screen.findByText(/Your existing code still works/)).toBeVisible();
-    for (const digit of ["4", "8", "2", "9"]) fireEvent.click(screen.getByRole("button", { name: digit, exact: true }));
+    await waitFor(() => expect(screen.getByText(/Your existing code still works/)).toBeVisible());
+    for (const digit of ["4", "8", "2", "9"]) fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${digit}$`) }));
     await waitFor(() => expect(screen.getByText("Private wallet activity")).toBeVisible());
   });
 

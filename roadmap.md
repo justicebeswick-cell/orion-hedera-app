@@ -181,9 +181,11 @@
 - [x] Verify full playback, reduced motion, background pause, startup completion and branding checks; physical installed iPhone appearance remains unverified.
 
 ## App Store preparation
-- [ ] Separate local native SPA packaging and remote API compatibility, preserving web deployment.
-- [ ] Verified native encrypted-storage migration and legacy unlock compatibility.
-- [ ] Strong new codes/passphrases and upgrade prompt.
-- [ ] Permission descriptions, Swap wording, production feature cleanup and legal disclosures.
-- [ ] AI secret guards and honest attachment support.
-- [ ] Verify web/native builds, tests and browser flows; document physical-device and Apple submission limitations.
+- [x] Separate local native SPA packaging and remote API compatibility, preserving web deployment.
+- [x] Verified native encrypted-storage migration failure/conflict handling and legacy unlock compatibility through automated tests.
+- [x] Strong new codes/passphrases and legacy upgrade prompt.
+- [x] Permission descriptions, Swap wording, production feature cleanup and legal disclosures.
+- [x] AI secret guards on initial/existing chat, URL starters and text attachments; unsupported PDFs rejected.
+- [x] Both build commands, 343 tests and browser flows pass, including offline local startup and splash playback.
+- [ ] Validate origin-changing upgrades, SecureStorage, custom biometrics, permissions and signing on physical devices — requires a recoverable test wallet and Mac/Xcode.
+- [ ] Complete organization/legal/privacy/export review, signed archive, TestFlight and App Store submission — requires owner credentials and Apple review.

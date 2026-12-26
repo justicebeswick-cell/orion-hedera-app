@@ -1,3 +1,4 @@
+import { apiBase } from "@/lib/api-base";
 import { useState } from "react";
 import { Panel, Label, SignButton } from "@/components/aurion";
 import { createAndMintNft, createFungibleToken, signMode } from "@/lib/signer";
@@ -42,7 +43,7 @@ function MintNft({ id }: { id: string }) {
       if (f.size > 5 * 1024 * 1024) throw new Error("Picture must be under 5 MB.");
       const buf = new Uint8Array(await f.arrayBuffer());
       let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-      const origin = location.hostname === "localhost" || location.hostname.includes("preview") ? "https://hedera-trust-vault.lovable.app" : location.origin;
+      const origin = apiBase() || (location.hostname === "localhost" || location.hostname.includes("preview") ? "https://orion-hedera.app" : location.origin);
       const r = await uploadNftMedia({ data: { image: btoa(bin), type: f.type, name: name.trim() || f.name, description: desc.trim(), origin } });
       setMeta(r.metadata); setPreview(URL.createObjectURL(f));
     } catch (e) { setUpErr((e as Error).message); }

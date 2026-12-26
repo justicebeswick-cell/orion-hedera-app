@@ -49,7 +49,8 @@ export async function saveKeystore(privHex: string, pass: string, meta: StoredKe
 const SAVED = "aurion.accounts";
 export type SavedAccount = { id: string; label: string; blob?: string | undefined; added: number };
 function readSaved(): Record<string, SavedAccount> {
-  try { return JSON.parse(readWalletStorage(SAVED) ?? "{}"); } catch { return {}; }
+  const raw = readWalletStorage(SAVED);
+  try { return JSON.parse(raw ?? "{}"); } catch { throw new Error("Saved wallet accounts could not be read. Preserve your recovery backup; no saved copy has been overwritten."); }
 }
 export function listSavedAccounts(): SavedAccount[] {
   return Object.values(readSaved()).sort((a, b) => b.added - a.added);
