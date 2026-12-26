@@ -28,7 +28,6 @@ import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiGenerateImageRouteImport } from './routes/api/generate-image'
 import { Route as ApiHbarEtfRouteImport } from './routes/api/hbar-etf'
 import { Route as ApiHbarRatesRouteImport } from './routes/api/hbar-rates'
-import { Route as ApiMoonpaySignRouteImport } from './routes/api/moonpay-sign'
 import { Route as ApiPortfolioHistoryRouteImport } from './routes/api/portfolio-history'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
@@ -130,11 +129,6 @@ const ApiHbarRatesRoute = ApiHbarRatesRouteImport.update({
   path: '/api/hbar-rates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMoonpaySignRoute = ApiMoonpaySignRouteImport.update({
-  id: '/api/moonpay-sign',
-  path: '/api/moonpay-sign',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPortfolioHistoryRoute = ApiPortfolioHistoryRouteImport.update({
   id: '/api/portfolio-history',
   path: '/api/portfolio-history',
@@ -181,7 +175,6 @@ export interface FileRoutesByFullPath {
   '/api/generate-image': typeof ApiGenerateImageRoute
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
-  '/api/moonpay-sign': typeof ApiMoonpaySignRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -208,7 +201,6 @@ export interface FileRoutesByTo {
   '/api/generate-image': typeof ApiGenerateImageRoute
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
-  '/api/moonpay-sign': typeof ApiMoonpaySignRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -236,7 +228,6 @@ export interface FileRoutesById {
   '/api/generate-image': typeof ApiGenerateImageRoute
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
-  '/api/moonpay-sign': typeof ApiMoonpaySignRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -265,7 +256,6 @@ export interface FileRouteTypes {
     | '/api/generate-image'
     | '/api/hbar-etf'
     | '/api/hbar-rates'
-    | '/api/moonpay-sign'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -292,7 +282,6 @@ export interface FileRouteTypes {
     | '/api/generate-image'
     | '/api/hbar-etf'
     | '/api/hbar-rates'
-    | '/api/moonpay-sign'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -319,7 +308,6 @@ export interface FileRouteTypes {
     | '/api/generate-image'
     | '/api/hbar-etf'
     | '/api/hbar-rates'
-    | '/api/moonpay-sign'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -347,7 +335,6 @@ export interface RootRouteChildren {
   ApiGenerateImageRoute: typeof ApiGenerateImageRoute
   ApiHbarEtfRoute: typeof ApiHbarEtfRoute
   ApiHbarRatesRoute: typeof ApiHbarRatesRoute
-  ApiMoonpaySignRoute: typeof ApiMoonpaySignRoute
   ApiPortfolioHistoryRoute: typeof ApiPortfolioHistoryRoute
   ApiStudioRoute: typeof ApiStudioRoute
   StudioThreadIdRoute: typeof StudioThreadIdRoute
@@ -490,13 +477,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHbarRatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/moonpay-sign': {
-      id: '/api/moonpay-sign'
-      path: '/api/moonpay-sign'
-      fullPath: '/api/moonpay-sign'
-      preLoaderRoute: typeof ApiMoonpaySignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/portfolio-history': {
       id: '/api/portfolio-history'
       path: '/api/portfolio-history'
@@ -555,7 +535,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGenerateImageRoute: ApiGenerateImageRoute,
   ApiHbarEtfRoute: ApiHbarEtfRoute,
   ApiHbarRatesRoute: ApiHbarRatesRoute,
-  ApiMoonpaySignRoute: ApiMoonpaySignRoute,
   ApiPortfolioHistoryRoute: ApiPortfolioHistoryRoute,
   ApiStudioRoute: ApiStudioRoute,
   StudioThreadIdRoute: StudioThreadIdRoute,

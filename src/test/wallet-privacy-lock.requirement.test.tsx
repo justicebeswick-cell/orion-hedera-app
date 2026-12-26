@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LockGate } from "@/components/lock-gate";
+import { saveKeystore } from "@/lib/keystore";
 import { clearUnlock, markUnlocked, UNLOCKED } from "@/lib/lock";
 
 // The router and network are external boundaries; the gate and unlock UI are real.
@@ -72,4 +73,14 @@ describe("A device-key wallet stays hidden until its owner unlocks it", () => {
     expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
     expect(screen.queryByText("Private wallet activity")).not.toBeInTheDocument();
   });
+  it("An owner can still unlock a legacy four-digit wallet and is prompted to upgrade", async () => {
+    await saveKeystore("synthetic-unfunded-key", "4829", { publicKey: "synthetic", evm: "synthetic", accountId: "0.0.1234", codeLength: 4 });
+    clearUnlock();
+    show();
+    expect(await screen.findByRole("dialog", { name: "Unlock Orion" })).toBeVisible();
+    expect(await screen.findByText(/Your existing code still works/)).toBeVisible();
+    for (const digit of ["4", "8", "2", "9"]) fireEvent.click(screen.getByRole("button", { name: digit, exact: true }));
+    await waitFor(() => expect(screen.getByText("Private wallet activity")).toBeVisible());
+  });
+
 });

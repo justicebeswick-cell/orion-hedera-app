@@ -12,7 +12,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [bio, setBio] = useState(false);
-  const [length, setLength] = useState<4 | 6 | 8 | undefined>();
+  const [length, setLength] = useState<number | undefined>();
   const reduce = useReducedMotion();
   useEffect(() => {
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
@@ -60,6 +60,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           <Button className="w-full" disabled={!pass || busy} onClick={() => unlock(false)}>Unlock</Button>
           {bio && <Button variant="outline" className="w-full" disabled={busy} onClick={() => unlock(true)}><Fingerprint />Face ID / fingerprint</Button>}
         </div>}
+        {length && length < 8 && <p className="mt-3 text-center text-xs text-muted-foreground">Your existing code still works. After unlocking, upgrade it in Settings → Security to at least eight digits.</p>}
         {err && <p role="alert" className="mt-3 text-center text-sm text-destructive">{err}</p>}
         <Button variant="link" className="mt-5 text-xs text-muted-foreground" onClick={() => { if (confirm("Sign out of this account on this device? Your saved key stays.")) { localStorage.removeItem("aurion.account"); location.reload(); } }}>Use a different wallet</Button>
       </motion.div>

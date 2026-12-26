@@ -179,3 +179,11 @@
 ## Exact December 24 logo and splash
 - [x] Use the original supplied video and unchanged opening frame across app branding and installed icons.
 - [x] Verify full playback, reduced motion, background pause, startup completion and branding checks; physical installed iPhone appearance remains unverified.
+
+## App Store preparation
+- [ ] Separate local native SPA packaging and remote API compatibility, preserving web deployment.
+- [ ] Verified native encrypted-storage migration and legacy unlock compatibility.
+- [ ] Strong new codes/passphrases and upgrade prompt.
+- [ ] Permission descriptions, Swap wording, production feature cleanup and legal disclosures.
+- [ ] AI secret guards and honest attachment support.
+- [ ] Verify web/native builds, tests and browser flows; document physical-device and Apple submission limitations.

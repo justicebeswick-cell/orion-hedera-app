@@ -9,7 +9,6 @@ export function AdvancedSettings() {
   const [device, setDevice] = useState("");
   const [developer, setDeveloper] = useState(false);
   const [section, setSection] = useState("");
-  const [notification, setNotification] = useState("");
   const [network, setNetwork] = useState("");
   useEffect(() => { let id = localStorage.getItem("aurion.deviceId"); if (!id) { id = crypto.randomUUID(); localStorage.setItem("aurion.deviceId", id); } setDevice(id); setDeveloper(localStorage.getItem("aurion.developer") === "1"); }, []);
   const heading = (name: string) => <h2 className="-mx-5 mt-5 bg-secondary px-5 py-3 text-sm font-semibold">{name}</h2>;
@@ -18,12 +17,8 @@ export function AdvancedSettings() {
     {heading("Networks")}
     {row("Network settings", () => setSection(section === "network" ? "" : "network"))}
     {section === "network" && <div className="space-y-3 border-b border-border pb-4 text-xs"><p>Hedera mainnet only</p><p className="break-all text-muted-foreground">{MIRROR}</p><Button variant="outline" size="sm" onClick={async () => { setNetwork("Checking…"); try { const lag = await getLag(); setNetwork(`Mirror delay: ${Math.round(lag)} seconds`); } catch { setNetwork("Hedera unreachable."); } }}>Check connection</Button><p role="status">{network}</p></div>}
-    {heading("Push Notifications")}
-    {row("Re-register notifications", async () => { if (!("Notification" in window)) { setNotification("Notifications are not supported in this browser."); return; } try { const permission = await Notification.requestPermission(); setNotification(permission === "granted" ? "Permission granted. Background wallet alerts are not connected yet." : "Notification permission was not granted."); } catch { setNotification("Notifications are unavailable on this device."); } })}
-    <p className="text-xs text-muted-foreground">Background push delivery is not available yet.</p>
-    {notification && <p role="status" className="mt-2 text-xs">{notification}</p>}
     {heading("Release Information")}
-    <div className="flex min-h-16 items-center justify-between text-sm"><span>Version</span><span className="text-xs text-muted-foreground">Orion web · icons v26</span></div>
+    <div className="flex min-h-16 items-center justify-between text-sm"><span>Version</span><span className="text-xs text-muted-foreground">Orion v1.0</span></div>
     {row("View changelog", () => setSection(section === "changes" ? "" : "changes"))}
     {section === "changes" && <ul className="space-y-2 pb-4 text-xs text-muted-foreground"><li>Refined Vault and consistent wallet navigation</li><li>General display preferences and optional themes</li><li>Address book, Advanced and Security controls</li><li>Hedera NFT viewing and approved transfers</li></ul>}
     {heading("Debug")}

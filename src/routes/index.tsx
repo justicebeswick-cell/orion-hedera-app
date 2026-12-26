@@ -181,11 +181,11 @@ function Home() {
         <DialogContent>
           <DialogTitle>Name your wallet</DialogTitle>
           <DialogDescription>Saved on this device. Your account ID stays the same.</DialogDescription>
-          <form className="space-y-4" onSubmit={(event) => {
+          <form className="space-y-4" onSubmit={async (event) => {
             event.preventDefault();
             const name = nameDraft.trim();
-            rememberAccount(id);
-            renameSavedAccount(id, name);
+            await rememberAccount(id);
+            await renameSavedAccount(id, name);
             setWalletName(name);
             setEditingName(false);
             toast.success("Wallet name saved");

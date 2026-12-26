@@ -28,21 +28,19 @@ function repeatsShortChunk(s: string): boolean {
 
 export function isPin(p: string) { return /^\d+$/.test(p); }
 
-/** New device codes; legacy password/PIN validation stays compatible. */
+/** New credentials only. Unlock deliberately accepts legacy credentials unchanged. */
 export function checkDeviceCode(p: string): Strength {
-  if (!/^\d+$/.test(p) || ![4, 6, 8].includes(p.length))
-    return { ok: false, score: 0, label: "Incomplete", reason: "Choose a 4, 6 or 8 digit code.", pin: true };
-  if (repeatsShortChunk(p) || sequential(p) || new Set(p).size < 3 || ["2580", "0852", "1379", "1004", "2000", "2026"].includes(p) || /^(19|20)\d{2}$/.test(p))
-    return { ok: false, score: 1, label: "Too easy", reason: "Avoid repeated digits, counting, keypad patterns and years.", pin: true };
-  if (p.length > 4) return checkPassphrase(p);
-  return { ok: true, score: 1, label: "Basic protection", pin: true };
+  if (!isPin(p)) return checkPassphrase(p);
+  if (p.length < 8 || p.length > 64)
+    return { ok: false, score: 0, label: "Too short", reason: "Choose a code of at least eight digits.", pin: true };
+  return checkPassphrase(p);
 }
 
 export function checkPassphrase(p: string): Strength {
   if (!p) return { ok: false, score: 0, label: "", pin: false };
   if (isPin(p)) {
-    if (![6, 8, 10].includes(p.length))
-      return { ok: false, score: 0, label: "Too short", reason: "A number code must be exactly 6, 8 or 10 digits.", pin: true };
+    if ((p.length < 8 || p.length > 64))
+      return { ok: false, score: 0, label: "Too short", reason: "A number code must have at least eight digits.", pin: true };
     if (repeatsShortChunk(p)) return { ok: false, score: 0, label: "Too easy", reason: "Repeating digits are easy to guess.", pin: true };
     if (sequential(p)) return { ok: false, score: 0, label: "Too easy", reason: "Counting up or down is easy to guess.", pin: true };
     if (new Set(p).size <= 2) return { ok: false, score: 1, label: "Too easy", reason: "Use more different digits.", pin: true };
@@ -51,7 +49,8 @@ export function checkPassphrase(p: string): Strength {
     const score = p.length === 6 ? 2 : p.length === 8 ? 3 : 4;
     return { ok: true, score, label: score === 2 ? "Okay" : score === 3 ? "Good" : "Strong", pin: true };
   }
-  if (p.length < 8) return { ok: false, score: 0, label: "Too short", reason: "Use at least 8 characters, or a 6, 8 or 10 digit code.", pin: false };
+  if (p.length < 8) return { ok: false, score: 0, label: "Too short", reason: "Use at least eight characters with letters and numbers, or a code of at least eight digits.", pin: false };
+  if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return { ok: false, score: 1, label: "Weak", reason: "Include both letters and numbers.", pin: false };
   const low = p.toLowerCase();
   const stripped = low.replace(/[^a-z]/g, "");
   if (COMMON.some((w) => low === w || stripped === w || (low.startsWith(w) && /^[\d!@#$%.]*$/.test(low.slice(w.length)))))

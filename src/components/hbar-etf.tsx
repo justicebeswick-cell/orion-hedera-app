@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api-base";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export function HbarEtf() {
   const q = useQuery({
     queryKey: ["hbar-etf"],
     queryFn: async () => {
-      const r = await fetch("/api/hbar-etf");
+      const r = await fetch(apiUrl("/api/hbar-etf"));
       if (!r.ok) throw new Error("ETF feed unreachable");
       return (await r.json()) as {
         name: string; price: number; days: Day[];

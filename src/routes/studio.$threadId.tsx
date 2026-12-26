@@ -1,3 +1,5 @@
+import { apiUrl } from "@/lib/api-base";
+import { containsWalletSecret, partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
@@ -7,7 +9,7 @@ import { Shell, SignButton, AurionLogo } from "@/components/aurion";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse, MessageActions, MessageAction } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit, usePromptInputAttachments } from "@/components/ai-elements/prompt-input";
-import { MAX_FILE_BYTES, prepareFilesAsync } from "@/lib/studio-files";
+import { MAX_FILE_BYTES, STUDIO_FILE_ACCEPT, prepareFilesAsync } from "@/lib/studio-files";
 import { hasPendingAttachments, takePendingAttachments } from "@/lib/studio-pending";
 import { X, FileText } from "lucide-react";
 import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
@@ -130,6 +132,7 @@ function ChatWindow({
   const { q } = Route.useSearch();
   const [account, setAccount] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [draft, setDraft] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [images, setImages] = useState<SavedImage[]>([]);
   const savedIdsRef = useRef<Set<string>>(new Set());
@@ -139,7 +142,7 @@ function ChatWindow({
   useEffect(() => { setImages(readImages().filter((image) => image.threadId === threadId)); }, [threadId]);
   useEffect(() => setAccount(localStorage.getItem("aurion.account")), []);
   const transport = useMemo(() => new DefaultChatTransport({
-    api: "/api/studio",
+    api: apiUrl("/api/studio"),
     body: () => ({
       conversationId: threadId,
       model: modelRef.current,
@@ -191,11 +194,14 @@ function ChatWindow({
   useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
   useEffect(() => {
     if ((!q && !hasPendingAttachments(threadId)) || initial.length > 0 || startersSent.has(threadId)) return;
+    if (containsWalletSecret(q ?? "") || initial.some((m) => partsContainWalletSecret(m.parts))) { setErr(SECRET_WARNING); return; }
     const t = setTimeout(() => {
       startersSent.add(threadId);
       const pendingFiles = takePendingAttachments(threadId);
       if (pendingFiles.length) {
-        void prepareFilesAsync(pendingFiles).then(({ parts }) => {
+        void prepareFilesAsync(pendingFiles).then(({ parts, skipped }) => {
+          if (partsContainWalletSecret(parts)) { setErr(SECRET_WARNING); return; }
+          if (skipped.length) { setErr("Some attachments are unsupported. Choose an image or text file."); return; }
           sendMessage({ role: "user", parts: [...parts, { type: "text", text: q || "Take a look at this." }] });
         });
       } else if (q) {
@@ -325,19 +331,22 @@ function ChatWindow({
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
-      {err && <p className="mb-2 text-sm text-destructive">{err}</p>}
-      <PromptInput className="studio-composer-shell mt-3" multiple maxFileSize={MAX_FILE_BYTES}
+      {err && <p role="alert" className="mb-2 text-sm text-destructive">{err}</p>}
+      <PromptInput className="studio-composer-shell mt-3" accept={STUDIO_FILE_ACCEPT} multiple maxFileSize={MAX_FILE_BYTES}
         onError={(e) => setErr(e.code === "max_file_size" ? "That file is over 20 MB." : e.message)}
         onSubmit={async (msg) => {
           const t = msg.text?.trim() ?? "";
-          if ((!t && !msg.files.length) || busy) return;
+          if ((!t && !msg.files.length) || busy) throw new Error("Not ready to send");
+          if (containsWalletSecret(t) || messages.some((m) => partsContainWalletSecret(m.parts))) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
           const { parts, skipped } = await prepareFilesAsync(msg.files);
-          if (msg.files.length && !parts.length) { setErr(`Can't read ${skipped.join(", ")}. Try a photo, PDF or text file.`); return; }
-          setErr(skipped.length ? `Skipped ${skipped.join(", ")} — try a photo, PDF or text file.` : "");
-          sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });
+          if (partsContainWalletSecret(parts)) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
+          if (msg.files.length && !parts.length) { setErr(`Can't read ${skipped.join(", ")}. Try a photo or text file.`); return; }
+          setErr(skipped.length ? `Skipped ${skipped.join(", ")} — try a photo or text file.` : "");
+          await sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });
+          setDraft("");
         }}>
         <AttachmentChips />
-        <PromptInputTextarea aria-label="Message to Orion" placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
+        <PromptInputTextarea value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Message to Orion" placeholder={`Ask ${activeModel.shortName} or attach a photo to edit…`} />
         <PromptInputFooter className="justify-between">
           <div className="flex items-center gap-1">
             <CameraButton />

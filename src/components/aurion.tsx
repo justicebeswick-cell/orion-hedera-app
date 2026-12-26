@@ -1,3 +1,4 @@
+import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
@@ -61,7 +62,7 @@ const groups = [
       { to: "/stake", label: "Stake" },
     ],
   },
-  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, { to: "/vault", search: { section: "cross-chain" }, label: "Cross Chain" }, { to: "/legacy", label: "Legacy" }] },
+  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, ...(CROSS_CHAIN_ENABLED ? [{ to: "/vault" as const, search: { section: "cross-chain" }, label: "Cross Chain" }] : []), { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   {
     name: "About",

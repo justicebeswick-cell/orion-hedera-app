@@ -5,7 +5,8 @@ import { Trash2, ArrowUp, Wallet, Send, FileText, Compass, Plus, Camera, ImagePl
 import { Shell, ShellEmbed, AurionLogo } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
 import { clearStudio, deleteThread, readThreads, readImages, type SavedImage, type Thread } from "@/lib/studio-threads";
-import { MAX_FILE_BYTES } from "@/lib/studio-files";
+import { containsWalletSecret, partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
+import { MAX_FILE_BYTES, STUDIO_FILE_ACCEPT, prepareFilesAsync, kindOf } from "@/lib/studio-files";
 import { setPendingAttachments } from "@/lib/studio-pending";
 import {
   DEFAULT_STUDIO_MODEL,
@@ -62,7 +63,9 @@ function Studio() {
     saveStudioModel(id);
   };
   const activeModel = getStudioModel(modelId);
-  const start = (q?: string, files?: FileUIPart[]) => {
+  const start = async (q?: string, files?: FileUIPart[]) => {
+    const { parts } = await prepareFilesAsync(files ?? []);
+    if (containsWalletSecret(q ?? "") || partsContainWalletSecret(parts)) { setAttachErr(SECRET_WARNING); return; }
     const threadId = crypto.randomUUID();
     if (files?.length) setPendingAttachments(threadId, files);
     nav({
@@ -76,6 +79,7 @@ function Studio() {
     if (!list?.length) return;
     setAttachErr("");
     Array.from(list).forEach((file) => {
+      if (!kindOf({ mediaType: file.type, filename: file.name })) { setAttachErr("PDFs and unsupported files cannot be attached. Choose an image or text file."); return; }
       if (file.size > MAX_FILE_BYTES) {
         setAttachErr(`${file.name} is over 20 MB.`);
         return;
@@ -148,7 +152,7 @@ function Studio() {
           <input
             ref={fileInput}
             type="file"
-            accept="image/*,application/pdf,.txt,.md,.csv,.json"
+            accept={STUDIO_FILE_ACCEPT}
             multiple
             className="hidden"
             onChange={(e) => onPickFiles(e.target.files)}
@@ -189,7 +193,7 @@ function Studio() {
               }
             }}
           />
-          {attachErr && <p className="mb-1 text-xs text-destructive">{attachErr}</p>}
+          {attachErr && <p role="alert" className="mb-1 text-xs text-destructive">{attachErr}</p>}
           <div className="studio-composer-toolbar mt-1.5 flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1">
               <Button variant="ghost" size="icon"

@@ -1,3 +1,4 @@
+import { partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { editImage, generateImage } from "@lovable.dev/ai-gateway";
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
@@ -76,7 +77,7 @@ async function history(id: string, limit: number) {
 }
 
 const instructions = (account: string | null) => `You are Orion Studio, a world-class, deeply knowledgeable AI assistant built into Orion.
-You can help with ANYTHING the user asks — science, history, coding, business, writing, travel, math, everyday questions, brainstorming, research, and analyzing any photos, screenshots, PDFs, or files the user attaches. Give thorough, clear, well-structured, genuinely helpful answers using clean markdown when it improves readability (headings, lists, code blocks, or concise prose depending on the question).
+You can help with ANYTHING the user asks — science, history, coding, business, writing, travel, math, everyday questions, brainstorming, research, and analyzing any photos, screenshots, or supported text files the user attaches. Give thorough, clear, well-structured, genuinely helpful answers using clean markdown when it improves readability (headings, lists, code blocks, or concise prose depending on the question).
 
 In addition to general knowledge, you also have live Hedera mainnet wallet tools when the user asks about their wallet:
 - Explain their balance, tokens, staking, and recent activity using the wallet tools (never invent balances, prices, or USD values).
@@ -96,6 +97,8 @@ export async function handleStudio(request: Request) {
   let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!Array.isArray(body.messages) || body.messages.length === 0) return Response.json({ error: "Messages required" }, { status: 400 });
+  if (body.messages.some((message) => partsContainWalletSecret(message.parts ?? []))) return Response.json({ error: SECRET_WARNING }, { status: 400 });
+  if (body.messages.some((message) => message.parts?.some((part) => part.type === "file" && (part.mediaType === "application/pdf" || /\.pdf$/i.test(part.filename ?? ""))))) return Response.json({ error: "PDF attachments are not supported. Choose an image or text file." }, { status: 400 });
   const model: StudioModelId = isStudioModelId(body.model) ? body.model : DEFAULT_STUDIO_MODEL;
   const account = typeof body.accountId === "string" && ACCT.test(body.accountId) ? body.accountId : null;
   const contacts = (Array.isArray(body.contacts) ? body.contacts : [])

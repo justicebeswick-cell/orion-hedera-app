@@ -23,13 +23,13 @@ export const POLICY_EFFECTIVE_DATE = "December 3, 2026";
 
 export const PUBLIC_PROFILE: PublicProfile = {
   company: {
-    name: "Orion Labs",
+    name: "Orion Digital LLC",
     summary: "Independent studio building self-custody tools for Hedera.",
     jurisdiction: "United States",
   },
   founder: {
     name: "Justice Beswick",
-    role: "Founder, Orion Labs",
+    role: "Founder, Orion Digital LLC",
     bio: "Building Orion so anyone on Hedera can store, stake, swap, and schedule HBAR payments without handing over their keys.",
   },
   supportEmail: "Orion-Labs@Outlook.com",

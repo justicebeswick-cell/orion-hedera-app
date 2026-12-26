@@ -1,3 +1,4 @@
+import { corsPreflight, corsResponse } from "@/lib/native-cors";
 import { createFileRoute } from "@tanstack/react-router";
 import { generateImage, imageSettings } from "@/lib/ai/image-gateway.server";
 import { aiBudgetAllows, aiBudgetBlocked } from "@/lib/ai/budget.server";
@@ -5,7 +6,8 @@ import { aiBudgetAllows, aiBudgetBlocked } from "@/lib/ai/budget.server";
 export const Route = createFileRoute("/api/generate-image")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      OPTIONS: ({ request }) => corsPreflight(request),
+      POST: async ({ request }) => corsResponse(request, await (async () => {
         if (!(await aiBudgetAllows(request, "image"))) return aiBudgetBlocked();
         let body: { prompt?: unknown; stream?: unknown };
         try { body = await request.json(); } catch { return new Response("Invalid request", { status: 400 }); }
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/api/generate-image")({
           if (request.signal.aborted || (e as Error).name === "AbortError") return new Response(null, { status: 499 });
           throw e;
         }
-      },
+      })()),
     },
   },
 });

@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LaunchScreen } from "@/components/launch-screen";
 import { DappApprovals } from "@/components/dapp-approvals";
 import { OfflineBanner, TestnetBanner } from "@/components/pwa-status";
+import { WalletStorageGate } from "@/components/wallet-storage-gate";
 import { LockGate } from "@/components/lock-gate";
 import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
@@ -146,6 +147,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <WalletStorageGate>
       <GeneralPreferences />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LockGate pathname={pathname}>
@@ -157,6 +159,7 @@ function RootComponent() {
       <DappApprovals />
       <TestnetBanner />
       <OfflineBanner />
+      </WalletStorageGate>
     </QueryClientProvider>
   );
 }

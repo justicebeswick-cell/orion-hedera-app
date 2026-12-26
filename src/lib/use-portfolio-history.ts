@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api-base";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { mergePortfolioHistory, recordPoint, validPoints, type PortfolioPoint } from "@/lib/portfolio-history";
@@ -17,7 +18,7 @@ export function savePortfolioObservation(accountId: string, value: number, at = 
   return next;
 }
 async function fetchChainHistory(accountId: string): Promise<PortfolioPoint[]> {
-  const res = await fetch(`/api/portfolio-history?account=${encodeURIComponent(accountId)}`, {
+  const res = await fetch(apiUrl(`/api/portfolio-history?account=${encodeURIComponent(accountId)}`), {
     headers: { accept: "application/json" },
   });
   if (!res.ok) return [];

@@ -1,0 +1,71 @@
+{
+  "id": "/?app=aurion",
+  "name": "Orion — Self-Custody HBAR Wallet",
+  "short_name": "Orion",
+  "description": "Earn on your HBAR and schedule payments, without giving anyone your keys.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "categories": ["finance", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Send HBAR",
+      "short_name": "Send",
+      "description": "Send HBAR or tokens on Hedera",
+      "url": "/vault?section=send"
+    },
+    {
+      "name": "Receive HBAR",
+      "short_name": "Receive",
+      "description": "Show your account QR code or request HBAR",
+      "url": "/vault?section=receive"
+    },
+    {
+      "name": "Stake HBAR",
+      "short_name": "Stake",
+      "description": "Earn staking rewards and claim payouts",
+      "url": "/stake"
+    }
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+hedera",
+      "url": "/vault?section=send&uri=%s"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/theme-icons/v59/splash-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v59/splash-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v59/splash-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/theme-icons/v59/default-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/theme-icons/v59/default-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "scope": "/"
+}

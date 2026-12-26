@@ -1,3 +1,4 @@
+import { readWalletStorage } from "@/lib/wallet-storage";
 import { useEffect, useState, type ReactNode } from "react";
 import { LockScreen } from "@/components/lock-screen";
 import { clearUnlock, needsUnlock } from "@/lib/lock";
@@ -30,7 +31,7 @@ export function LockGate({ children, pathname }: { children: ReactNode; pathname
     const touch = () => { lastActivity = Date.now(); };
     const check = () => {
       if (Date.now() - lastActivity < security.autoLock * 60_000 || locked) return;
-      if (!localStorage.getItem("aurion.account") || !localStorage.getItem("aurion.keystore")) return;
+      if (!localStorage.getItem("aurion.account") || !readWalletStorage("aurion.keystore")) return;
       clearUnlock();
       setLocked(true);
     };

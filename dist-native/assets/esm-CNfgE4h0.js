@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-Drawv6jL.js","assets/dist-CDrIqhaz.js","assets/definitions-BdWVgBTV.js"])))=>i.map(i=>d[i]);
+import{i as e}from"./dist-CDrIqhaz.js";import{t}from"./preload-helper-Czpn1I53.js";import{t as n}from"./definitions-BdWVgBTV.js";var r=e(`Haptics`,{web:()=>t(()=>import(`./web-Drawv6jL.js`).then(e=>new e.HapticsWeb),__vite__mapDeps([0,1,2]))});export{r as Haptics,n as ImpactStyle};

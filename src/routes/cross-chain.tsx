@@ -1,8 +1,9 @@
+import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/cross-chain")({
   beforeLoad: () => {
-    throw redirect({ to: "/vault", search: { section: "cross-chain" }, replace: true });
+    throw redirect({ to: "/vault", search: { section: CROSS_CHAIN_ENABLED ? "cross-chain" : "send" }, replace: true });
   },
   head: () => ({
     meta: [

@@ -12,11 +12,11 @@ function Privacy() {
   return (
     <PolicyPage
       title="Privacy Policy"
-      intro="How Orion Labs handles device-local wallet information, public Hedera blockchain records, optional AI features, and website services."
+      intro="How Orion Digital LLC handles device-local wallet information, public Hedera blockchain records, optional AI features, and website services."
     >
       <section>
         <h2>1. About this notice</h2>
-        <p>This Privacy Policy applies to the Orion wallet and website operated by {PUBLIC_PROFILE.company?.name ?? "Orion Labs"}, effective {POLICY_EFFECTIVE_DATE}.</p>
+        <p>This Privacy Policy applies to the Orion wallet and website operated by {PUBLIC_PROFILE.company?.name ?? "Orion Digital LLC"}, effective {POLICY_EFFECTIVE_DATE}.</p>
         {PUBLIC_PROFILE.company && <div className="mt-4"><PublicIdentity companyOnly /></div>}
         {PUBLIC_PROFILE.privacyEmail || PUBLIC_PROFILE.supportEmail ? <p className="mt-4">Privacy contact: <PublicContact purpose="privacy" /></p> : null}
       </section>
@@ -25,7 +25,7 @@ function Privacy() {
         <p>
           Orion is self-custodial. Orion never holds your private keys or recovery phrase. Encrypted wallet keys,
           saved accounts, contacts, recovery backup markers, and wallet preferences are stored locally in your
-          browser&apos;s storage on your device. Removing browser data, losing your device, or uninstalling the app can
+          browser&apos;s storage on web, and encrypted wallet keys and saved encrypted account copies use native Keychain / Keystore secure storage in the locally bundled app. Removing browser data, losing your device, or uninstalling the app can
           remove locally stored information. Keep an independent recovery backup.
         </p>
         <p>Never enter a recovery phrase, private key, or passphrase into an AI prompt or send one to support.</p>
@@ -75,10 +75,13 @@ function Privacy() {
       <section>
         <h2>5. Optional AI features</h2>
         <p>
-          Using AI Studio chat, image generation, or Ask sends your prompts, uploaded images, and chat history through
-          Orion&apos;s server to an external AI model provider. Wallet-related questions may include public Hedera
-          balances, staking status, transaction counterparties, and memos retrieved for the answer. Do not include
-          confidential information or private keys.
+          AI Studio routes your prompts, chat history, and selected uploaded images or supported text files through
+          Orion&apos;s server and Lovable AI Gateway or a configured provider connection to the selected third-party AI provider: OpenAI, Anthropic,
+          Google, or xAI (which may use a direct provider connection). Each AI Studio chat request includes your public Hedera account ID, when a wallet is
+          selected, and saved contact names and account IDs to help prepare transaction drafts. Wallet tools may
+          retrieve public balances, staking status, counterparties, and memos. Private keys and recovery phrases
+          are never intentionally included; Orion blocks likely secrets in chat text, but do not upload photos
+          containing secrets or confidential information. You review and sign all transactions yourself.
         </p>
       </section>
       <section>

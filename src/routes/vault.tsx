@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole, Network } from "lucide-react";
+import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { CrossChain } from "@/components/cross-chain";
 import { SwapAmountInput, groupSwapInput, swapDisplayAmount, exactSwapInput } from "@/components/swap-amount";
 import { usePreferences, showAuditEvent } from "@/lib/preferences";
@@ -91,7 +92,7 @@ function Vault() {
         { key: "send", label: "Send", icon: ArrowUpRight, content: <Panel className="vault-transfer-tool"><div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowUpRight size={22} /></span><div><h2>Send HBAR</h2><p>From <span className="tnum">{id}</span></p></div><span className="vault-network">Mainnet</span></div><SendForm id={id} tinybar={acct.data?.tinybar ?? null} scan={scan ?? false} initialTo={initialTo} initialAmount={initialAmount} initialMemo={initialMemo} onSent={() => acct.refetch()} /></Panel> },
         { key: "receive", label: "Receive", icon: ArrowDownLeft, content: <ReceivePanel accountId={id} /> },
         { key: "swap", label: "Swap", icon: ArrowLeftRight, content: <SwapPanel id={id} tinybar={acct.data?.tinybar ?? null} onSwapped={() => acct.refetch()} /> },
-        { key: "cross-chain", label: "Cross Chain", icon: Network, content: <CrossChain active={visibleSection === "cross-chain"} /> },
+        ...(CROSS_CHAIN_ENABLED ? [{ key: "cross-chain", label: "Cross Chain", icon: Network, content: <CrossChain active={visibleSection === "cross-chain"} /> }] : []),
         { key: "assets", label: "Assets", icon: Wallet, content: <Assets key={id} id={id} tinybar={acct.data?.tinybar ?? null} initialView={section === "nfts" ? "nfts" : "all"} /> },
         { key: "market", label: "Market & ETF", icon: ChartNoAxesCombined, content: <div className="vault-market-layout"><HbarMarket /><HbarEtf /></div> },
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
@@ -435,7 +436,7 @@ function TokIcon({ t, size = 20 }: { t: SwapToken; size?: number }) {
   return <img src={t.icon} alt="" width={size} height={size} onError={() => setBad(true)} className="shrink-0 rounded-full" style={{ width: size, height: size }} />;
 }
 
-const STEP_LABEL: Record<Step, string> = { approve: "Allowing the exchange to use your tokens…", associate: "Adding the token to your account…", quote: "Checking the latest price…", swap: "Swapping…", fee: "Paying the service fee…", done: "Done" };
+const STEP_LABEL: Record<Step, string> = { approve: "Approving token allowance for SaucerSwap smart contract…", associate: "Adding the token to your account…", quote: "Checking the latest price…", swap: "Swapping…", fee: "Paying the service fee…", done: "Done" };
 
 function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | null; onSwapped: () => void }) {
   const tokens = useQuery({ queryKey: ["swap-tokens"], queryFn: listTokens, staleTime: 10 * 60_000 });
@@ -464,7 +465,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
 
   return (
     <Panel className="vault-swap-tool">
-      <div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowLeftRight size={22} /></span><div><h2>Exchange tokens</h2><p>SaucerSwap V1</p></div><span className="vault-network">Mainnet</span></div>
+      <div className="vault-tool-heading"><span className="vault-tool-icon"><ArrowLeftRight size={22} /></span><div><h2>Swap tokens</h2><p>On-chain via SaucerSwap V1</p></div><span className="vault-network">Mainnet</span></div>
       {noHbar && (
         <div className="mb-4">
           <EmptyBalancePrompt

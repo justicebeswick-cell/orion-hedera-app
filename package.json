@@ -12,11 +12,12 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "native:sync": "cap sync",
-    "ios:sync": "cap sync ios",
+    "native:sync": "bun run build:native && cap sync",
+    "ios:sync": "bun run build:native && cap sync ios",
     "ios:open": "cap open ios",
-    "android:sync": "cap sync android",
-    "android:open": "cap open android"
+    "android:sync": "bun run build:native && cap sync android",
+    "android:open": "cap open android",
+    "build:native": "vite build --config vite.native.config.ts && bun scripts/package-native.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -64,6 +65,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@scure/bip39": "1.6.0",
     "@streamdown/cjk": "^1.0.4",
     "@streamdown/code": "^2.0.0",
     "@streamdown/math": "^1.0.3",

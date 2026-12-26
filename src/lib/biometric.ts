@@ -1,3 +1,4 @@
+import { readWalletStorage } from "@/lib/wallet-storage";
 // Face ID / Touch ID / fingerprint unlock via WebAuthn PRF.
 // The authenticator derives a secret that only exists after a biometric check.
 // That secret encrypts the device passphrase. Nothing leaves this device.
@@ -12,7 +13,7 @@ const RESET = "Fingerprint is linked to an old code or another wallet. Enter thi
 // Salt and IV identify the encrypted key, including code rotations, without storing keys.
 function walletBinding(): string | null {
   try {
-    const key = JSON.parse(localStorage.getItem("aurion.keystore") ?? "null");
+    const key = JSON.parse(readWalletStorage("aurion.keystore") ?? "null");
     return key?.salt && key?.iv ? `${key.salt}:${key.iv}` : null;
   } catch { return null; }
 }

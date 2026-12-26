@@ -40,7 +40,7 @@ describe("fingerprint wallet binding", () => {
     await expect(bioPassphrase()).rejects.toThrow("old code or another wallet");
     expect(get).not.toHaveBeenCalled();
     expect(localStorage.getItem("aurion.keystore")).toBe(before);
-    expect(activateSavedAccount("0.0.123")).toBe(true);
+    expect(await activateSavedAccount("0.0.123")).toBe(true);
     expect(await bioPassphrase()).toBe("482917");
   });
   it("detects an old unbound seal and keeps the wallet recoverable by code", async () => {
@@ -76,8 +76,8 @@ describe("fingerprint wallet binding", () => {
     await saveKeystore("synthetic-key-a", "482917", meta);
     await bioEnroll("482917");
     await saveKeystore("synthetic-key-b", "739482", { ...meta, accountId: "0.0.456" });
-    activateSavedAccount("0.0.123");
-    get.mockImplementationOnce(async () => { activateSavedAccount("0.0.456"); return credential(); });
+    await activateSavedAccount("0.0.123");
+    get.mockImplementationOnce(async () => { await activateSavedAccount("0.0.456"); return credential(); });
     await expect(bioPassphrase()).rejects.toThrow("old code or another wallet");
   });
 });

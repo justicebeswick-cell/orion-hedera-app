@@ -1,14 +1,15 @@
 // Turns files attached in AI Studio into message parts the AI can read.
-// Images and PDFs go to the model as-is; text-like files (code, CSV, JSON, notes) are read as text.
+// Images go to the model as-is; PDFs are not supported yet; text-like files (code, CSV, JSON, notes) are read as text.
 import type { FileUIPart } from "ai";
 
+export const STUDIO_FILE_ACCEPT = "image/*,text/*,application/json,.txt,.md,.csv,.json";
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|js|jsx|ts|tsx|py|rb|go|rs|java|kt|swift|c|h|cpp|cs|php|sh|sql|ya?ml|toml|ini|env|log|sol|rtf)$/i;
 
 export function kindOf(f: { mediaType?: string; filename?: string }): "image" | "pdf" | "text" | null {
   const t = f.mediaType ?? "";
+  if (t === "application/pdf" || /\.pdf$/i.test(f.filename ?? "")) return null;
   if (t.startsWith("image/")) return "image";
-  if (t === "application/pdf" || /\.pdf$/i.test(f.filename ?? "")) return "pdf";
   if (t.startsWith("text/") || /json|xml|javascript|csv|yaml|sql/.test(t) || TEXT_EXT.test(f.filename ?? "")) return "text";
   return null;
 }

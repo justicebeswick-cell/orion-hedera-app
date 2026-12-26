@@ -1,6 +1,7 @@
-// Device keystore. Keys never leave the browser. AES-GCM, key derived with Argon2id.
+// Device keystore. Keys never leave the device. AES-GCM, key derived with Argon2id.
 import { MIRROR } from "./hedera";
 import { markUnlocked } from "./lock";
+import { readWalletStorage, writeWalletStorage, initializeWalletStorage } from "./wallet-storage";
 
 const KS = "aurion.keystore";
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
@@ -26,9 +27,10 @@ async function deriveKey(pass: string, salt: Uint8Array, version: 1 | 2) {
   } finally { if (raw instanceof Uint8Array) raw.fill(0); }
 }
 
-export type StoredKey = { publicKey: string; evm: string; accountId: string | null; kind?: "ecdsa" | "ed25519"; codeLength?: 4 | 6 | 8 };
+export type StoredKey = { publicKey: string; evm: string; accountId: string | null; kind?: "ecdsa" | "ed25519"; codeLength?: number | undefined };
 
 export async function saveKeystore(privHex: string, pass: string, meta: StoredKey) {
+  await initializeWalletStorage();
   requireSecureCrypto();
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -38,8 +40,8 @@ export async function saveKeystore(privHex: string, pass: string, meta: StoredKe
   try {
     ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: ENVELOPE_AAD, tagLength: 128 }, key, plaintext));
   } finally { plaintext.fill(0); }
-  localStorage.setItem(KS, JSON.stringify({ ...meta, v: 2, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
-  rememberKeystore();
+  await writeWalletStorage(KS, JSON.stringify({ ...meta, v: 2, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+  await rememberKeystore();
   markUnlocked(); // just created or imported — no lock screen this session
 }
 
@@ -47,50 +49,50 @@ export async function saveKeystore(privHex: string, pass: string, meta: StoredKe
 const SAVED = "aurion.accounts";
 export type SavedAccount = { id: string; label: string; blob?: string | undefined; added: number };
 function readSaved(): Record<string, SavedAccount> {
-  try { return JSON.parse(localStorage.getItem(SAVED) ?? "{}"); } catch { return {}; }
+  try { return JSON.parse(readWalletStorage(SAVED) ?? "{}"); } catch { return {}; }
 }
 export function listSavedAccounts(): SavedAccount[] {
   return Object.values(readSaved()).sort((a, b) => b.added - a.added);
 }
-export function rememberAccount(id: string) {
+export async function rememberAccount(id: string) {
   const all = readSaved();
-  const cur = localStorage.getItem(KS);
+  const cur = readWalletStorage(KS);
   const curId = cur ? JSON.parse(cur).accountId : null;
   all[id] = { id, label: all[id]?.label ?? "", added: Date.now(), blob: curId === id && cur ? cur : all[id]?.blob };
-  localStorage.setItem(SAVED, JSON.stringify(all));
+  await writeWalletStorage(SAVED, JSON.stringify(all));
 }
-function rememberKeystore() {
-  const cur = localStorage.getItem(KS);
+async function rememberKeystore() {
+  const cur = readWalletStorage(KS);
   const id = cur ? JSON.parse(cur).accountId : null;
-  if (id) rememberAccount(id);
+  if (id) await rememberAccount(id);
 }
-export function renameSavedAccount(id: string, label: string) {
+export async function renameSavedAccount(id: string, label: string) {
   const all = readSaved(); if (!all[id]) return;
-  all[id].label = label; localStorage.setItem(SAVED, JSON.stringify(all));
+  all[id].label = label; await writeWalletStorage(SAVED, JSON.stringify(all));
 }
-export function forgetSavedAccount(id: string) {
-  const all = readSaved(); delete all[id]; localStorage.setItem(SAVED, JSON.stringify(all));
+export async function forgetSavedAccount(id: string) {
+  const all = readSaved(); delete all[id]; await writeWalletStorage(SAVED, JSON.stringify(all));
 }
 /** Make a saved account's key the active device key. */
-export function activateSavedAccount(id: string): boolean {
+export async function activateSavedAccount(id: string): Promise<boolean> {
   const blob = readSaved()[id]?.blob;
   if (!blob) return false;
-  localStorage.setItem(KS, blob);
+  await writeWalletStorage(KS, blob);
   return true;
 }
 
 export function readKeystoreMeta(): StoredKey | null {
-  const s = localStorage.getItem(KS);
+  const s = readWalletStorage(KS);
   if (!s) return null;
   const { publicKey, evm, accountId, kind, codeLength } = JSON.parse(s);
   return { publicKey, evm, accountId, kind, codeLength };
 }
 
-export function setKeystoreAccount(accountId: string) {
-  const s = localStorage.getItem(KS);
+export async function setKeystoreAccount(accountId: string) {
+  const s = readWalletStorage(KS);
   if (!s) return;
-  localStorage.setItem(KS, JSON.stringify({ ...JSON.parse(s), accountId }));
-  rememberKeystore();
+  await writeWalletStorage(KS, JSON.stringify({ ...JSON.parse(s), accountId }));
+  await rememberKeystore();
 }
 
 const ATTEMPTS = "orion.unlock.attempts";
@@ -104,7 +106,8 @@ function readAttempts(): { n: number; at: number } {
 }
 
 export async function unlockKeystore(pass: string): Promise<string> {
-  const s = JSON.parse(localStorage.getItem(KS) ?? "null");
+  await initializeWalletStorage();
+  const s = JSON.parse(readWalletStorage(KS) ?? "null");
   if (!s) throw new Error("No key on this device");
   const tries = readAttempts();
   const left = tries.at + unlockWaitMs(tries.n) - Date.now();
@@ -123,24 +126,24 @@ export async function unlockKeystore(pass: string): Promise<string> {
   }
 }
 
-export function clearKeystore() {
-  localStorage.removeItem(KS);
+export async function clearKeystore() {
+  await writeWalletStorage(KS, null);
 }
 
 /** Rotate only the active wallet, preserving its account and saved encrypted copy. */
 export async function changeDeviceCode(current: string, code: string) {
   const { checkDeviceCode } = await import("./passphrase");
-  if (!checkDeviceCode(code).ok) throw new Error("Choose a less guessable 4, 6 or 8 digit code.");
-  const original = localStorage.getItem(KS);
-  const saved = localStorage.getItem(SAVED);
+  if (!checkDeviceCode(code).ok) throw new Error("Choose a less guessable code of at least eight digits or an alphanumeric passphrase of at least eight characters.");
+  const original = readWalletStorage(KS);
+  const saved = readWalletStorage(SAVED);
   const meta = readKeystoreMeta();
   if (!original || !meta) throw new Error("No key on this device");
   const privateKey = await unlockKeystore(current);
   try {
-    await saveKeystore(privateKey, code, { ...meta, codeLength: code.length as 4 | 6 | 8 });
+    await saveKeystore(privateKey, code, { ...meta, codeLength: /^\d+$/.test(code) ? code.length : undefined });
   } catch (e) {
-    localStorage.setItem(KS, original);
-    if (saved === null) localStorage.removeItem(SAVED); else localStorage.setItem(SAVED, saved);
+    await writeWalletStorage(KS, original);
+    if (saved === null) await writeWalletStorage(SAVED, null); else await writeWalletStorage(SAVED, saved);
     throw e;
   }
   // The old biometric seal contains the old password. Re-enroll explicitly.

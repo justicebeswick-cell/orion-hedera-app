@@ -19,7 +19,7 @@ export function SignBackIn({ onIn }: { onIn: (id: string) => void }) {
     if (!sel) return;
     setBusy(true); setErr("");
     try {
-      if (!activateSavedAccount(sel.id)) throw new Error("This wallet's saved key is unavailable. Import its recovery phrase to sign in.");
+      if (!await activateSavedAccount(sel.id)) throw new Error("This wallet's saved key is unavailable. Import its recovery phrase to sign in.");
       const p = useBio ? await (await import("@/lib/biometric")).bioPassphrase() : pass;
       await unlockKeystore(p);
       onIn(sel.id);
@@ -52,8 +52,8 @@ export function SignBackIn({ onIn }: { onIn: (id: string) => void }) {
             <button className="btn w-full" onClick={() => onIn(sel.id)}>Continue as {sel.id}</button>
           )}
           <div className="mt-3 flex justify-between text-xs">
-            <button className="text-muted-foreground" onClick={() => { const n = prompt("Name this account", sel.label); if (n !== null) { renameSavedAccount(sel.id, n.trim()); refresh(); } }}>Rename</button>
-            <button className="text-muted-foreground" onClick={() => { if (confirm(`Remove ${sel.id} from this device? Its saved key is deleted. Keep your recovery phrase.`)) { forgetSavedAccount(sel.id); setPick(null); refresh(); } }}>Remove</button>
+            <button className="text-muted-foreground" onClick={async () => { const n = prompt("Name this account", sel.label); if (n !== null) { await renameSavedAccount(sel.id, n.trim()); refresh(); } }}>Rename</button>
+            <button className="text-muted-foreground" onClick={async () => { if (confirm(`Remove ${sel.id} from this device? Its saved key is deleted. Keep your recovery phrase.`)) { await forgetSavedAccount(sel.id); setPick(null); refresh(); } }}>Remove</button>
           </div>
         </>
       )}

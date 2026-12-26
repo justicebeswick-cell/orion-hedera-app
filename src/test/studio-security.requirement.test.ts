@@ -78,3 +78,33 @@ describe("Studio custom jobs cannot override wallet safety permissions", () => {
     expect(model.run).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("AI Studio blocks recovery phrases and private keys before sending", () => {
+  it("A direct caller cannot forward a private key to the AI provider", async () => {
+    const handlers = Route.options.server?.handlers;
+    if (!handlers || typeof handlers === "function" || typeof handlers.POST !== "function") throw new Error("Missing Studio handler");
+    const response = await handlers.POST({ request: new Request("http://localhost/api/studio", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ id: "synthetic", role: "user", parts: [{ type: "text", text: "a1".repeat(32) }] }] }),
+    }) } as never);
+    if (!(response instanceof Response)) throw new Error("Missing Studio response");
+    expect(response.status).toBe(400);
+    expect(model.run).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("AI Studio does not offer unsupported PDF attachments", () => {
+  it("A caller receives a clear error instead of sending an ignored PDF to the model", async () => {
+    const handlers = Route.options.server?.handlers;
+    if (!handlers || typeof handlers === "function" || typeof handlers.POST !== "function") throw new Error("Missing Studio handler");
+    const response = await handlers.POST({ request: new Request("http://localhost/api/studio", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ id: "synthetic", role: "user", parts: [{ type: "file", mediaType: "application/pdf", filename: "synthetic.pdf", url: "data:application/pdf;base64,c3ludGhldGlj" }] }] }),
+    }) } as never);
+    if (!(response instanceof Response)) throw new Error("Missing Studio response");
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("PDF attachments are not supported");
+    expect(model.run).not.toHaveBeenCalled();
+  });
+});

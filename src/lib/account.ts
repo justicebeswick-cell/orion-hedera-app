@@ -10,14 +10,14 @@ export function useAccount() {
   useEffect(() => {
     const cur = localStorage.getItem(KEY);
     setId(cur);
-    if (cur) import("./keystore").then((k) => k.rememberAccount(cur));
+    if (cur) import("./keystore").then((k) => k.rememberAccount(cur)).catch(() => {});
     setReady(true);
     const sync = () => setId(localStorage.getItem(KEY));
     window.addEventListener("aurion-account", sync);
     return () => window.removeEventListener("aurion-account", sync);
   }, []);
   const bind = (v: string | null) => {
-    if (v) { localStorage.setItem(KEY, v); import("./keystore").then((k) => k.rememberAccount(v)); }
+    if (v) { localStorage.setItem(KEY, v); import("./keystore").then((k) => k.rememberAccount(v)).catch(() => {}); }
     else localStorage.removeItem(KEY);
     setId(v);
     window.dispatchEvent(new Event("aurion-account"));

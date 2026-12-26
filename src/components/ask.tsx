@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api-base";
 import { useRef, useState } from "react";
 import { Panel, Label } from "@/components/aurion";
 
@@ -15,7 +16,7 @@ export function AskActivity({ accountId }: { accountId: string }) {
     setQ(question); setAnswer(""); setErr(""); setBusy(true);
     abort.current = new AbortController();
     try {
-      const res = await fetch("/api/ask", {
+      const res = await fetch(apiUrl("/api/ask"), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accountId, question }), signal: abort.current.signal,
       });

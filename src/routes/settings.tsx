@@ -87,6 +87,7 @@ function Settings() {
         </Panel>}
 
         {category === "Security" && <h2 className="-mx-5 bg-secondary px-5 py-3 text-sm font-semibold">Authentication</h2>}
+        {category === "Security" && meta?.codeLength && meta.codeLength < 8 && <p role="status" className="my-3 text-sm text-muted-foreground">Upgrade your existing device code to at least eight digits or an alphanumeric passphrase. Your current code still unlocks this wallet.</p>}
         {category === "Security" && meta && <ChangeCode onChanged={() => { setMeta(readKeystoreMeta()); setBio(bioEnrolled()); }} />}
 
         {category === "Security" && <Panel>

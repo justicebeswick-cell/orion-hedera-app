@@ -84,7 +84,7 @@ function Wallet() {
         <AwaitFunding k={pending} onFound={done} />
         <button className="btn-ghost mt-4 w-full" onClick={() => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
-          clearKeystore(); setPending(null); setMode("import");
+          void clearKeystore(); setPending(null); setMode("import");
         }}>I already have a wallet — enter my phrase</button>
       </Shell>
     );
@@ -179,7 +179,7 @@ function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
         <Passphrase busy={busy} cta="Save key on this device" onSubmit={async (p) => {
           setBusy(true); setSaveErr("");
           try {
-            const meta = { publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa" as const, codeLength: p.length as 4 | 6 | 8 };
+            const meta = { publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa" as const, codeLength: /^\d+$/.test(p) ? p.length : undefined };
             await saveKeystore(w.privHex, p, meta);
             markPhraseVerified(w.publicKey);
             return () => onPending(meta);
@@ -230,7 +230,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
       try {
         const id = await findAccountByEvm(k.evm);
         setErr("");
-        if (id && live) { setKeystoreAccount(id); onFound(id); }
+        if (id && live) { await setKeystoreAccount(id); onFound(id); }
       } catch (e) { setErr((e as Error).message); }
     };
     tick();
@@ -430,7 +430,7 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
             try {
               // Save the first pick last so it becomes the active wallet.
               for (const f of [...chosen].reverse()) {
-                await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: p.length as 4 | 6 | 8 });
+                await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: /^\d+$/.test(p) ? p.length : undefined });
                 if (restoredFromBackup) markEncryptedBackupSaved(f.publicKey);
               }
               return () => onDone(chosen[0]!.id);

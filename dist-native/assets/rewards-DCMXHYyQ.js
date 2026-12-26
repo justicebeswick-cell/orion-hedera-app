@@ -1,0 +1,1 @@
+function e(e){return typeof e==`number`&&Number.isSafeInteger(e)&&e>0}function t(e,t){return e?.filter(e=>e.account===t).reduce((e,t)=>e+t.amount,0)??0}export{t as n,e as t};

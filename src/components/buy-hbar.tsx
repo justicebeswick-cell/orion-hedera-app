@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api-base";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw, Copy, Check, ExternalLink, ShieldAlert, CreditCard, ChartNoAxesCombined } from "lucide-react";
@@ -177,7 +178,7 @@ function BuyOnExchange({ id }: { id: string }) {
   const feed = useQuery<RateFeed>({
     queryKey: ["exchange-hbar-rates"],
     queryFn: async ({ signal }) => {
-      const response = await fetch("/api/hbar-rates", { cache: "no-store", signal });
+      const response = await fetch(apiUrl("/api/hbar-rates"), { cache: "no-store", signal });
       if (!response.ok) throw new Error("Exchange prices unavailable");
       const data = await response.json();
       if (!Array.isArray(data.rates) || typeof data.at !== "number") throw new Error("Exchange prices unavailable");

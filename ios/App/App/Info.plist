@@ -26,6 +26,12 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to unlock Orion and approve only the wallet actions you request.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Orion uses the camera when you scan Hedera wallet QR codes or choose to attach photos in AI Studio.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Orion uses your photo library when you choose images to attach in AI Studio.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Orion saves images or QR codes to your photo library only when you choose to save them.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
