@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Panel, Label, SignButton } from "@/components/aurion";
 import { RecipientField } from "@/components/contacts";
-import { ACCOUNT_RE, HASHSCAN } from "@/lib/hedera";
+import { HASHSCAN } from "@/lib/hedera";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { getTokenInfo, royaltyPercent } from "@/lib/airdrops";
 import { getNfts, getNftMetadata, type Nft } from "@/lib/nfts";
 import { audit } from "@/lib/guard";
@@ -53,8 +54,8 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
   const [to, setTo] = useState("");
   const [reviewed, setReviewed] = useState(false);
   const name = meta.data?.name ?? `${nft.token_id} #${nft.serial_number}`;
-  const recipient = to.trim();
-  const valid = ACCOUNT_RE.test(recipient) && recipient !== accountId;
+  const recipient = parseTypedAccountId(to) ?? to.trim();
+  const valid = !!parseTypedAccountId(to) && parseTypedAccountId(to) !== accountId;
   return <>
     <DialogTitle className="break-words">{name}</DialogTitle>
     <DialogDescription>{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>

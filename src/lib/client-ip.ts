@@ -2,14 +2,9 @@
 export function clientIp(request: Request): string {
   const cf = request.headers.get("cf-connecting-ip")?.trim();
   if (cf) return cf;
-  const real = request.headers.get("x-real-ip")?.trim();
-  if (real) return real;
-  const forwarded = (request.headers.get("x-forwarded-for") ?? "")
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  // Use the nearest hop when a trusted edge header is absent.
-  return forwarded.at(-1) || "unknown";
+  // Without Cloudflare's header, forwarded addresses are attacker-controlled.
+  // Share one bucket so a missing edge header cannot mint unlimited identities.
+  return "shared";
 }
 
 export async function callerBucket(request: Request): Promise<string> {

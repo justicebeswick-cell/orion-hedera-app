@@ -5,8 +5,9 @@ import {
   type PortfolioPoint,
   type PriceCandle,
 } from "./portfolio-history";
+import { NETWORK } from "./network";
 
-const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
+const MIRROR = NETWORK.mirror;
 export const ACCOUNT_ID_RE = /^0\.0\.\d{1,12}$/;
 
 export type ChainPortfolioHistory = {

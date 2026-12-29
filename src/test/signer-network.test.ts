@@ -1,13 +1,14 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { createHederaClient, IS_TESTNET } from "@/lib/network";
 
 describe("signing follows the configured Hedera network", () => {
-  it("does not hardcode Client.forMainnet in signer or swap execution", () => {
-    for (const file of ["src/lib/signer.ts", "src/lib/swap.ts"]) {
-      const source = readFileSync(resolve(file), "utf8");
-      expect(source, file).not.toContain("Client.forMainnet()");
-      expect(source, file).toContain("createHederaClient");
-    }
+  it("asks the SDK for the active network client", () => {
+    const sdk = {
+      Client: {
+        forMainnet: () => "mainnet-client",
+        forTestnet: () => "testnet-client",
+      },
+    };
+    expect(createHederaClient(sdk)).toBe(IS_TESTNET ? "testnet-client" : "mainnet-client");
   });
 });

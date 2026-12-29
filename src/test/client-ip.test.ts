@@ -12,10 +12,13 @@ describe("rate-limit caller identity", () => {
     expect(clientIp(request)).toBe("198.51.100.9");
   });
 
-  it("does not trust the first X-Forwarded-For hop when Cloudflare is absent", () => {
+  it("uses one shared bucket when Cloudflare's connecting IP is absent", () => {
     const request = new Request("https://orion-hedera.app/api/ask", {
-      headers: { "x-forwarded-for": "203.0.113.7, 192.0.2.10" },
+      headers: {
+        "x-real-ip": "192.0.2.10",
+        "x-forwarded-for": "203.0.113.7, 192.0.2.10",
+      },
     });
-    expect(clientIp(request)).toBe("192.0.2.10");
+    expect(clientIp(request)).toBe("shared");
   });
 });

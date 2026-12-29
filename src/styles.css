@@ -561,8 +561,22 @@ body {
   padding-right: env(safe-area-inset-right) !important;
   min-height: 100dvh !important;
 }
-#root, #app, .app, main { min-height: 100dvh; }
+#root, #app, .app, main { min-height: 100dvh; width: 100%; max-width: none; }
 #root { overflow-x: clip; background: #000000; }
+/* Wide inner displays (Duo unfolded ~900x675, iPad 1024x768) use the full canvas. */
+@media (min-width: 800px) {
+  html, body, #root, .app-shell, .shell-content {
+    width: 100%;
+    max-width: none;
+  }
+  .app-shell[data-screen="home"] .shell-content {
+    max-width: min(1080px, 100%) !important;
+    margin-inline: auto !important;
+  }
+  :root:is([data-theme="dark"], :not([data-theme])) .app-shell::before {
+    background: radial-gradient(78% 88% at 0% 0%, color-mix(in oklab, var(--primary) 34%, transparent), transparent 72%);
+  }
+}
 /* Body already carries the insets, so in-flow screens add only their own gutter. */
 .app-shell, .app-safe-screen:not(.fixed) {
   padding-top: 0.5rem !important;

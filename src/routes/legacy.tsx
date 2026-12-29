@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell, Panel, Label, SignButton } from "@/components/aurion";
-import { ACCOUNT_RE } from "@/lib/hedera";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { useAccount } from "@/lib/account";
 import { armSwitch, deleteSchedule } from "@/lib/signer";
 import { audit } from "@/lib/guard";
@@ -33,7 +33,8 @@ function Legacy() {
   const [armed, setArmed] = useState<Armed | null>(null);
   useEffect(() => { try { setArmed(JSON.parse(localStorage.getItem(KEY) ?? "null")); } catch { /* none */ } }, []);
   const save = (a: Armed | null) => { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); setArmed(a); };
-  const ready = !!id && ACCOUNT_RE.test(heir.trim()) && Number(amount) > 0 && heir.trim() !== id;
+  const heirId = parseTypedAccountId(heir);
+  const ready = !!id && !!heirId && Number(amount) > 0 && heirId !== id;
   const daysLeft = armed ? Math.max(0, Math.ceil((new Date(armed.expiry).getTime() - Date.now()) / 86_400_000)) : 0;
 
   return (
@@ -90,9 +91,10 @@ function Legacy() {
               <p className="text-sm text-muted-foreground"><Link to="/wallet" className="text-signal">Create or connect a wallet</Link> first.</p>
             ) : (
               <SignButton accountId={id} disabled={!ready} verb="Turn on the switch" run={async (pass) => {
-                const r = await armSwitch(id, heir.trim(), Number(amount), DAYS, pass);
-                save({ scheduleId: r.scheduleId, heir: heir.trim(), amount: Number(amount), expiry: r.expiry });
-                audit({ action: "legacy", detail: `Armed ${amount} ℏ → ${heir.trim()} · ${r.scheduleId}`, ok: true, txId: r.txId });
+                if (!heirId) throw new Error("Enter a Hedera account ID.");
+                const r = await armSwitch(id, heirId, Number(amount), DAYS, pass);
+                save({ scheduleId: r.scheduleId, heir: heirId, amount: Number(amount), expiry: r.expiry });
+                audit({ action: "legacy", detail: `Armed ${amount} ℏ → ${heirId} · ${r.scheduleId}`, ok: true, txId: r.txId });
                 return r.txId;
               }} done={() => <p className="font-semibold text-success">Switch on. {DAYS} days on the clock.</p>} />
             )}

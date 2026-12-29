@@ -2,8 +2,20 @@ import { ACCOUNT_RE } from "./hedera";
 import { hip15Checksum } from "./hip15";
 
 export const EVM_RE = /^0x[0-9a-f]{40}$/i;
+const TYPED_ACCOUNT = /^(0\.0\.\d{1,10})(?:-([a-z]{5}))?$/i;
+
+/** Parse a typed or pasted Hedera ID. Checksums are verified, then stripped. */
+export function parseTypedAccountId(value: string): string | null {
+  const match = TYPED_ACCOUNT.exec(value.trim());
+  if (!match) return null;
+  const account = match[1]!;
+  const given = match[2]?.toLowerCase();
+  if (given && given !== hip15Checksum(account)) return null;
+  return account;
+}
+
 export function isHbarRecipient(value: string): boolean {
-  return ACCOUNT_RE.test(value.trim()) || EVM_RE.test(value.trim());
+  return parseTypedAccountId(value) !== null || EVM_RE.test(value.trim());
 }
 /** Long-zero addresses identify existing numbered accounts, not new wallet keys. */
 export function isNewWalletAlias(value: string): boolean {
@@ -25,3 +37,13 @@ export function parseQrRecipient(text: string, allowEvm = false): string | null 
   if (given && given !== hip15Checksum(account)) return null;
   return account;
 }
+
+/** Numbered account or EVM alias ready for signing and mirror lookups. */
+export function normalizeRecipient(value: string, allowEvm = false): string | null {
+  const typed = parseTypedAccountId(value);
+  if (typed) return typed;
+  if (allowEvm && EVM_RE.test(value.trim())) return value.trim().toLowerCase();
+  return null;
+}
+
+export { ACCOUNT_RE };

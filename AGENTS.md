@@ -45,7 +45,7 @@
 - The welcome page uses Shell's optional hideBranding flag and shared logo/wordmark in its main content; other pages retain header branding and the app menu remains accessible.
 - Swap amount presentation keeps grouping separate from raw decimal state and uses exact integer strings for Max, so display formatting never changes signed units.
 - General and security display preferences are schema-validated and device-local; the root applies themes, currency conversion and inactivity locks, leaving signing checks unchanged. Custom colors are validated hex values applied only to a root CSS token; preset and custom palettes derive shared card/action colors while preserving brand artwork and readable text.
-- The tab bar uses root data-dock and device-local preferences; Auto detects narrow-screen right-only insets. Theme-color requests matching browser chrome, but system-area transparency remains host-controlled, never guaranteed by CSS.
+- The tab bar uses root data-dock and device-local preferences; phone-width screens always keep the bottom bar, and Auto may use the side rail only from tablet width up. Theme-color requests matching browser chrome, but system-area transparency remains host-controlled, never guaranteed by CSS.
 - Dock previews use shared motion layout IDs; hover never navigates.
 
 - Branding changes preserve domain, bundle IDs, local storage keys and keystore authenticated context to retain installed identity and existing wallet access.

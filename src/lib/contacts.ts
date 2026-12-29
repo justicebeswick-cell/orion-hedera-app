@@ -1,6 +1,7 @@
 // Address book. Lives only in this browser (localStorage), like the rest of HashBase's wallet data.
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { parseTypedAccountId } from "./recipient";
 
 export type Contact = { id: string; name: string; account: string; note?: string | undefined };
 const KEY = "aurion.contacts";
@@ -15,10 +16,12 @@ function write(list: Contact[]) {
   window.dispatchEvent(new Event(EVT));
 }
 export function saveContact(c: Omit<Contact, "id"> & { id?: string | undefined }) {
-  c = z.object({ id: z.string().uuid().optional(), name: z.string().trim().min(1).max(40), account: z.string().trim().regex(/^0\.0\.\d{1,10}$/), note: z.string().trim().max(80).optional() }).parse(c);
+  c = z.object({ id: z.string().uuid().optional(), name: z.string().trim().min(1).max(40), account: z.string().trim(), note: z.string().trim().max(80).optional() }).parse(c);
+  const account = parseTypedAccountId(c.account);
+  if (!account) throw new Error("Enter a Hedera account ID like 0.0.123 or 0.0.123-abcde.");
   const list = readContacts();
   const id = c.id ?? crypto.randomUUID();
-  const next = { id, name: c.name.trim().slice(0, 40), account: c.account.trim(), note: c.note?.trim().slice(0, 80) || undefined };
+  const next = { id, name: c.name.trim().slice(0, 40), account, note: c.note?.trim().slice(0, 80) || undefined };
   write(list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? next : x)) : [...list, next].sort((a, b) => a.name.localeCompare(b.name)));
 }
 export function removeContact(id: string) { write(readContacts().filter((c) => c.id !== id)); }

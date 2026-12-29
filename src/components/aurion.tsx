@@ -2,7 +2,8 @@ import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
-import { ACCOUNT_RE } from "@/lib/hedera";
+import { MIRROR } from "@/lib/hedera";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
@@ -429,12 +430,13 @@ export function BindAccount({ onBind }: { onBind: (id: string) => void }) {
   const [v, setV] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const t = v.trim();
-  const ok = ACCOUNT_RE.test(t);
+  const t = parseTypedAccountId(v);
+  const ok = !!t;
   const go = async () => {
+    if (!t) return;
     setErr(""); setBusy(true);
     try {
-      const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/accounts/${t}`);
+      const r = await fetch(`${MIRROR}/api/v1/accounts/${t}`);
       if (r.status === 404) { setErr(`No Hedera account ${t} was found. Check the account number.`); return; }
       if (!r.ok) { setErr(`Hedera network returned ${r.status}. Please try again.`); return; }
       onBind(t);

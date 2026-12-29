@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   applySecurityHeaders,
@@ -14,6 +16,17 @@ describe("HTML responses carry clickjacking and CSP headers", () => {
     expect(CONTENT_SECURITY_POLICY).toContain("https://*.walletconnect.com");
     expect(CONTENT_SECURITY_POLICY).toContain("https://*.supabase.co");
     expect(CONTENT_SECURITY_POLICY).toContain("https://fonts.googleapis.com");
+  });
+
+  it("allows WebAssembly so Argon2id can unlock wallets under CSP", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain("'wasm-unsafe-eval'");
+    const published = readFileSync(resolve("public/_headers"), "utf8");
+    expect(published).toContain("'wasm-unsafe-eval'");
+    expect(published).toContain("https://clprouter-demo.doyoka-platform.workers.dev");
+  });
+
+  it("lets the CLPR planner iframe load", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain("https://clprouter-demo.doyoka-platform.workers.dev");
   });
 
   it("overwrites a weaker CSP already present on the response", () => {

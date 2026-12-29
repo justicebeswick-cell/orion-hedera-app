@@ -209,7 +209,7 @@ export const DEFAULT_BOOKMARKS = [
   { name: "SentX", url: "https://sentx.io" },
   { name: "Kabila", url: "https://market.kabila.app" },
   { name: "Stader", url: "https://hedera.staderlabs.com" },
-  { name: "HashScan", url: "https://hashscan.io/mainnet" },
+  { name: "HashScan", url: `${NETWORK.hashscan}` },
 ];
 export function readBookmarks(): { name: string; url: string }[] {
   try { return JSON.parse(localStorage.getItem(BM) ?? "null") ?? DEFAULT_BOOKMARKS; } catch { return DEFAULT_BOOKMARKS; }
