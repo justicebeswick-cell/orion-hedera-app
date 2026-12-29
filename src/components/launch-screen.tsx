@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { HederaMark } from "@/components/hbar";
-import { OrionName } from "@/components/orion-name";
-import logo from "@/assets/orion-logo-v74-black.png.asset.json";
-import animation from "@/assets/orion-splash-v72.mp4.asset.json";
-import { runLaunchTimeline } from "@/lib/launch";
-import { LAUNCH_PLAYBACK_RATE, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
+import { LaunchWordmark } from "@/components/launch-wordmark";
+import { hideNativeSplash, runLaunchTimeline } from "@/lib/launch";
+import { LAUNCH_POSTER_SRC, LAUNCH_STILL_SRC, LAUNCH_VIDEO_SRC, LAUNCH_VIDEO_WEBM_SRC, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
 export function LaunchScreen() {
   const video = useRef<HTMLVideoElement>(null);
@@ -16,6 +14,7 @@ export function LaunchScreen() {
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
+      document.documentElement.classList.remove("launch-complete");
       setVisible(true); setLeaving(false); setPlaying(false); setGeneration((value) => value + 1);
     };
     window.addEventListener("pageshow", restore);
@@ -26,49 +25,32 @@ export function LaunchScreen() {
     setReduced(prefersReduced);
     const media = video.current;
     const now = performance.now();
-    // The SSR poster is already visible before React starts: count that time too.
+    // The first web frame is already black: count that time inside the 3.2s opening.
     const firstPaint = generation === 0 ? performance.getEntriesByType?.("paint").find((entry) => entry.name === "first-contentful-paint")?.startTime : undefined;
     const initialElapsed = firstPaint === undefined ? 0 : Math.max(0, now - firstPaint);
     const stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), prefersReduced, Math.max(0, LAUNCH_VISIBLE_HOLD_MS - initialElapsed));
+    const frame = requestAnimationFrame(() => { void hideNativeSplash(); });
     let started = false;
     let pending = false;
     let disposed = false;
-    let elapsed = initialElapsed;
-    let previous = now;
-    let wasVisible = document.visibilityState !== "hidden";
-    const updateClock = () => {
-      const now = performance.now();
-      if (wasVisible) elapsed += now - previous;
-      previous = now;
-      wasVisible = document.visibilityState !== "hidden";
-    };
-    const syncVisibility = () => {
-      updateClock();
-      if (!media || prefersReduced) return;
-      if (document.visibilityState === "hidden") media.pause();
-      else start();
-    };
     const start = () => {
       if (disposed || pending || prefersReduced || !media || document.visibilityState === "hidden") return;
       if (started && !media.paused) { setPlaying(true); return; }
-      updateClock();
-      const remaining = Math.max(1, LAUNCH_VISIBLE_HOLD_MS - elapsed);
-      // Set the DOM properties before play as well as the JSX attributes for iOS.
       media.muted = true;
       media.defaultMuted = true;
       media.playsInline = true;
-      // Never skip playback after a slow load or request an extreme decoder speed.
-      const rate = LAUNCH_PLAYBACK_RATE * LAUNCH_VISIBLE_HOLD_MS / remaining;
-      media.playbackRate = Math.min(4, rate);
-      if (!started && rate > 4 && media.readyState >= 1) {
-        media.currentTime = Math.max(0, media.duration - remaining * 4 / 1000);
-      }
+      media.playbackRate = 1;
       pending = true;
       void media.play().then(() => {
         if (!disposed) { started = true; setPlaying(true); }
       }).catch(() => {
         // A later readiness, visibility or user-interaction event can retry.
       }).finally(() => { pending = false; });
+    };
+    const syncVisibility = () => {
+      if (!media || prefersReduced) return;
+      if (document.visibilityState === "hidden") media.pause();
+      else start();
     };
     document.addEventListener("visibilitychange", syncVisibility);
     document.addEventListener("pointerdown", start);
@@ -77,6 +59,7 @@ export function LaunchScreen() {
     start();
     return () => {
       disposed = true;
+      cancelAnimationFrame(frame);
       stopTimeline();
       media?.pause();
       media?.removeEventListener("loadeddata", start);
@@ -87,15 +70,22 @@ export function LaunchScreen() {
   }, [generation]);
   if (!visible) return null;
   return (
-    <div className={`launch-screen launch-original launch-ready ${leaving ? "launch-leaving" : ""}`} role="status" aria-label="Opening Orion">
+    <div className={`launch-screen launch-ignition launch-ready ${leaving ? "launch-leaving" : ""} ${reduced ? "launch-reduced" : ""}`} role="status" aria-label="Opening Orion">
       <div key={generation} className="launch-brand">
-        <div className="launch-media-frame" data-playing={playing && !reduced} data-reduced={reduced}>
-          {!reduced && <video ref={video} className="launch-original-media" src={animation.url} poster={logo.url} autoPlay muted playsInline preload="auto" width={448} height={448} aria-label="Orion logo animation" onPlaying={() => setPlaying(true)} />}
-          <img className="launch-original-media launch-poster" src={logo.url} alt="Orion logo" aria-hidden={!reduced && playing} width={428} height={428} fetchPriority="high" />
+        <div className="launch-logo-stage">
+          <div className="launch-media-frame" data-playing={playing && !reduced} data-reduced={reduced}>
+            {!reduced && (
+              <video ref={video} className="launch-original-media" poster={LAUNCH_POSTER_SRC} autoPlay muted playsInline preload="auto" width={1280} height={1280} aria-label="Orion logo animation" onPlaying={() => setPlaying(true)}>
+                <source src={LAUNCH_VIDEO_SRC} type="video/mp4" />
+                <source src={LAUNCH_VIDEO_WEBM_SRC} type="video/webm" />
+              </video>
+            )}
+            <img className="launch-original-media launch-poster" src={reduced ? LAUNCH_STILL_SRC : LAUNCH_POSTER_SRC} alt="Orion logo" aria-hidden={!reduced && playing} width={1280} height={1280} fetchPriority="high" />
+          </div>
         </div>
         <div className="launch-wordmark">
-          <div className="launch-name"><OrionName className="mx-auto w-44" /></div>
-          <p className="launch-tag flex items-center justify-center gap-2 text-muted-foreground"><HederaMark size={13} /> Powered by Hedera</p>
+          <div className="launch-name"><LaunchWordmark /></div>
+          <p className="launch-tag"><HederaMark size={13} /> Powered by Hedera</p>
         </div>
       </div>
     </div>

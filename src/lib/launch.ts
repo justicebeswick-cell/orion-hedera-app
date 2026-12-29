@@ -25,6 +25,18 @@ export function prepareLaunchAssets(urls: string[], signal: AbortSignal, timeout
   });
 }
 
+/** Dismiss the native launch screen only after the matching web frame is on screen. */
+export async function hideNativeSplash() {
+  try {
+    const { Capacitor } = await import("@capacitor/core");
+    if (!Capacitor.isNativePlatform()) return;
+    const { SplashScreen } = await import("@capacitor/splash-screen");
+    await SplashScreen.hide({ fadeOutDuration: 0 });
+  } catch {
+    // Browser previews and tests have no native splash to dismiss.
+  }
+}
+
 /** Background time never consumes the visible single-orbit presentation. */
 export function runLaunchTimeline(onFade: () => void, onComplete: () => void, reducedMotion: boolean, visibleHoldMs = 2200) {
   const hold = reducedMotion ? 450 : visibleHoldMs;

@@ -9,6 +9,18 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: false,
     contentInset: 'never',
     scrollEnabled: true
+  },
+  plugins: {
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 2800,
+      launchFadeOutDuration: 0,
+      backgroundColor: '#000000',
+      androidScaleType: 'CENTER_CROP',
+      showSpinner: false,
+      splashFullScreen: true,
+      splashImmersive: true
+    }
   }
 };
 
