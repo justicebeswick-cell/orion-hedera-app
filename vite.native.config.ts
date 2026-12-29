@@ -19,10 +19,15 @@ function bundledNativeMedia(): Plugin {
     const pointer = JSON.parse(await readFile(path, "utf8")) as { url: string };
     let download = downloads.get(pointer.url);
     if (!download) {
-      download = fetch(new URL(pointer.url, "https://orion-hedera.app")).then(async (response) => {
+      download = (async () => {
+        // Local public artwork ships with the repo; CDN pointers still download.
+        if (pointer.url.startsWith("/") && !pointer.url.startsWith("/__l5e/")) {
+          return new Uint8Array(await readFile(resolve("public", pointer.url.slice(1))));
+        }
+        const response = await fetch(new URL(pointer.url, "https://orion-hedera.app"));
         if (!response.ok) throw new Error(`Native artwork download failed: ${basename(path)}`);
         return new Uint8Array(await response.arrayBuffer());
-      });
+      })();
       downloads.set(pointer.url, download);
     }
     const ref = this.emitFile({ type: "asset", name: basename(path).replace(/\.asset\.json$/, ""), source: await download });
