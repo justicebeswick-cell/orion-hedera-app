@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Weekly confirmed transaction measurement
+- [x] Record confirmed sends, stakes, swaps and claims without wallet or financial details.
+- [x] Verify both signing methods, success/failure, opt-out, testnet exclusions and non-blocking measurement: 51 counting checks and all 425 regression tests pass; event schema validates.
+
 ## iOS CI diagnostics and TestFlight
 - [x] Apply the supplied archive logging, error annotations, run-number versioning and TestFlight upload steps without changing signing or protected native/web files.
 - [x] Check workflow YAML/shell behavior with simulated Apple tools, unchanged setup/signing/triggers, and plist values; all 350 tests across 67 files pass, including iOS biometric integration.

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.transaction_confirmed": {
+      "event_schema_version": 1,
+      "description": "A wallet-signed send, stake, swap, or staking claim received a Hedera SUCCESS receipt. One event per completed action; swap prerequisites and service fee are excluded.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "send",
+              "stake",
+              "swap",
+              "claim"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

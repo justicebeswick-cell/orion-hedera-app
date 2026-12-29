@@ -1,9 +1,10 @@
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
-import { createHederaClient, NETWORK_LABEL } from "./network";
+import { createHederaClient, NETWORK_LABEL, IS_TESTNET } from "./network";
 import { hbarFromAmount } from "./hbar-amount";
 import { connectedWallet } from "./walletconnect";
 import { preflightNft } from "./nfts";
 import { checkNftAssociation } from "./nft-receive";
+import { isAnalyticsOptedOut } from "./analytics";
 
 export type SignMode = { kind: "wallet"; name: string } | { kind: "device" } | { kind: "none" };
 
@@ -51,6 +52,9 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
       const r = await tx.executeWithSigner(signer);
       const rc = await r.getReceiptWithSigner(signer);
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
+      try {
+        if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+      } catch { /* Measurement must never turn a confirmed send into a failure. */ }
       return r.transactionId.toString();
     } catch (e) { throw wrap("Transfer", e); }
   }
@@ -66,6 +70,9 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
       .execute(client);
     const rc = await r.getReceipt(client);
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
+    try {
+      if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+    } catch { /* Measurement must never turn a confirmed send into a failure. */ }
     return r.transactionId.toString();
   } catch (e) { throw wrap("Transfer", e); } finally { client.close(); }
 }
@@ -158,6 +165,11 @@ export async function sendToken(from: string, to: string, tokenId: string, units
         .addTokenTransfer(tokenId, to, h.Long.fromString(units.toString()))
         .setTransactionMemo(memo).setMaxTransactionFee(new h.Hbar(2)).freezeWithSigner(signer);
       const r = await tx.executeWithSigner(signer);
+      const rc = await r.getReceiptWithSigner(signer);
+      if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
+      try {
+        if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+      } catch { /* Measurement must never turn a confirmed send into a failure. */ }
       return r.transactionId.toString();
     } catch (e) { throw tokenWrap(e); }
   }
@@ -171,6 +183,9 @@ export async function sendToken(from: string, to: string, tokenId: string, units
       .setTransactionMemo(memo).setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
     const rc = await r.getReceipt(client);
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
+    try {
+      if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+    } catch { /* Measurement must never turn a confirmed send into a failure. */ }
     return r.transactionId.toString();
   } catch (e) { throw tokenWrap(e); } finally { client.close(); }
 }
@@ -189,6 +204,9 @@ export async function sendNft(from: string, to: string, tokenId: string, serial:
       const result = await tx.executeWithSigner(signer);
       const receipt = await result.getReceiptWithSigner(signer);
       if (receipt.status.toString() !== "SUCCESS") throw new Error(receipt.status.toString());
+      try {
+        if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+      } catch { /* Measurement must never turn a confirmed send into a failure. */ }
       return result.transactionId.toString();
     }
     const sdk = await import("@hashgraph/sdk");
@@ -199,6 +217,9 @@ export async function sendNft(from: string, to: string, tokenId: string, serial:
         .setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
       const receipt = await result.getReceipt(client);
       if (receipt.status.toString() !== "SUCCESS") throw new Error(receipt.status.toString());
+      try {
+        if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "send" });
+      } catch { /* Measurement must never turn a confirmed send into a failure. */ }
       return result.transactionId.toString();
     } finally { client.close(); }
   } catch (error) {

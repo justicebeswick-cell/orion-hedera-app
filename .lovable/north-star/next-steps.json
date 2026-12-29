@@ -96,19 +96,14 @@
       "id": "see-weekly-confirmed-transactions",
       "lane": "measurement",
       "title": "See how many payments people sign and confirm each week",
-      "status": "open",
-      "problem": "You can't see yet how many transactions holders confirm in Orion",
-      "cause": "The app records page visits but nothing when a send, stake, swap or claim is confirmed on Hedera, so the weekly goal count stays blank.",
+      "status": "done",
       "kind": "instrumentation",
       "source": "code",
       "target": {
         "metric": "Transactions confirmed on Hedera each week",
         "window_days": 7
       },
-      "cta": "Track confirmed transactions",
-      "change": "Mark each send, stake, swap and claim once Hedera confirms it, so the weekly count can be read.",
-      "message": "Record each transaction signed in the wallet and confirmed on Hedera (send, stake, swap, claim), so I can see the weekly count my goal is measured by. Step see-weekly-confirmed-transactions in .lovable/north-star/next-steps.json.",
-      "context": "The north star's metric is Transactions signed in the wallet and confirmed on Hedera each week. No custom events were recorded in the last 7 days, and keys stay on the device, so no saved data counts these. Of 135 visits, 20 opened Stake or Vault and 8 opened Vault. Record only a confirmed receipt, with the kind of action and no account ID or amount. Use the user-app-events-instrumentation skill."
+      "date": "2026-12-29"
     }
   ]
 }

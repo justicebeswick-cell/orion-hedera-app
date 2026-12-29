@@ -1,7 +1,8 @@
 import { MIRROR } from "./hedera";
-import { createHederaClient } from "./network";
+import { createHederaClient, IS_TESTNET } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { canClaimReward, paidRewardForAccount } from "./rewards";
+import { isAnalyticsOptedOut } from "./analytics";
 
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(MIRROR + path).catch(() => { throw new Error("Hedera unreachable"); });
@@ -165,6 +166,9 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
       txId = response.transactionId.toString();
     } finally { client.close(); }
   }
+  try {
+    if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "claim" });
+  } catch { /* Measurement cannot change a confirmed claim result. */ }
   // A successful account update is not proof that Hedera paid a reward.
   const consensus = await waitForConsensus(txId);
   const paidTinybar = consensus ? paidRewardForAccount(consensus.staking_reward_transfers, accountId) : null;
@@ -188,6 +192,11 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
         .setMaxTransactionFee(new h.Hbar(MAX_FEE_HBAR))
         .freezeWithSigner(signer);
       const resp = await tx.executeWithSigner(signer);
+      const receipt = await resp.getReceiptWithSigner(signer);
+      if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
+      try {
+        if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "stake" });
+      } catch { /* Measurement cannot change a confirmed stake result. */ }
       return resp.transactionId.toString();
     } catch (e) {
       throw new Error(`Account update on mainnet failed: ${(e as Error).message ?? "rejected in wallet"}`);
@@ -209,6 +218,9 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
     const resp = await tx.execute(client);
     const receipt = await resp.getReceipt(client);
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
+    try {
+      if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "stake" });
+    } catch { /* Measurement cannot change a confirmed stake result. */ }
     return resp.transactionId.toString();
   } catch (e) {
     const msg = (e as Error).message ?? "";

@@ -1,6 +1,7 @@
 // Swaps on SaucerSwap V1: HBAR↔token and token↔token, routed through WHBAR.
 import { MIRROR } from "./hedera";
 import { fmtAmount } from "./display";
+import { isAnalyticsOptedOut } from "./analytics";
 import { signMode, deviceKey } from "./signer";
 import { createHederaClient, IS_TESTNET, NETWORK_LABEL } from "./network";
 
@@ -304,6 +305,9 @@ export async function executeSwap(
     onStep("swap");
     let swapTx: string;
     try { swapTx = await run(b.swap()); } catch (e) { throw wrap("Swap", e); }
+    try {
+      if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "swap" });
+    } catch { /* A completed trade stays successful if measurement fails. */ }
     let feeTx: string | null = null;
     if (chargeFee) { onStep("fee"); try { feeTx = await run(b.fee()); } catch { feeTx = null; } }
     onStep("done");
