@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## iOS CI diagnostics and TestFlight
+- [x] Apply the supplied archive logging, error annotations, run-number versioning and TestFlight upload steps without changing signing or protected native/web files.
+- [x] Check workflow YAML/shell behavior with simulated Apple tools, unchanged setup/signing/triggers, and plist values; all 350 tests across 67 files pass, including iOS biometric integration.
+- [ ] Confirm a real archive and TestFlight upload — requires GitHub Actions, Xcode and the three App Store Connect secrets in GitHub.
+
 ## Liquid-glass Home docks
 - [x] Match the supplied recording on Bottom and Side with visible labels, a gliding magnifying lens and a subtle refractive glass rim.
 - [x] Verify simulated finger slides and mouse drags do not navigate, deliberate taps still work, reduced motion remains respected, and both docks fit 390px, 669px and desktop screens; physical iPhone behavior remains unverified.

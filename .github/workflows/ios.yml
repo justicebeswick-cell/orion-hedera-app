@@ -81,14 +81,36 @@ jobs:
 
       - name: Build IPA
         run: |
+          set -o pipefail
           cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive DEVELOPMENT_TEAM=78PU393GBQ CODE_SIGN_IDENTITY="Apple Distribution" CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER=$PROFILE_UUID archive
-          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath $RUNNER_TEMP/export
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive DEVELOPMENT_TEAM=78PU393GBQ CODE_SIGN_IDENTITY="Apple Distribution" CODE_SIGN_STYLE=Manual PROVISIONING_PROFILE_SPECIFIER=$PROFILE_UUID CURRENT_PROJECT_VERSION=${{ github.run_number }} archive 2>&1 | tee $RUNNER_TEMP/xcodebuild.log
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath $RUNNER_TEMP/export 2>&1 | tee -a $RUNNER_TEMP/xcodebuild.log
+
+      - name: Show build errors
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/xcodebuild.log" ]; then
+            grep -n -E "error:|fatal error|BUILD FAILED|EXPORT FAILED|The following build commands failed" "$RUNNER_TEMP/xcodebuild.log" | head -n 40 | while IFS= read -r line; do
+              echo "::error::${line//'%'/'%25'}"
+            done
+          else
+            echo "::error::No xcodebuild log was written."
+          fi
 
       - name: Upload IPA as Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Orion-IPA
           path: ${{ runner.temp }}/export/App.ipa
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_API_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcrun altool --upload-app -f "$RUNNER_TEMP/export/App.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 
 
