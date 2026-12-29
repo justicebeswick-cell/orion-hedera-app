@@ -53,6 +53,8 @@ export function LockGate({ children, pathname }: { children: ReactNode; pathname
     window.addEventListener("pagehide", sync);
     return () => { document.removeEventListener("visibilitychange", sync); window.removeEventListener("pagehide", sync); };
   }, []);
+  // Public pages hold no wallet data, so they render at once and arrive in the server-sent page.
+  if (isPublic) return <>{children}</>;
   if (locked === null || checkedPath !== pathname) return null;
   if (locked) return <LockScreen onUnlock={() => setLocked(needsUnlock())} />;
   // Privacy cover so app-switcher snapshots never capture balances.

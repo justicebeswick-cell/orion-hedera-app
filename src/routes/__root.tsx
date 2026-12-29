@@ -155,11 +155,12 @@ function RootComponent() {
       </LockGate>
 
       <Toaster theme="dark" position="top-center" />
-      <LaunchScreen />
       <DappApprovals />
       <TestnetBanner />
       <OfflineBanner />
       </WalletStorageGate>
+      {/* Outside the storage gate so the splash never waits for it, in the native app too. */}
+      <LaunchScreen />
     </QueryClientProvider>
   );
 }
