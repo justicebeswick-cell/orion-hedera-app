@@ -155,7 +155,7 @@ function Home() {
   const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
-    <Shell title="Home" className="home-classic">
+    <Shell title="Home" className={prefs.showChart ? "home-classic" : "home-classic home-chart-hidden"}>
       <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
@@ -208,7 +208,7 @@ function Home() {
       )}
       <div className="home-overview">
       <div className="home-summary">
-      {prefs.showWorth && (
+      {prefs.showWorth && prefs.showChart && (
         <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-1 block transition-opacity duration-300 active:opacity-80">
           <span className="home-balance-main min-w-0">
             <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
@@ -227,13 +227,37 @@ function Home() {
           </span>
         </Link>
       )}
+      {prefs.showWorth && !prefs.showChart && (
+        <Link to="/vault" search={{ section: "holdings" }} className="home-balance home-balance-compact group relative mb-1 block transition-opacity duration-300 active:opacity-80">
+          <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
+          <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
+            {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
+          </span>
+          <span className="home-balance-hbar mt-2 flex items-center justify-center gap-1.5 text-sm font-light text-muted-foreground tnum">
+            <HbarLogo size={13} /><span>{hbarText}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
+          </span>
+          <span className="home-balance-change mt-2 flex items-center justify-center gap-1.5 text-xs tnum">
+            <span className="text-muted-foreground">{prefs.currency}</span>
+            {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
+            <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
+          </span>
+        </Link>
+      )}
 
       {prefs.showChart && <div className="home-chart"><PortfolioPerformance key={id} accountId={id} hidden={security.hideBalance} range={range} onRangeChange={setRange} hideCaption={prefs.showWorth} /></div>}
+      {prefs.showChart ? (
       <div className="home-actions mb-6 grid grid-cols-3 gap-2">
         <Button asChild variant="send" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "send" }}><ArrowUpRight />Send</Link></Button>
         <Button asChild variant="swap" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "swap" }}><ArrowLeftRight />Swap</Link></Button>
         <Button asChild variant="receive" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "receive" }}><ArrowDownLeft />Receive</Link></Button>
       </div>
+      ) : (
+      <div className="home-actions home-actions-compact mb-6">
+        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight /></span><span>Send</span></Link></Button>
+        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight /></span><span>Swap</span></Link></Button>
+        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft /></span><span>Receive</span></Link></Button>
+      </div>
+      )}
       </div>
       <div className="home-holdings">
       <div className="home-holdings-assets">

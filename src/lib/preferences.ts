@@ -13,10 +13,10 @@ const EVENT = "aurion:general";
 // Keep older saved colorways readable while offering the four current choices.
 const schema = z.object({ currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY"]), systemFormat: z.boolean(), showWorth: z.boolean(), showChart: z.boolean(), showPrices: z.boolean(), showReserve: z.boolean(), autoTheme: z.boolean(), theme: z.enum(["default", "dark", "moonlight", "royal", "amethyst", "lavender", "plum", "blue", "custom"]), customColor: z.string().regex(/^#[0-9a-f]{6}$/i), customBackground: z.string().regex(/^#[0-9a-f]{6}$/i), hideSpam: z.boolean(), hideFees: z.boolean(), haptics: z.boolean(), dock: z.enum(["auto", "bottom", "side"]) });
 export function getPreferences(): Preferences {
-  try { return schema.parse({ ...DEFAULT_PREFERENCES, ...JSON.parse(localStorage.getItem(KEY) ?? "{}"), showWorth: true, showChart: true, showPrices: true, showReserve: true }); } catch { return { ...DEFAULT_PREFERENCES }; }
+  try { return schema.parse({ ...DEFAULT_PREFERENCES, ...JSON.parse(localStorage.getItem(KEY) ?? "{}"), showWorth: true, showPrices: true, showReserve: true }); } catch { return { ...DEFAULT_PREFERENCES }; }
 }
 export function savePreferences(patch: Partial<Preferences>) {
-  const next = schema.parse({ ...getPreferences(), ...patch, showWorth: true, showChart: true, showPrices: true, showReserve: true });
+  const next = schema.parse({ ...getPreferences(), ...patch, showWorth: true, showPrices: true, showReserve: true });
   try { localStorage.setItem(KEY, JSON.stringify(next)); window.dispatchEvent(new Event(EVENT)); } catch { /* Storage may be unavailable. */ }
 }
 export function usePreferences() {

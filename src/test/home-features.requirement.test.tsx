@@ -49,9 +49,11 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(await screen.findByText("Total balance")).toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner sees the portfolio chart despite a previously disabled choice", async () => {
+  it("A wallet owner can hide the portfolio chart from a saved choice", async () => {
     const client = openHome();
-    expect(await screen.findByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument();
+    expect(await screen.findByText("Total balance")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
     client.clear();
   });
   it("A wallet owner sees the HBAR price despite a previously disabled choice", async () => {
@@ -65,10 +67,11 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(screen.queryByText("Required HBAR reserve")).not.toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner opens General without any Home Screen switches", () => {
+  it("A wallet owner opens General with a portfolio chart switch and without the other Home Screen switches", () => {
     render(<GeneralSettings />);
-    expect(screen.queryByText("Home Screen")).not.toBeInTheDocument();
-    for (const name of ['“Portfolio balance” on home screen', "Show portfolio chart", "Show asset prices on home screen", "Show reserve value on home screen"]) {
+    expect(screen.getByText("Home Screen")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Show portfolio chart" })).toBeChecked();
+    for (const name of ['“Portfolio balance” on home screen', "Show asset prices on home screen", "Show reserve value on home screen"]) {
       expect(screen.queryByRole("switch", { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole("switch", { name: "Hide decimals" })).toBeInTheDocument();
