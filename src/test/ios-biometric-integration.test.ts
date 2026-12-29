@@ -33,4 +33,10 @@ describe('iOS biometric native integration', () => {
     expect(plugin).not.toContain('.faceID');
     expect(plugin).toContain('Use Face ID or Touch ID to unlock Orion');
   });
+
+  it('calls the private reject helper with a status so the plugin still compiles', () => {
+    const helperCalls = plugin.split('\n').filter((line) => /\breject\(call,/.test(line));
+    expect(helperCalls.length).toBeGreaterThan(0);
+    expect(helperCalls.every((line) => line.includes('status:'))).toBe(true);
+  });
 });

@@ -115,7 +115,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
 
         var availabilityError: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &availabilityError) else {
-            reject(call, error: availabilityError)
+            call.reject(mappedError(availabilityError).localizedDescription)
             return
         }
 
