@@ -35,22 +35,27 @@ jobs:
               return tuple(parts)
 
           candidates = []
+          seen = set()
           for app in pathlib.Path("/Applications").glob("Xcode*.app"):
-              name = app.name
-              if re.search(r"Release_Candidate|Beta|beta", name):
+              resolved = app.resolve()
+              resolved_name = resolved.name
+              if str(resolved) in seen:
+                  continue
+              seen.add(str(resolved))
+              if re.search(r"Release_Candidate|Beta|beta", app.name) or re.search(r"Release_Candidate|Beta|beta", resolved_name):
                   continue
               version = ""
-              info = app / "Contents" / "Info"
+              info = resolved / "Contents" / "Info"
               try:
                   version = subprocess.check_output(
                       ["/usr/bin/defaults", "read", str(info), "CFBundleShortVersionString"],
                       text=True,
                   ).strip()
               except Exception:
-                  match = re.search(r"Xcode_(\d+(?:\.\d+)*)", name)
+                  match = re.search(r"Xcode_(\d+(?:\.\d+)*)", resolved_name)
                   version = match.group(1) if match else ""
               if version and version_tuple(version) >= (27, 2, 0):
-                  candidates.append((version_tuple(version), str(app), version))
+                  candidates.append((version_tuple(version), str(resolved), version))
 
           if not candidates:
               print("::error::No stable Xcode 27.2 or later is installed on this runner.", file=sys.stderr)
@@ -194,9 +199,10 @@ jobs:
           fi
 
           KEY_DIR="$HOME/.appstoreconnect/private_keys"
-          mkdir -p "$KEY_DIR"
-          chmod 700 "$KEY_DIR"
+          mkdir -p "$KEY_DIR" "$HOME/.private_keys" "$HOME/private_keys"
+          chmod 700 "$KEY_DIR" "$HOME/.private_keys" "$HOME/private_keys"
           KEY_FILE="$KEY_DIR/AuthKey_${KEY_ID}.p8"
+          export API_PRIVATE_KEYS_DIR="$KEY_DIR"
           python3 - "$KEY_FILE" <<'PY'
           import base64, os, pathlib, re, sys
 
@@ -248,6 +254,9 @@ jobs:
           dest.write_text(f"-----BEGIN {label}-----\n{wrapped}\n-----END {label}-----\n")
           PY
           chmod 600 "$KEY_FILE"
+          cp "$KEY_FILE" "$HOME/.private_keys/AuthKey_${KEY_ID}.p8"
+          cp "$KEY_FILE" "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
+          chmod 600 "$HOME/.private_keys/AuthKey_${KEY_ID}.p8" "$HOME/private_keys/AuthKey_${KEY_ID}.p8"
           if ! openssl pkey -in "$KEY_FILE" -noout >/dev/null 2>&1; then
             echo "::error::Normalized App Store Connect API key is not a readable private key. Re-save APP_STORE_CONNECT_API_KEY as the full .p8 contents or its base64 encoding."
             exit 1
@@ -292,17 +301,50 @@ jobs:
           ALTOOL_STATUS=${PIPESTATUS[0]}
           set -e
 
-          if grep -Eqi 'Unable to authenticate|NOT_AUTHORIZED|Failed to upload|ERROR:' "$UPLOAD_LOG"; then
-            echo "::error::TestFlight upload failed App Store Connect authentication or transfer. Confirm APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_API_KEY match an active App Manager key."
-            exit 1
-          fi
-          if [ "$ALTOOL_STATUS" -ne 0 ]; then
-            echo "::error::altool exited with status $ALTOOL_STATUS."
-            exit 1
-          fi
-          if ! grep -Eqi 'No errors uploading|UPLOAD SUCCEEDED' "$UPLOAD_LOG"; then
-            echo "::error::altool finished without a successful TestFlight upload confirmation."
-            exit 1
-          fi
+          python3 - "$UPLOAD_LOG" "$ALTOOL_STATUS" <<'PY'
+          import pathlib, re, sys
+
+          log_path = pathlib.Path(sys.argv[1])
+          altool_status = int(sys.argv[2])
+          text = log_path.read_text(errors="replace") if log_path.exists() else ""
+          lines = text.splitlines()
+
+          success = bool(re.search(r"UPLOAD SUCCEEDED|No errors uploading", text, flags=re.I))
+          fatal = bool(re.search(
+              r"Unable to authenticate|NOT_AUTHORIZED|Failed to upload package|Failed to upload archive",
+              text,
+              flags=re.I,
+          ))
+          resume_noise = "CDUploaderStateInfoResumeFilePath" in text
+
+          def public_error_lines():
+              interesting = []
+              for line in lines:
+                  if re.search(r"ERROR:|Failed to upload|NOT_AUTHORIZED|Unable to authenticate|status :|detail :|code :|title :|iris-code", line, flags=re.I):
+                      if "CDUploaderStateInfoResumeFilePath" in line:
+                          continue
+                      cleaned = re.sub(r"(AuthKey_|Bearer )[A-Za-z0-9._\-]+", r"\1***", line).strip()
+                      if cleaned:
+                          interesting.append(cleaned)
+              return interesting[:12]
+
+          if success and not fatal:
+              if resume_noise:
+                  print("Ignoring known Xcode 27 altool cleanup ERROR for CDUploaderStateInfoResumeFilePath after a successful upload.")
+              delivery = next((line.split(":", 1)[1].strip() for line in lines if "Delivery UUID:" in line), "")
+              if delivery:
+                  print(f"TestFlight upload succeeded. Delivery UUID: {delivery}")
+              else:
+                  print("TestFlight upload succeeded.")
+              raise SystemExit(0)
+
+          details = public_error_lines()
+          if details:
+              for line in details:
+                  print(f"::error::{line}")
+          else:
+              print(f"::error::altool exited with status {altool_status} without a successful TestFlight upload confirmation.")
+          raise SystemExit(1)
+          PY
 
 
