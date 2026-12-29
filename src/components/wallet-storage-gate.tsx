@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { initializeWalletStorage } from "@/lib/wallet-storage";
+import { initializeWalletStorage, nativeWalletStorage } from "@/lib/wallet-storage";
 
 export function WalletStorageGate({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
+  // Only the native app has storage to open first; the website renders at once,
+  // so the server-sent page already carries the splash and the page content.
+  const [ready, setReady] = useState(() => !nativeWalletStorage());
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

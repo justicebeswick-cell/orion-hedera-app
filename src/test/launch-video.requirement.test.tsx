@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { LaunchScreen } from "@/components/launch-screen";
+import { WalletStorageGate } from "@/components/wallet-storage-gate";
 import animation from "@/assets/orion-splash-v72.mp4.asset.json";
 import logo from "@/assets/orion-logo-v72.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
@@ -117,6 +119,13 @@ describe("The splash shows the logo immediately and finishes under four seconds"
     fireEvent.playing(video);
     expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
+  });
+
+  it("A website visitor receives the splash logo in the page before the app's code has loaded", () => {
+    const html = renderToString(<WalletStorageGate><LaunchScreen /></WalletStorageGate>);
+    expect(html).toContain("launch-screen");
+    expect(html).toContain(logo.url);
+    expect(html).not.toContain("Opening secure wallet storage");
   });
 
   it("A visitor whose app takes time to start has that time counted inside the splash limit", async () => {
