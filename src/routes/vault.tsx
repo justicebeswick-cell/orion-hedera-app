@@ -32,7 +32,7 @@ import { EVM_RE, isHbarRecipient, normalizeRecipient, parseTypedAccountId } from
 import { parsePaymentRequest } from "@/lib/payment-links";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
-import { audit, checkSend, getLimits, setLimits, readAudit, type AuditEntry } from "@/lib/guard";
+import { audit, checkSend, getLimits, setLimits, readAudit, recordSend, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
 import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
@@ -352,6 +352,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
             catch (e) { setHcsErr((e as Error).message); }
           }
           audit({ action: "send", detail: `${id} → ${dest} ${n} ℏ`, ok: true, txId, ...(rec ? { hcs: rec } : {}) });
+          recordSend({ from: id, amount: n, txId });
           setTimeout(onSent, 4000);
           return txId;
         } catch (e) { audit({ action: "send", detail: `${id} → ${dest} ${n} ℏ · ${(e as Error).message}`, ok: false }); throw e; }

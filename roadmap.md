@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Daily spending limit after clearing the activity log
+- [x] Keep completed sends counting toward the daily cap even when the owner clears the activity log, using a separate rolling send ledger that carries over still-recent records.
+- [x] Verify the cap through the Vault send flow and the Settings clear button, plus failed, expired, other-wallet and pre-ledger sends; seven requirement checks pass.
+
 ## Weekly confirmed transaction measurement
 - [x] Record confirmed sends, stakes, swaps and claims without wallet or financial details.
 - [x] Verify both signing methods, success/failure, opt-out, testnet exclusions and non-blocking measurement: 51 counting checks and all 425 regression tests pass; event schema validates.

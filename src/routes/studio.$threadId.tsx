@@ -379,7 +379,7 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
           note: draft.memo || undefined,
         }}
         run={async (pass) => {
-        const [{ checkSend, audit }, { sendHbar }] = await Promise.all([import("@/lib/guard"), import("@/lib/signer")]);
+        const [{ checkSend, audit, recordSend }, { sendHbar }] = await Promise.all([import("@/lib/guard"), import("@/lib/signer")]);
         let hash = "";
         if (agent) {
           // Re-check the agent's Hedera-registered limits right before signing.
@@ -394,6 +394,7 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
         try {
           const txId = await sendHbar(draft.from, draft.to, draft.amount_hbar, draft.memo, pass);
           audit({ action: "send", detail: `${detail} · via ${agent ? agent.name : "Studio"}`, ok: true, txId });
+          recordSend({ from: draft.from, amount: draft.amount_hbar, txId });
           if (agent?.topicId) {
             const { postAgentMessage } = await import("@/lib/signer");
             await postAgentMessage(draft.from, agent.topicId, actionMessage("send", { to: draft.to, amount_hbar: draft.amount_hbar, tx: txId }, hash), pass)

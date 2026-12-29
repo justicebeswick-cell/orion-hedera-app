@@ -26,6 +26,53 @@ export function audit(e: Omit<AuditEntry, "at">) {
   localStorage.setItem(AUDIT, JSON.stringify(all));
 }
 
+/**
+ * Completed HBAR sends live in their own rolling ledger, apart from the display
+ * log, so clearing the activity log cannot reset the daily spending cap.
+ * Only the last 24 hours are kept — the window the cap measures.
+ */
+export type SendRecord = { at: string; from: string; amount: number; txId?: string };
+const LEDGER = "aurion.sendLedger";
+const DAY = 86_400_000;
+
+function keepRecent(rows: SendRecord[]): SendRecord[] {
+  const since = Date.now() - DAY;
+  return rows
+    .filter((r) => r && typeof r.from === "string" && typeof r.at === "string" && Number.isFinite(r.amount) && new Date(r.at).getTime() > since)
+    .slice(0, 500);
+}
+
+/** Carry still-recent sends out of the display log the first time the ledger opens. */
+function seedFromAudit(): SendRecord[] {
+  return readAudit()
+    .filter((a) => a.action === "send" && a.ok)
+    .map((a) => {
+      const from = a.detail.split(" → ")[0]?.trim();
+      const amount = Number(a.detail.match(/ ([\d.]+) ℏ/)?.[1] ?? NaN);
+      return from && Number.isFinite(amount) ? { at: a.at, from, amount, ...(a.txId ? { txId: a.txId } : {}) } : null;
+    })
+    .filter((r): r is SendRecord => r !== null);
+}
+
+export function readSendLedger(): SendRecord[] {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(LEDGER); } catch { return []; }
+  if (raw !== null) {
+    try { return keepRecent(JSON.parse(raw) as SendRecord[]); } catch { /* fall through and re-seed */ }
+  }
+  const seeded = keepRecent(seedFromAudit());
+  try { localStorage.setItem(LEDGER, JSON.stringify(seeded)); } catch { /* a full device still enforces from memory */ }
+  return seeded;
+}
+
+/** Record a send that completed on Hedera. A storage failure never undoes the send. */
+export function recordSend(r: { from: string; amount: number; txId?: string }) {
+  try {
+    const all = [{ at: new Date().toISOString(), from: r.from, amount: r.amount, ...(r.txId ? { txId: r.txId } : {}) }, ...readSendLedger()];
+    localStorage.setItem(LEDGER, JSON.stringify(keepRecent(all)));
+  } catch { /* a full or blocked device must not undo a confirmed send */ }
+}
+
 /** Your own blocklist, on top of the built-in screen. */
 export function readBlocklist(): string[] {
   try { return JSON.parse(localStorage.getItem(BLOCK) ?? "[]"); } catch { return []; }
@@ -36,10 +83,7 @@ export function setBlocklist(ids: string[]) { localStorage.setItem(BLOCK, JSON.s
 const SCREEN_LIST = new Set<string>([]);
 
 function sentToday(from: string): number {
-  const since = Date.now() - 86_400_000;
-  return readAudit()
-    .filter((a) => a.action === "send" && a.ok && new Date(a.at).getTime() > since && a.detail.startsWith(from))
-    .reduce((s, a) => s + Number(a.detail.match(/ ([\d.]+) ℏ/)?.[1] ?? 0), 0);
+  return readSendLedger().reduce((s, r) => (r.from === from ? s + r.amount : s), 0);
 }
 
 /** Returns null when the send may go, or a reason naming the failing check. */
