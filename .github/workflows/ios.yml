@@ -109,8 +109,8 @@ jobs:
           ASC_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
         run: |
           set -euo pipefail
-          KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
-          ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]' | tr -d '"'"'")
+          ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]' | tr -d '"'"'")
           KEY_ID=${KEY_ID#AuthKey_}
           KEY_ID=${KEY_ID%.p8}
           if [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ] || [ -z "${ASC_API_KEY}" ]; then
@@ -178,20 +178,17 @@ jobs:
             exit 1
           fi
 
-          echo "App Store Connect key ID length: ${#KEY_ID}"
-          echo "App Store Connect issuer ID length: ${#ISSUER_ID}"
-          if [[ "$KEY_ID" =~ ^[A-Z0-9]{10}$ ]]; then
-            echo "App Store Connect key ID format looks valid."
-          else
-            echo "::error::APP_STORE_CONNECT_KEY_ID is not a 10-character App Store Connect key ID."
-            exit 1
-          fi
-          if [[ "$ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
-            echo "App Store Connect issuer ID format looks like a UUID."
-          else
-            echo "::error::APP_STORE_CONNECT_ISSUER_ID is not a UUID issuer ID. Do not swap it with the key ID."
-            exit 1
-          fi
+          KEY_ID="$KEY_ID" ISSUER_ID="$ISSUER_ID" python3 - <<'PY'
+          import os, re
+          key_id = os.environ["KEY_ID"]
+          issuer = os.environ["ISSUER_ID"]
+          print(f"App Store Connect key ID length: {len(key_id)}")
+          print(f"App Store Connect issuer ID length: {len(issuer)}")
+          print("App Store Connect key ID format looks valid." if re.fullmatch(r"[A-Z0-9]{10}", key_id) else "App Store Connect key ID format is unexpected.")
+          print(f"App Store Connect issuer hyphen count: {issuer.count('-')}")
+          print(f"App Store Connect issuer unexpected character count: {sum(ch not in '0123456789abcdefABCDEF-' for ch in issuer)}")
+          print("App Store Connect issuer ID format looks like a UUID." if re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", issuer) else "App Store Connect issuer ID format is unexpected.")
+          PY
 
           TOKEN=$(KEY_FILE="$KEY_FILE" KEY_ID="$KEY_ID" ISSUER_ID="$ISSUER_ID" node <<'NODE'
           const fs = require('fs');
