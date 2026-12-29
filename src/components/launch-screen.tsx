@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HederaMark } from "@/components/hbar";
 import { OrionName } from "@/components/orion-name";
-import logo from "@/assets/orion-logo-v72.png.asset.json";
+import logo from "@/assets/orion-logo-v74-black.png.asset.json";
 import animation from "@/assets/orion-splash-v72.mp4.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
 import { LAUNCH_PLAYBACK_RATE, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";

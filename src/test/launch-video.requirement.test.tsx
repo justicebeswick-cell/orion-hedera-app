@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { LaunchScreen } from "@/components/launch-screen";
 import { WalletStorageGate } from "@/components/wallet-storage-gate";
 import animation from "@/assets/orion-splash-v72.mp4.asset.json";
-import logo from "@/assets/orion-logo-v72.png.asset.json";
+import logo from "@/assets/orion-logo-v74-black.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
 import { LAUNCH_FADE_MS, LAUNCH_PLAYBACK_RATE, LAUNCH_PLAY_MS, LAUNCH_SOURCE_MS, LAUNCH_TARGET_MS, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
