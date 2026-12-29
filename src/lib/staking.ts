@@ -142,7 +142,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
     const tx = await new sdk.AccountUpdateTransaction()
       .setAccountId(accountId)
       .setTransactionId(sdk.TransactionId.generate(accountId))
-      .setTransactionMemo("aurion:v1 claim rewards")
+      .setTransactionMemo("orion:v1 claim rewards")
       .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
       .freezeWithSigner(signer);
     const response = await tx.executeWithSigner(signer);
@@ -157,7 +157,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
       const response = await new sdk.AccountUpdateTransaction()
         .setAccountId(accountId)
         .setTransactionId(sdk.TransactionId.generate(accountId))
-        .setTransactionMemo("aurion:v1 claim rewards")
+        .setTransactionMemo("orion:v1 claim rewards")
         .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
         .execute(client);
       const receipt = await response.getReceipt(client);

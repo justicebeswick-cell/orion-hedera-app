@@ -14,7 +14,6 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as CrossChainRouteImport } from './routes/cross-chain'
-import { Route as FontsRouteImport } from './routes/fonts'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecoveryRouteImport } from './routes/recovery'
@@ -57,11 +56,6 @@ const CompanyRoute = CompanyRouteImport.update({
 const CrossChainRoute = CrossChainRouteImport.update({
   id: '/cross-chain',
   path: '/cross-chain',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FontsRoute = FontsRouteImport.update({
-  id: '/fonts',
-  path: '/fonts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegacyRoute = LegacyRouteImport.update({
@@ -161,7 +155,6 @@ export interface FileRoutesByFullPath {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
-  '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
@@ -187,7 +180,6 @@ export interface FileRoutesByTo {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
-  '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
@@ -214,7 +206,6 @@ export interface FileRoutesById {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
-  '/fonts': typeof FontsRoute
   '/legacy': typeof LegacyRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
@@ -242,7 +233,6 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
-    | '/fonts'
     | '/legacy'
     | '/privacy'
     | '/recovery'
@@ -268,7 +258,6 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
-    | '/fonts'
     | '/legacy'
     | '/privacy'
     | '/recovery'
@@ -294,7 +283,6 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
-    | '/fonts'
     | '/legacy'
     | '/privacy'
     | '/recovery'
@@ -321,7 +309,6 @@ export interface RootRouteChildren {
   ChangelogRoute: typeof ChangelogRoute
   CompanyRoute: typeof CompanyRoute
   CrossChainRoute: typeof CrossChainRoute
-  FontsRoute: typeof FontsRoute
   LegacyRoute: typeof LegacyRoute
   PrivacyRoute: typeof PrivacyRoute
   RecoveryRoute: typeof RecoveryRoute
@@ -377,13 +364,6 @@ declare module '@tanstack/react-router' {
       path: '/cross-chain'
       fullPath: '/cross-chain'
       preLoaderRoute: typeof CrossChainRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fonts': {
-      id: '/fonts'
-      path: '/fonts'
-      fullPath: '/fonts'
-      preLoaderRoute: typeof FontsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legacy': {
@@ -521,7 +501,6 @@ const rootRouteChildren: RootRouteChildren = {
   ChangelogRoute: ChangelogRoute,
   CompanyRoute: CompanyRoute,
   CrossChainRoute: CrossChainRoute,
-  FontsRoute: FontsRoute,
   LegacyRoute: LegacyRoute,
   PrivacyRoute: PrivacyRoute,
   RecoveryRoute: RecoveryRoute,

@@ -17,8 +17,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
     // Home uses device-local state only; every visitor receives the same initial HTML.
+    // Home is rendered by the worker so HTML responses receive CSP and frame headers.
     pages: [{ path: "/" }],
-    prerender: { enabled: true, autoStaticPathsDiscovery: false },
+    prerender: { enabled: false, autoStaticPathsDiscovery: false },
   },
   vite: {
     plugins: [

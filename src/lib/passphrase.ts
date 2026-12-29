@@ -1,5 +1,6 @@
-// Passphrase rules: either a PIN of exactly 6, 8 or 10 digits, or a password of 8+ characters.
-// Obviously guessable choices are refused.
+// Passphrase rules: a numeric code of at least 8 digits, or a password of 8+ characters
+// with letters and numbers. Obviously guessable choices are refused. Unlock still
+// accepts legacy credentials so existing wallets stay reachable.
 
 export type Strength = { ok: boolean; score: 0 | 1 | 2 | 3 | 4; label: string; reason?: string; pin: boolean };
 

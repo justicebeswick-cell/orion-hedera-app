@@ -21,6 +21,9 @@ export type PublicProfile = {
 
 export const POLICY_EFFECTIVE_DATE = "December 3, 2026";
 
+/** Single contact address until a custom-domain mailbox is ready. Change this one value to update every public page. */
+export const PUBLIC_CONTACT_EMAIL = "Orion-Labs@Outlook.com";
+
 export const PUBLIC_PROFILE: PublicProfile = {
   company: {
     name: "Orion Digital LLC",
@@ -32,9 +35,9 @@ export const PUBLIC_PROFILE: PublicProfile = {
     role: "Founder, Orion Digital LLC",
     bio: "Building Orion so anyone on Hedera can store, stake, swap, and schedule HBAR payments without handing over their keys.",
   },
-  supportEmail: "Orion-Labs@Outlook.com",
-  privacyEmail: "Orion-Labs@Outlook.com",
-  securityEmail: "Orion-Labs@Outlook.com",
+  supportEmail: PUBLIC_CONTACT_EMAIL,
+  privacyEmail: PUBLIC_CONTACT_EMAIL,
+  securityEmail: PUBLIC_CONTACT_EMAIL,
   audit: null,
   repository: null,
   community: [],

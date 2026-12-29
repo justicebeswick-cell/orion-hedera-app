@@ -4,7 +4,7 @@ import { LockScreen } from "@/components/lock-screen";
 import { clearUnlock, needsUnlock } from "@/lib/lock";
 import { useSecurityPreferences } from "@/lib/security-preferences";
 
-const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/security", "/changelog", "/fonts"];
+const PUBLIC_PATHS = ["/company", "/privacy", "/terms", "/about", "/security", "/changelog"];
 
 /** Device-local privacy gate; it is not authorization for public chain data. */
 export function LockGate({ children, pathname }: { children: ReactNode; pathname: string }) {

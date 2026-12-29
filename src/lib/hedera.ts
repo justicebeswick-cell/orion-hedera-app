@@ -3,7 +3,7 @@ import { NETWORK } from "./network";
 
 export const MIRROR = NETWORK.mirror;
 export const HASHSCAN = NETWORK.hashscan;
-export const TOPIC_MEMO = "aurion:v1";
+export const TOPIC_MEMO = "orion:v1";
 
 export const ACCOUNT_RE = /^0\.0\.\d{1,10}$/;
 
@@ -120,7 +120,7 @@ export async function findHashInTopic(topicId: string, hash: string) {
     for (const m of r.messages) {
       try {
         const env = JSON.parse(atob(m.message));
-        if (env.app === "aurion" && env.hash === hash) return m;
+        if ((env.app === "orion" || env.app === "aurion") && env.hash === hash) return m;
       } catch {
         /* non-aurion message */
       }
@@ -133,7 +133,7 @@ export async function findHashInTopic(topicId: string, hash: string) {
 export const hbar = (tinybar: number) => fmtAmount(tinybar / 1e8);
 
 export const tsToDate = (ts: string) => new Date(Number(ts) * 1000);
-export const fmtTs = (ts: string) => tsToDate(ts).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+export const fmtTs = (ts: string) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" }).format(tsToDate(ts));
 
 export async function sha256Hex(data: ArrayBuffer | string) {
   const buf = typeof data === "string" ? new TextEncoder().encode(data) : data;

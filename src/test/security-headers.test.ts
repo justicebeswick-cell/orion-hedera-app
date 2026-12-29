@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import {
+  applySecurityHeaders,
+  CONTENT_SECURITY_POLICY,
+  SECURITY_HEADERS,
+} from "@/lib/security-headers";
+
+describe("HTML responses carry clickjacking and CSP headers", () => {
+  it("sets a full CSP with frame-ancestors and DENY framing", () => {
+    expect(SECURITY_HEADERS["X-Frame-Options"]).toBe("DENY");
+    expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors");
+    expect(CONTENT_SECURITY_POLICY).toContain("default-src 'self'");
+    expect(CONTENT_SECURITY_POLICY).toContain("https://mainnet-public.mirrornode.hedera.com");
+    expect(CONTENT_SECURITY_POLICY).toContain("https://*.walletconnect.com");
+    expect(CONTENT_SECURITY_POLICY).toContain("https://*.supabase.co");
+    expect(CONTENT_SECURITY_POLICY).toContain("https://fonts.googleapis.com");
+  });
+
+  it("overwrites a weaker CSP already present on the response", () => {
+    const secured = applySecurityHeaders(
+      new Response("ok", {
+        headers: { "Content-Security-Policy": "object-src 'none'" },
+      }),
+    );
+    expect(secured.headers.get("Content-Security-Policy")).toBe(CONTENT_SECURITY_POLICY);
+    expect(secured.headers.get("X-Frame-Options")).toBe("DENY");
+  });
+});

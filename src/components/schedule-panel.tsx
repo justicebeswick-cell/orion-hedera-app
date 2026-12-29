@@ -102,7 +102,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
     for (const [i, d] of dates.entries()) {
       setProgress(`Scheduling payment ${i + 1} of ${dates.length}…`);
       const days = (d.getTime() - Date.now()) / 86_400_000;
-      const r = await armSwitch(id, payTo, amount, days, pass, `aurion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
+      const r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
       made.push({ scheduleId: r.scheduleId, to: payTo, amount, at: r.expiry, memo: note, series, txId: r.txId, remindHours: remind });
       audit({ action: "schedule", detail: `${amount} ℏ → ${payTo} on ${new Date(r.expiry).toLocaleString()} · ${r.scheduleId}`, ok: true, txId: r.txId });
     }
@@ -507,7 +507,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                             run={async (pass) => {
                               await deleteSchedule(id, p.scheduleId, pass);
                               const days = (editAt!.getTime() - Date.now()) / 86_400_000;
-                              const r = await armSwitch(id, p.to, editN, days, pass, `aurion:v1 scheduled${editMemo ? " · " + editMemo.slice(0, 60) : ""}`);
+                              const r = await armSwitch(id, p.to, editN, days, pass, `orion:v1 scheduled${editMemo ? " · " + editMemo.slice(0, 60) : ""}`);
                               const cur = readSched();
                               save({
                                 ...cur,

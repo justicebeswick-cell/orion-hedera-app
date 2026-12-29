@@ -123,7 +123,7 @@ function Home() {
             </p>
           </div>
         </div>
-        <div className="space-y-3">
+        <div className="welcome-actions mx-auto w-full max-w-md space-y-3">
           <SignBackIn onIn={bind} />
           <Link to="/wallet" className="btn w-full">Create or connect a wallet</Link>
           <button type="button" className="btn-ghost w-full text-sm" onClick={() => { bind("0.0.800"); toast("Demo: watching Hedera's public reward account. Read-only.") }}>
@@ -212,13 +212,13 @@ function Home() {
         <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-1 block transition-opacity duration-300 active:opacity-80">
           <span className="home-balance-main min-w-0">
             <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
-            <span data-density={numberDensity} className="home-balance-number mt-2 block truncate leading-none text-foreground tnum">
+            <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
               {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
             </span>
           </span>
           <span className="home-balance-side">
             <span className="flex items-center justify-end gap-1.5 text-sm font-light text-muted-foreground tnum">
-              <HbarLogo size={13} /><span className="truncate">{hbarText.split(".")[0]}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
+              <HbarLogo size={13} /><span>{hbarText.split(".")[0]}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
             </span>
             <span className="mt-1.5 flex items-center justify-end gap-1.5 text-xs tnum">
               {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
@@ -240,7 +240,6 @@ function Home() {
       <div className="mb-2 flex items-center justify-between">
         <div className="flex gap-1"><Button asChild variant="secondary" size="sm" className="rounded-lg"><Link to="/vault" search={{ section: "holdings" }}><Coins size={16} />Tokens{tokenCount.data ? <span className="tnum text-muted-foreground">{tokenCount.data}</span> : null}</Link></Button>
         <Button asChild variant="ghost" size="sm"><Link to="/vault" search={{ section: "nfts" }}><ImageIcon size={16} />NFTs</Link></Button></div>
-        <Button asChild variant="ghost" size="sm"><Link to="/vault" search={{ section: "buy" }}>Buy HBAR<ChevronRight size={14} /></Link></Button>
       </div>
       {acct.isError && <p className="py-4 text-xs text-destructive">{(acct.error as Error).message}</p>}
       <Link to="/vault" search={{ section: "market" }} aria-label="HBAR price chart and history" className="home-asset pt-6">

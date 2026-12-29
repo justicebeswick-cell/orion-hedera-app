@@ -2,6 +2,7 @@
 import { MIRROR } from "./hedera";
 import { fmtAmount } from "./display";
 import { signMode, deviceKey } from "./signer";
+import { createHederaClient } from "./network";
 
 export const ROUTER = "0.0.3045981";
 const ROUTER_EVM = "0x00000000000000000000000000000000002e7a5d";
@@ -246,7 +247,7 @@ export async function executeSwap(
     fee: () => new s.TransferTransaction()
       .addHbarTransfer(from, s.Hbar.fromTinybars((-q.fee).toString()))
       .addHbarTransfer(TREASURY, s.Hbar.fromTinybars(q.fee.toString()))
-      .setTransactionMemo("aurion:v1 swap fee").setMaxTransactionFee(new s.Hbar(1)),
+      .setTransactionMemo("orion:v1 swap fee").setMaxTransactionFee(new s.Hbar(1)),
   });
 
   let run: (tx: any) => Promise<string>;
@@ -267,7 +268,7 @@ export async function executeSwap(
   } else {
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(from, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(from, key);
+    const client = createHederaClient(sdk).setOperator(from, key);
     close = () => client.close();
     b = steps(sdk);
     run = async (tx) => {
