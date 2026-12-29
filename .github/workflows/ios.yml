@@ -178,6 +178,42 @@ jobs:
             exit 1
           fi
 
+          echo "App Store Connect key ID length: ${#KEY_ID}"
+          echo "App Store Connect issuer ID length: ${#ISSUER_ID}"
+          if [[ "$KEY_ID" =~ ^[A-Z0-9]{10}$ ]]; then
+            echo "App Store Connect key ID format looks valid."
+          else
+            echo "::error::APP_STORE_CONNECT_KEY_ID is not a 10-character App Store Connect key ID."
+            exit 1
+          fi
+          if [[ "$ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "App Store Connect issuer ID format looks like a UUID."
+          else
+            echo "::error::APP_STORE_CONNECT_ISSUER_ID is not a UUID issuer ID. Do not swap it with the key ID."
+            exit 1
+          fi
+
+          TOKEN=$(KEY_FILE="$KEY_FILE" KEY_ID="$KEY_ID" ISSUER_ID="$ISSUER_ID" node <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+          const key = fs.readFileSync(process.env.KEY_FILE, 'utf8');
+          const now = Math.floor(Date.now() / 1000);
+          const header = Buffer.from(JSON.stringify({ alg: 'ES256', kid: process.env.KEY_ID, typ: 'JWT' })).toString('base64url');
+          const payload = Buffer.from(JSON.stringify({ iss: process.env.ISSUER_ID, iat: now, exp: now + 1200, aud: 'appstoreconnect-v1' })).toString('base64url');
+          const data = `${header}.${payload}`;
+          const signature = crypto.sign('SHA256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+          process.stdout.write(`${data}.${signature}`);
+          NODE
+          )
+          HTTP_STATUS=$(curl -sS -o "$RUNNER_TEMP/asc-apps.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" \
+            'https://api.appstoreconnect.apple.com/v1/apps?limit=1')
+          echo "App Store Connect API probe HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" != "200" ]; then
+            echo "::error::App Store Connect rejected the API credentials with HTTP $HTTP_STATUS. Update APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_API_KEY to an active App Manager key."
+            exit 1
+          fi
+
           UPLOAD_LOG="$RUNNER_TEMP/altool-upload.log"
           set +e
           xcrun altool --upload-app -f "$RUNNER_TEMP/export/App.ipa" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1 | tee "$UPLOAD_LOG"
