@@ -9,7 +9,7 @@ const schema = z.object({
 });
 export type SecurityPreferences = z.infer<typeof schema>;
 export const SECURITY_DEFAULTS: SecurityPreferences = {
-  autoLock: 0,
+  autoLock: 5,
   hideBalance: false,
   confirmAboveHbar: 100,
   warnNewAddress: true,

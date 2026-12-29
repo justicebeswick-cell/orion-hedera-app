@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { SignButton } from "@/components/aurion";
 import { AutoAssociate } from "@/components/auto-associate";
-import { ACCOUNT_RE, HASHSCAN } from "@/lib/hedera";
+import { HASHSCAN } from "@/lib/hedera";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { getNftReceiveState } from "@/lib/nft-receive";
 import { REFRESH_MS } from "@/lib/refresh";
 
@@ -22,7 +23,7 @@ export function NftReceive({ accountId }: { accountId: string }) {
     {status.data?.receiverSignature && <p role="alert" className="text-xs text-destructive">This account requires your approval to receive transfers, so a standard NFT send cannot complete on its own.</p>}
     <AutoAssociate accountId={accountId} />
     <label className="block space-y-2 text-xs"><span>NFT collection ID</span><input className="field font-mono" placeholder="0.0.123456" value={token} onChange={(e) => { setToken(e.target.value); setReviewed(null); }} /></label>
-    <Button variant="outline" className="w-full" disabled={!ACCOUNT_RE.test(token.trim())} onClick={() => setReviewed(token.trim())}>Check collection</Button>
+    <Button variant="outline" className="w-full" disabled={!parseTypedAccountId(token)} onClick={() => setReviewed(parseTypedAccountId(token))}>Check collection</Button>
     {reviewed && collection.isPending && <p className="text-xs text-muted-foreground">Checking collection…</p>}
     {reviewed && collection.isError && <p role="alert" className="text-xs text-destructive">{collection.error.message}</p>}
     {reviewed && collection.data && (collection.data.associated ? <p className="text-sm text-success">Collection allowed. You can receive NFTs from {reviewed}.</p> : <div className="space-y-3">

@@ -3,9 +3,8 @@ import { AlertTriangle, BookUser, Trash2, Pencil, UserPlus, ScanLine } from "luc
 import { QrScanner } from "@/components/qr-scanner";
 import { Button } from "@/components/ui/button";
 import { Panel, Label } from "@/components/aurion";
-import { ACCOUNT_RE } from "@/lib/hedera";
 import { removeContact, saveContact, useContacts, type Contact } from "@/lib/contacts";
-import { isHbarRecipient } from "@/lib/recipient";
+import { isHbarRecipient, parseTypedAccountId } from "@/lib/recipient";
 import { parsePaymentRequest, type PaymentRequest } from "@/lib/payment-links";
 import { addressEdges } from "@/lib/safety";
 
@@ -17,11 +16,12 @@ export function RecipientField({ value, onChange, onPaymentRequest, self, allowE
   useEffect(() => { if (autoScan) setScan(true); }, [autoScan]);
   const [name, setName] = useState("");
   const v = value.trim();
-  const match = contacts.find((c) => c.account === v);
-  const canSave = ACCOUNT_RE.test(v) && !match && v !== self;
-  const isValidAddr = allowEvm ? isHbarRecipient(v) : ACCOUNT_RE.test(v);
-  const isNewUnknown = isValidAddr && !match && v !== self;
-  const edges = isNewUnknown ? addressEdges(v) : null;
+  const match = contacts.find((c) => c.account === (typed ?? v));
+  const typed = parseTypedAccountId(v);
+  const canSave = !!typed && !match && typed !== self;
+  const isValidAddr = allowEvm ? isHbarRecipient(v) : !!typed;
+  const isNewUnknown = isValidAddr && !match && (typed ?? v) !== self;
+  const edges = isNewUnknown ? addressEdges(typed ?? v) : null;
   return (
     <div className="space-y-2">
       <div className="relative">
@@ -82,7 +82,7 @@ function ContactSurface({ children, unframed }: { children: ReactNode; unframed:
 export function ContactsPanel({ unframed = false }: { unframed?: boolean }) {
   const contacts = useContacts();
   const [edit, setEdit] = useState<Partial<Contact> | null>(null);
-  const ok = !!edit?.name?.trim() && ACCOUNT_RE.test(edit?.account?.trim() ?? "");
+  const ok = !!edit?.name?.trim() && !!parseTypedAccountId(edit?.account?.trim() ?? "");
   return (
     <ContactSurface unframed={unframed}>
       {!unframed && <Label>Contacts</Label>}

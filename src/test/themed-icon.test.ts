@@ -49,3 +49,15 @@ it("serves the selected logo mark from files the browser can fetch", () => {
   }
   expect(existsSync(resolve("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"))).toBe(true);
 });
+
+it("keeps installed manifests on the v74 artwork with unrestricted orientation", () => {
+  for (const file of ["public/manifest.webmanifest", "public/orion-refined/manifest-v74.webmanifest"]) {
+    const manifest = JSON.parse(readFileSync(resolve(file), "utf8")) as {
+      orientation: string;
+      icons: { src: string }[];
+    };
+    expect(manifest.orientation).toBe("any");
+    expect(manifest.icons.every((icon) => icon.src.includes("/theme-icons/v74/"))).toBe(true);
+  }
+});
+

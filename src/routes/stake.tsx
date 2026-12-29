@@ -178,7 +178,7 @@ function Stake() {
           </Button>
         )}
         <p className="stake-note tnum">
-          {info.data?.stakePeriodStart && <>Since {fmtTs(info.data.stakePeriodStart).replace(" 00:00:00 UTC", "")} · </>}
+          {info.data?.stakePeriodStart && <>Since {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(Number(info.data.stakePeriodStart) * 1000))} · </>}
           Your HBAR never leaves your account. Rewards arrive with your next transaction each day.
         </p>
       </section>

@@ -14,10 +14,10 @@ describe("Phase 5 security headers", () => {
     expect(secured.headers.get("Content-Type")).toBe("text/plain");
   });
 
-  it("preserves a route-specific Content-Security-Policy header if already set", () => {
-    const custom = "default-src 'none'";
-    const res = new Response("ok", { headers: { "Content-Security-Policy": custom } });
+  it("replaces a weaker Content-Security-Policy with Orion's full policy", () => {
+    const res = new Response("ok", { headers: { "Content-Security-Policy": "default-src 'none'" } });
     const secured = applySecurityHeaders(res);
-    expect(secured.headers.get("Content-Security-Policy")).toBe(custom);
+    expect(secured.headers.get("Content-Security-Policy")).toBe(SECURITY_HEADERS["Content-Security-Policy"]);
+    expect(secured.headers.get("X-Frame-Options")).toBe("DENY");
   });
 });

@@ -8,7 +8,8 @@ import { EmptyBalancePrompt } from "@/components/empty-balance";
 import { FirstTimeTip } from "@/components/first-time-tip";
 import { RecipientField } from "@/components/contacts";
 import { ScheduleCalendar } from "@/components/schedule-calendar";
-import { ACCOUNT_RE, HASHSCAN } from "@/lib/hedera";
+import { HASHSCAN } from "@/lib/hedera";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { armSwitch, deleteSchedule } from "@/lib/signer";
 import { audit, checkSend } from "@/lib/guard";
 import {
@@ -83,14 +84,14 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
   const max = new Date(scheduleHorizon());
   const at = when ? new Date(when) : null;
   const n = Number(amt);
-  const dest = to.trim();
+  const dest = parseTypedAccountId(to) ?? "";
   const parsedCount = Number(endCount);
   const validEnd =
     freq === "once" ||
     endMode === "none" ||
     (endMode === "count" && Number.isInteger(parsedCount) && parsedCount >= 1 && parsedCount <= 120) ||
     (endMode === "until" && !!endDate && (!at || new Date(`${endDate}T23:59:59`) >= at));
-  const ok = ACCOUNT_RE.test(dest) && dest !== id && n > 0 && !!at && at >= min && at <= max && validEnd;
+  const ok = !!dest && dest !== id && n > 0 && !!at && at >= min && at <= max && validEnd;
 
   const plan = at
     ? computeOnChainDates(at, freq, { endMode, endCount: parsedCount, endDate })
@@ -102,7 +103,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
     for (const [i, d] of dates.entries()) {
       setProgress(`Scheduling payment ${i + 1} of ${dates.length}…`);
       const days = (d.getTime() - Date.now()) / 86_400_000;
-      const r = await armSwitch(id, payTo, amount, days, pass, `aurion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
+      const r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
       made.push({ scheduleId: r.scheduleId, to: payTo, amount, at: r.expiry, memo: note, series, txId: r.txId, remindHours: remind });
       audit({ action: "schedule", detail: `${amount} ℏ → ${payTo} on ${new Date(r.expiry).toLocaleString()} · ${r.scheduleId}`, ok: true, txId: r.txId });
     }
@@ -507,7 +508,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                             run={async (pass) => {
                               await deleteSchedule(id, p.scheduleId, pass);
                               const days = (editAt!.getTime() - Date.now()) / 86_400_000;
-                              const r = await armSwitch(id, p.to, editN, days, pass, `aurion:v1 scheduled${editMemo ? " · " + editMemo.slice(0, 60) : ""}`);
+                              const r = await armSwitch(id, p.to, editN, days, pass, `orion:v1 scheduled${editMemo ? " · " + editMemo.slice(0, 60) : ""}`);
                               const cur = readSched();
                               save({
                                 ...cur,

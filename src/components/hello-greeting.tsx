@@ -18,6 +18,7 @@ export function HelloGreeting() {
   return (
     <h1 className="hello-line" aria-label={`Hello ${WORDS[i]}`}>
       <span aria-hidden="true" className="inline-flex items-baseline">
+        <span className="sr-only">H</span>
         <img
           src={helloHAsset.url}
           alt=""
@@ -33,7 +34,13 @@ export function HelloGreeting() {
       </span>
       <span className="hello-word-slot" aria-hidden="true">
         {WORDS.map((w, n) => (
-          <span key={w} className={`hello-word ${n === i ? "is-on" : ""}`}>{w}</span>
+          <span
+            key={w}
+            className={`hello-word ${n === i ? "is-on" : ""}`}
+            aria-hidden={n === i ? undefined : true}
+          >
+            {w}
+          </span>
         ))}
         <span className="invisible">Future</span>
       </span>

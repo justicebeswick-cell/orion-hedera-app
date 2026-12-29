@@ -3,25 +3,14 @@
 // happens in the database (not memory) so it survives across worker restarts, and each
 // attempt counts, so a runaway visitor cannot keep spending after the cap is reached.
 
+import { callerBucket } from "@/lib/client-ip";
+
 const DAILY = {
-  image: { perCaller: 20, global: 200 },
+  image: { perCaller: 10, global: 100 },
   chat: { perCaller: 100, global: 1000 },
 } as const;
 
 export type AiBudgetKind = keyof typeof DAILY;
-
-/** A stable, non-reversible label for the caller so raw addresses are never stored. */
-async function callerBucket(request: Request): Promise<string> {
-  const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim()
-    || request.headers.get("x-real-ip")?.trim()
-    || "unknown";
-  try {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
-  } catch {
-    return "unknown";
-  }
-}
 
 /**
  * True while this request is still inside today's AI budget.

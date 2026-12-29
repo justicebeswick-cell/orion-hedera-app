@@ -1,5 +1,6 @@
-import { ACCOUNT_RE, MIRROR } from "./hedera";
+import { MIRROR } from "./hedera";
 import { readBlocklist } from "./guard";
+import { parseTypedAccountId } from "./recipient";
 
 export type Nft = { token_id: string; serial_number: number; account_id: string; metadata: string };
 export type NftPage = { nfts: Nft[]; links: { next: string | null } };
@@ -40,7 +41,11 @@ export async function getNftMetadata(nft: Nft): Promise<{ name: string; descript
 }
 
 export async function preflightNft(from: string, to: string, token: string, serial: number) {
-  if (!ACCOUNT_RE.test(from) || !ACCOUNT_RE.test(to) || !ACCOUNT_RE.test(token) || !Number.isSafeInteger(serial) || serial < 1) throw new Error("NFT transfer: invalid account or NFT.");
+  const fromId = parseTypedAccountId(from);
+  const toId = parseTypedAccountId(to);
+  const tokenId = parseTypedAccountId(token);
+  if (!fromId || !toId || !tokenId || !Number.isSafeInteger(serial) || serial < 1) throw new Error("NFT transfer: invalid account or NFT.");
+  from = fromId; to = toId; token = tokenId;
   if (from === to) throw new Error("Recipient check: cannot send to yourself.");
   if (readBlocklist().includes(to)) throw new Error("Recipient check: account is on your blocked list.");
   const read = async (path: string) => {

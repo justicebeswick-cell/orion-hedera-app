@@ -3,11 +3,13 @@ import { useState } from "react";
 import { Panel, Label, SignButton } from "@/components/aurion";
 import { createAndMintNft, createFungibleToken, signMode } from "@/lib/signer";
 import { audit } from "@/lib/guard";
-import { uploadNftMedia } from "@/lib/nft-upload.functions";
+import { confirmNftMedia, uploadNftMedia } from "@/lib/nft-upload.functions";
+import { proveNftUpload } from "@/lib/nft-upload-client";
+import { parseTypedAccountId } from "@/lib/recipient";
 import { Button } from "@/components/ui/button";
 import { ImageIcon, Coins } from "lucide-react";
 
-const HASHSCAN = "https://hashscan.io/mainnet";
+import { HASHSCAN } from "@/lib/hedera";
 const META_RE = /^(ipfs:\/\/|https:\/\/)\S+$/;
 
 export function TokenStudio({ accountId }: { accountId: string }) {
@@ -34,6 +36,7 @@ function MintNft({ id }: { id: string }) {
   const [meta, setMeta] = useState("");
   const [desc, setDesc] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [upBusy, setUpBusy] = useState(false);
   const [upErr, setUpErr] = useState("");
   const onFile = async (f: File | undefined) => {
@@ -41,18 +44,18 @@ function MintNft({ id }: { id: string }) {
     setUpErr(""); setUpBusy(true);
     try {
       if (f.size > 5 * 1024 * 1024) throw new Error("Picture must be under 5 MB.");
-      const buf = new Uint8Array(await f.arrayBuffer());
-      let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-      const origin = apiBase() || (location.hostname === "localhost" || location.hostname.includes("preview") ? "https://orion-hedera.app" : location.origin);
-      const r = await uploadNftMedia({ data: { image: btoa(bin), type: f.type, name: name.trim() || f.name, description: desc.trim(), origin } });
-      setMeta(r.metadata); setPreview(URL.createObjectURL(f));
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) throw new Error("Use a PNG, JPG, WEBP or GIF picture.");
+      setPendingFile(f);
+      setMeta("");
+      setPreview(URL.createObjectURL(f));
     } catch (e) { setUpErr((e as Error).message); }
     setUpBusy(false);
   };
-  const reuse = /^0\.0\.\d+$/.test(existing.trim());
+  const reuseId = parseTypedAccountId(existing);
+  const reuse = !!reuseId;
   const r = Number(royalty), m = Number(max);
   const metaOk = META_RE.test(meta.trim()) && new TextEncoder().encode(meta.trim()).length <= 100;
-  const ok = metaOk && (reuse || (name.trim() && symbol.trim() && Number.isInteger(m) && m > 0 && r >= 0 && r <= 50));
+  const ok = (!!pendingFile || metaOk) && (reuse || (name.trim() && symbol.trim() && Number.isInteger(m) && m > 0 && r >= 0 && r <= 50));
   return (
     <div className="space-y-3">
       <input className="field font-mono" placeholder="Existing collection 0.0.… (optional)" value={existing} onChange={(e) => setExisting(e.target.value)} />
@@ -71,11 +74,26 @@ function MintNft({ id }: { id: string }) {
       </label>
       {preview && <img src={preview} alt="NFT preview" className="mx-auto max-h-48 rounded-xl" />}
       {upErr && <p className="text-xs text-destructive">{upErr}</p>}
-      <input className="field text-xs" placeholder="Or paste a metadata link (ipfs://… or https://…)" value={meta} onChange={(e) => { setMeta(e.target.value); setPreview(null); }} />
-      <p className="text-xs text-muted-foreground">Uploaded pictures are public once minted. Up to 5 MB. Network fees apply: about $1 to create a collection, $0.02 per mint.</p>
+      <input className="field text-xs" placeholder="Or paste a metadata link (ipfs://… or https://…)" value={meta} onChange={(e) => { setMeta(e.target.value); setPreview(null); setPendingFile(null); }} />
+      <p className="text-xs text-muted-foreground">Pictures upload when you mint, signed with this wallet. Up to 5 MB. Network fees apply: about $1 to create a collection, $0.02 per mint.</p>
       <SignButton accountId={id} disabled={!ok} verb={reuse ? "Mint NFT" : "Create collection and mint"} run={async (pass) => {
         try {
-          const res = await createAndMintNft(id, { name: name.trim(), symbol: symbol.trim(), maxSupply: m, royaltyPct: r, metadata: meta.trim(), ...(reuse ? { tokenId: existing.trim() } : {}) }, pass);
+          let metadata = meta.trim();
+          let imageFile: string | undefined;
+          if (pendingFile) {
+            const buf = new Uint8Array(await pendingFile.arrayBuffer());
+            let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+            const origin = apiBase() || (location.hostname === "localhost" || location.hostname.includes("preview") ? "https://orion-hedera.app" : location.origin);
+            const proof = await proveNftUpload(id, pass);
+            const uploaded = await uploadNftMedia({ data: { image: btoa(bin), type: pendingFile.type, name: name.trim() || pendingFile.name, description: desc.trim(), origin, ...proof } });
+            metadata = uploaded.metadata;
+            imageFile = uploaded.imageFile;
+          }
+          const res = await createAndMintNft(id, { name: name.trim(), symbol: symbol.trim(), maxSupply: m, royaltyPct: r, metadata, ...(reuseId ? { tokenId: reuseId } : {}) }, pass);
+          if (imageFile) {
+            const proof = await proveNftUpload(id, pass);
+            await confirmNftMedia({ data: { ...proof, imageFile } }).catch(() => {});
+          }
           audit({ action: "nft mint", detail: `${res.tokenId} #${res.serial}`, ok: true });
           return `${res.tokenId}/${res.serial}`;
         } catch (e) { audit({ action: "nft mint", detail: (e as Error).message, ok: false }); throw e; }

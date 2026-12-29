@@ -1,5 +1,5 @@
 import { ACCOUNT_RE } from "./hedera";
-import { EVM_RE, isHbarRecipient, parseQrRecipient } from "./recipient";
+import { EVM_RE, isHbarRecipient, parseQrRecipient, parseTypedAccountId } from "./recipient";
 
 export type PaymentRequest = {
   to: string;
@@ -51,7 +51,7 @@ export function parsePaymentRequest(input: string, allowEvm = true): PaymentRequ
       if (nested) return parsePaymentRequest(nested, allowEvm);
       const toParam = u.searchParams.get("to") ?? u.searchParams.get("recipient") ?? "";
       const to = isHbarRecipient(toParam)
-        ? (EVM_RE.test(toParam.trim()) ? toParam.trim().toLowerCase() : toParam.trim())
+        ? (EVM_RE.test(toParam.trim()) ? toParam.trim().toLowerCase() : parseTypedAccountId(toParam) ?? toParam.trim())
         : parseQrRecipient(raw, allowEvm);
       if (!to) return null;
       const amount = cleanAmount(u.searchParams.get("amount"));

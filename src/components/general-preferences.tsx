@@ -28,8 +28,15 @@ export function GeneralPreferences() {
       document.documentElement.dataset["dock"] = resolveDock(prefs.dock, window.innerWidth, parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0);
     };
     update();
-    window.addEventListener("resize", update); window.visualViewport?.addEventListener("resize", update);
-    return () => { window.removeEventListener("resize", update); window.visualViewport?.removeEventListener("resize", update); probe.remove(); };
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      probe.remove();
+    };
   }, [prefs.dock]);
   useEffect(() => {
     const controller = new AbortController();

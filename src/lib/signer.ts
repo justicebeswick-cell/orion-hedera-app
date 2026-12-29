@@ -1,5 +1,6 @@
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
-import { createHederaClient } from "./network";
+import { createHederaClient, NETWORK_LABEL } from "./network";
+import { hbarFromAmount } from "./hbar-amount";
 import { connectedWallet } from "./walletconnect";
 import { preflightNft } from "./nfts";
 import { checkNftAssociation } from "./nft-receive";
@@ -29,7 +30,7 @@ function wrap(primitive: string, e: unknown): Error {
   if (/fetch|network|UNAVAILABLE/i.test(msg)) return new Error("Hedera unreachable");
   if (/INSUFFICIENT_PAYER_BALANCE|INSUFFICIENT_ACCOUNT_BALANCE/.test(msg)) return new Error(`${primitive} failed: not enough HBAR`);
   if (/INVALID_SIGNATURE/.test(msg)) return new Error(`${primitive} failed: signature rejected`);
-  return new Error(`${primitive} on mainnet failed: ${msg || "rejected in wallet"}`);
+  return new Error(`${primitive} on ${NETWORK_LABEL} failed: ${msg || "rejected in wallet"}`);
 }
 
 /** HBAR transfer from `from` to `to`, signed by wallet or device key. Returns transaction id. */
@@ -42,8 +43,8 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
     const h = await import("@hiero-ledger/sdk");
     try {
       const tx = await new h.TransferTransaction()
-        .addHbarTransfer(from, new h.Hbar(-amountHbar))
-        .addHbarTransfer(to, new h.Hbar(amountHbar))
+        .addHbarTransfer(from, hbarFromAmount(h, -amountHbar))
+        .addHbarTransfer(to, hbarFromAmount(h, amountHbar))
         .setTransactionMemo(memo)
         .setMaxTransactionFee(new h.Hbar(2))
         .freezeWithSigner(signer);
@@ -55,11 +56,11 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const r = await new sdk.TransferTransaction()
-      .addHbarTransfer(from, new sdk.Hbar(-amountHbar))
-      .addHbarTransfer(to, new sdk.Hbar(amountHbar))
+      .addHbarTransfer(from, hbarFromAmount(sdk, -amountHbar))
+      .addHbarTransfer(to, hbarFromAmount(sdk, amountHbar))
       .setTransactionMemo(memo)
       .setMaxTransactionFee(new sdk.Hbar(2))
       .execute(client);
@@ -74,7 +75,7 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
  * waitForExpiry=true means Hedera holds it until the date, then executes.
  * Admin key = owner key, so a check-in can delete it and arm a fresh one.
  */
-export async function armSwitch(from: string, heir: string, amountHbar: number, days: number, passphrase: string, memo = "aurion:v1 legacy") {
+export async function armSwitch(from: string, heir: string, amountHbar: number, days: number, passphrase: string, memo = "orion:v1 legacy") {
   const expiry = new Date(Date.now() + days * 86_400_000);
   const mode = signMode(from);
   if (mode.kind === "wallet") {
@@ -84,8 +85,8 @@ export async function armSwitch(from: string, heir: string, amountHbar: number, 
     const h = await import("@hiero-ledger/sdk");
     try {
       const inner = new h.TransferTransaction()
-        .addHbarTransfer(from, new h.Hbar(-amountHbar))
-        .addHbarTransfer(heir, new h.Hbar(amountHbar));
+        .addHbarTransfer(from, hbarFromAmount(h, -amountHbar))
+        .addHbarTransfer(heir, hbarFromAmount(h, amountHbar));
       const tx = await new h.ScheduleCreateTransaction()
         .setScheduledTransaction(inner)
         .setAdminKey(signer.getAccountKey())
@@ -101,11 +102,11 @@ export async function armSwitch(from: string, heir: string, amountHbar: number, 
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const inner = new sdk.TransferTransaction()
-      .addHbarTransfer(from, new sdk.Hbar(-amountHbar))
-      .addHbarTransfer(heir, new sdk.Hbar(amountHbar));
+      .addHbarTransfer(from, hbarFromAmount(sdk, -amountHbar))
+      .addHbarTransfer(heir, hbarFromAmount(sdk, amountHbar));
     const r = await new sdk.ScheduleCreateTransaction()
       .setScheduledTransaction(inner)
       .setAdminKey(key.publicKey)
@@ -136,7 +137,7 @@ export async function deleteSchedule(from: string, scheduleId: string, passphras
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const r = await new sdk.ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
     await r.getReceipt(client);
@@ -162,7 +163,7 @@ export async function sendToken(from: string, to: string, tokenId: string, units
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const r = await new sdk.TransferTransaction()
       .addTokenTransfer(tokenId, from, sdk.Long.fromString((-units).toString()))
@@ -192,7 +193,7 @@ export async function sendNft(from: string, to: string, tokenId: string, serial:
     }
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(from, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(from, key);
+    const client = createHederaClient(sdk).setOperator(from, key);
     try {
       const result = await new sdk.TransferTransaction().addNftTransfer(tokenId, serial, from, to)
         .setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
@@ -243,7 +244,7 @@ export async function createAgentTopic(from: string, memo: string, firstMessage:
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const r = await new sdk.TopicCreateTransaction()
       .setTopicMemo(memo.slice(0, 100))
@@ -276,7 +277,7 @@ export async function postAgentMessage(from: string, topicId: string, message: s
   }
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const r = await new sdk.TopicMessageSubmitTransaction().setTopicId(topicId).setMessage(message).setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
     const rc = await r.getReceipt(client);
@@ -304,7 +305,7 @@ async function signAndRun(from: string, passphrase: string, primitive: string, b
     }
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(from, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(from, key);
+    const client = createHederaClient(sdk).setOperator(from, key);
     try {
       const r = await build(sdk).execute(client);
       const rc = await r.getReceipt(client);
@@ -350,7 +351,7 @@ export async function writeAuditRecord(from: string, record: { txId: string; to:
   if (signMode(from).kind !== "device") throw new Error("Audit records need a device key");
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     let topic = localStorage.getItem(TOPIC_KEY(from));
     if (!topic) {
@@ -374,7 +375,7 @@ export async function writeAuditRecord(from: string, record: { txId: string; to:
 export async function createFungibleToken(from: string, t: { name: string; symbol: string; decimals: number; supply: number }, passphrase: string) {
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const units = BigInt(Math.round(t.supply * 10 ** t.decimals));
     const r = await new sdk.TokenCreateTransaction().setTokenName(t.name).setTokenSymbol(t.symbol)
@@ -391,7 +392,7 @@ export async function createFungibleToken(from: string, t: { name: string; symbo
 export async function createAndMintNft(from: string, c: { name: string; symbol: string; maxSupply: number; royaltyPct: number; metadata: string; tokenId?: string }, passphrase: string) {
   const sdk = await import("@hashgraph/sdk");
   const key = await deviceKey(from, passphrase);
-  const client = sdk.Client.forMainnet().setOperator(from, key);
+  const client = createHederaClient(sdk).setOperator(from, key);
   try {
     let tokenId = c.tokenId;
     if (!tokenId) {
@@ -418,10 +419,10 @@ export async function createAndMintNft(from: string, c: { name: string; symbol: 
 /** Unsigned HBAR transfer bytes (hex) for an external/hardware signer. */
 export async function unsignedHbarTransfer(from: string, to: string, amountHbar: number, memo: string) {
   const sdk = await import("@hashgraph/sdk");
-  const client = sdk.Client.forMainnet();
+  const client = createHederaClient(sdk);
   try {
     const tx = new sdk.TransferTransaction()
-      .addHbarTransfer(from, new sdk.Hbar(-amountHbar)).addHbarTransfer(to, new sdk.Hbar(amountHbar))
+      .addHbarTransfer(from, hbarFromAmount(sdk, -amountHbar)).addHbarTransfer(to, hbarFromAmount(sdk, amountHbar))
       .setTransactionMemo(memo).setMaxTransactionFee(new sdk.Hbar(2))
       .setTransactionId(sdk.TransactionId.generate(from))
       .setNodeAccountIds([new sdk.AccountId(3)])

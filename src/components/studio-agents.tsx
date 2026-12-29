@@ -79,7 +79,7 @@ function AgentCard({ agent, onEdit }: { agent: Agent; onEdit: () => void }) {
               saveAgent({ ...agent, registeredHash: hash, registerTx: txId });
               return txId;
             }
-            const r = await createAgentTopic(owner!, `aurion:agent ${agent.name}`, msg, pass);
+            const r = await createAgentTopic(owner!, `orion:agent ${agent.name}`, msg, pass);
             saveAgent({ ...agent, owner: owner!, topicId: r.topicId, registeredHash: hash, registerTx: r.txId });
             return r.txId;
           }} done={(txId) => (

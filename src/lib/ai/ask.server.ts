@@ -1,8 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "./run-id.server";
+import { NETWORK } from "../network";
 
-const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
+const MIRROR = NETWORK.mirror;
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const MODEL = "openai/gpt-6-astra";
 

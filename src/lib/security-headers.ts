@@ -1,21 +1,79 @@
 /**
- * Baseline HTTP security headers applied to responses from Orion's server.
- * Frame-ancestors and strict script nonces are intentionally deferred so the
- * editor preview and TanStack Start hydration scripts continue to work.
+ * HTTP security headers for every Orion response, including HTML documents.
+ * Lovable preview hosts stay allowed as frame ancestors so the editor can
+ * iframe the app; every other origin is blocked from embedding the wallet.
  */
+const FRAME_ANCESTORS = [
+  "'self'",
+  "https://lovable.dev",
+  "https://*.lovable.dev",
+  "https://*.lovable.app",
+  "https://*.lovableproject.com",
+].join(" ");
+
+const CONNECT_SRC = [
+  "'self'",
+  "https://orion-hedera.app",
+  "https://mainnet-public.mirrornode.hedera.com",
+  "https://testnet.mirrornode.hedera.com",
+  "https://*.mirrornode.hedera.com",
+  "https://data-api.binance.vision",
+  "https://api.binance.us",
+  "https://api.coinbase.com",
+  "https://api.kraken.com",
+  "https://api.crypto.com",
+  "https://api.uphold.com",
+  "https://api.coinpaprika.com",
+  "https://api.frankfurter.app",
+  "https://api.saucerswap.finance",
+  "https://test-api.saucerswap.finance",
+  "https://*.supabase.co",
+  "https://*.lovable.cloud",
+  "https://ai.gateway.lovable.dev",
+  "https://*.walletconnect.com",
+  "https://*.walletconnect.org",
+  "https://*.reown.com",
+  "https://*.web3modal.org",
+  "https://*.walletconnect.network",
+  "wss://*.walletconnect.com",
+  "wss://*.walletconnect.org",
+  "wss://*.reown.com",
+  "wss://*.walletconnect.network",
+  "https://ipfs.io",
+  "https://cloudflare-ipfs.com",
+].join(" ");
+
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+  `frame-ancestors ${FRAME_ANCESTORS}`,
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: data:",
+  `connect-src ${CONNECT_SRC}`,
+  "frame-src 'self' https://*.walletconnect.com https://*.walletconnect.org https://*.reown.com https://*.web3modal.org https://verify.walletconnect.com https://verify.walletconnect.org https://clprouter-demo.doyoka-platform.workers.dev",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+].join("; ");
+
 export const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Content-Security-Policy": "object-src 'none'; base-uri 'self'; form-action 'self'",
+  "Content-Security-Policy": CONTENT_SECURITY_POLICY,
 };
 
-/** Returns a response with missing baseline security headers applied. */
+/** Returns a response with Orion's security headers applied. */
 export function applySecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    if (!headers.has(name)) headers.set(name, value);
+    headers.set(name, value);
   }
   return new Response(response.body, {
     status: response.status,

@@ -47,4 +47,20 @@ describe('iOS biometric native integration', () => {
     expect(helperCalls.length).toBeGreaterThan(0);
     expect(helperCalls.every((line) => line.includes('status:'))).toBe(true);
   });
+
+  it('supports every orientation on iPhone and iPad so a wide inner display is not letterboxed', () => {
+    const appDelegate = projectFile('ios/App/App/AppDelegate.swift');
+    for (const orientation of [
+      'UIInterfaceOrientationPortrait',
+      'UIInterfaceOrientationPortraitUpsideDown',
+      'UIInterfaceOrientationLandscapeLeft',
+      'UIInterfaceOrientationLandscapeRight',
+    ]) {
+      expect(plist).toContain(orientation);
+    }
+    expect(plist).not.toContain('UIRequiresFullScreen');
+    expect(appDelegate).toContain('return .all');
+    expect(scene).not.toContain('supportedInterfaceOrientations');
+    expect(project).toContain('PrivacyInfo.xcprivacy in Resources');
+  });
 });

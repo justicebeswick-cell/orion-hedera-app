@@ -27,8 +27,10 @@ export function usePreferences() {
 // Light mode was retired: older saved Light or automatic choices now open in the dark Default.
 export function resolvedTheme(prefs: Preferences, _light?: boolean) { return prefs.theme === "default" ? "dark" : prefs.theme; }
 export function showAuditEvent(action: string, prefs: Preferences) { return !(prefs.hideFees && action === "swap fee"); }
-/** Side rail wins when chosen, or on "auto" when a narrow screen reports a large right-only inset (iPhone Duo outer display). */
+/** Phone-width screens always use the bottom bar. Auto may use the side rail only on tablet-width layouts. */
 export function resolveDock(choice: Preferences["dock"], width: number, insetLeft: number, insetRight: number): "bottom" | "side" {
-  if (choice !== "auto") return choice;
-  return width <= 440 && insetRight >= 20 && insetRight - insetLeft >= 12 ? "side" : "bottom";
+  if (width < 768) return "bottom";
+  if (choice === "bottom") return "bottom";
+  if (choice === "side") return "side";
+  return insetRight >= 20 && insetRight - insetLeft >= 12 ? "side" : "bottom";
 }

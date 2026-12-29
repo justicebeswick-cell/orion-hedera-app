@@ -24,6 +24,8 @@ import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
 import { LAUNCH_POSTER_SRC, LAUNCH_VIDEO_SRC } from "@/lib/launch-timing";
 
+const PUBLIC_INFO_PATHS = new Set(["/security", "/company", "/privacy", "/terms", "/about", "/changelog"]);
+
 function NotFoundComponent() {
   return (
     <div className="app-safe-screen flex min-h-dvh w-full max-w-full items-center justify-center bg-background px-4">
@@ -94,6 +96,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Store, send, swap and stake HBAR with keys that stay on your device." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://orion-hedera.app/theme-icons/v74/splash-1024.png" },
+      { name: "twitter:image", content: "https://orion-hedera.app/theme-icons/v74/splash-1024.png" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -106,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preload", as: "video", href: LAUNCH_VIDEO_SRC, type: "video/mp4" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@300;400&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@100;200;300;400;500&family=Sora:wght@400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@100;200;300;400;500&family=Sora:wght@400;500;600&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -167,7 +171,7 @@ function RootComponent() {
       <OfflineBanner />
       </WalletStorageGate>
       {/* Outside the storage gate so the splash never waits for it, in the native app too. */}
-      <LaunchScreen />
+      {!PUBLIC_INFO_PATHS.has(pathname) && <LaunchScreen />}
     </QueryClientProvider>
   );
 }

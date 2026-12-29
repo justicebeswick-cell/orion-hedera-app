@@ -38,7 +38,7 @@ export function OrionOverview({ compact = false }: { compact?: boolean }) {
         <h2 id="how-it-works-heading" className={compact ? "text-lg font-semibold" : "font-display text-3xl"}>
           How it works
         </h2>
-        <ol className={compact ? "mt-4 space-y-3" : "mt-6 grid gap-6 sm:grid-cols-3"}>
+        <ol className={compact ? "mt-4 grid gap-3 md:grid-cols-3" : "mt-6 grid gap-6 sm:grid-cols-3"}>
           {STEPS.map((step) => (
             <li key={step.n} className="rounded-2xl border border-border/60 bg-card/60 p-4">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-xs font-semibold text-signal">

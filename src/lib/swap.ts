@@ -1,11 +1,17 @@
-// Swaps on SaucerSwap V1 (Hedera mainnet): HBAR↔token and token↔token, routed through WHBAR.
+// Swaps on SaucerSwap V1: HBAR↔token and token↔token, routed through WHBAR.
 import { MIRROR } from "./hedera";
 import { fmtAmount } from "./display";
 import { signMode, deviceKey } from "./signer";
+import { createHederaClient, IS_TESTNET, NETWORK_LABEL } from "./network";
 
-export const ROUTER = "0.0.3045981";
-const ROUTER_EVM = "0x00000000000000000000000000000000002e7a5d";
-const WHBAR = "0.0.1456986";
+export const ROUTER = IS_TESTNET ? "0.0.19264" : "0.0.3045981";
+const ROUTER_EVM = IS_TESTNET
+  ? "0x0000000000000000000000000000000000004b40"
+  : "0x00000000000000000000000000000000002e7a5d";
+const WHBAR = IS_TESTNET ? "0.0.15058" : "0.0.1456986";
+const POOLS_URL = IS_TESTNET
+  ? "https://test-api.saucerswap.finance/pools"
+  : "https://api.saucerswap.finance/pools";
 export const TREASURY = "0.0.10898196";
 export const SERVICE_FEE = 0.005; // 0.5%, paid in HBAR
 export const LP_FEE = 0.003; // per pool hop
@@ -18,14 +24,14 @@ type PoolSide = { id: string; icon?: string; name: string; decimals: number; sym
 type Pool = { tokenA: PoolSide; tokenB: PoolSide; tokenReserveA: string; tokenReserveB: string; lpTokenReserve?: string; lpToken?: { priceUsd?: string } };
 
 // Hub tokens used to route between any two tokens: WHBAR, USDC, SAUCE, HBARX.
-const HUBS = [WHBAR, "0.0.456858", "0.0.731861", "0.0.834116"];
+const HUBS = IS_TESTNET ? [WHBAR, "0.0.1183558"] : [WHBAR, "0.0.456858", "0.0.731861", "0.0.834116"];
 let graph: Map<string, Set<string>> | null = null;
 let meta = new Map<string, { symbol: string }>();
 
 /** Every HTS token that has a live SaucerSwap pool — directly or through a hub — deepest first. */
 export async function listTokens(): Promise<SwapToken[]> {
   let r: Response;
-  try { r = await fetch("https://api.saucerswap.finance/pools"); } catch { throw new Error("SaucerSwap unreachable"); }
+  try { r = await fetch(POOLS_URL); } catch { throw new Error("SaucerSwap unreachable"); }
   if (!r.ok) throw new Error(`SaucerSwap returned ${r.status}`);
   const pools: Pool[] = await r.json();
   const g = new Map<string, Set<string>>();
@@ -192,7 +198,7 @@ function wrap(primitive: string, e: unknown): Error {
   if (/INSUFFICIENT_TOKEN_BALANCE/.test(msg)) return new Error(`${primitive} failed: not enough tokens`);
   if (/CONTRACT_REVERT/.test(msg)) return new Error(`${primitive} failed: SaucerSwap rejected the trade. Nothing was spent except the network fee.`);
   if (/INSUFFICIENT_GAS/.test(msg)) return new Error(`${primitive} failed: ran out of gas`);
-  return new Error(`${primitive} on mainnet failed: ${msg || "rejected in wallet"}`);
+  return new Error(`${primitive} on ${NETWORK_LABEL} failed: ${msg || "rejected in wallet"}`);
 }
 
 export type Step = "approve" | "associate" | "quote" | "swap" | "fee" | "done";
@@ -234,7 +240,7 @@ export async function executeSwap(
     const allowances = (await r.json()).allowances ?? [];
     hasAllowance = allowances.some((a: { token_id: string; spender: string; amount: number | string }) => a.token_id === tIn.id && a.spender === ROUTER && BigInt(a.amount) >= q.amountIn);
   }
-  const chargeFee = from !== TREASURY && q.fee > 0n;
+  const chargeFee = !IS_TESTNET && from !== TREASURY && q.fee > 0n;
 
   // Same steps for both SDKs; `s` is either @hiero-ledger/sdk (wallet) or @hashgraph/sdk (device key).
   /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -246,7 +252,7 @@ export async function executeSwap(
     fee: () => new s.TransferTransaction()
       .addHbarTransfer(from, s.Hbar.fromTinybars((-q.fee).toString()))
       .addHbarTransfer(TREASURY, s.Hbar.fromTinybars(q.fee.toString()))
-      .setTransactionMemo("aurion:v1 swap fee").setMaxTransactionFee(new s.Hbar(1)),
+      .setTransactionMemo("orion:v1 swap fee").setMaxTransactionFee(new s.Hbar(1)),
   });
 
   let run: (tx: any) => Promise<string>;
@@ -267,7 +273,7 @@ export async function executeSwap(
   } else {
     const sdk = await import("@hashgraph/sdk");
     const key = await deviceKey(from, passphrase);
-    const client = sdk.Client.forMainnet().setOperator(from, key);
+    const client = createHederaClient(sdk).setOperator(from, key);
     close = () => client.close();
     b = steps(sdk);
     run = async (tx) => {

@@ -3,8 +3,9 @@ import { editImage, generateImage } from "@lovable.dev/ai-gateway";
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
 import { runStudioModel, type ToolDef } from "./studio-providers.server";
+import { NETWORK } from "../network";
 
-const MIRROR = "https://mainnet-public.mirrornode.hedera.com";
+const MIRROR = NETWORK.mirror;
 const ACCT = /^0\.0\.\d{1,10}$/;
 const IMAGE_MODEL = "openai/gpt-image-2.5-sunburst" as const;
 

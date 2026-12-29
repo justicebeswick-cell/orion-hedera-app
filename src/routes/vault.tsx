@@ -24,11 +24,11 @@ import { Button } from "@/components/ui/button";
 import { Shell, Panel, Label, BindAccount, SignButton } from "@/components/aurion";
 import { HbarLogo } from "@/components/hbar";
 import { useAccount } from "@/lib/account";
-import { getAccount, hbar, hbarUsdLive, ACCOUNT_RE, HASHSCAN } from "@/lib/hedera";
+import { getAccount, hbar, hbarUsdLive, HASHSCAN, MIRROR } from "@/lib/hedera";
 import { fmtAmount, fmtUsd } from "@/lib/display";
 import { heldTokens } from "@/lib/portfolio";
 import { REFRESH_MS } from "@/lib/refresh";
-import { EVM_RE, isHbarRecipient } from "@/lib/recipient";
+import { EVM_RE, isHbarRecipient, normalizeRecipient, parseTypedAccountId } from "@/lib/recipient";
 import { parsePaymentRequest } from "@/lib/payment-links";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
@@ -222,7 +222,8 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
   const [amt, setAmt] = useState("");
   const units = toUnits(amt, tok.decimals);
   const over = units > balance;
-  const ok = ACCOUNT_RE.test(to.trim()) && to.trim() !== id && units > 0n && !over;
+  const destAccount = parseTypedAccountId(to);
+  const ok = !!destAccount && destAccount !== id && units > 0n && !over;
   return (
     <div className="card-surface mt-3 space-y-3 p-3">
       <RecipientField value={to} onChange={setTo} self={id} />
@@ -247,8 +248,9 @@ function TokenSend({ id, tok, balance, onSent }: { id: string; tok: SwapToken; b
           feeHbar: 0.001,
         } : undefined}
         run={async (pass) => {
-        const dest = to.trim();
-        const r = await fetch(`https://mainnet-public.mirrornode.hedera.com/api/v1/accounts/${dest}?limit=1`);
+        const dest = parseTypedAccountId(to);
+        if (!dest) throw new Error("Enter a Hedera account ID.");
+        const r = await fetch(`${MIRROR}/api/v1/accounts/${dest}?limit=1`);
         if (!r.ok) throw new Error("Recipient does not exist on mainnet");
         const detail = `${id} → ${dest} ${amt} ${tok.symbol}`;
         try {
@@ -326,18 +328,19 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
       <SignButton
         accountId={id}
         disabled={!ok}
-        unsigned={ok ? () => unsignedHbarTransfer(id, EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(), n, memo) : undefined}
+        unsigned={ok ? () => unsignedHbarTransfer(id, normalizeRecipient(to, true) ?? to.trim(), n, memo) : undefined}
         verb={ok ? `Send ${n} ℏ` : "Send"}
         review={ok ? {
           action: "Send HBAR",
           amount: `${fmtAmount(n, { maximumFractionDigits: 8 })} ℏ`,
           amountHbar: n,
-          recipient: EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim(),
+          recipient: normalizeRecipient(to, true) ?? to.trim(),
           feeHbar: record ? 0.0002 : 0.0001,
           note: memo || undefined,
         } : undefined}
         run={async (pass) => {
-        const dest = EVM_RE.test(to.trim()) ? to.trim().toLowerCase() : to.trim();
+        const dest = normalizeRecipient(to, true);
+        if (!dest) throw new Error("Enter a Hedera account ID or a 0x wallet address.");
         const block = await checkSend(id, dest, n, { allowNewAccount: true });
         if (block) { audit({ action: "blocked", detail: `${id} → ${dest} ${n} ℏ · ${block}`, ok: false }); throw new Error(block); }
         try {
