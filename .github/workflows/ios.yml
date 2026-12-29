@@ -27,7 +27,6 @@ jobs:
 
       - name: Add and sync iOS
         run: |
-          npx cap add ios || true
           npm run build:native
           npx cap sync ios
 
@@ -109,8 +108,126 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           ASC_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$ASC_API_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          xcrun altool --upload-app -f "$RUNNER_TEMP/export/App.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          set -euo pipefail
+          KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]' | tr -d '"'"'")
+          ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]' | tr -d '"'"'")
+          KEY_ID=${KEY_ID#AuthKey_}
+          KEY_ID=${KEY_ID%.p8}
+          if [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ] || [ -z "${ASC_API_KEY}" ]; then
+            echo "::error::App Store Connect API secrets APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_API_KEY must all be set."
+            exit 1
+          fi
+
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          chmod 700 "$KEY_DIR"
+          KEY_FILE="$KEY_DIR/AuthKey_${KEY_ID}.p8"
+          python3 - "$KEY_FILE" <<'PY'
+          import base64, os, pathlib, re, sys
+
+          dest = pathlib.Path(sys.argv[1])
+          raw = os.environ.get("ASC_API_KEY", "")
+          text = raw.replace("\r\n", "\n").replace("\\n", "\n").strip()
+          if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+              text = text[1:-1].replace("\\n", "\n").strip()
+
+          def looks_like_pem(value: str) -> bool:
+              return "BEGIN PRIVATE KEY" in value or "BEGIN EC PRIVATE KEY" in value
+
+          if not looks_like_pem(text):
+              try:
+                  decoded = base64.b64decode(text, validate=False).decode("utf-8")
+              except Exception:
+                  decoded = ""
+              if looks_like_pem(decoded):
+                  text = decoded.replace("\\n", "\n").strip()
+
+          if not looks_like_pem(text):
+              raise SystemExit("APP_STORE_CONNECT_API_KEY is not a PEM private key")
+
+          match = re.search(
+              r"-----BEGIN ([^-]+)-----(.*)-----END \1-----",
+              text,
+              flags=re.S,
+          )
+          if match is None:
+              compact = re.sub(r"\s+", "", text)
+              match = re.search(
+                  r"-----BEGIN([^-]+)-----(.*)-----END\1-----",
+                  compact,
+                  flags=re.S,
+              )
+              if match is None:
+                  raise SystemExit("APP_STORE_CONNECT_API_KEY PEM headers could not be parsed")
+              label = match.group(1)
+              if label == "PRIVATEKEY":
+                  label = "PRIVATE KEY"
+              elif label == "ECPRIVATEKEY":
+                  label = "EC PRIVATE KEY"
+              body = match.group(2)
+          else:
+              label = match.group(1).strip()
+              body = re.sub(r"\s+", "", match.group(2))
+
+          wrapped = "\n".join(body[i:i + 64] for i in range(0, len(body), 64))
+          dest.write_text(f"-----BEGIN {label}-----\n{wrapped}\n-----END {label}-----\n")
+          PY
+          chmod 600 "$KEY_FILE"
+          if ! openssl pkey -in "$KEY_FILE" -noout >/dev/null 2>&1; then
+            echo "::error::Normalized App Store Connect API key is not a readable private key. Re-save APP_STORE_CONNECT_API_KEY as the full .p8 contents or its base64 encoding."
+            exit 1
+          fi
+
+          KEY_ID="$KEY_ID" ISSUER_ID="$ISSUER_ID" python3 - <<'PY'
+          import os, re
+          key_id = os.environ["KEY_ID"]
+          issuer = os.environ["ISSUER_ID"]
+          print(f"App Store Connect key ID length: {len(key_id)}")
+          print(f"App Store Connect issuer ID length: {len(issuer)}")
+          print("App Store Connect key ID format looks valid." if re.fullmatch(r"[A-Z0-9]{10}", key_id) else "App Store Connect key ID format is unexpected.")
+          print(f"App Store Connect issuer hyphen count: {issuer.count('-')}")
+          print(f"App Store Connect issuer unexpected character count: {sum(ch not in '0123456789abcdefABCDEF-' for ch in issuer)}")
+          print("App Store Connect issuer ID format looks like a UUID." if re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", issuer) else "App Store Connect issuer ID format is unexpected.")
+          PY
+
+          TOKEN=$(KEY_FILE="$KEY_FILE" KEY_ID="$KEY_ID" ISSUER_ID="$ISSUER_ID" node <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+          const key = fs.readFileSync(process.env.KEY_FILE, 'utf8');
+          const now = Math.floor(Date.now() / 1000);
+          const header = Buffer.from(JSON.stringify({ alg: 'ES256', kid: process.env.KEY_ID, typ: 'JWT' })).toString('base64url');
+          const payload = Buffer.from(JSON.stringify({ iss: process.env.ISSUER_ID, iat: now, exp: now + 1200, aud: 'appstoreconnect-v1' })).toString('base64url');
+          const data = `${header}.${payload}`;
+          const signature = crypto.sign('SHA256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+          process.stdout.write(`${data}.${signature}`);
+          NODE
+          )
+          HTTP_STATUS=$(curl -sS -o "$RUNNER_TEMP/asc-apps.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" \
+            'https://api.appstoreconnect.apple.com/v1/apps?limit=1')
+          echo "App Store Connect API probe HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" != "200" ]; then
+            echo "::error::App Store Connect rejected the API credentials with HTTP $HTTP_STATUS. Update APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_API_KEY to an active App Manager key."
+            exit 1
+          fi
+
+          UPLOAD_LOG="$RUNNER_TEMP/altool-upload.log"
+          set +e
+          xcrun altool --upload-app -f "$RUNNER_TEMP/export/App.ipa" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1 | tee "$UPLOAD_LOG"
+          ALTOOL_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if grep -Eqi 'Unable to authenticate|NOT_AUTHORIZED|Failed to upload|ERROR:' "$UPLOAD_LOG"; then
+            echo "::error::TestFlight upload failed App Store Connect authentication or transfer. Confirm APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_API_KEY match an active App Manager key."
+            exit 1
+          fi
+          if [ "$ALTOOL_STATUS" -ne 0 ]; then
+            echo "::error::altool exited with status $ALTOOL_STATUS."
+            exit 1
+          fi
+          if ! grep -Eqi 'No errors uploading|UPLOAD SUCCEEDED' "$UPLOAD_LOG"; then
+            echo "::error::altool finished without a successful TestFlight upload confirmation."
+            exit 1
+          fi
 
 

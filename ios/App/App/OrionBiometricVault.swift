@@ -88,7 +88,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         }
 
         // Replace only after successful authentication, preserving an existing enrollment on cancellation.
-        let deleteStatus = SecItemDelete(baseQuery)
+        let deleteStatus = SecItemDelete(baseQuery as CFDictionary)
         guard deleteStatus == errSecSuccess || deleteStatus == errSecItemNotFound else {
             reject(call, status: deleteStatus)
             return
@@ -99,7 +99,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         query[kSecAttrLabel as String] = "Orion biometric wallet unlock"
         query[kSecValueData as String] = data
 
-        let status = SecItemAdd(query, nil)
+        let status = SecItemAdd(query as CFDictionary, nil)
         guard status == errSecSuccess else {
             reject(call, status: status)
             return
@@ -111,6 +111,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         let context = LAContext()
         context.localizedFallbackTitle = ""
         context.localizedCancelTitle = "Cancel"
+        context.localizedReason = "Use Face ID or Touch ID to unlock Orion"
         context.touchIDAuthenticationAllowableReuseDuration = 0
 
         var availabilityError: NSError?
@@ -123,7 +124,6 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         query[kSecUseAuthenticationContext as String] = context
-        query[kSecUseOperationPrompt as String] = "Use Face ID or Touch ID to unlock Orion"
 
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
@@ -142,7 +142,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func remove(_ call: CAPPluginCall) {
-        let status = SecItemDelete(baseQuery)
+        let status = SecItemDelete(baseQuery as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             reject(call, status: status)
             return
@@ -162,11 +162,19 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, error in
-            if success {
-                completion(.success(()))
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { [weak self] success, error in
+            guard let self else { return }
+            let finish = {
+                if success {
+                    completion(.success(()))
+                } else {
+                    completion(.failure(self.mappedError(error as? NSError)))
+                }
+            }
+            if Thread.isMainThread {
+                finish()
             } else {
-                completion(.failure(self.mappedError(error as? NSError)))
+                DispatchQueue.main.async(execute: finish)
             }
         }
     }
