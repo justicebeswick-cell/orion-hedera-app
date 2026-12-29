@@ -22,7 +22,7 @@ import { INSTALLED_WEB_ICONS } from "@/lib/themed-icon";
 import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
-import orionLogoAsset from "@/assets/orion-logo-v74.png.asset.json";
+import { LAUNCH_POSTER_SRC, LAUNCH_VIDEO_SRC } from "@/lib/launch-timing";
 
 function NotFoundComponent() {
   return (
@@ -102,7 +102,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#000000" },
     ],
     links: [
-      { rel: "preload", as: "image", href: orionLogoAsset.url, fetchPriority: "high" },
+      { rel: "preload", as: "image", href: LAUNCH_POSTER_SRC, fetchPriority: "high" },
+      { rel: "preload", as: "video", href: LAUNCH_VIDEO_SRC, type: "video/mp4" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Josefin+Sans:wght@300;400&family=Montserrat:wght@400;500;600;700&family=Roboto:wght@100;200;300;400;500&family=Sora:wght@400;500;600&display=swap" },
@@ -123,12 +124,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ backgroundColor: "#000000" }}>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: "html,body{background:#000;color-scheme:dark}" }} />
         <HeadContent />
       </head>
-      <body className="min-h-dvh w-full max-w-full bg-background">
+      <body className="min-h-dvh w-full max-w-full bg-background" style={{ backgroundColor: "#000000" }}>
         {children}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;var hold=reduce?450:2600;var fade=reduce?150:600;function arm(){document.documentElement.classList.remove("launch-complete");window.clearTimeout(window.__orionLaunchTimer);window.clearTimeout(window.__orionLaunchFade);window.__orionLaunchTimer=window.setTimeout(function(){var splash=document.querySelector(".launch-screen");if(splash)splash.classList.add("launch-leaving");window.__orionLaunchFade=window.setTimeout(function(){document.documentElement.classList.add("launch-complete");},fade);},hold);}arm();window.addEventListener("pageshow",function(e){if(e.persisted)arm();});})();`,
+          }}
+        />
         <Scripts />
       </body>
     </html>

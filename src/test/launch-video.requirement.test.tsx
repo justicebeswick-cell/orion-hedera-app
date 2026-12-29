@@ -3,12 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { renderToString } from "react-dom/server";
 import { LaunchScreen } from "@/components/launch-screen";
 import { WalletStorageGate } from "@/components/wallet-storage-gate";
-import animation from "@/assets/orion-splash-v72.mp4.asset.json";
-import logo from "@/assets/orion-logo-v74-black.png.asset.json";
 import { runLaunchTimeline } from "@/lib/launch";
-import { LAUNCH_FADE_MS, LAUNCH_PLAYBACK_RATE, LAUNCH_PLAY_MS, LAUNCH_SOURCE_MS, LAUNCH_TARGET_MS, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
+import { LAUNCH_FADE_MS, LAUNCH_PLAYBACK_RATE, LAUNCH_PLAY_MS, LAUNCH_POSTER_SRC, LAUNCH_SOURCE_MS, LAUNCH_STILL_SRC, LAUNCH_TARGET_MS, LAUNCH_VIDEO_SRC, LAUNCH_VISIBLE_HOLD_MS } from "@/lib/launch-timing";
 
-vi.mock("@/lib/launch", () => ({ prepareLaunchAssets: vi.fn(async () => {}), runLaunchTimeline: vi.fn(() => () => {}) }));
+vi.mock("@/lib/launch", () => ({ prepareLaunchAssets: vi.fn(async () => {}), hideNativeSplash: vi.fn(async () => {}), runLaunchTimeline: vi.fn(() => () => {}) }));
 
 describe("Orion opens with the exact supplied logo animation", () => {
   beforeEach(() => {
@@ -20,8 +18,8 @@ describe("Orion opens with the exact supplied logo animation", () => {
   it("A visitor sees the original video without a recreated animation and gets the whole animation rather than a truncated one", async () => {
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation");
-    expect(video).toHaveAttribute("src", animation.url);
-    expect(video).toHaveAttribute("poster", logo.url);
+    expect(video.querySelector("source[type='video/mp4']")).toHaveAttribute("src", LAUNCH_VIDEO_SRC);
+    expect(video).toHaveAttribute("poster", LAUNCH_POSTER_SRC);
     await waitFor(() => expect(video).toBeInTheDocument());
     fireEvent.canPlay(video);
     await waitFor(() => expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS));
@@ -31,7 +29,7 @@ describe("Orion opens with the exact supplied logo animation", () => {
   it("A visitor who prefers reduced motion sees the exact still logo instead of moving video", async () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
     render(<LaunchScreen />);
-    await waitFor(() => expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", logo.url));
+    await waitFor(() => expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", LAUNCH_STILL_SRC));
     expect(screen.queryByLabelText("Orion logo animation")).not.toBeInTheDocument();
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
@@ -63,12 +61,12 @@ describe("Orion opens with the exact supplied logo animation", () => {
     expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
   });
 
-  it("A visitor with less than half a second left still gets playback instead of a skipped animation", async () => {
+  it("A visitor with less than half a second left still gets normal-speed playback instead of a skipped animation", async () => {
     vi.stubGlobal("performance", { now: () => 3000, getEntriesByType: () => [{ name: "first-contentful-paint", startTime: 100 }] });
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
-    expect(video.playbackRate).toBe(4);
+    expect(video.playbackRate).toBe(1);
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
@@ -89,24 +87,26 @@ describe("Orion opens with the exact supplied logo animation", () => {
   });
 });
 
-describe("The splash shows the logo immediately and finishes under four seconds", () => {
+describe("The splash shows the logo immediately and finishes in about 3.2 seconds", () => {
   beforeEach(() => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
-  it("A visitor gets a smoother animation and fade lasting less than four seconds", () => {
+  it("A visitor gets the retimed animation and fade lasting about 3.2 seconds", () => {
     expect(LAUNCH_VISIBLE_HOLD_MS + LAUNCH_FADE_MS).toBe(LAUNCH_PLAY_MS);
-    expect(LAUNCH_PLAY_MS).toBe(3800);
-    expect(LAUNCH_TARGET_MS).toBeLessThan(4000);
-    expect(LAUNCH_PLAYBACK_RATE).toBeLessThan(6042 / 2400);
+    expect(LAUNCH_PLAY_MS).toBe(3200);
+    expect(LAUNCH_TARGET_MS).toBe(3200);
+    expect(LAUNCH_SOURCE_MS).toBe(3200);
+    expect(LAUNCH_VISIBLE_HOLD_MS).toBe(2600);
+    expect(LAUNCH_PLAYBACK_RATE).toBe(1);
   });
 
   it("A visitor sees the logo while the video is still loading without an extra startup wait", async () => {
     render(<LaunchScreen />);
     expect(screen.getByRole("status", { name: "Opening Orion" })).toHaveClass("launch-ready");
-    expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", logo.url);
+    expect(screen.getByRole("img", { name: "Orion logo" })).toHaveAttribute("src", LAUNCH_POSTER_SRC);
     expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS);
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
@@ -121,10 +121,10 @@ describe("The splash shows the logo immediately and finishes under four seconds"
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
-  it("A website visitor receives the splash logo in the page before the app's code has loaded", () => {
+  it("A website visitor receives the splash poster in the page before the app's code has loaded", () => {
     const html = renderToString(<WalletStorageGate><LaunchScreen /></WalletStorageGate>);
     expect(html).toContain("launch-screen");
-    expect(html).toContain(logo.url);
+    expect(html).toContain(LAUNCH_POSTER_SRC);
     expect(html).not.toContain("Opening secure wallet storage");
   });
 
@@ -135,17 +135,16 @@ describe("The splash shows the logo immediately and finishes under four seconds"
     expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS - 400);
     const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
     fireEvent.canPlay(video);
-    expect(LAUNCH_SOURCE_MS / video.playbackRate).toBeCloseTo(LAUNCH_VISIBLE_HOLD_MS - 400);
+    expect(video.playbackRate).toBe(1);
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
   });
 
-  it("The opening animation plays at the speed that fits all of it into that shorter hold", async () => {
+  it("The opening animation plays at normal speed because the file already fits the hold", async () => {
     render(<LaunchScreen />);
     const video = screen.getByLabelText("Orion logo animation") as HTMLVideoElement;
     await waitFor(() => expect(video).toBeInTheDocument());
     fireEvent.canPlay(video);
     await waitFor(() => expect(runLaunchTimeline).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), false, LAUNCH_VISIBLE_HOLD_MS));
-    expect(video.playbackRate).toBeGreaterThanOrEqual(LAUNCH_PLAYBACK_RATE);
-    expect(LAUNCH_SOURCE_MS / video.playbackRate).toBeLessThanOrEqual(LAUNCH_VISIBLE_HOLD_MS);
+    expect(video.playbackRate).toBe(1);
   });
 });

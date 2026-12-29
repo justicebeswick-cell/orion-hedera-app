@@ -57,7 +57,7 @@ describe("Startup readiness and visible playback", () => {
     stop();
   });
 
-  it("presents the splash for its whole three-and-a-half-second budget, then no longer", async () => {
+  it("presents the splash for its whole 3.2-second budget, then no longer", async () => {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     const fade = vi.fn();
     const done = vi.fn();
