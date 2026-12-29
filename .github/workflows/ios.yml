@@ -16,12 +16,13 @@ jobs:
 
   retry-1:
     needs: build
-    if: always() && needs.build.result == 'cancelled'
+    # Reusable-workflow acquisition cancels can surface as cancelled or failure.
+    if: always() && needs.build.result != 'success'
     uses: ./.github/workflows/ios-archive.yml
     secrets: inherit
 
   retry-2:
     needs: retry-1
-    if: always() && needs.retry-1.result == 'cancelled'
+    if: always() && needs.retry-1.result != 'success' && needs.retry-1.result != 'skipped'
     uses: ./.github/workflows/ios-archive.yml
     secrets: inherit
