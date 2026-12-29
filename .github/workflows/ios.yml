@@ -8,14 +8,92 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # macos-15 / macos-26 / macos-latest ship Xcode 26 and the iOS 26 SDK.
+    # Native Duo layout requires Xcode 27.2+ and iphoneos SDK >= 27.2.
+    # Stay on an Xcode 27 runner; never fall back to an older SDK for uploads.
+    runs-on: xcode-27
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Use Xcode 27.2
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)" && xcodebuild -version
+      - name: Use Xcode 27.2 or later
+        run: |
+          set -euo pipefail
+          echo "Runner OS: ${RUNNER_OS:-unknown}"
+          echo "Runner arch: ${RUNNER_ARCH:-unknown}"
+          echo "ImageOS: ${ImageOS:-unknown}"
+          echo "ImageVersion: ${ImageVersion:-unknown}"
+          sw_vers
+          uname -m
+
+          XCODE_APP=$(python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+
+          def version_tuple(value: str):
+              parts = [int(part) for part in re.findall(r"\d+", value)[:3]]
+              while len(parts) < 3:
+                  parts.append(0)
+              return tuple(parts)
+
+          candidates = []
+          for app in pathlib.Path("/Applications").glob("Xcode*.app"):
+              name = app.name
+              if re.search(r"Release_Candidate|Beta|beta", name):
+                  continue
+              version = ""
+              info = app / "Contents" / "Info"
+              try:
+                  version = subprocess.check_output(
+                      ["/usr/bin/defaults", "read", str(info), "CFBundleShortVersionString"],
+                      text=True,
+                  ).strip()
+              except Exception:
+                  match = re.search(r"Xcode_(\d+(?:\.\d+)*)", name)
+                  version = match.group(1) if match else ""
+              if version and version_tuple(version) >= (27, 2, 0):
+                  candidates.append((version_tuple(version), str(app), version))
+
+          if not candidates:
+              print("::error::No stable Xcode 27.2 or later is installed on this runner.", file=sys.stderr)
+              sys.exit(1)
+
+          candidates.sort()
+          chosen_path, chosen_version = candidates[-1][1], candidates[-1][2]
+          print(f"Selected Xcode {chosen_version} at {chosen_path}", file=sys.stderr)
+          print(chosen_path)
+          PY
+          )
+
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          XCODE_VERSION=$(xcodebuild -version | awk '/^Xcode / { print $2; exit }')
+          SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version)
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "Selected Xcode version: $XCODE_VERSION"
+          echo "iOS SDK version: $SDK_VERSION"
+          echo "iOS SDK path: $SDK_PATH"
+          echo "xcode-select path: $(xcode-select -p)"
+
+          python3 - "$XCODE_VERSION" "$SDK_VERSION" <<'PY'
+          import re, sys
+
+          def version_tuple(value: str):
+              parts = [int(part) for part in re.findall(r"\d+", value)[:3]]
+              while len(parts) < 3:
+                  parts.append(0)
+              return tuple(parts)
+
+          xcode_version, sdk_version = sys.argv[1], sys.argv[2]
+          if version_tuple(xcode_version) < (27, 2, 0):
+              print(f"::error::Xcode {xcode_version} is older than the required 27.2.")
+              sys.exit(1)
+          if version_tuple(sdk_version) < (27, 2, 0):
+              print(f"::error::iOS SDK {sdk_version} is older than the required 27.2.")
+              sys.exit(1)
+          print("Xcode and iOS SDK meet the 27.2 minimum.")
+          PY
 
       - name: Setup Node
         uses: actions/setup-node@v4
