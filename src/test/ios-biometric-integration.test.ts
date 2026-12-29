@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 const projectFile = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
 const plugin = projectFile('ios/App/App/OrionBiometricVault.swift');
 const scene = projectFile('ios/App/App/SceneDelegate.swift');
+const storyboard = projectFile('ios/App/App/Base.lproj/Main.storyboard');
 const project = projectFile('ios/App/App.xcodeproj/project.pbxproj');
 const plist = projectFile('ios/App/App/Info.plist');
 
@@ -15,8 +16,14 @@ describe('iOS biometric native integration', () => {
     expect(plugin).toContain('CAPPluginMethod(name: "enroll"');
     expect(plugin).toContain('CAPPluginMethod(name: "unlock"');
     expect(plugin).toContain('CAPPluginMethod(name: "remove"');
+    expect(plugin).toContain('SecItemDelete(baseQuery as CFDictionary)');
+    expect(plugin).toContain('SecItemAdd(query as CFDictionary, nil)');
     expect(scene).toContain('bridge?.registerPluginInstance(OrionBiometricVault())');
-    expect(scene).toContain('window?.rootViewController = OrionBridgeViewController()');
+    expect(scene).toContain('hostWindow.rootViewController = OrionBridgeViewController()');
+    expect(scene).toContain('!(hostWindow.rootViewController is OrionBridgeViewController)');
+    expect(storyboard).toContain('customClass="OrionBridgeViewController"');
+    expect(storyboard).toContain('customModule="App"');
+    expect(storyboard).not.toContain('customClass="CAPBridgeViewController"');
     expect(project.match(/OrionBiometricVault\.swift in Sources/g)).toHaveLength(2);
   });
 
@@ -32,6 +39,7 @@ describe('iOS biometric native integration', () => {
     expect(plugin).toContain('.deviceOwnerAuthenticationWithBiometrics');
     expect(plugin).not.toContain('.faceID');
     expect(plugin).toContain('Use Face ID or Touch ID to unlock Orion');
+    expect(plugin).toContain('context.localizedReason = "Use Face ID or Touch ID to unlock Orion"');
   });
 
   it('calls the private reject helper with a status so the plugin still compiles', () => {
