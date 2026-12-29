@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "run_id": "01a2c325-181c-796b-9ce0-b2b7b5c85714",
+  "refreshed_at": "2026-12-29T18:55:12.786708478Z",
+  "nudged_at": "2026-12-29T18:22:57.341Z",
+  "title": "Next steps for HBAR holders to safely own and move money",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 135
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "keep-daily-limit-after-clearing-log",
+      "lane": "polish",
+      "title": "Keep the daily spending limit when the log is cleared",
+      "status": "open",
+      "problem": "Holders can clear their activity log and reset their daily send cap",
+      "cause": "Tapping Clear activity log in Settings also wipes the record the daily limit counts, so sends already made today stop counting toward it.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Keep the daily limit",
+      "change": "Count today's sends apart from the activity log, so clearing it keeps the daily cap in force.",
+      "message": "Keep the daily spending limit working when someone clears their activity log: right now clearing it in Settings makes today's sends stop counting. Step keep-daily-limit-after-clearing-log in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened Vault to send or swap",
+      "context": "Finding OQSZ5F2ABF2ZIMCN. Files: src/lib/guard.ts, src/routes/settings.tsx, src/routes/studio.$threadId.tsx, src/routes/vault.tsx. Fix: Track successful sends in a structured rolling ledger separate from the visible log, carrying over still-recent sends from existing records. Confirmed in code: sentToday() in src/lib/guard.ts sums the visible activity log by parsing its wording, and the Clear activity log button in Settings removes that whole log. The project's memory says the owner decides on this large fix; keep keys and recovery untouched."
+    },
+    {
+      "id": "swap-review-matches-result",
+      "lane": "polish",
+      "title": "Show what Swap really charges and protects",
+      "status": "open",
+      "problem": "Swappers can't tell if the service fee went through after a swap",
+      "cause": "When the fee payment fails after a successful trade, Swap says nothing, and the review works out the fee and Minimum received apart from the trade itself.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix the Swap review",
+      "change": "Have Swap's review and result use the same fee and minimum, and say if the fee payment failed.",
+      "message": "Make Swap show only the fee that applies, enforce the same minimum it shows before approval, and tell people separately whether the swap and the fee payment went through. Step swap-review-matches-result in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened Vault to send or swap",
+      "context": "Two findings, both small. J5BDEBJQH5TZ2RY6, files src/lib/swap.ts, src/routes/vault.tsx; fix: Share the account-aware fee applicability between review and execution and return an explicit skipped, paid, or failed fee outcome to Vault. 3FLGVQ3DNF2GOTVP, files src/lib/swap.ts, src/routes/vault.tsx; fix: Use one integer minimum-output helper in src/lib/swap.ts for review and execution and derive the rejection message from the same tolerance. Confirmed in code: runSwap in src/lib/swap.ts catches a failed fee transfer and returns feeTx null with no message, and vault.tsx computes its own minimum with a 3% tolerance. 8 of 135 visits in the last 7 days opened Vault."
+    },
+    {
+      "id": "show-only-selected-wallet-balance",
+      "lane": "polish",
+      "title": "Show only the chosen wallet's balance after switching",
+      "status": "open",
+      "problem": "After switching wallets, holders briefly see the wrong balance",
+      "cause": "Home keeps the previous wallet's balance on screen while the new one loads, and the chart can record that amount as the new wallet's.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix the wallet switch",
+      "change": "Show the selected wallet's own saved balance while Home loads, and chart only confirmed amounts.",
+      "message": "After switching wallets, make Home show only the selected wallet's saved values while it loads, and record chart points only from confirmed wallet data. Step show-only-selected-wallet-balance in .lovable/north-star/next-steps.json.",
+      "context": "Finding KGVGQXCEAMOM2XDL. Files: src/components/portfolio-tracker.tsx, src/routes/index.tsx, src/routes/vault.tsx. Fix: Share account and holdings query definitions while keeping account-scoped display fallbacks separate from data used to record observations. Confirmed in code: the Home balance query in src/routes/index.tsx uses placeholderData (prev) => prev ?? cachedAcct(id), so the previous wallet's result shows first after a switch. Large fix; the project's memory leaves it to the owner."
+    },
+    {
+      "id": "introduce-orion-in-hedera-forum",
+      "lane": "reach",
+      "title": "Introduce Orion in a Hedera holders' forum",
+      "status": "open",
+      "why": "All 135 visits in the last 7 days came with no referring site, down from 250 visits the week before.",
+      "problem": "Few new HBAR holders are finding Orion",
+      "cause": "No outside place links to the app yet, so new holders only arrive if they already know the address.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Visits per week",
+        "baseline": 135,
+        "window_days": 14
+      },
+      "cta": "Plan a forum post",
+      "change": "Post a short intro in one forum where HBAR holders talk, so new holders can find the app.",
+      "message": "Help me introduce Orion in one forum where HBAR holders talk: all 135 visits last week came directly, down from 250. Pick the best place and draft the post. Step introduce-orion-in-hedera-forum in .lovable/north-star/next-steps.json.",
+      "journey_step": "Visited the app",
+      "context": "Visits 2026-12-22 to 2026-12-29: 135 human visits (12 automated left out), every one with no referrer; the 7 days before: 250. No marketing documents exist yet. Use the marketing skill to choose the place and write the post; the home page offers Try a demo first, a read-only view of a public account, which a post can point to. The app is public on its custom domain."
+    },
+    {
+      "id": "make-staking-video",
+      "lane": "reach",
+      "title": "Make a short video of staking HBAR in Orion",
+      "status": "open",
+      "problem": "New visitors only read about staking before deciding to try it",
+      "cause": "The home page describes keys, Face ID and staking in words; visitors see none of it work until they set up a wallet or open the demo.",
+      "kind": "feature",
+      "source": "video",
+      "cta": "Make a staking video",
+      "change": "Add a short video of approving a stake with Face ID to the home page, so visitors see it work.",
+      "message": "Make a short video of staking HBAR in Orion and approving it with Face ID, for the home page and for posts. Step make-staking-video in .lovable/north-star/next-steps.json.",
+      "journey_step": "Visited the app",
+      "context": "The app has a launch animation but no video of the wallet in use. 114 of 135 visits in the last 7 days opened the home page. Use the video-router skill; a video spends credits."
+    },
+    {
+      "id": "see-weekly-confirmed-transactions",
+      "lane": "measurement",
+      "title": "See how many payments people sign and confirm each week",
+      "status": "open",
+      "problem": "You can't see yet how many transactions holders confirm in Orion",
+      "cause": "The app records page visits but nothing when a send, stake, swap or claim is confirmed on Hedera, so the weekly goal count stays blank.",
+      "kind": "instrumentation",
+      "source": "code",
+      "target": {
+        "metric": "Transactions confirmed on Hedera each week",
+        "window_days": 7
+      },
+      "cta": "Track confirmed transactions",
+      "change": "Mark each send, stake, swap and claim once Hedera confirms it, so the weekly count can be read.",
+      "message": "Record each transaction signed in the wallet and confirmed on Hedera (send, stake, swap, claim), so I can see the weekly count my goal is measured by. Step see-weekly-confirmed-transactions in .lovable/north-star/next-steps.json.",
+      "context": "The north star's metric is Transactions signed in the wallet and confirmed on Hedera each week. No custom events were recorded in the last 7 days, and keys stay on the device, so no saved data counts these. Of 135 visits, 20 opened Stake or Vault and 8 opened Vault. Record only a confirmed receipt, with the kind of action and no account ID or amount. Use the user-app-events-instrumentation skill."
+    }
+  ]
+}
