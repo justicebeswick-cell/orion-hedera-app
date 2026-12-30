@@ -39,8 +39,6 @@
 - Exchange prices use a shared read-only feed module behind /api/hbar-rates with no-store responses; manual and automatic refresh share one query, and unavailable markets never borrow another provider's rate.
 - Exchange names and official destinations are paired in one browser-safe registry; keep rows in registry order during refresh to prevent moving click targets.
 - Optional tap haptics use one root click listener and a browser-safe helper; this covers shared and legacy controls without double vibrations or blocking unsupported browsers.
-- NFTs use paginated mainnet mirror ownership reads and inert HTTPS/IPFS image metadata; transfers recheck ownership and recipient eligibility, sign one serial through the existing signer, and require a SUCCESS receipt before reporting success.
-- NFT receiving uses a shared numbered-account readiness check and explicit collection association in Receive and NFTs; use the existing signer with a SUCCESS receipt, never silently change on-chain receiving settings.
 - Brand-name displays use shared OrionName artwork with instance-unique SVG masks so lettering stays consistent without mask collisions.
 - The welcome page uses Shell's optional hideBranding flag and shared logo/wordmark in its main content; other pages retain header branding and the app menu remains accessible.
 - Swap amount presentation keeps grouping separate from raw decimal state and uses exact integer strings for Max, so display formatting never changes signed units.

@@ -146,7 +146,7 @@ function Settings() {
           <Label>App</Label>
           <div className="space-y-2">
             <Button variant="secondary" size="sm" className="w-full" onClick={async () => { const ok = await navigator.storage?.persist?.(); alert(ok ? "Storage is protected on this device." : "Your browser didn't allow it."); }}>Keep my data from being cleared</Button>
-            <Button variant="ghost" size="sm" className="w-full" onClick={() => { if (confirm("Delete all AI Studio chats and images on this device?")) { localStorage.removeItem("aurion.studio.threads"); localStorage.removeItem("aurion.studio.images"); } }}>Clear AI Studio data</Button>
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => { if (confirm("Delete all Studio chats and images on this device?")) { localStorage.removeItem("aurion.studio.threads"); localStorage.removeItem("aurion.studio.images"); } }}>Clear AI Studio data</Button>
             <Button variant="ghost" size="sm" className="w-full" onClick={() => { if (confirm("Clear the activity log on this device?")) localStorage.removeItem("aurion.audit"); }}>Clear activity log</Button>
             <Button asChild variant="ghost" size="sm" className="w-full"><Link to="/about">About Orion</Link></Button>
           </div>

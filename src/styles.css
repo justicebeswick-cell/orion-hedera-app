@@ -2112,7 +2112,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .studio-screen > :is(.shell-header, .shell-content) { position: relative; z-index: 1; }
 .app-shell[data-screen="page"] .studio-heading { margin-top: 0; min-height: 44px; display: flex; justify-content: flex-end; }
 .app-shell[data-screen="page"] .studio-heading h1 { display: none; }
-.app-shell[data-screen="page"] .studio-segment { max-width: 330px; margin: 12px auto 34px; }
+.app-shell[data-screen="page"] .studio-segment { max-width: 400px; margin: 12px auto 34px; }
 .app-shell[data-screen="page"] .studio-greeting { padding-top: 10px; margin-bottom: 24px; }
 .app-shell[data-screen="page"] .studio-greeting h2 { font-size: 26px; font-weight: 400; }
 .app-shell[data-screen="page"] .studio-greeting > p { font-size: 12px; line-height: 1.6; max-width: 360px; text-wrap: balance; }
@@ -2518,3 +2518,29 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   .unlock-brand-logo { width: 60px; height: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { .unlock-key, .unlock-dot { transition: none; } .unlock-key:active { transform: none; } }
+
+/* Studio NFT home: collection, live market and minter */
+.studio-nfts {
+  --vault-control-finish: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --vault-selected-finish: color-mix(in oklab, var(--primary) 20%, var(--vault-control-finish));
+  --vault-divider: color-mix(in oklab, var(--foreground) 10%, transparent);
+  display: grid; gap: 18px; min-width: 0; padding-bottom: 12px;
+}
+.studio-nfts > .vault-segment { max-width: 420px; width: 100%; margin-inline: auto; }
+.studio-nfts .panel { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.studio-nfts .field { min-height: 50px; border-radius: 12px; border-color: var(--vault-divider); background: var(--vault-control-finish); font-size: 16px; padding: 14px 15px; }
+.studio-market { min-width: 0; }
+.studio-market-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.studio-market-stats > div { min-width: 0; padding: 14px 12px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.studio-market-stats span { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.studio-market-stats strong { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-market-search { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 16px; margin-bottom: 20px; border-radius: 999px; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); color: var(--muted-foreground); }
+.studio-market-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 16px; color: var(--foreground); }
+.studio-market-list { display: grid; gap: 2px; margin-top: 10px; }
+.studio-market-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 8px; border-radius: 16px; text-align: left; transition: background-color .18s var(--motion-ease); }
+.studio-market-row:active { background: var(--vault-control-finish); }
+@media (hover: hover) { .studio-market-row:hover { background: var(--vault-control-finish); } }
+.studio-market-rank { font-size: 12px; color: var(--muted-foreground); text-align: center; }
+.studio-market-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 16px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.studio-market-facts dt { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.studio-market-facts dd { margin-top: 4px; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

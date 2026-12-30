@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useContext, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from "react";
 import type { FileUIPart } from "ai";
 import { Trash2, ArrowUp, Wallet, Send, FileText, Compass, Plus, Camera, ImagePlus, Sparkles, X } from "lucide-react";
 import { Shell, ShellEmbed, AurionLogo } from "@/components/aurion";
@@ -20,13 +20,15 @@ import { saveToPhone } from "@/components/generation-canvas";
 import { AgentsStudio } from "@/components/studio-agents";
 import { DappBrowser } from "@/components/dapp-browser";
 
+const StudioNfts = lazy(() => import("@/components/studio-nfts").then((m) => ({ default: m.StudioNfts })));
+
 export const Route = createFileRoute("/studio/")({
   head: () => ({
     meta: [
-      { title: "AI Studio — Orion" },
-      { name: "description", content: "Ask about your wallet, draft sends, write memos and create images with Orion's built-in AI." },
-      { property: "og:title", content: "Orion AI Studio" },
-      { property: "og:description", content: "Your Hedera wallet assistant, writer and image creator." },
+      { title: "Studio — Orion" },
+      { name: "description", content: "Chat with Orion's assistant, hold and mint NFTs, follow the Hedera NFT market and connect apps." },
+      { property: "og:title", content: "Orion Studio" },
+      { property: "og:description", content: "Your Hedera assistant, NFT collection, minter and app connections in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -43,7 +45,8 @@ const starters = [
 
 function Studio() {
   const nav = useNavigate();
-  const [tab, setTab] = useState<"chat" | "agents" | "discover">("chat");
+  const [tab, setTab] = useState<"chat" | "agents" | "nfts" | "discover">("chat");
+  const [nftsOpened, setNftsOpened] = useState(false);
   const [threads, setThreads] = useState<Thread[]>(() => readThreads());
   const [images, setImages] = useState<SavedImage[]>(() => readImages());
   const [prompt, setPrompt] = useState("");
@@ -103,21 +106,24 @@ function Studio() {
     <Shell title="Studio" className="studio-screen">
       {embedded ? (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-muted-foreground">AI Studio</span>
+          <span className="text-sm font-medium text-muted-foreground">Studio</span>
           <StudioModelPicker value={modelId} onChange={chooseModel} compact />
         </div>
       ) : (
         <div className="studio-heading mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pt-1">
-          <h1 className="text-2xl font-light tracking-tight">AI Studio</h1>
+          <h1 className="text-2xl font-light tracking-tight">Studio</h1>
           <StudioModelPicker value={modelId} onChange={chooseModel} />
         </div>
       )}
-      <div className={`studio-segment grid grid-cols-3 ${embedded ? "mb-5" : "mb-7"}`} role="tablist" aria-label="Studio views">
+      <div className={`studio-segment grid grid-cols-4 ${embedded ? "mb-5" : "mb-7"}`} role="tablist" aria-label="Studio views">
         <Button variant="ghost" type="button" role="tab" aria-selected={tab === "chat"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("chat")}>
           Chat
         </Button>
         <Button variant="ghost" type="button" role="tab" aria-selected={tab === "agents"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("agents")}>
           Agents
+        </Button>
+        <Button variant="ghost" type="button" role="tab" aria-selected={tab === "nfts"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => { setNftsOpened(true); setTab("nfts"); }}>
+          NFTs
         </Button>
         <Button variant="ghost" type="button" role="tab" aria-selected={tab === "discover"} className="studio-segment-btn h-9 text-xs font-medium" onClick={() => setTab("discover")}>
           Discover
@@ -318,6 +324,9 @@ function Studio() {
         
       </div>
       <div hidden={tab !== "agents"} role="tabpanel" aria-label="Agents" className="studio-view"><AgentsStudio /></div>
+      <div hidden={tab !== "nfts"} role="tabpanel" aria-label="NFTs" className="studio-view">
+        {nftsOpened && <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-secondary" />}><StudioNfts /></Suspense>}
+      </div>
       <div hidden={tab !== "discover"} role="tabpanel" aria-label="Discover" className="studio-view"><DappBrowser /></div>
 
       {(threads.length > 0 || images.length > 0) && (

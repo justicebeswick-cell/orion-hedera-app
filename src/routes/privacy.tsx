@@ -75,9 +75,9 @@ function Privacy() {
       <section>
         <h2>5. Optional AI features</h2>
         <p>
-          AI Studio routes your prompts, chat history, and selected uploaded images or supported text files through
+          Studio routes your prompts, chat history, and selected uploaded images or supported text files through
           Orion&apos;s server and Lovable AI Gateway or a configured provider connection to the selected third-party AI provider: OpenAI, Anthropic,
-          Google, or xAI (which may use a direct provider connection). Each AI Studio chat request includes your public Hedera account ID, when a wallet is
+          Google, or xAI (which may use a direct provider connection). Each Studio chat request includes your public Hedera account ID, when a wallet is
           selected, and saved contact names and account IDs to help prepare transaction drafts. Wallet tools may
           retrieve public balances, staking status, counterparties, and memos. Private keys and recovery phrases
           are never intentionally included; Orion blocks likely secrets in chat text, but do not upload photos

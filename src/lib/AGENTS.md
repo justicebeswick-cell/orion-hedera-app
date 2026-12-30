@@ -4,3 +4,8 @@
 - Unlock authority is memory-only and bound to the encrypted wallet revision; browser markers can revoke but never authorize it, preventing marker-only privacy-gate bypasses without changing signing or ciphertext formats.
 - Studio custom jobs and contact names belong in user-context data, never trusted model instructions; check tool permission inside execution so model calls cannot bypass advertised restrictions.
 - AI remains public; enforce wallet-tool allowlists and unsigned drafts in handlers, never exposing keys or granting model signing authority.
+
+# NFTs
+- NFTs use paginated mainnet mirror ownership reads and inert HTTPS/IPFS image metadata; transfers recheck ownership and recipient eligibility, sign one serial through the existing signer, and require a SUCCESS receipt before reporting success.
+- NFT receiving uses a shared numbered-account readiness check and explicit collection association in Receive and NFTs; use the existing signer with a SUCCESS receipt, never silently change on-chain receiving settings.
+- Studio's NFT area loads lazily and reuses the Vault gallery and minter; market figures come from SentX's keyless public feed through nft-market.ts, which validates every row and only opens sentx.io addresses, so third-party data cannot redirect a trade.

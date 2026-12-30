@@ -56,7 +56,7 @@ const groups = [
       { to: "/stake", label: "Stake" },
     ],
   },
-  { name: "Tools", items: [{ to: "/studio", label: "AI Studio" }, ...(CROSS_CHAIN_ENABLED ? [{ to: "/vault" as const, search: { section: "cross-chain" }, label: "Cross Chain" }] : []), { to: "/legacy", label: "Legacy" }] },
+  { name: "Tools", items: [{ to: "/studio", label: "Studio" }, ...(CROSS_CHAIN_ENABLED ? [{ to: "/vault" as const, search: { section: "cross-chain" }, label: "Cross Chain" }] : []), { to: "/legacy", label: "Legacy" }] },
   { name: "Account", items: [{ to: "/wallet", label: "Wallet" }, { to: "/recovery", label: "Recovery" }, { to: "/settings", label: "Settings" }] },
   {
     name: "About",
@@ -198,7 +198,7 @@ function ShellFrame({ title, children, hideBranding = false, hideBuy = false, cl
       <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         {!hideBranding && title !== "Home" && <div className="page-identity flex min-w-0 items-center gap-3">
           <Button variant="ghost" size="icon" aria-label="Orion — open menu" onClick={() => setOpen(true)} className="page-menu shrink-0 rounded-lg"><AurionLogo className="h-8 w-8" /></Button>
-          <span className="page-title truncate">{title === "Studio" ? "AI Studio" : title}</span>
+          <span className="page-title truncate">{title}</span>
         </div>}
         {!hideBranding && title === "Home" && <div className="flex min-w-0 items-center gap-3">
           <AurionLogo className="shell-logo h-9 w-9" crisp />

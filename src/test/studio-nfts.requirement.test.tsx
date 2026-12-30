@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => vi.fn(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
+vi.mock("@/components/aurion", async () => ({ Shell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, ShellEmbed: (await import("react")).createContext(false), AurionLogo: () => null, Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section>, Label: ({ children }: { children: React.ReactNode }) => <p>{children}</p>, SignButton: ({ verb }: { verb: string }) => <button type="button">{verb}</button> }));
+vi.mock("@/components/studio-model-picker", () => ({ StudioModelPicker: () => null, ProviderMark: () => null }));
+vi.mock("@/components/studio-agents", () => ({ AgentsStudio: () => null }));
+vi.mock("@/components/dapp-browser", () => ({ DappBrowser: () => null }));
+vi.mock("@/components/contacts", () => ({ RecipientField: () => null }));
+vi.mock("@/lib/account", () => ({ useAccount: () => ({ id: "0.0.1001", ready: true, bind: vi.fn() }) }));
+vi.mock("@/lib/signer", () => ({ signMode: () => ({ kind: "device" }), createAndMintNft: vi.fn(), createFungibleToken: vi.fn() }));
+vi.mock("@/lib/nft-upload.functions", () => ({ confirmNftMedia: vi.fn(), uploadNftMedia: vi.fn() }));
+vi.mock("@/lib/nft-upload-client", () => ({ proveNftUpload: vi.fn() }));
+import { Route } from "@/routes/studio.index";
+
+const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
+const metadata = btoa(JSON.stringify({ name: "Synthetic Comet", description: "A made-up collectible", image: "https://media.example/comet.png" }));
+const requests: string[] = [];
+
+beforeEach(() => {
+  requests.length = 0;
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+    const url = String(input); requests.push(url);
+    if (url.includes("/accounts/0.0.1001/nfts")) return json({ nfts: [{ token_id: "0.0.7001", serial_number: 4, account_id: "0.0.1001", metadata }], links: { next: null } });
+    if (url.includes("/market/topcollections/facts")) return json({ success: true, collections: [{ rank: 1, token: "0.0.8001", name: "Synthetic Stars", creator: "Made-up Studio", floor: 267, volume: 46099, sales: 106, owners: 151, supply: 2000, marketplaceUrl: "https://sentx.io/nft-marketplace/synthetic-stars" }, { token: "not-a-token", name: "Broken row" }] });
+    if (url.includes("/market/facts")) return json({ success: true, volume24h: 123835, sales24h: 272, collectionsTracked: 4583 });
+    if (url.includes("/collection/0.0.8001/facts")) return json({ success: true, token: "0.0.8001", name: "Synthetic Stars", creator: "Made-up Studio", floor: 267, highestOffer: 176, volume24h: 46099, owners: 151, supply: 2000, floor24hAgo: 280, marketplaceUrl: "https://evil.example/phish" });
+    return Promise.resolve(new Response("{}", { status: 404 }));
+  }));
+});
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
+
+async function openNfts() {
+  const Page = Route.options.component;
+  if (typeof Page !== "function") throw new Error("Missing Studio page");
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
+  fireEvent.click(screen.getByRole("tab", { name: "NFTs" }));
+  return screen.findByRole("tablist", { name: "NFT views" });
+}
+
+describe("Studio holds, trades and creates NFTs for the wallet", () => {
+  it("An owner opening NFTs in Studio sees the collectible their wallet holds", async () => {
+    await openNfts();
+    expect(await screen.findByText("Synthetic Comet")).toBeInTheDocument();
+    expect(requests.some((url) => url.includes("/accounts/0.0.1001/nfts"))).toBe(true);
+  });
+  it("An owner opening Market sees live collections with their floor price and no malformed rows", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(within(row).getByText("267 ℏ")).toBeInTheDocument();
+    expect(screen.queryByText("Broken row")).not.toBeInTheDocument();
+    expect(await screen.findByText("123,835 ℏ")).toBeInTheDocument();
+  });
+  it("An owner viewing a market collection can add it to the wallet and is only ever sent to the real marketplace", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View Synthetic Stars" }));
+    expect(await screen.findByText("176 ℏ")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add collection to wallet" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Buy or make an offer on SentX/ })).toHaveAttribute("href", "https://sentx.io/nft-marketplace/collections");
+  });
+  it("An owner viewing an NFT they hold is offered a way to list it for sale", async () => {
+    await openNfts();
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    expect(await screen.findByRole("link", { name: /List for sale on SentX/ })).toBeInTheDocument();
+  });
+  it("An owner opening Create finds the NFT minter inside Studio", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Create" }));
+    expect(screen.getByRole("button", { name: "Create collection and mint" })).toBeInTheDocument();
+  });
+});

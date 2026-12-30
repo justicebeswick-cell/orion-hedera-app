@@ -89,7 +89,7 @@ describe("Studio custom jobs cannot override wallet safety permissions", () => {
   });
 });
 
-describe("AI Studio blocks recovery phrases and private keys before sending", () => {
+describe("Studio blocks recovery phrases and private keys before sending", () => {
   it("A direct caller cannot forward a private key to the AI provider", async () => {
     const response = await postMessages([{ id: "synthetic", role: "user", parts: [{ type: "text", text: "a1".repeat(32) }] }]);
     expect(response.status).toBe(400);
@@ -115,7 +115,7 @@ describe("AI Studio blocks recovery phrases and private keys before sending", ()
 });
 
 
-describe("AI Studio does not offer unsupported PDF attachments", () => {
+describe("Studio does not offer unsupported PDF attachments", () => {
   it("A caller receives a clear error instead of sending an ignored PDF to the model", async () => {
     const response = await postMessages([{ id: "synthetic", role: "user", parts: [{ type: "file", mediaType: "application/pdf", filename: "synthetic.pdf", url: "data:application/pdf;base64,c3ludGhldGlj" }] }]);
     expect(response.status).toBe(400);

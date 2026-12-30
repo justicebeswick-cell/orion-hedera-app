@@ -12,6 +12,7 @@ import { getNfts, getNftMetadata, type Nft } from "@/lib/nfts";
 import { audit } from "@/lib/guard";
 import { REFRESH_MS } from "@/lib/refresh";
 import { NftReceive } from "@/components/nft-receive";
+import { ListForSale } from "@/components/nft-market-links";
 
 function Artwork({ image, name, className = "" }: { image: string | null; name: string; className?: string }) {
   const [failed, setFailed] = useState(false);
@@ -63,7 +64,8 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
-    {!sending ? <Button onClick={() => setSending(true)}><ArrowUpRight size={17} />Send NFT</Button> : <div className="space-y-4 border-t border-border pt-4">
+    <ListForSale tokenId={nft.token_id} />
+    {!sending ? <Button variant="outline" onClick={() => setSending(true)}><ArrowUpRight size={17} />Send NFT</Button> : <div className="space-y-4 border-t border-border pt-4">
       {!reviewed ? <><RecipientField value={to} self={accountId} onChange={setTo} /><Button className="w-full" disabled={!valid} onClick={() => setReviewed(true)}>Review transfer</Button></> : <>
         <p className="text-sm">Send <strong>{name}</strong></p><p className="break-all font-mono text-sm">To {recipient}</p>
         <p className="text-xs text-muted-foreground">Permanent transfer. Hedera fees and any collection royalties or custom fees apply. Network fee cap: 2 HBAR; collection fees are additional.</p>

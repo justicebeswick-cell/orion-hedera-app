@@ -89,7 +89,7 @@ function SecurityPage() {
               <p className="text-sm font-medium text-foreground">What online services see</p>
               <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
                 <li>Public Hedera account IDs and on-chain history requested from the Hedera network</li>
-                <li>Optional AI Studio prompts and context you choose to send</li>
+                <li>Optional Studio prompts and context you choose to send</li>
                 <li>Standard web connection data (IP address, browser) when calling external services</li>
               </ul>
             </div>

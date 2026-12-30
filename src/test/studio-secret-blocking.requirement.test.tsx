@@ -14,7 +14,7 @@ beforeEach(() => { vi.stubGlobal("ResizeObserver", class { observe() {} unobserv
 afterEach(() => { cleanup(); localStorage.clear(); routing.search.q = undefined; routing.messages = []; vi.clearAllMocks(); vi.unstubAllGlobals(); });
 function openStudio() { const Page = Route.options.component; if (typeof Page !== "function") throw new Error("Missing Studio page"); render(<Page />); }
 function openThread() { vi.spyOn(ThreadRoute, "useSearch").mockReturnValue(routing.search); vi.spyOn(ThreadRoute, "useParams").mockReturnValue({ threadId: "synthetic-thread" }); const Page = ThreadRoute.options.component; if (typeof Page !== "function") throw new Error("Missing thread page"); render(<Page />); }
-describe("AI Studio blocks recovery phrases and private keys before sending", () => {
+describe("Studio blocks recovery phrases and private keys before sending", () => {
   it("An owner cannot start a conversation containing a twelve-word recovery phrase", async () => {
     openStudio();
     fireEvent.change(screen.getByLabelText("Message to Orion"), { target: { value: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about" } });
@@ -96,7 +96,7 @@ describe("AI Studio blocks recovery phrases and private keys before sending", ()
 });
 
 
-describe("AI Studio does not offer unsupported PDF attachments", () => {
+describe("Studio does not offer unsupported PDF attachments", () => {
   it("An owner opens the initial Studio picker without PDF support advertised", () => {
     openStudio();
     const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="file"]'));
