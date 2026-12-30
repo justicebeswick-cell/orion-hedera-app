@@ -3,9 +3,11 @@ import { createHederaClient, IS_TESTNET } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { canClaimReward, paidRewardForAccount } from "./rewards";
 import { isAnalyticsOptedOut } from "./analytics";
+import { mirrorFetch } from "./mirror-fetch";
+import { writeCachedNodes, writeCachedRewards, writeCachedStake } from "./wallet-cache";
 
 async function get<T>(path: string): Promise<T> {
-  const r = await fetch(MIRROR + path).catch(() => { throw new Error("Hedera unreachable"); });
+  const r = await mirrorFetch(MIRROR + path).catch(() => { throw new Error("Hedera unreachable"); });
   if (!r.ok) throw new Error(`Mirror node returned ${r.status}`);
   return r.json();
 }
@@ -21,7 +23,7 @@ export type StakeInfo = {
 
 export async function getStakeInfo(id: string): Promise<StakeInfo> {
   const a = await get<any>(`/api/v1/accounts/${id}?limit=1`);
-  return {
+  const info = {
     stakedNodeId: a.staked_node_id ?? null,
     stakedAccountId: a.staked_account_id ?? null,
     declineReward: !!a.decline_reward,
@@ -29,6 +31,8 @@ export async function getStakeInfo(id: string): Promise<StakeInfo> {
     stakePeriodStart: a.stake_period_start ?? null,
     balance: a.balance?.balance ?? 0,
   };
+  writeCachedStake(id, info);
+  return info;
 }
 
 export type Reward = { amount: number; timestamp: string };
@@ -43,6 +47,7 @@ export async function getRewards(id: string, days?: number): Promise<Reward[]> {
       out.push(...page.rewards);
       next = page.links.next;
     }
+    writeCachedRewards(id, out);
     return out;
   }
   const r = await get<{ rewards: Reward[] }>(`/api/v1/accounts/${id}/rewards?limit=25&order=desc`);
@@ -65,6 +70,7 @@ export async function getNodes(): Promise<Node[]> {
     out.push(...r.nodes);
     next = r.links.next;
   }
+  writeCachedNodes(out);
   return out;
 }
 

@@ -42,7 +42,7 @@ export function NodeLogo({ description, size = 48 }: { description?: string | un
     );
   return (
     <span style={box} className="flex shrink-0 items-center justify-center">
-      <img src={asset.url} alt={`${name} logo`} loading="lazy" decoding="async"
+      <img src={asset.url} alt={`${name} logo`} loading={size >= 48 ? "eager" : "lazy"} decoding="async"
         className="node-logo-image h-full w-full object-contain" onError={() => setBroken(true)} />
     </span>
   );

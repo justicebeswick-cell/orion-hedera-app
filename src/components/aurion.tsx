@@ -11,6 +11,8 @@ import { StudioNightSky } from "@/components/studio-night-sky";
 import orionLogoAsset from "@/assets/orion-logo-v74.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
+import { useQueryClient } from "@tanstack/react-query";
+import { prefetchTabQueries } from "@/lib/wallet-prefetch";
 import { listSavedAccounts } from "@/lib/keystore";
 import { ApprovalModal } from "@/components/approval-preview";
 import type { ApprovalSummary } from "@/lib/safety";
@@ -88,6 +90,7 @@ export function Shell({ title, children, hideBranding = false, className = "" }:
 
 function ShellFrame({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
   const { id } = useAccount();
+  const queryClient = useQueryClient();
   const [walletLabel, setWalletLabel] = useState("Wallet");
   useEffect(() => { setWalletLabel(id ? listSavedAccounts().find((account) => account.id === id)?.label || "Wallet" : "Wallet"); }, [id]);
   const [open, setOpen] = useState(false);
@@ -172,6 +175,10 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
   const beginDockGesture = (event: PointerEvent<HTMLElement>) => {
     dockGesture.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
     previewDock(event);
+    const target = dockTargetAt(event.currentTarget, event);
+    const key = target?.dataset["dockPreview"];
+    const destination = key === "solo-settings" ? "/settings" : dock.find((d) => key === `bottom-${d.to}` || key === `side-${d.to}`)?.to;
+    if (destination) prefetchTabQueries(queryClient, id, destination);
   };
   const finishDockGesture = (event: ReactMouseEvent<HTMLElement>) => {
     const dragged = dockGesture.current?.dragged ?? false;

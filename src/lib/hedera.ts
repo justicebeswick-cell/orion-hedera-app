@@ -1,5 +1,9 @@
+import { Capacitor } from "@capacitor/core";
+import { apiUrl } from "./api-base";
 import { fmtAmount } from "./display";
+import { mirrorFetch } from "./mirror-fetch";
 import { NETWORK } from "./network";
+import { writeCachedAccount, writeCachedRate } from "./wallet-cache";
 
 export const MIRROR = NETWORK.mirror;
 export const HASHSCAN = NETWORK.hashscan;
@@ -19,7 +23,7 @@ export type Tx = {
 async function get<T>(path: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(MIRROR + path);
+    res = await mirrorFetch(MIRROR + path);
   } catch {
     throw new Error("Hedera unreachable");
   }
@@ -33,15 +37,23 @@ export async function getAccount(id: string) {
     account: string;
     balance: { balance: number; timestamp: string };
     staked_node_id: number | null;
+    staked_account_id?: string | null;
     pending_reward: number | null;
+    decline_reward?: boolean | null;
+    stake_period_start?: string | null;
   }>(`/api/v1/accounts/${id}?limit=1`);
-  return {
+  const account = {
     id: a.account,
     tinybar: a.balance.balance,
     asOf: a.balance.timestamp,
     stakedNode: a.staked_node_id ?? null,
     pendingReward: a.pending_reward ?? 0,
+    stakedAccountId: a.staked_account_id ?? null,
+    declineReward: !!a.decline_reward,
+    stakePeriodStart: a.stake_period_start ?? null,
   };
+  writeCachedAccount(id, account);
+  return account;
 }
 
 /** Current HBAR price in USD from the network's own exchange rate. */
@@ -71,10 +83,18 @@ export async function hbarUsdSpot(): Promise<number> {
 /** HBAR price in USD: live market price, falling back to the network's own rate. */
 export async function hbarUsdLive(): Promise<number> {
   try {
-    return await hbarUsdSpot();
+    const rate = await hbarUsdSpot();
+    writeCachedRate(rate);
+    return rate;
   } catch {
-    return hbarUsd();
+    const rate = await hbarUsd();
+    writeCachedRate(rate);
+    return rate;
   }
+}
+
+export async function getAccountTokens(id: string) {
+  return get<{ tokens?: { token_id: string; balance: number }[] }>(`/api/v1/accounts/${id}/tokens?limit=100`);
 }
 
 export async function getTransactions(id: string) {
@@ -84,12 +104,31 @@ export async function getTransactions(id: string) {
   return r.transactions;
 }
 
+async function hostedClockMs() {
+  const clock = await fetch(apiUrl(`/api/mirror-clock?nonce=${crypto.randomUUID()}`), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!clock.ok) throw new Error("Mirror delay: time reference unavailable");
+  const body = await clock.json() as { now?: number };
+  if (!Number.isFinite(body.now) || (body.now ?? 0) <= 0) throw new Error("Mirror delay: time reference unavailable");
+  return body.now as number;
+}
+
+async function sameOriginClockMs() {
+  const clock = await fetch(`/?mirror-clock=${crypto.randomUUID()}`, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!clock.ok) throw new Error("Mirror delay: time reference unavailable");
+  const reference = Date.parse(clock.headers.get("date") ?? "");
+  if (!Number.isFinite(reference)) throw new Error("Mirror delay: time reference unavailable");
+  return reference;
+}
+
 /** Latest ingested block age, measured against fresh HTTP time, not the device clock. */
 export async function getLag() {
   // A supported, effectively-zero timestamp filter gives each check a new cache
   // key without changing the latest-block result or depending on device time.
   const nonce = (crypto.getRandomValues(new Uint32Array(1))[0]! % 1e9).toString().padStart(9, "0");
-  const response = await fetch(`${MIRROR}/api/v1/blocks?limit=1&order=desc&timestamp=gte:0.${nonce}`, {
+  const response = await mirrorFetch(`${MIRROR}/api/v1/blocks?limit=1&order=desc&timestamp=gte:0.${nonce}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
   });
@@ -99,13 +138,12 @@ export async function getLag() {
   const ts = timestamp ? Number(timestamp) : NaN;
   if (!Number.isFinite(ts) || ts <= 0) throw new Error("Mirror node: latest timestamp unavailable");
 
-  // The public mirror does not expose Date through CORS. Our same-origin
-  // HTTP response supplies a trusted time reference without sending wallet data.
+  // The public mirror does not expose Date through CORS. Web falls back to a
+  // same-origin HEAD. Native local files have no Date header, so the installed
+  // app reads hosted HTTP time instead of the phone clock.
   let reference = Date.parse(response.headers.get("date") ?? "");
   if (!Number.isFinite(reference)) {
-    const clock = await fetch(`/?mirror-clock=${crypto.randomUUID()}`, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10000) });
-    if (!clock.ok) throw new Error("Mirror delay: time reference unavailable");
-    reference = Date.parse(clock.headers.get("date") ?? "");
+    reference = Capacitor.isNativePlatform() ? await hostedClockMs() : await sameOriginClockMs();
   }
   if (!Number.isFinite(reference)) throw new Error("Mirror delay: time reference unavailable");
   return Math.max(0, reference / 1000 - ts);

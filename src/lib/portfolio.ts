@@ -1,5 +1,5 @@
 // Portfolio value: HBAR plus every HTS token priced through its live SaucerSwap route.
-import { MIRROR } from "./hedera";
+import { getAccountTokens, MIRROR } from "./hedera";
 import { HBAR, quote, type SwapToken } from "./swap";
 
 export type HeldToken = {
@@ -32,9 +32,7 @@ async function tokenMeta(tokenId: string) {
 
 /** Every token the account holds, each priced in HBAR where a market exists. */
 export async function heldTokens(accountId: string): Promise<HeldToken[]> {
-  const r = await fetch(`${MIRROR}/api/v1/accounts/${accountId}/tokens?limit=100`).catch(() => null);
-  if (!r || !r.ok) throw new Error(`Mirror node returned ${r ? r.status : "no response"}`);
-  const j = await r.json() as { tokens?: { token_id: string; balance: number }[] };
+  const j = await getAccountTokens(accountId);
   const rows = (j.tokens ?? []).filter((t) => t.balance > 0);
   return Promise.all(rows.map(async (row) => {
     const meta = await tokenMeta(row.token_id);

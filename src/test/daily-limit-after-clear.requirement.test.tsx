@@ -81,7 +81,7 @@ describe("Completed sends keep counting toward the daily limit even after the ac
     const { Route } = await import("@/routes/settings");
     const Page = Route.options.component;
     if (typeof Page !== "function") throw new Error("Missing Settings page");
-    render(<Page />);
+    render(<QueryClientProvider client={new QueryClient()}><Page /></QueryClientProvider>);
 
     fireEvent.click(screen.getByRole("button", { name: "Advanced" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear activity log" }));
