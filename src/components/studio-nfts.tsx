@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ImageIcon, Search, Sparkles, Store } from "lucide-react";
+import { ArrowLeft, ExternalLink, Flame, ImageIcon, Search, Sparkles, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SignButton } from "@/components/aurion";
@@ -12,7 +12,8 @@ import { HASHSCAN } from "@/lib/hedera";
 import { audit } from "@/lib/guard";
 import { getCollectionFacts, getMarketSummary, getTopCollections, hbar, searchCollections, type MarketCollection } from "@/lib/nft-market";
 import { MarketTrade } from "@/components/nft-market-links";
-import { KabilaListings } from "@/components/kabila-trade";
+import { CollectionCover, NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
+import { getCollectionNfts, type Nft } from "@/lib/nfts";
 
 type View = "mine" | "market" | "create";
 const VIEWS: { key: View; label: string; icon: typeof ImageIcon }[] = [
@@ -48,39 +49,60 @@ function Market({ accountId }: { accountId: string }) {
   const searching = term.length >= 2;
   const active = searching ? found : top;
   const list = active.data ?? [];
+  const count = (value: number | null) => value?.toLocaleString("en-US") ?? "—";
   return <section className="studio-market">
     <div className="studio-market-stats">
       <div><span>24h volume</span><strong className="tnum">{hbar(summary.data?.volume24h ?? null)}</strong></div>
-      <div><span>24h sales</span><strong className="tnum">{summary.data?.sales24h?.toLocaleString("en-US") ?? "—"}</strong></div>
-      <div><span>Collections</span><strong className="tnum">{summary.data?.collections?.toLocaleString("en-US") ?? "—"}</strong></div>
+      <div><span>24h sales</span><strong className="tnum">{count(summary.data?.sales24h ?? null)}</strong></div>
+      <div><span>Collections</span><strong className="tnum">{count(summary.data?.collections ?? null)}</strong></div>
     </div>
     <label className="studio-market-search"><Search size={17} aria-hidden="true" /><input aria-label="Search NFT collections" placeholder="Search collections" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-    <div className="vault-section-title"><h2>{searching ? "Results" : "Trending today"}</h2><span className="vault-subtle">Prices from SentX · buy on Kabila</span></div>
-    {active.isPending && (searching || top.isPending) && <div className="space-y-2">{[0, 1, 2].map((key) => <div key={key} className="h-16 animate-pulse rounded-2xl bg-secondary" />)}</div>}
+    <div className="vault-section-title"><h2>{searching ? "Results" : "Trending today"}</h2><span className="vault-subtle">Live prices from SentX</span></div>
+    {active.isPending && (searching || top.isPending) && <div className="nft-market-grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((key) => <div key={key} className="nft-card animate-pulse" />)}</div>}
     {active.isError && <p role="alert" className="text-sm text-destructive">{active.error.message}</p>}
     {!active.isPending && !active.isError && list.length === 0 && <div className="vault-empty"><Store size={28} /><p>No collections found</p></div>}
-    <ul className="studio-market-list">
+    <ul className="nft-market-grid">
       {list.map((row, index) => <li key={row.token}>
-        <button type="button" className="studio-market-row" aria-label={`View ${row.name}`} onClick={() => setSelected(row)}>
-          <span className="studio-market-rank tnum">{index + 1}</span>
-          <span className="min-w-0"><span className="block truncate text-sm font-semibold">{row.name}</span><span className="block truncate text-xs text-muted-foreground">{row.creator || row.token}</span></span>
-          <span className="text-right"><span className="block text-sm font-semibold tnum">{hbar(row.floor)}</span><span className="block text-xs text-muted-foreground">{row.floor === null ? "No floor" : "Floor"}</span></span>
+        <button type="button" className="nft-card" aria-label={`View ${row.name}`} onClick={() => setSelected(row)}>
+          <CollectionCover token={row.token} name={row.name} className="nft-card-art" />
+          <span className="nft-card-body">
+            <span className="nft-card-name">{row.name}</span>
+            <span className="nft-card-by">{row.creator || row.token}</span>
+            <span className="nft-card-stats">
+              <span><small>Floor</small><b className="tnum">{hbar(row.floor)}</b></span>
+              <span><small>24h vol</small><b className="tnum">{hbar(row.volume)}</b></span>
+              <span><small>Owners</small><b className="tnum">{count(row.owners)}</b></span>
+            </span>
+          </span>
+          <span className="nft-card-foot">
+            {searching ? <span>{row.token}</span> : <span className="nft-card-rank"><Flame size={13} aria-hidden="true" />#{index + 1} trending</span>}
+            <span className="tnum">{row.sales !== null ? `${count(row.sales)} sales today` : `${count(row.supply)} items`}</span>
+          </span>
         </button>
       </li>)}
     </ul>
-    <p className="vault-subtle mt-4">Collection figures come from SentX. Open a collection to buy what is listed on Kabila without leaving Orion; prices can change until you approve.</p>
-    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="max-h-[85dvh] overflow-y-auto">{selected && <CollectionSheet key={selected.token} row={selected} accountId={accountId} />}</DialogContent></Dialog>
+    <p className="vault-subtle mt-4">Prices and volumes come from SentX; pictures are read from Hedera. Open a collection to browse its NFTs.</p>
+    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="nft-sheet max-h-[88dvh] overflow-y-auto sm:max-w-2xl">{selected && <CollectionSheet key={selected.token} row={selected} accountId={accountId} />}</DialogContent></Dialog>
   </section>;
 }
 
 function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId: string }) {
   const cache = useQueryClient();
+  const [item, setItem] = useState<Nft | null>(null);
   const facts = useQuery({ queryKey: ["nft-market-facts", row.token], queryFn: () => getCollectionFacts(row.token), staleTime: 60_000, retry: 1 });
   const data = facts.data ?? { ...row, highestOffer: null, floor24hAgo: null };
+  const change = data.floor !== null && data.floor24hAgo ? ((data.floor - data.floor24hAgo) / data.floor24hAgo) * 100 : null;
   const fact = (label: string, value: string) => <div><dt>{label}</dt><dd className="tnum">{value}</dd></div>;
+  if (item) return <ItemView nft={item} collection={data.name} accountId={accountId} url={data.url} onBack={() => setItem(null)} />;
   return <>
-    <DialogTitle className="break-words">{data.name}</DialogTitle>
-    <DialogDescription>{data.creator ? `${data.creator} · ` : ""}{row.token}</DialogDescription>
+    <div className="nft-sheet-head">
+      <CollectionCover token={row.token} name={data.name} className="nft-sheet-cover" />
+      <div className="min-w-0">
+        <DialogTitle className="break-words text-xl">{data.name}</DialogTitle>
+        <DialogDescription className="mt-1.5">{data.creator ? `${data.creator} · ` : ""}{row.token}</DialogDescription>
+        {change !== null && Math.abs(change) >= 0.1 && <span className="nft-change tnum" data-up={change > 0 ? "true" : "false"}>{change > 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}% floor today</span>}
+      </div>
+    </div>
     <dl className="studio-market-facts">
       {fact("Floor", hbar(data.floor))}
       {fact("Best offer", hbar(data.highestOffer))}
@@ -89,7 +111,7 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
       {fact("Supply", data.supply?.toLocaleString("en-US") ?? "—")}
       {fact("Floor yesterday", hbar(data.floor24hAgo))}
     </dl>
-    <KabilaListings tokenId={row.token} accountId={accountId} />
+    <CollectionItems token={row.token} onOpen={setItem} />
     <MarketTrade url={data.url} verb="Buy or make an offer" />
     <div className="space-y-2 border-t border-border pt-4">
       <p className="text-sm font-medium">Add to this wallet</p>
@@ -105,4 +127,51 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
       }} done={(txId) => <><p className="font-semibold text-success">Collection added to your wallet</p><a href={`${HASHSCAN}/transaction/${txId}`} target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs text-foreground">View transaction ↗</a></>} />
     </div>
   </>;
+}
+
+/** The collection's NFTs with their pictures, read straight from Hedera. */
+function CollectionItems({ token, onOpen }: { token: string; onOpen: (nft: Nft) => void }) {
+  const items = useInfiniteQuery({ queryKey: ["nft-collection-items", token], initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => getCollectionNfts(token, pageParam), getNextPageParam: (last) => last.links.next ?? undefined, staleTime: 300_000, retry: 1 });
+  const rows = items.data?.pages.flatMap((page) => page.nfts) ?? [];
+  return <section className="grid gap-3" aria-label="NFTs in this collection">
+    <div className="vault-section-title"><h2>In this collection</h2><span className="vault-subtle">Tap one for details</span></div>
+    {items.isPending && <div className="nft-tile-grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((key) => <div key={key} className="nft-art" data-busy="true" />)}</div>}
+    {items.isError && <p role="alert" className="text-sm text-destructive">{items.error.message}</p>}
+    {items.isSuccess && rows.length === 0 && <p className="vault-subtle">No NFTs have been minted in this collection yet.</p>}
+    <ul className="nft-tile-grid">{rows.map((nft) => <li key={nft.serial_number}><ItemTile nft={nft} onOpen={() => onOpen(nft)} /></li>)}</ul>
+    {items.hasNextPage && <Button variant="outline" className="w-full" disabled={items.isFetchingNextPage} onClick={() => items.fetchNextPage()}>{items.isFetchingNextPage ? "Loading…" : "Show more"}</Button>}
+  </section>;
+}
+
+function ItemTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
+  const meta = useQuery(nftMetaQuery(nft));
+  return <button type="button" className="nft-tile" aria-label={`View item #${nft.serial_number}`} onClick={onOpen}>
+    <NftArtwork images={meta.data?.images ?? []} name={meta.data?.name ?? `#${nft.serial_number}`} pending={meta.isPending} />
+    <span className="nft-tile-name">{meta.data?.name ?? `#${nft.serial_number}`}</span>
+    <span className="nft-tile-sub tnum">#{nft.serial_number}</span>
+  </button>;
+}
+
+function ItemView({ nft, collection, accountId, url, onBack }: { nft: Nft; collection: string; accountId: string; url: string; onBack: () => void }) {
+  const meta = useQuery(nftMetaQuery(nft));
+  const name = meta.data?.name ?? `${collection} #${nft.serial_number}`;
+  return <div className="nft-item">
+    <Button variant="ghost" size="sm" className="nft-item-back" onClick={onBack}><ArrowLeft size={16} />Back to collection</Button>
+    <NftArtwork images={meta.data?.images ?? []} name={name} pending={meta.isPending} fit="contain" className="nft-item-art" />
+    <div className="nft-item-info">
+      <div>
+        <DialogTitle className="break-words text-xl">{name}</DialogTitle>
+        <DialogDescription className="mt-1.5">{collection} · Serial #{nft.serial_number}</DialogDescription>
+      </div>
+      <dl className="nft-item-rows">
+        <div><dt>Owner</dt><dd className="tnum">{nft.account_id === accountId ? "You own this" : nft.account_id}</dd></div>
+        <div><dt>Collection</dt><dd className="tnum">{nft.token_id}</dd></div>
+      </dl>
+      {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
+      {!!meta.data?.traits.length && <ul className="nft-traits" aria-label="Traits">{meta.data.traits.map((trait, index) => <li key={index}><small>{trait.trait}</small><b>{trait.value}</b></li>)}</ul>}
+      {nft.account_id !== accountId && <MarketTrade url={url} verb="Buy or make an offer" />}
+      <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
+    </div>
+  </div>;
 }

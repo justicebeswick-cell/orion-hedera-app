@@ -8,23 +8,17 @@ import { RecipientField } from "@/components/contacts";
 import { HASHSCAN } from "@/lib/hedera";
 import { parseTypedAccountId } from "@/lib/recipient";
 import { getTokenInfo, royaltyPercent } from "@/lib/airdrops";
-import { getNfts, getNftMetadata, type Nft } from "@/lib/nfts";
+import { getNfts, type Nft } from "@/lib/nfts";
 import { audit } from "@/lib/guard";
 import { REFRESH_MS } from "@/lib/refresh";
 import { NftReceive } from "@/components/nft-receive";
 import { ListForSale } from "@/components/nft-market-links";
-
-function Artwork({ image, name, className = "" }: { image: string | null; name: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  return <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-secondary ${className}`}>
-    {image && !failed ? <img src={image} alt={name} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain" onError={() => setFailed(true)} /> : <ImageIcon className="h-10 w-10 text-muted-foreground" />}
-  </div>;
-}
+import { NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
 
 function NftTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
-  const meta = useQuery({ queryKey: ["nft-meta", nft.token_id, nft.serial_number, nft.metadata], queryFn: () => getNftMetadata(nft), staleTime: 3600000 });
+  const meta = useQuery(nftMetaQuery(nft));
   return <Button variant="ghost" onClick={onOpen} aria-label={`View NFT ${nft.token_id} #${nft.serial_number}`} className="vault-nft-tile h-auto min-w-0 flex-col items-stretch gap-2 p-0 text-left hover:bg-transparent">
-    <Artwork image={meta.data?.image ?? null} name={meta.data?.name ?? "NFT"} />
+    <NftArtwork images={meta.data?.images ?? []} name={meta.data?.name ?? "NFT"} pending={meta.isPending} />
     <span className="truncate text-sm font-semibold">{meta.data?.name ?? nft.token_id}</span>
     <span className="text-xs text-muted-foreground">#{nft.serial_number}</span>
   </Button>;
@@ -49,7 +43,7 @@ export function NftGallery({ accountId }: { accountId: string }) {
 }
 
 function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
-  const meta = useQuery({ queryKey: ["nft-meta", nft.token_id, nft.serial_number, nft.metadata], queryFn: () => getNftMetadata(nft), staleTime: 3600000 });
+  const meta = useQuery(nftMetaQuery(nft));
   const cache = useQueryClient();
   const [sending, setSending] = useState(false);
   const [to, setTo] = useState("");
@@ -60,11 +54,11 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
   return <>
     <DialogTitle className="break-words">{name}</DialogTitle>
     <DialogDescription>{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>
-    <Artwork image={meta.data?.image ?? null} name={name} className="mx-auto w-full max-w-72" />
+    <NftArtwork images={meta.data?.images ?? []} name={name} pending={meta.isPending} fit="contain" className="mx-auto w-full max-w-72" />
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
-    <ListForSale accountId={accountId} tokenId={nft.token_id} serial={nft.serial_number} />
+    <ListForSale tokenId={nft.token_id} />
     {!sending ? <Button variant="outline" onClick={() => setSending(true)}><ArrowUpRight size={17} />Send NFT</Button> : <div className="space-y-4 border-t border-border pt-4">
       {!reviewed ? <><RecipientField value={to} self={accountId} onChange={setTo} /><Button className="w-full" disabled={!valid} onClick={() => setReviewed(true)}>Review transfer</Button></> : <>
         <p className="text-sm">Send <strong>{name}</strong></p><p className="break-all font-mono text-sm">To {recipient}</p>

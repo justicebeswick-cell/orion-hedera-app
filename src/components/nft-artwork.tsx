@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ImageIcon } from "lucide-react";
+import { getCollectionNfts, getNftMetadata, NftMediaBusy, type Nft } from "@/lib/nfts";
+
+const HOUR = 3_600_000;
+
+const ROUNDS = 4;
+
+/** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
+export function NftArtwork({ images, name, pending = false, fit = "cover", className = "" }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string }) {
+  const key = images.join("|");
+  const [step, setStep] = useState({ key, index: 0, loaded: false, waiting: false });
+  const current = step.key === key ? step : { key, index: 0, loaded: false, waiting: false };
+  const round = Math.floor(current.index / Math.max(images.length, 1));
+  const base = images.length && round < ROUNDS ? images[current.index % images.length] : undefined;
+  const src = base && round > 0 ? `${base}${base.includes("?") ? "&" : "?"}retry=${round}` : base;
+  useEffect(() => {
+    if (!current.waiting) return;
+    const timer = setTimeout(() => setStep((now) => (now.key === key ? { ...now, waiting: false } : now)), 2500 * round);
+    return () => clearTimeout(timer);
+  }, [current.waiting, key, round]);
+  const failed = () => {
+    const next = current.index + 1;
+    // A new round starts only after a pause, so slow hosts get time to find the file.
+    setStep({ key, index: next, loaded: false, waiting: images.length > 0 && next % images.length === 0 && next / images.length < ROUNDS });
+  };
+  const busy = pending || current.waiting || (!!src && !current.loaded);
+  return <div className={`nft-art ${className}`} data-fit={fit} data-busy={busy ? "true" : undefined}>
+    {src && !current.waiting ? <img key={src} src={src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
+      onLoad={() => setStep({ ...current, loaded: true })} onError={failed} />
+      : !busy && <ImageIcon className="nft-art-empty" aria-hidden="true" />}
+  </div>;
+}
+
+const busyRetry = { retry: (count: number, error: Error) => error instanceof NftMediaBusy && count < 4, retryDelay: (count: number) => 1500 * 2 ** count };
+
+export const nftMetaQuery = (nft: Nft) => ({ queryKey: ["nft-meta", nft.token_id, nft.serial_number, nft.metadata], queryFn: () => getNftMetadata(nft), staleTime: HOUR, ...busyRetry });
+
+/** A collection's picture: the artwork of its first NFT, read from Hedera itself. */
+export function CollectionCover({ token, name, className }: { token: string; name: string; className?: string }) {
+  const cover = useQuery({ queryKey: ["nft-collection-cover", token], staleTime: HOUR, ...busyRetry, queryFn: async () => {
+    const first = (await getCollectionNfts(token, undefined, 1)).nfts[0];
+    return first ? getNftMetadata(first) : null;
+  } });
+  return <NftArtwork images={cover.data?.images ?? []} name={name} pending={cover.isPending} {...(className ? { className } : {})} />;
+}

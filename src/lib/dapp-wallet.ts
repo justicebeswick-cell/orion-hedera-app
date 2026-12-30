@@ -207,11 +207,14 @@ const BM = "orion.bookmarks";
 export const DEFAULT_BOOKMARKS = [
   { name: "SaucerSwap", url: "https://www.saucerswap.finance" },
   { name: "SentX", url: "https://sentx.io" },
-  { name: "Kabila", url: "https://market.kabila.app" },
-  { name: "Stader", url: "https://hedera.staderlabs.com" },
   { name: "HashScan", url: `${NETWORK.hashscan}` },
 ];
 export function readBookmarks(): { name: string; url: string }[] {
-  try { return JSON.parse(localStorage.getItem(BM) ?? "null") ?? DEFAULT_BOOKMARKS; } catch { return DEFAULT_BOOKMARKS; }
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(BM) ?? "null");
+    if (!Array.isArray(saved)) return DEFAULT_BOOKMARKS;
+    // Kabila closed its products, so its saved shortcut is dropped rather than left as a dead link.
+    return saved.filter((row): row is { name: string; url: string } => !!row && typeof row.name === "string" && typeof row.url === "string" && /^https:\/\//.test(row.url) && !/(^|\.)kabila\.app$/.test(new URL(row.url).hostname));
+  } catch { return DEFAULT_BOOKMARKS; }
 }
 export function saveBookmarks(b: { name: string; url: string }[]) { localStorage.setItem(BM, JSON.stringify(b)); }

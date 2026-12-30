@@ -13,10 +13,25 @@ export async function getNfts(account: string, next?: string): Promise<NftPage> 
   return response.json();
 }
 
-/** Only public HTTPS media; NFT metadata must never run as HTML or script. */
-export function nftUrl(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 4096) return null;
-  const source = value.startsWith("ipfs://") ? `https://ipfs.io/ipfs/${value.slice(7).replace(/^ipfs\//, "")}` : value;
+const TOKEN_ID = /^0\.0\.\d{1,12}$/;
+
+/** First NFTs of a collection, lowest serial first, for covers and browsing. */
+export async function getCollectionNfts(token: string, next?: string, limit = 12): Promise<NftPage> {
+  if (!TOKEN_ID.test(token)) throw new Error("NFT mirror: invalid collection.");
+  const url = next ? new URL(next, MIRROR) : new URL(`/api/v1/tokens/${token}/nfts?limit=${limit}&order=asc`, MIRROR);
+  if (url.origin !== MIRROR || !url.pathname.startsWith(`/api/v1/tokens/${token}/nfts`)) throw new Error("NFT mirror: invalid page.");
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error("NFT mirror: collection unavailable. Try again.");
+  return response.json();
+}
+
+// Public IPFS hosts, tried in order: several older hosts no longer serve files, so every IPFS link is re-pointed here.
+const IPFS_HOSTS = ["https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
+const IPFS_PATH = /^https:\/\/[a-z0-9.-]+\/ipfs\/([a-z0-9]{40,}(?:[/?#].*)?)$/i;
+const IPFS_SUBDOMAIN = /^https:\/\/([a-z0-9]{40,})\.ipfs\.[a-z0-9.-]+(\/.*)?$/i;
+const BARE_CID = /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{50,})(\/.*)?$/;
+
+function safeUrl(source: string): string | null {
   try {
     const url = new URL(source);
     const host = url.hostname.toLowerCase();
@@ -26,18 +41,60 @@ export function nftUrl(value: unknown): string | null {
   } catch { return null; }
 }
 
-export async function getNftMetadata(nft: Nft): Promise<{ name: string; description: string; image: string | null }> {
-  const fallback = { name: `${nft.token_id} #${nft.serial_number}`, description: "", image: null };
+/** Every safe address a piece of NFT media can be read from, best first. Only public HTTPS; never HTML or script schemes. */
+export function nftUrls(value: unknown): string[] {
+  if (typeof value !== "string" || value.length > 4096) return [];
+  const text = value.trim();
+  let ipfs: string | null = null;
+  if (text.startsWith("ipfs://")) ipfs = text.slice(7).replace(/^ipfs\//, "");
+  else if (BARE_CID.test(text)) ipfs = text;
+  else { const path = IPFS_PATH.exec(text), sub = IPFS_SUBDOMAIN.exec(text); if (path) ipfs = path[1] ?? null; else if (sub) ipfs = `${sub[1]}${sub[2] ?? ""}`; }
+  const sources = ipfs ? IPFS_HOSTS.map((host) => host + ipfs) : [text.startsWith("ar://") ? `https://arweave.net/${text.slice(5)}` : text];
+  return sources.map(safeUrl).filter((url): url is string => !!url);
+}
+
+export const nftUrl = (value: unknown): string | null => nftUrls(value)[0] ?? null;
+
+export type NftTrait = { trait: string; value: string };
+export type NftMetadata = { name: string; description: string; image: string | null; images: string[]; traits: NftTrait[] };
+
+function traits(value: unknown): NftTrait[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 40).flatMap((row) => {
+    if (!row || typeof row !== "object") return [];
+    const r = row as Record<string, unknown>, trait = r["trait_type"], v = r["value"];
+    if (typeof trait !== "string" || !trait.trim() || (typeof v !== "string" && typeof v !== "number")) return [];
+    return [{ trait: trait.trim().slice(0, 40), value: String(v).slice(0, 60) }];
+  });
+}
+
+/** Public hosts often miss a file on the first ask and have it moments later, so callers ask again instead of showing a blank. */
+export class NftMediaBusy extends Error { constructor() { super("NFT details are still loading from the network."); } }
+
+export async function getNftMetadata(nft: Nft): Promise<NftMetadata> {
+  const fallback: NftMetadata = { name: `${nft.token_id} #${nft.serial_number}`, description: "", image: null, images: [], traits: [] };
   try {
     const decoded = atob(nft.metadata).trim();
-    const url = nftUrl(decoded);
-    const response = url ? await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) }) : null;
-    if (response && !response.ok) return fallback;
-    const text = response ? await response.text() : decoded;
+    let text = decoded;
+    const urls = nftUrls(decoded);
+    if (urls.length) {
+      let found: string | null = null;
+      for (const url of urls) {
+        try {
+          const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) });
+          if (response.ok) { found = await response.text(); break; }
+        } catch { /* try the next host */ }
+      }
+      if (found === null) throw new NftMediaBusy();
+      text = found;
+    }
     if (text.length > 1_000_000) return fallback;
+    // Some older uploads wrap the details in a multipart envelope; the details are the JSON object inside it.
+    if (text.startsWith("--") && text.includes("{")) text = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     const metadata = JSON.parse(text);
-    return { name: typeof metadata.name === "string" ? metadata.name.slice(0, 200) : fallback.name, description: typeof metadata.description === "string" ? metadata.description.slice(0, 2000) : "", image: nftUrl(metadata.image) };
-  } catch { return fallback; }
+    const images = nftUrls(metadata.image);
+    return { name: typeof metadata.name === "string" ? metadata.name.slice(0, 200) : fallback.name, description: typeof metadata.description === "string" ? metadata.description.slice(0, 2000) : "", image: images[0] ?? null, images, traits: traits(metadata.attributes) };
+  } catch (error) { if (error instanceof NftMediaBusy) throw error; return fallback; }
 }
 
 export async function preflightNft(from: string, to: string, token: string, serial: number) {

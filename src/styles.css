@@ -2536,19 +2536,111 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-market-stats strong { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-market-search { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 16px; margin-bottom: 20px; border-radius: 999px; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); color: var(--muted-foreground); }
 .studio-market-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 16px; color: var(--foreground); }
-.studio-market-list { display: grid; gap: 2px; margin-top: 10px; }
-.studio-market-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 8px; border-radius: 16px; text-align: left; transition: background-color .18s var(--motion-ease); }
-.studio-market-row:active { background: var(--vault-control-finish); }
-@media (hover: hover) { .studio-market-row:hover { background: var(--vault-control-finish); } }
-.studio-market-rank { font-size: 12px; color: var(--muted-foreground); text-align: center; }
+/* NFT pictures: shimmer while loading, fade in when ready */
+.nft-art { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.nft-art img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--motion-ease), transform .5s var(--motion-ease); }
+.nft-art[data-fit="contain"] img { object-fit: contain; }
+.nft-art img[data-loaded="true"] { opacity: 1; }
+.nft-art-empty { width: 28%; height: 28%; color: var(--muted-foreground); opacity: .6; }
+.nft-art[data-busy="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--foreground) 9%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: nft-shimmer 1.4s linear infinite; }
+@keyframes nft-shimmer { from { background-position: 180% 0; } to { background-position: -40% 0; } }
+@media (prefers-reduced-motion: reduce) { .nft-art[data-busy="true"]::after { animation: none; } .nft-art img { transition: none; } }
+
+/* Market collection cards */
+.nft-market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 12px; }
+.nft-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); width: 100%; min-height: 150px; overflow: hidden; border-radius: 22px; text-align: left; background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 7%, transparent); transition: transform .25s var(--motion-ease), border-color .25s var(--motion-ease), box-shadow .25s var(--motion-ease); }
+.nft-card:active { transform: scale(.985); }
+.nft-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (hover: hover) {
+  .nft-card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 60%, transparent); box-shadow: 0 14px 34px -18px color-mix(in oklab, var(--primary) 70%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+  .nft-card:hover .nft-card-art img, .nft-tile:hover .nft-art img { transform: scale(1.05); }
+}
+.nft-card-art { border-radius: 0; height: 112px; }
+.nft-card-body { display: grid; align-content: center; gap: 2px; min-width: 0; padding: 12px 14px; }
+.nft-card-name { font-size: 16px; font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-card-by { font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.nft-card-stats > span { min-width: 0; }
+.nft-card-stats small { display: block; font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted-foreground); }
+.nft-card-stats b { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-card-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; font-size: 12px; color: var(--muted-foreground); border-top: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.nft-card-rank { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--primary); }
+
+/* Collection and item sheet */
+.nft-sheet-head { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; padding-right: 28px; }
+.nft-sheet-cover { border-radius: 20px; box-shadow: 0 12px 30px -14px color-mix(in oklab, var(--primary) 80%, transparent); }
+.nft-change { display: inline-flex; margin-top: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: color-mix(in oklab, currentColor 14%, transparent); }
+.nft-change[data-up="true"] { color: var(--success); }
+.nft-change[data-up="false"] { color: var(--destructive); }
+.nft-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px 12px; }
+.nft-tile { display: grid; gap: 3px; width: 100%; min-width: 0; text-align: left; border-radius: 14px; }
+.nft-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.nft-tile:active { opacity: .8; }
+.nft-tile-name { margin-top: 5px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-tile-sub { font-size: 11.5px; color: var(--muted-foreground); }
+.nft-item { display: grid; gap: 16px; }
+.nft-item-back { justify-self: start; margin-left: -8px; }
+.nft-item-art { border-radius: 22px; box-shadow: 0 22px 50px -26px color-mix(in oklab, var(--primary) 85%, transparent); }
+.nft-item-info { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.nft-item-rows { display: grid; gap: 0; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--glass-finish); }
+.nft-item-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px; font-size: 13px; }
+.nft-item-rows > div + div { border-top: 1px solid var(--glass-edge); }
+.nft-item-rows dt { color: var(--muted-foreground); }
+.nft-item-rows dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.nft-traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.nft-traits li { min-width: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--primary) 8%, transparent); }
+.nft-traits small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-traits b { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 640px) {
+  .nft-item { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 22px; }
+  .nft-item-back { grid-column: 1 / -1; }
+}
+
+/* Apps directory under Discover */
+.dapp-market { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+.dapp-market > * { min-width: 0; }
+.dapp-search { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 8px 0 18px; border-radius: 999px; background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: border-color .2s var(--motion-ease), box-shadow .2s var(--motion-ease); }
+.dapp-search:focus-within { border-color: color-mix(in oklab, var(--primary) 65%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 16%, transparent); }
+.dapp-search input { flex: 1; min-width: 0; padding: 12px 0; background: transparent; border: 0; outline: none; font-size: 16px; color: var(--foreground); }
+.dapp-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dapp-heading h2 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+.dapp-clear { font-size: 12.5px; color: var(--muted-foreground); padding: 4px 6px; }
+.dapp-logo { display: grid; place-items: center; flex: none; width: 52px; height: 52px; overflow: hidden; border-radius: 15px; font-size: 20px; font-weight: 600; color: var(--primary); background: color-mix(in oklab, var(--foreground) 7%, transparent); border: 1px solid var(--glass-edge); }
+.dapp-logo[data-size="sm"] { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+.dapp-logo img { width: 100%; height: 100%; object-fit: contain; padding: 14%; }
+.dapp-shelf { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.dapp-shelf::-webkit-scrollbar { display: none; }
+.dapp-chip { display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 999px; white-space: nowrap; font-size: 13.5px; font-weight: 500; background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: border-color .2s var(--motion-ease); }
+.dapp-chip .dapp-logo { border-radius: 999px; }
+.dapp-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.dapp-filters::-webkit-scrollbar { display: none; }
+.dapp-filter { flex: none; padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); border: 1px solid var(--glass-edge); transition: color .2s var(--motion-ease), background-color .2s var(--motion-ease), border-color .2s var(--motion-ease); }
+.dapp-filter[aria-selected="true"] { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+.dapp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.dapp-card { position: relative; border-radius: 20px; background: var(--glass-finish); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 7%, transparent); transition: transform .25s var(--motion-ease), border-color .25s var(--motion-ease), box-shadow .25s var(--motion-ease); }
+.dapp-card-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; height: 100%; min-height: 84px; padding: 14px 48px 14px 14px; text-align: left; border-radius: inherit; }
+.dapp-card-main:focus-visible, .dapp-heart:focus-visible, .dapp-chip:focus-visible, .dapp-filter:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dapp-card-name { display: flex; align-items: center; gap: 5px; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.dapp-card-name svg { color: var(--muted-foreground); }
+.dapp-card-blurb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: var(--muted-foreground); }
+.dapp-heart { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--muted-foreground); transition: color .2s var(--motion-ease), transform .2s var(--motion-ease); }
+.dapp-heart:active { transform: scale(.85); }
+.dapp-heart[aria-pressed="true"] { color: var(--primary); }
+.dapp-heart[aria-pressed="true"] svg { fill: currentColor; }
+@media (hover: hover) {
+  .dapp-card:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 60%, transparent); box-shadow: 0 14px 34px -18px color-mix(in oklab, var(--primary) 70%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+  .dapp-chip:hover { border-color: color-mix(in oklab, var(--primary) 60%, transparent); }
+  .dapp-filter:hover { color: var(--foreground); }
+  .dapp-filter[aria-selected="true"]:hover { color: var(--primary-foreground); }
+}
+.dapp-connect { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; border-radius: 22px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.dapp-connect-copy { display: grid; gap: 4px; }
+.dapp-code { flex: 1; min-width: 0; padding: 9px 14px; border-radius: 12px; font-size: 16px; color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); border: 1px solid var(--glass-edge); outline: none; }
+.dapp-code:focus { border-color: color-mix(in oklab, var(--primary) 65%, transparent); }
+.dapp-sessions { display: grid; border-radius: 20px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.dapp-sessions li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.dapp-sessions li + li { border-top: 1px solid var(--glass-edge); }
 .studio-market-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 16px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
 .studio-market-facts dt { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .studio-market-facts dd { margin-top: 4px; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Kabila buying and listing inside Studio */
-.kabila-trade { display: grid; gap: 10px; }
-.kabila-list { display: grid; gap: 2px; }
-.kabila-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 58px; padding: 8px 4px; border-bottom: 1px solid var(--vault-divider, var(--border)); }
-.kabila-list li:last-child { border-bottom: 0; }
-.kabila-review { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--vault-control-finish, var(--secondary)); border: 1px solid var(--vault-divider, var(--border)); }
-.kabila-price { font-size: 26px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }

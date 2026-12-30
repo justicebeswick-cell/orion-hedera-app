@@ -362,18 +362,6 @@ export async function associateNftCollection(from: string, tokenId: string, pass
     new s.TokenAssociateTransaction().setAccountId(from).setTokenIds([tokenId]).setMaxTransactionFee(new s.Hbar(2)) as never);
 }
 
-/** Lets a marketplace account move one NFT while it is listed; nothing else in the wallet is covered. */
-export function approveNftForMarket(from: string, tokenId: string, serial: number, spender: string, passphrase: string) {
-  return signAndRun(from, passphrase, "NFT listing", (s) =>
-    new s.AccountAllowanceApproveTransaction().approveTokenNftAllowance(new s.NftId(s.TokenId.fromString(tokenId), serial), from, spender).setMaxTransactionFee(new s.Hbar(2)) as never);
-}
-
-/** Removes every marketplace permission over one NFT. */
-export function revokeNftForMarket(from: string, tokenId: string, serial: number, passphrase: string) {
-  return signAndRun(from, passphrase, "NFT delisting", (s) =>
-    new s.AccountAllowanceDeleteTransaction().deleteAllTokenNftAllowances(new s.NftId(s.TokenId.fromString(tokenId), serial), from).setMaxTransactionFee(new s.Hbar(2)) as never);
-}
-
 /**
  * HCS audit record: writes a short note about a send to the user's own Hedera topic.
  * The user pays the tiny network fee. The topic is created once per account and only

@@ -242,5 +242,11 @@
 - [x] Add an NFTs area to Studio: held NFTs (view, send, receive, add a collection), live market prices with search, and the minter; checked in the browser at 390px and by 10 new requirement tests.
 - [x] One-tap Paste & connect for apps, automatic connect on paste, clearer status and expired-code messages.
 - [x] Owner chose both marketplaces: Kabila buying, listing and delisting run inside Orion with a pre-signing check on every purchase; SentX opens on its own site. Screens checked in the browser with stand-in listings; 17 focused tests pass.
-- [ ] Confirm a real Kabila purchase, listing and delisting — Kabila's service does not answer from the build environment, so the live steps (and whether it accepts calls from Orion's address) need a real signing wallet on the published app or TestFlight.
+- [x] Kabila closed all its products, so its buying, listing and delisting were removed from Orion (Dec 30).
 - [ ] SentX trading inside Orion — waits on SentX approving Orion as a partner.
+
+## Marketplace redesign (Dec 30)
+- [x] NFT market: pictures load from working hosts with retries, collections shown as cards, tapping opens items and details; checked in the browser at wide and phone sizes.
+- [x] Apps under Discover redesigned: 17 checked apps with their own logos, categories, search, favorites and recent; checked in the browser at wide and phone sizes.
+- [ ] Live asking prices and in-app buying for individual NFTs — needs SentX partner approval or a SentX API key from the owner.
+- [ ] A few collections (e.g. Just PFP Art) store pictures in a wrapped format the browser cannot show yet.
