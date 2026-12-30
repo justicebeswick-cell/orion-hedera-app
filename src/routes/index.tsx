@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Eye, EyeOff, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Eye, EyeOff, Network, TrendingDown, TrendingUp, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -35,6 +35,7 @@ function cachedAcct(id: string | null) {
   return readCachedAccount(id);
 }
 import { usePreferences } from "@/lib/preferences";
+import { displayAccountId } from "@/lib/hip15";
 import { saveSecurityPreferences, useSecurityPreferences } from "@/lib/security-preferences";
 import { showTransaction } from "@/lib/event-display";
 import { readAudit, readBlocklist } from "@/lib/guard";
@@ -156,6 +157,10 @@ function Home() {
   const hbarText = total !== null ? fmtAmount(total, { maximumFractionDigits: 2 }) : "—";
   const effChars = (parts ? parts.main.length : 1) + (parts ? parts.frac.length * 0.6 : 0) + hbarText.length;
   const numberDensity = effChars <= 18 ? "regular" : effChars <= 22 ? "compact" : effChars <= 26 ? "dense" : "small";
+  // A small raised currency sign beside the digits, whatever the chosen currency.
+  const symbolMatch = parts ? /^([^\d•-]+)(.*)$/.exec(parts.main) : null;
+  const balanceSymbol = symbolMatch?.[1]?.trim() ?? "";
+  const balanceDigits = symbolMatch?.[2] ?? parts?.main ?? "";
   const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
@@ -172,13 +177,13 @@ function Home() {
         <div className="home-account inline-flex min-w-0 max-w-full items-center rounded-full px-3.5 py-1.5">
           <Link to="/wallet" className="inline-flex min-w-0 items-center gap-2" aria-label="Switch account">
             <span className="truncate text-[13px] font-semibold leading-none text-foreground">{walletName || (watchOnly ? "Watch-only" : "Main")}</span>
-            <span className="shrink-0 font-mono text-xs leading-none text-muted-foreground">{id}</span>
+            <span className="shrink-0 font-mono text-xs leading-none text-muted-foreground">{displayAccountId(id, prefs.showChecksum)}</span>
             <ChevronDown size={13} className="shrink-0 text-muted-foreground" />
           </Link>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground" title="Name wallet" aria-label="Name wallet" onClick={() => { setNameDraft(walletName); setEditingName(true); }}><Pencil size={12} /></Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(id); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={12} /></Button>
+          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground" title="Copy account ID" aria-label="Copy account ID" onClick={async () => { try { await navigator.clipboard.writeText(displayAccountId(id, prefs.showChecksum)); toast.success("Account ID copied"); } catch { toast.error("Copy failed"); } }}><Copy size={12} /></Button>
         </div>
       </div>
       <Dialog open={editingName} onOpenChange={setEditingName}>
@@ -214,18 +219,24 @@ function Home() {
       <div className="home-summary">
       {prefs.showWorth && (
         <div className="home-balance home-balance-compact">
-          <div className="home-balance-figure">
+          <div className="home-balance-caption">
+            <span>Total balance</span>
+            <span className="home-balance-currency">{prefs.currency}</span>
             <button type="button" className="home-balance-eye" aria-label={security.hideBalance ? "Show balance" : "Hide balance"} aria-pressed={security.hideBalance} onClick={() => saveSecurityPreferences({ hideBalance: !security.hideBalance })}>
-              {security.hideBalance ? <EyeOff size={20} strokeWidth={1.6} /> : <Eye size={20} strokeWidth={1.6} />}
+              {security.hideBalance ? <EyeOff size={15} strokeWidth={1.7} /> : <Eye size={15} strokeWidth={1.7} />}
             </button>
+          </div>
+          <div className="home-balance-figure">
             <Link to="/vault" search={{ section: "holdings" }} className="home-balance-number tnum" aria-label="Portfolio holdings" data-density={numberDensity}>
-              {parts ? <>{parts.main}{parts.frac ? <span className="home-balance-cents">{parts.frac}</span> : null}</> : "—"}
+              {parts ? <>{balanceSymbol ? <span className="home-balance-symbol">{balanceSymbol}</span> : null}{balanceDigits}{parts.frac ? <span className="home-balance-cents">{parts.frac}</span> : null}</> : "—"}
             </Link>
           </div>
           <Link to="/performance" className="home-balance-change tnum" aria-label="Portfolio performance">
-            <span className="text-muted-foreground">{prefs.currency}</span>
-            {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
-            <span className="text-muted-foreground">Past {range}</span>
+            {!security.hideBalance && <span className="home-balance-trend" data-trend={change === null ? "flat" : change >= 0 ? "up" : "down"}>
+              {change !== null && (change >= 0 ? <TrendingUp size={13} strokeWidth={2} /> : <TrendingDown size={13} strokeWidth={2} />)}
+              {change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%
+            </span>}
+            <span className="home-balance-period">Past {range}</span>
           </Link>
         </div>
       )}

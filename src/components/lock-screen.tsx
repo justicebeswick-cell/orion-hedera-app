@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { AurionLogo } from "@/components/aurion";
 import { OrionName } from "@/components/orion-name";
@@ -18,16 +18,35 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
     import("@/lib/keystore").then((k) => setLength(k.readKeystoreMeta()?.codeLength));
   }, []);
-  const unlock = async (useBio: boolean, code = pass) => {
+  const unlock = async (useBio: boolean, code = pass, automatic = false) => {
     if (busy) return;
     setErr(""); setBusy(true);
     try {
       const phrase = useBio ? await (await import("@/lib/biometric")).bioPassphrase() : code;
       await (await import("@/lib/keystore")).unlockKeystore(phrase);
       markUnlocked(); onUnlock();
-    } catch (e) { setErr((e as Error).message); setPass(""); }
+    } catch (e) {
+      const message = (e as Error).message;
+      // Dismissing the automatic Face ID prompt is not an error: the code keypad is simply ready.
+      setErr(automatic && /cancel/i.test(message) ? "" : message); setPass("");
+    }
     finally { setBusy(false); }
   };
+  // Face ID / fingerprint is offered first, once, as soon as the lock screen is on a visible page.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!bio || asked.current) return;
+    const ask = () => {
+      if (asked.current || document.visibilityState !== "visible") return;
+      asked.current = true;
+      document.removeEventListener("visibilitychange", ask);
+      void unlock(true, "", true);
+    };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => document.removeEventListener("visibilitychange", ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bio]);
   const digit = (n: string) => {
     if (busy || !length || pass.length >= length) return;
     const code = pass + n; setPass(code); setErr("");

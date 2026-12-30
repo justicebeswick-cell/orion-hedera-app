@@ -9,6 +9,8 @@ import { HbarLogo } from "@/components/hbar";
 import { NftReceive } from "@/components/nft-receive";
 import { fmtUsd } from "@/lib/display";
 import { hbarUsdLive } from "@/lib/hedera";
+import { usePreferences } from "@/lib/preferences";
+import { displayAccountId } from "@/lib/hip15";
 import { buildPaymentRequestUrl } from "@/lib/payment-links";
 import { REFRESH_MS } from "@/lib/refresh";
 
@@ -39,9 +41,11 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
 
   const qrValue = hasRequestDetails ? paymentUrl : accountId;
 
+  const shownId = displayAccountId(accountId, usePreferences().showChecksum);
+
   const copyId = async () => {
     try {
-      await navigator.clipboard.writeText(accountId);
+      await navigator.clipboard.writeText(shownId);
       setCopiedId(true);
       toast.success("Wallet ID copied");
       setTimeout(() => setCopiedId(false), 2000);
@@ -57,7 +61,7 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
         <div className="vault-qr rounded-xl bg-logo-surface p-4">
           <QRCodeSVG value={qrValue} size={184} bgColor="transparent" />
         </div>
-        <p className="vault-receive-id mt-5 tnum">{accountId}</p>
+        <p className="vault-receive-id mt-5 tnum">{shownId}</p>
         <p className="mt-1 text-center text-xs text-muted-foreground">
           {hasRequestDetails
             ? "QR encodes your Orion payment request link"

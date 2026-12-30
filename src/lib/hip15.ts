@@ -41,3 +41,8 @@ export function hip15Checksum(
 export function checksummedAccountId(accountId: string): string {
   return `${accountId}-${hip15Checksum(accountId)}`;
 }
+
+/** How an account number is shown and copied: with its checksum only when the owner turned that on. */
+export function displayAccountId(accountId: string, withChecksum: boolean): string {
+  return withChecksum && /^\d+\.\d+\.\d+$/.test(accountId) ? checksummedAccountId(accountId) : accountId;
+}
