@@ -1,5 +1,12 @@
 # Orion Improvement Roadmap
 
+## Home Send action color
+- [x] Match Send's accent color to the other Home actions; all four action icons have the same computed color in the running app.
+
+## Portfolio chart price viewer and balance alignment
+- [x] Add touch, mouse and keyboard scrubbing with the historical portfolio price and timestamp; dragging retains the selected price after release and Escape clears it.
+- [x] Lift and precisely center the Performance balance; browser checks passed at 669px and 390px, and all 451 regression tests pass.
+
 ## Daily spending limit after clearing the activity log
 - [x] Keep completed sends counting toward the daily cap even when the owner clears the activity log, using a separate rolling send ledger that carries over still-recent records.
 - [x] Verify the cap through the Vault send flow and the Settings clear button, plus failed, expired, other-wallet and pre-ledger sends; seven requirement checks pass.

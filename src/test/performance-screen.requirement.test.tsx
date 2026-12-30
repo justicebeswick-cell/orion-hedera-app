@@ -87,3 +87,39 @@ describe("Performance screen", () => {
     client.clear();
   });
 });
+
+describe("A wallet holder can slide across the portfolio chart to view past prices", () => {
+  it("A wallet holder slides a finger across the past-week chart and sees the historical price and time", async () => {
+    const client = openPerformance();
+    const chart = await screen.findByRole("img", { name: "Portfolio value chart" });
+    const frame = chart.closest(".performance-chart");
+    if (!(frame instanceof HTMLElement)) throw new Error("Portfolio chart frame did not render");
+    frame.getBoundingClientRect = () => ({ left: 0, top: 0, right: 400, bottom: 195, width: 400, height: 195, x: 0, y: 0, toJSON: () => ({}) });
+    const slider = screen.getByRole("slider", { name: "Portfolio price viewer" });
+    const pointerDown = new MouseEvent("pointerdown", { bubbles: true, clientX: 195, clientY: 80 });
+    Object.defineProperties(pointerDown, { pointerId: { value: 1 }, pointerType: { value: "touch" } });
+    fireEvent(slider, pointerDown);
+    const selection = screen.getByTestId("portfolio-chart-selection");
+    expect(selection).toHaveTextContent("$4.80");
+    expect(selection).toHaveTextContent(/\d{1,2}:\d{2}/);
+    expect(slider).toHaveAttribute("aria-valuetext", expect.stringContaining("$4.80"));
+    fireEvent.pointerUp(slider, { pointerId: 1, pointerType: "touch" });
+    expect(screen.getByTestId("portfolio-chart-selection")).toBeInTheDocument();
+    client.clear();
+  });
+
+  it("A wallet holder can move the price marker with arrow keys and clear it with Escape", async () => {
+    const client = openPerformance();
+    expect(await screen.findByRole("img", { name: "Portfolio value chart" })).toBeInTheDocument();
+    const slider = screen.getByRole("slider", { name: "Portfolio price viewer" });
+    fireEvent.keyDown(slider, { key: "Home" });
+    expect(screen.getByTestId("portfolio-chart-selection")).toHaveTextContent("$4.67");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(screen.getByTestId("portfolio-chart-selection")).toHaveTextContent("$4.80");
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(screen.getByTestId("portfolio-chart-selection")).toHaveTextContent("$4.56");
+    fireEvent.keyDown(slider, { key: "Escape" });
+    expect(screen.queryByTestId("portfolio-chart-selection")).not.toBeInTheDocument();
+    client.clear();
+  });
+});

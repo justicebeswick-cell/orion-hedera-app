@@ -38,6 +38,7 @@ export function writeRangeCache(accountId: string, range: PortfolioRange, points
 export type ChartPlot = {
   width: number;
   height: number;
+  coords: { x: number; y: number; at: number; value: number }[];
   line: string;
   area: string;
   baselineY: number;
@@ -64,7 +65,7 @@ export function plotPerformanceChart(points: PortfolioPoint[], width: number, he
   const span = Math.max(max - min, max * 0.002, 0.000001);
   const yFor = (value: number) => padTop + ((max - value) / span) * innerH;
   const xFor = (index: number) => padX + (index / (points.length - 1)) * innerW;
-  const coords = points.map((point, index) => ({ x: xFor(index), y: yFor(point.value), value: point.value }));
+  const coords = points.map((point, index) => ({ x: xFor(index), y: yFor(point.value), at: point.at, value: point.value }));
   const line = coords.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
   const first = coords[0]!;
   const last = coords.at(-1)!;
@@ -78,6 +79,7 @@ export function plotPerformanceChart(points: PortfolioPoint[], width: number, he
   return {
     width,
     height,
+    coords,
     line,
     area,
     baselineY: yFor(points[0]!.value),
