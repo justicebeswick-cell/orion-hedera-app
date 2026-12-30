@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...real,
-    Link: ({ children, to }: { children?: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
+    Link: ({ children, to, ...props }: { children?: React.ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
   };
 });
 vi.mock("@/lib/hedera", async (importOriginal) => {
@@ -33,12 +33,8 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-function pressedRange(name: string): boolean {
-  return screen.getByRole("button", { name }).getAttribute("aria-pressed") === "true";
-}
-
-describe("The portfolio chart opens on the 1 hour timeframe", () => {
-  it("Opening the app shows the chart set to 1 HR rather than a longer timeframe", async () => {
+describe("Home keeps the 1 hour performance window without showing the chart", () => {
+  it("Opening the app shows Past 1 HR and does not render the portfolio chart", async () => {
     localStorage.setItem("aurion.account", "0.0.123");
     vi.stubGlobal(
       "fetch",
@@ -51,11 +47,9 @@ describe("The portfolio chart opens on the 1 hour timeframe", () => {
       </QueryClientProvider>,
     );
 
-    await waitFor(() => expect(screen.getByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument());
-
-    expect(pressedRange("1 HR")).toBe(true);
-    expect(pressedRange("1D")).toBe(false);
-    expect(pressedRange("1M")).toBe(false);
+    await waitFor(() => expect(screen.getByRole("link", { name: "Portfolio performance" })).toHaveAttribute("href", "/performance"));
+    expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     client.clear();
   });
 });

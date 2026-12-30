@@ -2,14 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
-import { PortfolioPerformance } from "@/components/portfolio-performance";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Eye, EyeOff, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { listSavedAccounts, rememberAccount, renameSavedAccount } from "@/lib/keystore";
 import { HomeAssets } from "@/components/home-assets";
+import { HomeNfts } from "@/components/home-nfts";
+import { HomeUnfoldedChart } from "@/components/home-unfolded-chart";
 import { Shell, AurionLogo } from "@/components/aurion";
 import { HbarLogo } from "@/components/hbar";
 import { SignBackIn } from "@/components/signin";
@@ -27,13 +28,14 @@ import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
 import { heldTokens, totalInHbar } from "@/lib/portfolio";
 import { balanceChange, rangePoints, type PortfolioRange } from "@/lib/portfolio-history";
 import { usePortfolioHistory } from "@/lib/use-portfolio-history";
+import { useUnfoldedHome } from "@/lib/use-unfolded-home";
 
 /** Last balance seen on this device, shown while a fresh read is retried. */
 function cachedAcct(id: string | null) {
   return readCachedAccount(id);
 }
 import { usePreferences } from "@/lib/preferences";
-import { useSecurityPreferences } from "@/lib/security-preferences";
+import { saveSecurityPreferences, useSecurityPreferences } from "@/lib/security-preferences";
 import { showTransaction } from "@/lib/event-display";
 import { readAudit, readBlocklist } from "@/lib/guard";
 import { REFRESH_MS } from "@/lib/refresh";
@@ -91,8 +93,10 @@ function Home() {
       return ((j.tokens ?? []) as { balance: number }[]).filter((t) => t.balance > 0).length;
     },
   });
-  const [range, setRange] = useState<PortfolioRange>("1 HR");
+  const range: PortfolioRange = "1 HR";
   const historyPoints = usePortfolioHistory(id ?? "");
+  const unfolded = useUnfoldedHome();
+  const [holdingsView, setHoldingsView] = useState<"tokens" | "nfts">("tokens");
   const [watchOnly, setWatchOnly] = useState(false);
   const [walletName, setWalletName] = useState("");
   const [nameDraft, setNameDraft] = useState("");
@@ -155,7 +159,7 @@ function Home() {
   const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
-    <Shell title="Home" className="home-classic">
+    <Shell title="Home" className={`home-classic home-chart-hidden${unfolded ? " home-unfolded" : ""}`} hideBuy>
       <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
@@ -164,7 +168,7 @@ function Home() {
       )}
       {mirrorWarning && <p className="mb-4 text-xs text-muted-foreground">{mirrorWarning}</p>}
 
-      <div className="mb-3 flex items-center gap-1">
+      <div className="home-account-bar mb-3 flex items-center gap-1">
         <div className="home-account inline-flex min-w-0 max-w-full items-center rounded-full px-3.5 py-1.5">
           <Link to="/wallet" className="inline-flex min-w-0 items-center gap-2" aria-label="Switch account">
             <span className="truncate text-[13px] font-semibold leading-none text-foreground">{walletName || (watchOnly ? "Watch-only" : "Main")}</span>
@@ -209,46 +213,55 @@ function Home() {
       <div className="home-overview">
       <div className="home-summary">
       {prefs.showWorth && (
-        <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-1 block transition-opacity duration-300 active:opacity-80">
-          <span className="home-balance-main min-w-0">
-            <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
-            <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
-              {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
-            </span>
-          </span>
-          <span className="home-balance-side">
-            <span className="flex items-center justify-end gap-1.5 text-sm font-light text-muted-foreground tnum">
-              <HbarLogo size={13} /><span>{hbarText.split(".")[0]}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
-            </span>
-            <span className="mt-1.5 flex items-center justify-end gap-1.5 text-xs tnum">
-              {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
-              <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
-            </span>
-          </span>
-        </Link>
+        <div className="home-balance home-balance-compact">
+          <div className="home-balance-figure">
+            <button type="button" className="home-balance-eye" aria-label={security.hideBalance ? "Show balance" : "Hide balance"} aria-pressed={security.hideBalance} onClick={() => saveSecurityPreferences({ hideBalance: !security.hideBalance })}>
+              {security.hideBalance ? <EyeOff size={20} strokeWidth={1.6} /> : <Eye size={20} strokeWidth={1.6} />}
+            </button>
+            <Link to="/vault" search={{ section: "holdings" }} className="home-balance-number tnum" aria-label="Portfolio holdings" data-density={numberDensity}>
+              {parts ? <>{parts.main}{parts.frac ? <span className="home-balance-cents">{parts.frac}</span> : null}</> : "—"}
+            </Link>
+          </div>
+          <Link to="/performance" className="home-balance-change tnum" aria-label="Portfolio performance">
+            <span className="text-muted-foreground">{prefs.currency}</span>
+            {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
+            <span className="text-muted-foreground">Past {range}</span>
+          </Link>
+        </div>
       )}
 
-      {prefs.showChart && <div className="home-chart"><PortfolioPerformance key={id} accountId={id} hidden={security.hideBalance} range={range} onRangeChange={setRange} hideCaption={prefs.showWorth} /></div>}
-      <div className="home-actions mb-6 grid grid-cols-3 gap-2">
-        <Button asChild variant="send" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "send" }}><ArrowUpRight />Send</Link></Button>
-        <Button asChild variant="swap" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "swap" }}><ArrowLeftRight />Swap</Link></Button>
-        <Button asChild variant="receive" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "receive" }}><ArrowDownLeft />Receive</Link></Button>
+      {unfolded && (
+        <div className="home-holdings-switch home-holdings-switch-unfolded">
+          <Button type="button" variant={holdingsView === "tokens" ? "secondary" : "ghost"} size="sm" className="rounded-lg" aria-pressed={holdingsView === "tokens"} onClick={() => setHoldingsView("tokens")}><Coins size={16} />Tokens{tokenCount.data ? <span className="tnum text-muted-foreground">{tokenCount.data}</span> : null}</Button>
+          <Button type="button" variant={holdingsView === "nfts" ? "secondary" : "ghost"} size="sm" aria-pressed={holdingsView === "nfts"} onClick={() => setHoldingsView("nfts")}><ImageIcon size={16} />NFTs</Button>
+        </div>
+      )}
+
+      <div className="home-actions home-actions-compact">
+        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight strokeWidth={1.6} /></span><span>Send</span></Link></Button>
+        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight strokeWidth={1.6} /></span><span>Swap</span></Link></Button>
+        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft strokeWidth={1.6} /></span><span>Receive</span></Link></Button>
+        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard strokeWidth={1.6} /></span><span>Buy</span></Link></Button>
       </div>
+      {unfolded && <HomeUnfoldedChart accountId={id} />}
       </div>
       <div className="home-holdings">
       <div className="home-holdings-assets">
-      <div className="mb-2 flex items-center justify-between">
+      {!unfolded && <div className="home-holdings-switch mb-2 flex items-center justify-between">
         <div className="flex gap-1"><Button asChild variant="secondary" size="sm" className="rounded-lg"><Link to="/vault" search={{ section: "holdings" }}><Coins size={16} />Tokens{tokenCount.data ? <span className="tnum text-muted-foreground">{tokenCount.data}</span> : null}</Link></Button>
         <Button asChild variant="ghost" size="sm"><Link to="/vault" search={{ section: "nfts" }}><ImageIcon size={16} />NFTs</Link></Button></div>
-      </div>
+      </div>}
       {acct.isError && <p className="py-4 text-xs text-destructive">{(acct.error as Error).message}</p>}
+      {(!unfolded || holdingsView === "tokens") && <>
       <Link to="/vault" search={{ section: "market" }} aria-label="HBAR price chart and history" className="home-asset pt-6">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center text-primary"><HbarLogo size={32} /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center"><HbarLogo size={32} className="hbar-asset-glyph" /></span>
         <span className="shrink-0"><span className="block font-semibold">HBAR</span><span className="block text-xs text-muted-foreground">Hedera</span></span>
         <span className="min-w-0 flex-1 text-right"><span className="block text-sm font-semibold tnum [overflow-wrap:anywhere] sm:text-lg">{acct.data ? hbar(acct.data.tinybar) : "—"} ℏ</span>{prefs.showPrices && <span className="block text-xs text-muted-foreground tnum">{rate.data ? `${usd(rate.data)} per HBAR` : "—"}</span>}</span>
         <ChevronRight size={14} className="text-muted-foreground" />
       </Link>
       <HomeAssets accountId={id} />
+      </>}
+      {unfolded && holdingsView === "nfts" && <HomeNfts accountId={id} />}
       </div>
       <div className="home-staking mt-4 border-t border-border">
         <Link to="/stake" className="flex items-center gap-3 py-3 text-sm"><Network size={16} className="text-primary" /><span className="flex-1">{acct.data?.stakedNode != null ? `Staked to node ${acct.data.stakedNode}` : "Choose a staking node"}</span><ChevronRight size={15} className="text-muted-foreground" /></Link>

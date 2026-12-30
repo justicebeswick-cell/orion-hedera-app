@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...real,
-    Link: ({ children, to }: { children?: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
+    Link: ({ children, to, ...props }: { children?: React.ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
   };
 });
 vi.mock("@/lib/hedera", async (importOriginal) => {
@@ -46,12 +46,15 @@ function openHome() {
 describe("Home screen features stay enabled without General settings switches", () => {
   it("A wallet owner sees the portfolio balance despite a previously disabled choice", async () => {
     const client = openHome();
-    expect(await screen.findByText("Total balance")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner sees the portfolio chart despite a previously disabled choice", async () => {
+  it("A wallet owner sees the chart-free Home even if an older chart choice is saved", async () => {
     const client = openHome();
-    expect(await screen.findByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
+    expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Portfolio performance" })).toHaveAttribute("href", "/performance");
     client.clear();
   });
   it("A wallet owner sees the HBAR price despite a previously disabled choice", async () => {
@@ -61,11 +64,11 @@ describe("Home screen features stay enabled without General settings switches", 
   });
   it("A wallet owner no longer sees the removed HBAR reserve row on Home", async () => {
     const client = openHome();
-    await screen.findByText("Total balance");
+    await screen.findByRole("link", { name: "Portfolio holdings" });
     expect(screen.queryByText("Required HBAR reserve")).not.toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner opens General without any Home Screen switches", () => {
+  it("A wallet owner opens General without Home Screen switches", () => {
     render(<GeneralSettings />);
     expect(screen.queryByText("Home Screen")).not.toBeInTheDocument();
     for (const name of ['“Portfolio balance” on home screen', "Show portfolio chart", "Show asset prices on home screen", "Show reserve value on home screen"]) {

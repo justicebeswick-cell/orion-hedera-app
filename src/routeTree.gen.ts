@@ -15,6 +15,7 @@ import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as CrossChainRouteImport } from './routes/cross-chain'
 import { Route as LegacyRouteImport } from './routes/legacy'
+import { Route as PerformanceRouteImport } from './routes/performance'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecoveryRouteImport } from './routes/recovery'
 import { Route as SecurityRouteImport } from './routes/security'
@@ -62,6 +63,11 @@ const CrossChainRoute = CrossChainRouteImport.update({
 const LegacyRoute = LegacyRouteImport.update({
   id: '/legacy',
   path: '/legacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceRoute = PerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
   '/legacy': typeof LegacyRoute
+  '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
   '/security': typeof SecurityRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
   '/legacy': typeof LegacyRoute
+  '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
   '/security': typeof SecurityRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
   '/legacy': typeof LegacyRoute
+  '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
   '/recovery': typeof RecoveryRoute
   '/security': typeof SecurityRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/cross-chain'
     | '/legacy'
+    | '/performance'
     | '/privacy'
     | '/recovery'
     | '/security'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/cross-chain'
     | '/legacy'
+    | '/performance'
     | '/privacy'
     | '/recovery'
     | '/security'
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/company'
     | '/cross-chain'
     | '/legacy'
+    | '/performance'
     | '/privacy'
     | '/recovery'
     | '/security'
@@ -322,6 +334,7 @@ export interface RootRouteChildren {
   CompanyRoute: typeof CompanyRoute
   CrossChainRoute: typeof CrossChainRoute
   LegacyRoute: typeof LegacyRoute
+  PerformanceRoute: typeof PerformanceRoute
   PrivacyRoute: typeof PrivacyRoute
   RecoveryRoute: typeof RecoveryRoute
   SecurityRoute: typeof SecurityRoute
@@ -384,6 +397,13 @@ declare module '@tanstack/react-router' {
       path: '/legacy'
       fullPath: '/legacy'
       preLoaderRoute: typeof LegacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/performance': {
+      id: '/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PerformanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -522,6 +542,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompanyRoute: CompanyRoute,
   CrossChainRoute: CrossChainRoute,
   LegacyRoute: LegacyRoute,
+  PerformanceRoute: PerformanceRoute,
   PrivacyRoute: PrivacyRoute,
   RecoveryRoute: RecoveryRoute,
   SecurityRoute: SecurityRoute,
