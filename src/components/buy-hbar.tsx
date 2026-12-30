@@ -7,6 +7,8 @@ import type { RateFeed } from "@/lib/exchange-rates";
 import { EXCHANGES } from "@/lib/exchanges";
 import { hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount } from "@/lib/display";
+import { usePreferences } from "@/lib/preferences";
+import { displayAccountId } from "@/lib/hip15";
 import {
   DEFAULT_ONRAMP_ID,
   ONRAMP_PROVIDERS,
@@ -46,9 +48,10 @@ function DirectOnRamp({ id }: { id: string }) {
   const estimate = check.ok ? estimatePurchase(check.amount, priceQuery.data ?? null, provider) : null;
   const checkoutUrl = check.ok ? provider.buildUrl({ accountId: id, fiatAmount: check.amount, fiatCurrency: "USD" }) : null;
 
+  const shownId = displayAccountId(id, usePreferences().showChecksum);
   const copyAddress = async () => {
     try {
-      await navigator.clipboard.writeText(id);
+      await navigator.clipboard.writeText(shownId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -122,7 +125,7 @@ function DirectOnRamp({ id }: { id: string }) {
         <div className="flex items-center justify-between gap-2 pb-2">
           <span className="text-muted-foreground">Delivering to</span>
           <Button variant="ghost" size="sm" type="button" data-no-swipe onClick={copyAddress} className="inline-flex items-center gap-1 font-mono text-foreground">
-            <span>{id}</span>
+            <span>{shownId}</span>
             {copied ? <Check size={12} /> : <Copy size={12} />}
           </Button>
         </div>
@@ -193,9 +196,10 @@ function BuyOnExchange({ id }: { id: string }) {
   });
   const best = Math.min(...priced.map((p) => p.price ?? Infinity));
 
+  const shownId = displayAccountId(id, usePreferences().showChecksum);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(id);
+      await navigator.clipboard.writeText(shownId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch { setCopied(false); }
@@ -207,7 +211,7 @@ function BuyOnExchange({ id }: { id: string }) {
       <p className="mb-4 text-sm text-muted-foreground">Prefer your own exchange? Copy your wallet address and compare live HBAR market prices below.</p>
 
       <Button variant="outline" data-no-swipe onClick={copy} className="mb-4 flex h-auto w-full items-center justify-between px-3 py-3 text-left">
-        <span className="font-mono text-sm">{id}</span>
+        <span className="font-mono text-sm">{shownId}</span>
         <span className="flex items-center gap-1.5 text-xs font-medium text-primary"><Copy />{copied ? "Copied" : "Copy"}</span>
       </Button>
 

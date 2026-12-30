@@ -63,16 +63,19 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
     </div>
     <div className="unlock-glass" role="dialog" aria-modal="true" aria-label="Unlock Orion">
       <motion.div initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="m-auto flex w-full min-w-0 max-w-xs shrink-0 flex-col items-center justify-center">
-        <div className="flex items-center gap-2"><AurionLogo className="h-12 w-12" crisp /><h1><OrionName className="w-44" /></h1></div>
-        <p className="mt-1 text-xs text-muted-foreground">A Hashgraph Wallet</p>
-        <p className="unlock-prompt mt-8 text-sm font-medium">{busy ? "Unlocking…" : length ? "Enter your device code" : "Enter your existing passphrase"}</p>
+        <div className="unlock-brand">
+          <AurionLogo className="unlock-brand-logo" crisp />
+          <h1><OrionName className="unlock-brand-name" /></h1>
+          <p className="unlock-tagline">A Hedera Wallet</p>
+        </div>
+        <p className="unlock-prompt mt-8 text-sm font-medium">{busy ? (pass ? "Unlocking…" : "Confirm it’s you") : length ? "Enter your device code" : "Enter your existing passphrase"}</p>
         {length ? <>
           <div className="unlock-dots my-8 flex h-4 justify-center gap-4" aria-label={`${pass.length} of ${length} digits entered`}>{Array.from({ length }, (_, i) => <span key={i} className={`unlock-dot ${i < pass.length ? "unlock-dot-filled" : ""}`} />)}</div>
           <div className="grid w-full grid-cols-3 gap-x-5 gap-y-1" aria-label="Numeric keypad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n, i) => <Button key={n} variant="ghost" className="unlock-key flex-col gap-0" disabled={busy} aria-label={n} onClick={() => digit(n)}>{n}<span className="text-[9px] text-muted-foreground">{["", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"][i]}</span></Button>)}
-            <Button variant="ghost" className="unlock-key" disabled={busy || !bio} aria-label="Unlock with biometrics" onClick={() => unlock(true)}><Fingerprint className="size-7" /></Button>
+            <Button variant="ghost" className="unlock-key unlock-key-quiet" disabled={busy || !bio} aria-label="Unlock with biometrics" onClick={() => unlock(true)}><Fingerprint className="size-7" /></Button>
             <Button variant="ghost" className="unlock-key" disabled={busy} onClick={() => digit("0")}>0</Button>
-            <Button variant="ghost" className="unlock-key" disabled={busy} aria-label="Delete digit" onClick={() => setPass((s) => s.slice(0, -1))}><Delete className="size-6" /></Button>
+            <Button variant="ghost" className="unlock-key unlock-key-quiet" disabled={busy} aria-label="Delete digit" onClick={() => setPass((s) => s.slice(0, -1))}><Delete className="size-6" /></Button>
           </div>
         </> : <div className="mt-6 w-full space-y-3">
           <input autoFocus type="password" className="field" placeholder="Device passphrase" aria-label="Device passphrase" value={pass} disabled={busy} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && pass) void unlock(false); }} />
@@ -81,7 +84,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         </div>}
         {length && length < 8 && <p className="mt-3 text-center text-xs text-muted-foreground">Your existing code still works. After unlocking, upgrade it in Settings → Security to at least eight digits.</p>}
         {err && <p role="alert" className="mt-3 text-center text-sm text-destructive">{err}</p>}
-        <Button variant="link" className="mt-5 text-xs text-muted-foreground" onClick={() => { if (confirm("Sign out of this account on this device? Your saved key stays.")) { localStorage.removeItem("aurion.account"); location.reload(); } }}>Use a different wallet</Button>
+        <Button variant="link" className="unlock-switch mt-5 text-xs text-muted-foreground" onClick={() => { if (confirm("Sign out of this account on this device? Your saved key stays.")) { localStorage.removeItem("aurion.account"); location.reload(); } }}>Use a different wallet</Button>
       </motion.div>
     </div>
   </>;

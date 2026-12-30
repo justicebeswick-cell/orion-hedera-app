@@ -136,7 +136,7 @@ export async function startWallet() {
   init ??= (async () => {
     const wc = await import("@hashgraph/hedera-wallet-connect");
     const w = await wc.Wallet.create(WC_PROJECT_ID, {
-      name: "Orion", description: "A Hashgraph Wallet", url: window.location.origin, icons: [`${window.location.origin}${WALLET_CONNECTION_ICON}`],
+      name: "Orion", description: "A Hedera Wallet", url: window.location.origin, icons: [`${window.location.origin}${WALLET_CONNECTION_ICON}`],
     }, [IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet]);
     w.on("session_proposal", (p: any) => {
       const m = p.params.proposer.metadata;

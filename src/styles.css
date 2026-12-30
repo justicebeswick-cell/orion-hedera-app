@@ -2358,3 +2358,158 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   .launch-ignition .launch-tag { animation: none !important; opacity: 1; transform: none; }
   .launch-ignition.launch-leaving .launch-brand { animation: launch-exit-soft .15s linear both; }
 }
+
+/* ───────── December 30 refresh ───────── */
+
+/* Bottom dock: anchored to the screen edge as one sleek glass bar rather than
+   a floating capsule. It owns the bottom safe area so nothing shows beneath it. */
+:root:not([data-dock="side"]) .app-dock-nav,
+:root:not([data-dock="side"]) .app-shell.home-unfolded .app-dock-nav {
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: 100% !important; max-width: none !important; transform: none;
+  padding: 5px max(8px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+  border: 0 !important; border-radius: 0 !important;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--foreground) 5%, transparent), transparent 46%),
+    color-mix(in oklab, var(--background) 93%, transparent) !important;
+  backdrop-filter: blur(28px) saturate(150%) !important;
+  box-shadow: 0 -20px 44px -26px oklch(0 0 0 / 85%) !important;
+}
+/* A hairline that brightens toward the centre gives the bar its edge. */
+:root:not([data-dock="side"]) .app-dock-nav::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 16%, transparent) 22%, color-mix(in oklab, var(--primary) 55%, transparent) 50%, color-mix(in oklab, var(--foreground) 16%, transparent) 78%, transparent);
+}
+:root:not([data-dock="side"]) .app-dock-nav .app-dock { max-width: 520px; margin-inline: auto; }
+:root:not([data-dock="side"]) .app-dock-nav .dock-link {
+  padding: 9px 2px 5px; gap: 5px; border-radius: 16px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--foreground) 58%, transparent);
+}
+:root:not([data-dock="side"]) .app-dock-nav .dock-link > svg { width: 22px; height: 22px; }
+:root:not([data-dock="side"]) .app-dock-nav .dock-link.dock-active {
+  color: var(--primary); background: none; box-shadow: none;
+}
+:root:not([data-dock="side"]) .app-dock-nav .dock-link.dock-active::after {
+  content: ""; position: absolute; top: -5px; left: 50%; width: 22px; height: 2px; margin-left: -11px;
+  border-radius: 0 0 2px 2px; background: var(--primary);
+  box-shadow: 0 0 12px 1px color-mix(in oklab, var(--primary) 70%, transparent);
+}
+:root:not([data-dock="side"]) .app-dock-nav .dock-link.dock-active > svg {
+  filter: drop-shadow(0 0 7px color-mix(in oklab, var(--primary) 45%, transparent));
+}
+:root:not([data-dock="side"]) .app-dock-nav .dock-glide {
+  inset: 4px auto calc(4px + env(safe-area-inset-bottom)) 0; border-radius: 16px;
+}
+:root:not([data-dock="side"]) .app-shell { padding-bottom: 5.75rem !important; }
+
+/* Lavender: the wash fills the whole top half of the screen, edge to edge,
+   and melts evenly into black. */
+:root[data-theme="lavender"] {
+  --lavender-wash: linear-gradient(180deg,
+    rgb(62 34 120 / 0.74) 0%,
+    rgb(58 31 112 / 0.66) 12%,
+    rgb(52 27 102 / 0.52) 24%,
+    rgb(48 25 96 / 0.36) 35%,
+    rgb(48 25 96 / 0.2) 44%,
+    rgb(48 25 96 / 0.08) 52%,
+    transparent 60%);
+}
+:root[data-theme="lavender"] .app-shell.home-chart-hidden::before,
+:root[data-theme="lavender"] .app-shell.home-unfolded::before,
+:root[data-theme="lavender"] .app-shell.performance-screen[data-screen="page"]::before {
+  background-color: #000 !important;
+  background-image: var(--lavender-wash) !important;
+}
+
+/* Home balance: Orion's own composition — a quiet caption with the privacy
+   toggle, a tall thin figure with raised currency sign and cents, and the
+   change set in a soft pill. Identical in every theme. */
+.home-classic.home-chart-hidden .home-balance.home-balance-compact { gap: 10px; margin-top: 20px !important; }
+.home-classic.home-chart-hidden .home-balance-caption {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.home-classic.home-chart-hidden .home-balance-currency {
+  padding: 2px 7px; border-radius: 999px; letter-spacing: 0.1em; font-size: 9.5px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+}
+.home-classic.home-chart-hidden .home-balance-eye {
+  width: 26px; height: 26px; border-radius: 999px;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition: color .2s ease, background-color .2s ease;
+}
+.home-classic.home-chart-hidden .home-balance-eye[aria-pressed="true"] { color: var(--primary); }
+.home-classic.home-chart-hidden .home-balance-figure { gap: 0; }
+.home-classic.home-chart-hidden .home-balance-compact .home-balance-number {
+  display: inline-flex; align-items: flex-start; font-size: 52px; font-weight: 200; line-height: 1;
+  letter-spacing: -0.025em;
+  background: linear-gradient(180deg, var(--foreground) 30%, color-mix(in oklab, var(--foreground) 70%, var(--primary)) 100%);
+  background-clip: text; color: transparent;
+}
+.home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="compact"] { font-size: 44px; }
+.home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="dense"] { font-size: 36px; }
+.home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="small"] { font-size: 30px; }
+.home-classic.home-chart-hidden .home-balance-symbol,
+.home-classic.home-chart-hidden .home-balance-cents {
+  font-size: 0.42em; font-weight: 400; line-height: 1; letter-spacing: 0; margin-top: 0.3em;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+}
+.home-classic.home-chart-hidden .home-balance-symbol { margin-right: 0.18em; }
+.home-classic.home-chart-hidden .home-balance-cents { margin-left: 0.08em; }
+.home-classic.home-chart-hidden .home-balance-change { gap: 8px; font-size: 12px; text-decoration: none; }
+.home-balance-trend {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  font-weight: 600; letter-spacing: 0.01em;
+  color: var(--muted-foreground); background: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.home-balance-trend[data-trend="up"] { color: var(--color-success); background: color-mix(in oklab, var(--color-success) 14%, transparent); }
+.home-balance-trend[data-trend="down"] { color: var(--color-destructive); background: color-mix(in oklab, var(--color-destructive) 14%, transparent); }
+.home-balance-period { color: var(--muted-foreground); letter-spacing: 0.02em; }
+@media (max-width: 359px) {
+  .home-classic.home-chart-hidden .home-balance-compact .home-balance-number { font-size: 44px; }
+}
+@media (min-width: 640px) {
+  .home-classic.home-chart-hidden .home-balance-compact .home-balance-number { font-size: 52px; }
+}
+
+/* Unlock: one centred brand column, a calmer glass and softly ringed keys. */
+.unlock-glass {
+  background:
+    radial-gradient(80% 42% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 74%),
+    color-mix(in oklab, var(--background) 82%, transparent);
+  backdrop-filter: blur(34px) saturate(120%);
+}
+.unlock-backdrop > div { opacity: 0.32; }
+.unlock-brand { display: flex; width: 100%; flex-direction: column; align-items: center; text-align: center; }
+.unlock-brand-logo { width: 78px; height: 78px; }
+.unlock-brand h1 { display: flex; width: 100%; justify-content: center; margin-top: 14px; }
+.unlock-brand-name { width: 172px; }
+.unlock-tagline {
+  margin-top: 14px; padding-left: 0.36em; font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.36em; text-transform: uppercase; color: var(--muted-foreground);
+}
+.unlock-prompt { font-weight: 400; letter-spacing: 0.01em; color: color-mix(in oklab, var(--foreground) 88%, transparent); }
+.unlock-glass [aria-label="Numeric keypad"] { row-gap: 14px; justify-items: center; }
+.unlock-key {
+  width: 70px; height: 70px; border-radius: 50%; font-size: 1.7rem; font-weight: 300;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.unlock-key:active { background: color-mix(in oklab, var(--primary) 26%, transparent); transform: scale(0.96); }
+.unlock-key-quiet { background: transparent; box-shadow: none; color: color-mix(in oklab, var(--foreground) 78%, transparent); }
+.unlock-key-quiet:not(:disabled) svg { color: var(--primary); }
+.unlock-dot { width: 11px; height: 11px; border-color: color-mix(in oklab, var(--foreground) 42%, transparent); transition: background-color .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.unlock-dot-filled { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 70%, transparent); }
+.unlock-switch { letter-spacing: 0.04em; }
+@media (max-height: 700px) {
+  .unlock-key { width: 58px; height: 58px; }
+  .unlock-glass [aria-label="Numeric keypad"] { row-gap: 8px; }
+  .unlock-brand-logo { width: 60px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .unlock-key, .unlock-dot { transition: none; } .unlock-key:active { transform: none; } }

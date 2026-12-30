@@ -220,7 +220,7 @@ function Home() {
       {prefs.showWorth && (
         <div className="home-balance home-balance-compact">
           <div className="home-balance-caption">
-            <span>Total balance</span>
+            <span>Portfolio</span>
             <span className="home-balance-currency">{prefs.currency}</span>
             <button type="button" className="home-balance-eye" aria-label={security.hideBalance ? "Show balance" : "Hide balance"} aria-pressed={security.hideBalance} onClick={() => saveSecurityPreferences({ hideBalance: !security.hideBalance })}>
               {security.hideBalance ? <EyeOff size={15} strokeWidth={1.7} /> : <Eye size={15} strokeWidth={1.7} />}

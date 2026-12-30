@@ -223,3 +223,12 @@
 - [x] Both build commands, 343 tests and browser flows pass, including offline local startup and splash playback.
 - [ ] Validate origin-changing upgrades, SecureStorage, custom biometrics, permissions and signing on physical devices — requires a recoverable test wallet and Mac/Xcode.
 - [ ] Complete organization/legal/privacy/export review, signed archive, TestFlight and App Store submission — requires owner credentials and Apple review.
+
+## One-build batch (Dec 30)
+- [x] Vault icon becomes a clean key
+- [x] Face ID / fingerprint prompt appears first on the unlock screen
+- [x] Unlock screen: centered logo and name, "A Hedera Wallet", more premium finish
+- [x] Home balance and eye redesigned
+- [x] Bottom dock anchored to the screen edge with a sleeker finish
+- [x] Optional account checksum
+- [x] Lavender wash covers the top half and fades to black
