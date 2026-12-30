@@ -2367,7 +2367,9 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 :root:not([data-dock="side"]) .app-shell.home-unfolded .app-dock-nav {
   left: 0 !important; right: 0 !important; bottom: 0 !important;
   width: 100% !important; max-width: none !important; transform: none;
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+  /* No side insets: some hosts report a system strip beside the page that the
+     page never sits under, which would stop the tabs short of the edge. */
+  padding: 0 0 max(0px, calc(env(safe-area-inset-bottom) - 10px)) !important;
   border: 0 !important; border-radius: 0 !important;
   background:
     radial-gradient(120% 140% at 50% -40%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 62%),
@@ -2402,7 +2404,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 55%, transparent));
 }
 :root:not([data-dock="side"]) .app-dock-nav .dock-glide {
-  inset: 6px auto calc(6px + env(safe-area-inset-bottom)) 0; border-radius: 18px;
+  inset: 6px auto calc(6px + max(0px, env(safe-area-inset-bottom) - 10px)) 0; border-radius: 18px;
 }
 :root:not([data-dock="side"]) .app-shell { padding-bottom: 6rem !important; }
 
