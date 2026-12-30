@@ -49,12 +49,12 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner can hide the portfolio chart from a saved choice", async () => {
+  it("A wallet owner sees the chart-free Home even if an older chart choice is saved", async () => {
     const client = openHome();
     expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Portfolio performance" })).toBeInTheDocument();
     client.clear();
   });
   it("A wallet owner sees the HBAR price despite a previously disabled choice", async () => {
@@ -68,11 +68,10 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(screen.queryByText("Required HBAR reserve")).not.toBeInTheDocument();
     client.clear();
   });
-  it("A wallet owner opens General with a portfolio chart switch and without the other Home Screen switches", () => {
+  it("A wallet owner opens General without Home Screen switches", () => {
     render(<GeneralSettings />);
-    expect(screen.getByText("Home Screen")).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "Show portfolio chart" })).toBeChecked();
-    for (const name of ['“Portfolio balance” on home screen', "Show asset prices on home screen", "Show reserve value on home screen"]) {
+    expect(screen.queryByText("Home Screen")).not.toBeInTheDocument();
+    for (const name of ['“Portfolio balance” on home screen', "Show portfolio chart", "Show asset prices on home screen", "Show reserve value on home screen"]) {
       expect(screen.queryByRole("switch", { name })).not.toBeInTheDocument();
     }
     expect(screen.getByRole("switch", { name: "Hide decimals" })).toBeInTheDocument();

@@ -6,14 +6,18 @@ export const THEME_OPTIONS = [
   { id: "lavender", label: "Lavender" },
   { id: "custom", label: "Custom" },
 ] as const;
-export const DEFAULT_PREFERENCES = { currency: "USD", systemFormat: false, showWorth: true, showChart: true, showPrices: true, showReserve: true, autoTheme: false, theme: "dark", customColor: "#7a3fd6", customBackground: "#000000", hideSpam: false, hideFees: false, haptics: true, dock: "auto" as "auto" | "bottom" | "side" };
+export const DEFAULT_PREFERENCES = { currency: "USD", systemFormat: false, showWorth: true, showPrices: true, showReserve: true, autoTheme: false, theme: "dark", customColor: "#7a3fd6", customBackground: "#000000", hideSpam: false, hideFees: false, haptics: true, dock: "auto" as "auto" | "bottom" | "side" };
 export type Preferences = typeof DEFAULT_PREFERENCES;
 const KEY = "aurion.general";
 const EVENT = "aurion:general";
 // Keep older saved colorways readable while offering the four current choices.
-const schema = z.object({ currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY"]), systemFormat: z.boolean(), showWorth: z.boolean(), showChart: z.boolean(), showPrices: z.boolean(), showReserve: z.boolean(), autoTheme: z.boolean(), theme: z.enum(["default", "dark", "moonlight", "royal", "amethyst", "lavender", "plum", "blue", "custom"]), customColor: z.string().regex(/^#[0-9a-f]{6}$/i), customBackground: z.string().regex(/^#[0-9a-f]{6}$/i), hideSpam: z.boolean(), hideFees: z.boolean(), haptics: z.boolean(), dock: z.enum(["auto", "bottom", "side"]) });
+const schema = z.object({ currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY"]), systemFormat: z.boolean(), showWorth: z.boolean(), showPrices: z.boolean(), showReserve: z.boolean(), autoTheme: z.boolean(), theme: z.enum(["default", "dark", "moonlight", "royal", "amethyst", "lavender", "plum", "blue", "custom"]), customColor: z.string().regex(/^#[0-9a-f]{6}$/i), customBackground: z.string().regex(/^#[0-9a-f]{6}$/i), hideSpam: z.boolean(), hideFees: z.boolean(), haptics: z.boolean(), dock: z.enum(["auto", "bottom", "side"]) });
 export function getPreferences(): Preferences {
-  try { return schema.parse({ ...DEFAULT_PREFERENCES, ...JSON.parse(localStorage.getItem(KEY) ?? "{}"), showWorth: true, showPrices: true, showReserve: true }); } catch { return { ...DEFAULT_PREFERENCES }; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
+    delete stored["showChart"];
+    return schema.parse({ ...DEFAULT_PREFERENCES, ...stored, showWorth: true, showPrices: true, showReserve: true });
+  } catch { return { ...DEFAULT_PREFERENCES }; }
 }
 export function savePreferences(patch: Partial<Preferences>) {
   const next = schema.parse({ ...getPreferences(), ...patch, showWorth: true, showPrices: true, showReserve: true });

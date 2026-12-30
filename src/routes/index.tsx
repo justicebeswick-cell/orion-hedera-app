@@ -2,8 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
-import { PortfolioPerformance } from "@/components/portfolio-performance";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Eye, EyeOff, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -34,7 +33,7 @@ function cachedAcct(id: string | null) {
   try { const v = localStorage.getItem(`orion.lastAcct.${id}`); return v ? JSON.parse(v) as Awaited<ReturnType<typeof getAccount>> : undefined; } catch { return undefined; }
 }
 import { usePreferences } from "@/lib/preferences";
-import { useSecurityPreferences } from "@/lib/security-preferences";
+import { saveSecurityPreferences, useSecurityPreferences } from "@/lib/security-preferences";
 import { showTransaction } from "@/lib/event-display";
 import { readAudit, readBlocklist } from "@/lib/guard";
 import { REFRESH_MS } from "@/lib/refresh";
@@ -91,7 +90,7 @@ function Home() {
       return ((j.tokens ?? []) as { balance: number }[]).filter((t) => t.balance > 0).length;
     },
   });
-  const [range, setRange] = useState<PortfolioRange>("1 HR");
+  const range: PortfolioRange = "1 HR";
   const historyPoints = usePortfolioHistory(id ?? "");
   const [watchOnly, setWatchOnly] = useState(false);
   const [walletName, setWalletName] = useState("");
@@ -155,7 +154,7 @@ function Home() {
   const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
-    <Shell title="Home" className={prefs.showChart ? "home-classic" : "home-classic home-chart-hidden"} hideBuy={!prefs.showChart}>
+    <Shell title="Home" className="home-classic home-chart-hidden" hideBuy>
       <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
@@ -208,53 +207,30 @@ function Home() {
       )}
       <div className="home-overview">
       <div className="home-summary">
-      {prefs.showWorth && prefs.showChart && (
-        <Link to="/vault" search={{ section: "holdings" }} className="home-balance group relative mb-1 block transition-opacity duration-300 active:opacity-80">
-          <span className="home-balance-main min-w-0">
-            <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
-            <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
-              {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
-            </span>
-          </span>
-          <span className="home-balance-side">
-            <span className="flex items-center justify-end gap-1.5 text-sm font-light text-muted-foreground tnum">
-              <HbarLogo size={13} /><span>{hbarText.split(".")[0]}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
-            </span>
-            <span className="mt-1.5 flex items-center justify-end gap-1.5 text-xs tnum">
-              {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
-              <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
-            </span>
-          </span>
-        </Link>
-      )}
-      {prefs.showWorth && !prefs.showChart && (
-        <Link to="/vault" search={{ section: "holdings" }} className="home-balance home-balance-compact group relative mb-1 block transition-opacity duration-300 active:opacity-80" aria-label="Portfolio holdings">
-          <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
-            {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
-          </span>
-          <span className="home-balance-change mt-2 flex items-center justify-center gap-1.5 text-xs tnum">
+      {prefs.showWorth && (
+        <div className="home-balance home-balance-compact">
+          <div className="home-balance-figure">
+            <button type="button" className="home-balance-eye" aria-label={security.hideBalance ? "Show balance" : "Hide balance"} aria-pressed={security.hideBalance} onClick={() => saveSecurityPreferences({ hideBalance: !security.hideBalance })}>
+              {security.hideBalance ? <EyeOff size={20} strokeWidth={1.6} /> : <Eye size={20} strokeWidth={1.6} />}
+            </button>
+            <Link to="/vault" search={{ section: "holdings" }} className="home-balance-number tnum" aria-label="Portfolio holdings" data-density={numberDensity}>
+              {parts ? <>{parts.main}{parts.frac ? <span className="home-balance-cents">{parts.frac}</span> : null}</> : "—"}
+            </Link>
+          </div>
+          <button type="button" className="home-balance-change tnum" aria-label="Portfolio performance">
             <span className="text-muted-foreground">{prefs.currency}</span>
             {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
-            <span className="text-muted-foreground">{range === "All" ? "All time" : `Past ${range}`}</span>
-          </span>
-        </Link>
+            <span className="text-muted-foreground">Past {range}</span>
+          </button>
+        </div>
       )}
 
-      {prefs.showChart && <div className="home-chart"><PortfolioPerformance key={id} accountId={id} hidden={security.hideBalance} range={range} onRangeChange={setRange} hideCaption={prefs.showWorth} /></div>}
-      {prefs.showChart ? (
-      <div className="home-actions mb-6 grid grid-cols-3 gap-2">
-        <Button asChild variant="send" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "send" }}><ArrowUpRight />Send</Link></Button>
-        <Button asChild variant="swap" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "swap" }}><ArrowLeftRight />Swap</Link></Button>
-        <Button asChild variant="receive" className="h-12 rounded-lg"><Link to="/vault" search={{ section: "receive" }}><ArrowDownLeft />Receive</Link></Button>
+      <div className="home-actions home-actions-compact">
+        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight strokeWidth={1.6} /></span><span>Send</span></Link></Button>
+        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight strokeWidth={1.6} /></span><span>Swap</span></Link></Button>
+        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft strokeWidth={1.6} /></span><span>Receive</span></Link></Button>
+        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard strokeWidth={1.6} /></span><span>Buy</span></Link></Button>
       </div>
-      ) : (
-      <div className="home-actions home-actions-compact mb-6">
-        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight /></span><span>Send</span></Link></Button>
-        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight /></span><span>Swap</span></Link></Button>
-        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft /></span><span>Receive</span></Link></Button>
-        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard /></span><span>Buy</span></Link></Button>
-      </div>
-      )}
       </div>
       <div className="home-holdings">
       <div className="home-holdings-assets">

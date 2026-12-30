@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getPreferences, savePreferences } from "@/lib/preferences";
+import { getPreferences } from "@/lib/preferences";
+import { getSecurityPreferences } from "@/lib/security-preferences";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
@@ -43,18 +44,8 @@ function openHome() {
   return client;
 }
 
-describe("The portfolio chart preference controls the Home layout", () => {
-  it("opens Home with the chart on by default", async () => {
-    const client = openHome();
-    expect(await screen.findByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument();
-    expect(screen.getByText("Total balance")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Buy HBAR/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Send/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /^Buy$/ })).not.toBeInTheDocument();
-    client.clear();
-  });
-  it("hides the chart and range tabs after the saved choice is off", async () => {
-    savePreferences({ showChart: false });
+describe("Home always uses the chart-free layout", () => {
+  it("opens Home without the portfolio chart or range tabs", async () => {
     const client = openHome();
     expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
@@ -62,27 +53,28 @@ describe("The portfolio chart preference controls the Home layout", () => {
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Portfolio value/ })).not.toBeInTheDocument();
     expect(screen.getByText("USD")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Portfolio performance" })).toBeInTheDocument();
     expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Send/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Swap/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Receive/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Buy$/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Buy HBAR/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Scan/ })).not.toBeInTheDocument();
     client.clear();
   });
-  it("keeps the hidden chart choice after a reload", () => {
-    savePreferences({ showChart: false });
-    expect(getPreferences().showChart).toBe(false);
-    expect(JSON.parse(localStorage.getItem("aurion.general") ?? "{}")).toMatchObject({ showChart: false });
+  it("lets the eye hide and show the balance", async () => {
+    const client = openHome();
+    fireEvent.click(await screen.findByRole("button", { name: "Hide balance" }));
+    expect(getSecurityPreferences().hideBalance).toBe(true);
+    expect(screen.getByRole("button", { name: "Show balance" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show balance" }));
+    expect(getSecurityPreferences().hideBalance).toBe(false);
+    client.clear();
   });
-  it("lets General turn the portfolio chart off and back on", () => {
+  it("ignores an older stored chart choice and keeps General free of the chart switch", () => {
+    localStorage.setItem("aurion.general", JSON.stringify({ showChart: true }));
+    expect(getPreferences()).not.toHaveProperty("showChart");
     render(<GeneralSettings />);
-    const toggle = screen.getByRole("switch", { name: "Show portfolio chart" });
-    expect(toggle).toBeChecked();
-    fireEvent.click(toggle);
-    expect(getPreferences().showChart).toBe(false);
-    fireEvent.click(toggle);
-    expect(getPreferences().showChart).toBe(true);
+    expect(screen.queryByRole("switch", { name: "Show portfolio chart" })).not.toBeInTheDocument();
   });
 });
