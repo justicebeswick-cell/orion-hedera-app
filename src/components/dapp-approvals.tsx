@@ -12,6 +12,12 @@ import { useSecurityPreferences } from "@/lib/security-preferences";
 import { WC_PROJECT_ID } from "@/lib/walletconnect";
 
 /** Global approval sheet for WalletConnect connection and signing requests. */
+/** The connecting app's own picture, or a globe when it sends none or it fails to load. */
+function AppIcon({ icon }: { icon?: string | undefined }) {
+  const [failed, setFailed] = useState(false);
+  return icon && !failed ? <img src={icon} alt="" referrerPolicy="no-referrer" className="size-10 rounded-lg" onError={() => setFailed(true)} /> : <Globe size={32} />;
+}
+
 export function DappApprovals() {
   const { mod, state } = useDappWallet();
   const [account, setAccount] = useState<string | null>(null);
@@ -68,7 +74,7 @@ export function DappApprovals() {
       <div className="panel m-3 w-full max-w-md p-5">
         {p.kind === "proposal" ? (<>
           <div className="mb-4 flex items-center gap-3">
-            {p.icon ? <img src={p.icon} alt="" className="size-10 rounded-lg" /> : <Globe size={32} />}
+            <AppIcon icon={p.icon} />
             <div className="min-w-0"><p className="font-medium">{p.name} wants to connect</p><p className="truncate text-xs text-muted-foreground">{p.url}</p></div>
           </div>
           {p.verify === "verified" ? <p className="mb-3 flex items-center gap-2 text-xs text-emerald-400"><ShieldCheck size={14} /> Domain verified</p>

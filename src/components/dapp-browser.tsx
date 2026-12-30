@@ -22,6 +22,13 @@ function AppLogo({ name, url, size = "md" }: { name: string; url: string; size?:
   return <span className="dapp-logo" data-size={size} aria-hidden="true">{logo ? <img src={logo} alt="" loading="lazy" decoding="async" /> : (name.trim()[0] ?? "?").toUpperCase()}</span>;
 }
 
+/** The picture a connected app sends for itself; falls back to the app's own logo or initial when it fails to load. */
+export function SessionIcon({ icon, name, url }: { icon?: string | undefined; name: string; url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!icon || failed) return <AppLogo name={name} url={url} size="sm" />;
+  return <span className="dapp-logo" data-size="sm"><img src={icon} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} /></span>;
+}
+
 type Filter = "All" | DappCategory;
 
 export function DappBrowser() {
@@ -101,7 +108,7 @@ export function DappBrowser() {
         <ul className="dapp-sessions">
           {state.sessions.map((s) => (
             <li key={s.topic}>
-              {s.icon ? <span className="dapp-logo" data-size="sm"><img src={s.icon} alt="" /></span> : <AppLogo name={s.name} url={s.url} size="sm" />}
+              <SessionIcon icon={s.icon} name={s.name} url={s.url} />
               <div className="min-w-0 flex-1"><p className="flex items-center gap-1.5 truncate text-sm font-medium">{s.name}<Check size={13} className="shrink-0 text-success" aria-label="Connected" /></p><p className="truncate text-xs text-muted-foreground">{s.url}</p></div>
               <Button size="icon" variant="ghost" aria-label={`Open ${s.name}`} onClick={() => open(s.url, s.name)}><ExternalLink /></Button>
               <Button size="icon" variant="ghost" aria-label={`Disconnect ${s.name}`} onClick={() => mod?.disconnect(s.topic)}><Unplug /></Button>

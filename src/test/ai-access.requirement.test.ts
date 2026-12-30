@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+// The daily usage counter lives in the database; it is an external boundary here, so these checks never spend the app's real daily allowance.
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: async () => ({ data: true, error: null }) } }));
 const paid = vi.hoisted(() => ({ image: vi.fn(), ask: vi.fn(), studio: vi.fn() }));
 vi.mock("@/lib/ai/image-gateway.server", () => ({ generateImage: paid.image, imageSettings: {} }));
 vi.mock("@/lib/ai/ask.server", () => ({ handleAsk: paid.ask }));
