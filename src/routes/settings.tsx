@@ -53,24 +53,33 @@ function Settings() {
   return (
     <Shell title="Settings" className="settings-screen">
       {category && <Button variant="ghost" className="mb-4 -ml-3" onClick={() => setCategory(null)}><ArrowLeft size={18} />Settings</Button>}
-      <h1 className="mb-7 text-3xl font-semibold">{category ?? "Settings"}</h1>
-      {!category && <div className="settings-directory divide-y divide-border">
-        <div className="pb-3">
-          <SettingsItem icon={SlidersHorizontal} label="General" onClick={() => setCategory("General")} />
-          <SettingsItem icon={Wallet} label="Accounts" onClick={() => setCategory("Accounts")} />
-          <SettingsItem icon={BookUser} label="Address book" onClick={() => setCategory("Address book")} />
-        </div>
-        <div className="py-3">
-          <SettingsItem icon={Activity} label="Advanced" onClick={() => setCategory("Advanced")} />
-          <SettingsItem icon={Shield} label="Security" onClick={() => setCategory("Security")} />
-          <SettingsLink icon={ShieldAlert} label="Recovery & backup" to="/recovery" />
-        </div>
-        <div className="pt-3">
+      <div className="settings-heading">
+        <p className="settings-eyebrow">{category ? "Wallet preferences" : "Make it yours"}</p>
+        <h1>{category ?? "Settings"}</h1>
+        {!category && <p className="settings-intro">Your wallet. Your preferences. Your peace of mind.</p>}
+      </div>
+      {!category && <div className="settings-directory">
+        <section className="settings-group">
+          <h2 className="settings-group-title">Your experience <span>01</span></h2>
+          <SettingsItem icon={SlidersHorizontal} label="General" description="Appearance, currency & preferences" onClick={() => setCategory("General")} />
+          <SettingsItem icon={Wallet} label="Accounts" description="Manage your wallets & connections" onClick={() => setCategory("Accounts")} />
+          <SettingsItem icon={BookUser} label="Address book" description="The people you send to" onClick={() => setCategory("Address book")} />
+        </section>
+        <section className="settings-group">
+          <h2 className="settings-group-title">Protection & control <span>02</span></h2>
+          <SettingsItem icon={Shield} label="Security" description="Device access & privacy" onClick={() => setCategory("Security")} />
+          <SettingsLink icon={ShieldAlert} label="Recovery & backup" description="Prepare for a new device" to="/recovery" />
+          <SettingsItem icon={Activity} label="Advanced" description="Network, limits & device data" onClick={() => setCategory("Advanced")} />
+        </section>
+        <section className="settings-group settings-information">
+          <h2 className="settings-group-title">About Orion <span>03</span></h2>
+          <div className="settings-information-links">
           <SettingsLink icon={CircleHelp} label="About Orion" to="/about" />
           <SettingsLink icon={Info} label="Company" to="/company" />
           <SettingsLink icon={Shield} label="Privacy Policy" to="/privacy" />
           <SettingsLink icon={FileText} label="Terms & Conditions" to="/terms" />
-        </div>
+          </div>
+        </section>
       </div>}
       <div className="space-y-4">
         {category === "Accounts" && <Panel>
@@ -148,12 +157,12 @@ function Settings() {
 }
 
 
-function SettingsItem({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
-  return <Button variant="ghost" onClick={onClick} className="settings-row h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-normal"><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Button>;
+function SettingsItem({ icon: Icon, label, description, onClick }: { icon: LucideIcon; label: string; description?: string; onClick: () => void }) {
+  return <Button variant="ghost" onClick={onClick} className="settings-row" aria-label={label}><span className="settings-icon"><Icon size={21} strokeWidth={1.7} /></span><span className="settings-row-copy"><span>{label}</span>{description && <small>{description}</small>}</span><ChevronRight size={16} className="text-muted-foreground" /></Button>;
 }
 
-function SettingsLink({ icon: Icon, label, to, section }: { icon: LucideIcon; label: string; to: "/vault" | "/about" | "/company" | "/privacy" | "/terms" | "/recovery"; section?: string }) {
-  return <Button asChild variant="ghost" className="settings-row h-16 w-full justify-start gap-5 rounded-none px-1 text-base font-normal"><Link to={to} search={section ? { section } : {}}><Icon size={23} strokeWidth={1.7} /><span className="flex-1 text-left">{label}</span><ChevronRight size={20} className="text-muted-foreground" /></Link></Button>;
+function SettingsLink({ icon: Icon, label, description, to, section }: { icon: LucideIcon; label: string; description?: string; to: "/vault" | "/about" | "/company" | "/privacy" | "/terms" | "/recovery"; section?: string }) {
+  return <Button asChild variant="ghost" className="settings-row"><Link to={to} search={section ? { section } : {}} aria-label={label}><span className="settings-icon"><Icon size={21} strokeWidth={1.7} /></span><span className="settings-row-copy"><span>{label}</span>{description && <small>{description}</small>}</span><ChevronRight size={16} className="text-muted-foreground" /></Link></Button>;
 }
 
 function ChangeCode({ onChanged }: { onChanged: () => void }) {

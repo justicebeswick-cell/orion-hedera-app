@@ -271,7 +271,7 @@ function Home() {
       <div className="home-activity">
       <Updated at={acct.dataUpdatedAt} fetching={acct.isFetching} />
       <div className="home-activity-heading mb-3 mt-9 flex items-center justify-between">
-        <h2 className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Recent activity</h2>
+        <h2 className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Recent events</h2>
         <Button variant="ghost" size="icon" aria-label="Refresh activity" disabled={txs.isFetching} onClick={() => txs.refetch()}>
           <RefreshCw size={16} className={txs.isFetching ? "animate-spin" : ""} />
         </Button>

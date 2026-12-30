@@ -1287,7 +1287,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
     height: 16px;
   }
   .home-classic.home-unfolded .home-staking > a { border-top: 1px solid var(--glass-edge); }
-  .home-classic.home-unfolded .home-overview > .home-activity { grid-column: 1 / -1; grid-row: 5; margin-top: 32px; }
+  .home-classic.home-unfolded .home-overview > .home-activity { grid-column: 1 / -1; grid-row: 5; margin-top: 12px; }
   .home-unfold-chart .performance-chart-compact {
     width: 100%; height: 85px; margin: 8px 0 0;
   }
@@ -2140,12 +2140,22 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 
 /* Settings and secondary screens share the same restrained hierarchy. */
 .app-shell[data-screen="page"].settings-screen .shell-content { max-width: 900px !important; }
-.app-shell[data-screen="page"].settings-screen .shell-content > h1 { font-size: 24px; font-weight: 400; margin-bottom: 24px; }
-.app-shell[data-screen="page"] .settings-directory { border: 0; }
-.app-shell[data-screen="page"] .settings-directory > div { border-color: var(--page-edge); }
-.app-shell[data-screen="page"] .settings-row { min-height: 64px; gap: 16px; padding-inline: 4px; font-size: 15px; }
-.app-shell[data-screen="page"] .settings-row > svg:first-child { width: 21px; height: 21px; stroke-width: 1.5; color: var(--muted-foreground); }
-.app-shell[data-screen="page"] .settings-row:hover { background: var(--page-raised); }
+.settings-screen .settings-heading { margin-bottom: 28px; }
+.settings-screen .settings-eyebrow { color: var(--primary); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
+.settings-screen .settings-heading h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 400; letter-spacing: -.04em; line-height: 1.15; }
+.settings-screen .settings-intro { color: var(--muted-foreground); font-size: 13px; line-height: 1.6; margin-top: 10px; }
+.app-shell[data-screen="page"] .settings-directory { display: grid; gap: 16px; border: 0; }
+.settings-screen .settings-group { min-width: 0; padding: 18px 14px 10px; border: 1px solid var(--glass-edge); border-radius: 24px; background: linear-gradient(145deg, color-mix(in oklab, var(--primary) 8%, var(--page-surface)), var(--page-surface)); box-shadow: var(--page-shadow); }
+.settings-screen .settings-group-title { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 12px; color: var(--muted-foreground); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.settings-screen .settings-group-title span { color: var(--primary); opacity: .65; font-variant-numeric: tabular-nums; }
+.app-shell[data-screen="page"].settings-screen .settings-row { display: flex; width: 100%; height: auto; min-height: 76px; justify-content: flex-start; gap: 14px; padding: 12px 8px; border-radius: 14px; font-size: 15px; font-weight: 500; white-space: normal; }
+.settings-screen .settings-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; color: var(--primary); background: color-mix(in oklab, var(--primary) 11%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 17%, transparent); }
+.settings-screen .settings-row-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; text-align: left; line-height: 1.3; }
+.settings-screen .settings-row-copy small { font-size: 11px; font-weight: 400; color: var(--muted-foreground); }
+.settings-screen .settings-row > svg:last-child { flex-shrink: 0; }
+@media (hover: hover) { .app-shell[data-screen="page"].settings-screen .settings-row:hover { background: var(--page-raised); } }
+.settings-screen .settings-information .settings-icon { background: transparent; border: 0; color: var(--muted-foreground); }
+.home-classic:not(.home-unfolded) .home-activity-heading { margin-top: 4px; }
 .app-shell[data-screen="page"] .contact-directory { width: 100%; }
 .app-shell[data-screen="page"] .contact-row { display: grid; grid-template-columns: 36px minmax(0,1fr) auto auto; gap: 10px; padding: 15px 0; }
 .app-shell[data-screen="page"] .contact-row button { width: 30px; height: 30px; color: var(--muted-foreground); }
@@ -2169,8 +2179,9 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   .app-shell[data-screen="page"] .studio-composer-shell, .app-shell[data-screen="page"] .studio-starters { max-width: 620px; margin-inline: auto; }
   .app-shell[data-screen="page"] .studio-starters { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .app-shell[data-screen="page"] .studio-greeting h2 { font-size: 32px; }
-  .app-shell[data-screen="page"] .settings-directory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 48px; }
-  .app-shell[data-screen="page"] .settings-directory > div { border: 0; padding: 0; }
+  .app-shell[data-screen="page"] .settings-directory { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+  .settings-screen .settings-information { grid-column: 1 / -1; }
+  .settings-screen .settings-information-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width: 680px) and (max-width: 1000px) {
   .app-shell[data-screen="page"] .stake-annual strong { font-size: 42px; }

@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## Recent events and distinctive Settings
+- [x] Raise Home’s recent section and rename it Recent events.
+- [x] Refine Settings with distinctive Orion glass groups and typography while preserving every control.
+- [x] Check Home and Settings at 390px, 652px, 1024px and 1280px in Dark and Lavender, with all category controls and links preserved; 38 regression checks pass. Physical iPhone appearance remains unverified.
+
 ## Home action buttons aligned with the HBAR amount
 - [x] Enlarge the four unfolded Home actions and raise them so their vertical center matches the HBAR row; browser checks confirm the alignment and no sideways overflow.
 - [x] Answered: the Build iOS workflow runs on every push to main and can be started manually from GitHub → Actions → Build iOS → Run workflow; Apple then processes the upload before it appears in TestFlight.
