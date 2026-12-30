@@ -1152,12 +1152,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 :root:is([data-theme="dark"], :not([data-theme])) .app-shell.home-chart-hidden::before { background: none; }
 :root:is([data-theme="dark"], :not([data-theme])) .app-shell.home-chart-hidden { background: #000; }
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-eye { order: 2; color: var(--foreground); }
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-compact .home-balance-number { font-weight: 700; }
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-cents { font-weight: 600; }
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-change .text-success,
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-change .text-destructive,
-:root[data-theme="lavender"] .home-chart-hidden .home-balance-change .text-muted-foreground { color: var(--muted-foreground) !important; }
 :root[data-theme="lavender"] .home-chart-hidden .home-actions-compact a .home-action-icon,
 :root[data-theme="lavender"] .home-chart-hidden .home-actions-compact a .home-action-icon * { color: #fff !important; }
 :root[data-theme="lavender"] .app-shell.home-chart-hidden::before {
@@ -1259,7 +1253,39 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   }
   .home-classic.home-unfolded .home-holdings-assets,
   .home-classic.home-unfolded .home-staking { display: contents; }
-  .home-classic.home-unfolded .home-asset.pt-6 { padding-top: 8px; }
+  .home-classic.home-unfolded .home-asset.pt-6 {
+    padding: 3px 0 6px;
+    gap: 14px;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > span:first-child {
+    width: 54px;
+    height: 54px;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 .hbar-asset-glyph {
+    font-size: 44px !important;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > span:nth-child(2) > span:first-child {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > span:nth-child(2) > span:last-child {
+    font-size: 14px;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > span:nth-child(3) > span:first-child {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > span:nth-child(3) > span:last-child {
+    font-size: 14px;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .home-classic.home-unfolded .home-asset.pt-6 > svg:last-child {
+    width: 16px;
+    height: 16px;
+  }
   .home-classic.home-unfolded .home-staking > a { border-top: 1px solid var(--glass-edge); }
   .home-classic.home-unfolded .home-overview > .home-activity { grid-column: 1 / -1; grid-row: 5; margin-top: 32px; }
   .home-unfold-chart .performance-chart-compact {
@@ -1361,8 +1387,6 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .performance-balance { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: -6px; text-align: center; }
 .performance-balance-number { width: 100%; margin: 0; font-size: 41px; font-weight: 300; line-height: 1; color: var(--foreground); text-align: center; }
 .performance-balance-cents { font-size: 0.6em; font-weight: 400; color: color-mix(in oklab, var(--foreground) 55%, transparent); }
-:root[data-theme="lavender"] .performance-screen .performance-balance-number { font-weight: 700; }
-:root[data-theme="lavender"] .performance-screen .performance-balance-cents { font-weight: 600; }
 .performance-change { display: flex; justify-content: center; gap: 6px; margin: 0; font-size: 13px; }
 .performance-chart {
   position: relative; width: calc(100% + 2 * var(--app-gutter)); height: 195px;
