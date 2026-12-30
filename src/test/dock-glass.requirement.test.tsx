@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,7 +24,7 @@ beforeEach(() => elementFromPoint.mockReset());
 
 async function renderHome(mode: "bottom" | "side" = "bottom") {
   document.documentElement.dataset["dock"] = mode;
-  const root = createRootRoute({ component: () => <Shell title="Home"><div>Home content</div></Shell> });
+  const root = createRootRoute({ component: () => <QueryClientProvider client={new QueryClient()}><Shell title="Home"><div>Home content</div></Shell></QueryClientProvider> });
   const router = createRouter({ routeTree: root });
   await router.load();
   render(<RouterProvider router={router} />);

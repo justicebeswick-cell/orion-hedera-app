@@ -22,7 +22,7 @@ import { EmptyBalancePrompt } from "@/components/empty-balance";
 import { BackupReminder } from "@/components/backup-reminder";
 import { PwaInstallBanner } from "@/components/pwa-status";
 import { useAccount } from "@/lib/account";
-import { MIRROR, getAccount, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
+import { getAccount, getAccountTokens, getLag, getTransactions, netAmount, txLabel, fmtTs, HASHSCAN, hbar, hbarUsdLive } from "@/lib/hedera";
 import { fmtAmount, fmtUsd, fmtUsdParts } from "@/lib/display";
 import { heldTokens, totalInHbar } from "@/lib/portfolio";
 import { balanceChange, rangePoints, type PortfolioRange } from "@/lib/portfolio-history";
@@ -30,14 +30,15 @@ import { usePortfolioHistory } from "@/lib/use-portfolio-history";
 
 /** Last balance seen on this device, shown while a fresh read is retried. */
 function cachedAcct(id: string | null) {
-  if (!id || typeof window === "undefined") return undefined;
-  try { const v = localStorage.getItem(`orion.lastAcct.${id}`); return v ? JSON.parse(v) as Awaited<ReturnType<typeof getAccount>> : undefined; } catch { return undefined; }
+  return readCachedAccount(id);
 }
 import { usePreferences } from "@/lib/preferences";
 import { useSecurityPreferences } from "@/lib/security-preferences";
 import { showTransaction } from "@/lib/event-display";
 import { readAudit, readBlocklist } from "@/lib/guard";
 import { REFRESH_MS } from "@/lib/refresh";
+import { useMirrorWarning } from "@/lib/mirror-warning";
+import { readCachedAccount, readCachedRate, writeCachedAccount } from "@/lib/wallet-cache";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -75,19 +76,18 @@ function Home() {
   const prefs = usePreferences();
   const security = useSecurityPreferences();
   const { id, ready, bind } = useAccount();
-  const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id).then((a) => { try { localStorage.setItem(`orion.lastAcct.${id}`, JSON.stringify(a)); } catch { /* storage full */ } return a; }); }, enabled: !!id, retry: 5, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev ?? cachedAcct(id), refetchInterval: REFRESH_MS });
+  const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id).then((a) => { writeCachedAccount(id, a); return a; }); }, enabled: !!id, retry: 5, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev ?? cachedAcct(id), refetchInterval: REFRESH_MS });
   const txs = useQuery({ queryKey: ["txs", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getTransactions(id); }, enabled: !!id, refetchInterval: REFRESH_MS });
-  const lag = useQuery({ queryKey: ["lag"], queryFn: getLag, refetchInterval: 30000 });
-  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS, retry: 5, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev });
+  const lag = useQuery({ queryKey: ["lag"], queryFn: getLag, refetchInterval: 30000, retry: 4, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev });
+  const mirrorWarning = useMirrorWarning(lag.isError && acct.isError, !!acct.data);
+  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS, retry: 5, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev ?? readCachedRate() });
   const portfolio = useQuery({ queryKey: ["portfolio", id], enabled: !!id, queryFn: () => { if (!id) throw new Error("No account selected"); return heldTokens(id); }, refetchInterval: REFRESH_MS, retry: 3, retryDelay: (n) => Math.min(800 * 2 ** n, 8000), placeholderData: (prev) => prev });
   const tokenCount = useQuery({
     queryKey: ["tok-count", id],
     enabled: !!id,
     refetchInterval: REFRESH_MS,
     queryFn: async () => {
-      const r = await fetch(`${MIRROR}/api/v1/accounts/${id}/tokens?limit=100`);
-      if (!r.ok) throw new Error(`Mirror node returned ${r.status}`);
-      const j = await r.json();
+      const j = await getAccountTokens(id!);
       return ((j.tokens ?? []) as { balance: number }[]).filter((t) => t.balance > 0).length;
     },
   });
@@ -162,7 +162,7 @@ function Home() {
           Hedera network data is {Math.round(lag.data / 60)} minutes behind. Balances may take a moment to update.
         </p>
       )}
-      {lag.isError && <p className="mb-4 text-xs text-destructive">Hedera unreachable.</p>}
+      {mirrorWarning && <p className="mb-4 text-xs text-muted-foreground">{mirrorWarning}</p>}
 
       <div className="mb-3 flex items-center gap-1">
         <div className="home-account inline-flex min-w-0 max-w-full items-center rounded-full px-3.5 py-1.5">

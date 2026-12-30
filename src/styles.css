@@ -940,7 +940,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-screen .shell-content { max-width: 1120px; margin-inline: auto; }
 .stake-heading { margin: 12px 0 26px; }
 .stake-heading h1 { font-size: 30px; font-weight: 600; }
-.stake-heading p { margin-top: 6px; font-size: 13px; color: var(--muted-foreground); line-height: 1.6; }
+.stake-heading p { margin-top: 6px; max-width: 100%; font-size: 13px; color: var(--muted-foreground); line-height: 1.6; white-space: normal; overflow-wrap: anywhere; }
 .stake-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .stake-summary-column { width: 100%; max-width: 560px; margin-inline: auto; }
 .stake-summary-column, .stake-picker { min-width: 0; }
@@ -1684,7 +1684,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 /* Staking: real rewards, never a decorative or invented countdown. */
 .app-shell[data-screen="page"].stake-screen .stake-heading { margin: 4px 0 28px; }
 .app-shell[data-screen="page"] .stake-heading h1 { display: none; }
-.app-shell[data-screen="page"] .stake-heading p { font-size: 12px; max-width: 420px; }
+.app-shell[data-screen="page"] .stake-heading p { font-size: 12px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .app-shell[data-screen="page"] .stake-hero { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .app-shell[data-screen="page"] .stake-summary-column { max-width: none; }
 .app-shell[data-screen="page"] .stake-current { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 14px; text-align: center; }

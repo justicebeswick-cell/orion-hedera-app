@@ -44,9 +44,9 @@ type Category = "General" | "Accounts" | "Advanced" | "Security" | "Address book
 function Settings() {
   const [category, setCategory] = useState<Category | null>(null);
   const { id, bind } = useAccount();
-  const [meta, setMeta] = useState<StoredKey | null>(null);
-  const [bio, setBio] = useState(false);
-  const [limits, setL] = useState(DEFAULT_LIMITS);
+  const [meta, setMeta] = useState<StoredKey | null>(() => typeof window === "undefined" ? null : readKeystoreMeta());
+  const [bio, setBio] = useState(() => typeof window === "undefined" ? false : bioEnrolled());
+  const [limits, setL] = useState(() => typeof window === "undefined" ? DEFAULT_LIMITS : getLimits());
   const [saved, setSaved] = useState(false);
   useEffect(() => { setMeta(readKeystoreMeta()); setBio(bioEnrolled()); setL(getLimits()); }, []);
 

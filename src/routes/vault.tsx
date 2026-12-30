@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole, Network } from "lucide-react";
@@ -28,6 +28,7 @@ import { getAccount, hbar, hbarUsdLive, HASHSCAN, MIRROR } from "@/lib/hedera";
 import { fmtAmount, fmtUsd } from "@/lib/display";
 import { heldTokens } from "@/lib/portfolio";
 import { REFRESH_MS } from "@/lib/refresh";
+import { accountPlaceholder, readCachedRate } from "@/lib/wallet-cache";
 import { EVM_RE, isHbarRecipient, normalizeRecipient, parseTypedAccountId } from "@/lib/recipient";
 import { parsePaymentRequest } from "@/lib/payment-links";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
@@ -81,7 +82,8 @@ function Vault() {
   const initialMemo = parsedUri?.memo ?? memo;
   const activeSection = section === "holdings" || section === "nfts" ? "assets" : section ?? (initialTo ? "send" : undefined);
   const [visibleSection, setVisibleSection] = useState("send");
-  const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS });
+  const queryClient = useQueryClient();
+  const acct = useQuery({ queryKey: ["acct", id], queryFn: () => { if (!id) throw new Error("No account selected"); return getAccount(id); }, enabled: !!id, retry: false, refetchInterval: REFRESH_MS, placeholderData: () => accountPlaceholder(id, queryClient) });
   if (!ready) return <Shell title="Vault"><div /></Shell>;
   if (!id) return <Shell title="Vault"><BindAccount onBind={bind} /><Link to="/wallet" className="btn mt-3 w-full">Create or connect a wallet</Link></Shell>;
 
@@ -124,8 +126,8 @@ function Assets({ id, tinybar, initialView }: { id: string; tinybar: number | nu
 
 function Dashboard({ id, tinybar }: { id: string; tinybar: number | null }) {
   const list = useQuery({ queryKey: ["swap-tokens"], queryFn: listTokens, staleTime: 10 * 60_000 });
-  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
-  const held = useQuery({ queryKey: ["holdings", id], refetchInterval: REFRESH_MS, queryFn: () => heldTokens(id) });
+  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS, placeholderData: (prev) => prev ?? readCachedRate() });
+  const held = useQuery({ queryKey: ["portfolio", id], refetchInterval: REFRESH_MS, queryFn: () => heldTokens(id), placeholderData: (prev) => prev });
   const [sending, setSending] = useState<string | null>(null);
   const hiddenIds = useHiddenTokens();
   const [showHidden, setShowHidden] = useState(false);
@@ -273,7 +275,7 @@ function SendForm({ id, tinybar, onSent, scan = false, initialTo, initialAmount,
   const [to, setTo] = useState(initialTo ?? "");
   const [amt, setAmt] = useState(initialAmount ?? "");
   const [memo, setMemo] = useState(initialMemo ?? "");
-  const usdRate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
+  const usdRate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS, placeholderData: (prev) => prev ?? readCachedRate() });
   useEffect(() => {
     if (initialTo) setTo(initialTo);
     if (initialAmount) setAmt(initialAmount);

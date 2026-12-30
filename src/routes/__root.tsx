@@ -23,6 +23,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { GeneralPreferences } from "@/components/general-preferences";
 import { handleHapticClick } from "@/lib/haptics";
 import { LAUNCH_POSTER_SRC, LAUNCH_VIDEO_SRC } from "@/lib/launch-timing";
+import { useAccount } from "@/lib/account";
+import { prefetchWalletQueries } from "@/lib/wallet-prefetch";
 
 const PUBLIC_INFO_PATHS = new Set(["/security", "/company", "/privacy", "/terms", "/about", "/changelog"]);
 
@@ -159,6 +161,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <WalletStorageGate>
+      <WalletPrefetch />
       <GeneralPreferences />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LockGate pathname={pathname}>
@@ -174,4 +177,14 @@ function RootComponent() {
       {!PUBLIC_INFO_PATHS.has(pathname) && <LaunchScreen />}
     </QueryClientProvider>
   );
+}
+
+function WalletPrefetch() {
+  const { id, ready } = useAccount();
+  const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    if (!ready || !id) return;
+    void prefetchWalletQueries(queryClient, id);
+  }, [id, ready, queryClient]);
+  return null;
 }

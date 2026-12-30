@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { AlertTriangle, ChevronRight, Eye, EyeOff } from "lucide-react";
-import { MIRROR } from "@/lib/hedera";
+import { getAccountTokens, MIRROR } from "@/lib/hedera";
 import { fmtAmount } from "@/lib/display";
 import { REFRESH_MS } from "@/lib/refresh";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
@@ -28,10 +28,8 @@ export function HomeAssets({ accountId }: { accountId: string }) {
   const query = useQuery({
     queryKey: ["home-assets", accountId], refetchInterval: REFRESH_MS,
     queryFn: async () => {
-      const response = await fetch(`${MIRROR}/api/v1/accounts/${accountId}/tokens?limit=100`);
-      if (!response.ok) throw new Error("Token balances unavailable.");
-      const data = await response.json() as { tokens: { token_id: string; balance: number }[] };
-      return Promise.all(data.tokens.filter((t) => t.balance > 0).map(async (token) => {
+      const data = await getAccountTokens(accountId).catch(() => { throw new Error("Token balances unavailable."); });
+      return Promise.all((data.tokens ?? []).filter((t) => t.balance > 0).map(async (token) => {
         const result = await fetch(`${MIRROR}/api/v1/tokens/${token.token_id}`);
         if (!result.ok) return { ...token, symbol: token.token_id, name: "HTS token", decimals: 0, known: false };
         const meta = await result.json();

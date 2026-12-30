@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { readCachedNodes, readCachedRate, readCachedRewards, stakePlaceholder } from "@/lib/wallet-cache";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Search } from "lucide-react";
 import { nodeCompany, NodeLogo } from "@/components/node-logo";
@@ -80,10 +81,11 @@ function Stake() {
     const w = connectedWallet();
     setWallet(w && w.id === id ? w.wallet : null);
   }, [id]);
-  const info = useQuery({ queryKey: ["stake", id], queryFn: () => id ? getStakeInfo(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: REFRESH_MS });
-  const rewards = useQuery({ queryKey: ["rewards", id, 30], queryFn: () => id ? getRewards(id, 30) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: 30_000 });
-  const nodes = useQuery({ queryKey: ["nodes"], queryFn: getNodes, staleTime: 600_000 });
-  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS });
+  const queryClient = useQueryClient();
+  const info = useQuery({ queryKey: ["stake", id], queryFn: () => id ? getStakeInfo(id) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: REFRESH_MS, placeholderData: () => stakePlaceholder(id, queryClient) });
+  const rewards = useQuery({ queryKey: ["rewards", id, 30], queryFn: () => id ? getRewards(id, 30) : Promise.reject(new Error("No account selected")), enabled: !!id, refetchInterval: 30_000, placeholderData: () => readCachedRewards(id) });
+  const nodes = useQuery({ queryKey: ["nodes"], queryFn: getNodes, staleTime: 600_000, placeholderData: () => readCachedNodes() });
+  const rate = useQuery({ queryKey: ["hbar-usd"], queryFn: hbarUsdLive, refetchInterval: REFRESH_MS, placeholderData: (prev) => prev ?? readCachedRate() });
   const [pick, setPick] = useState<Node | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "capacity">("all");
@@ -196,7 +198,7 @@ function Stake() {
           </div>
           <div className="stake-table-labels"><span>Node</span><span>Stake capacity</span><span>Est. APR</span></div>
           <div className="stake-list">
-            {nodes.isLoading && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
+            {nodes.isLoading && !nodes.data && <p className="p-4 text-sm text-muted-foreground">Reading nodes…</p>}
             {nodes.isError && <p className="p-4 text-sm text-destructive">Hedera unreachable</p>}
             {!nodes.isLoading && !nodes.isError && visibleNodes.length === 0 && <p className="p-4 text-sm text-muted-foreground">No nodes match your search.</p>}
             {visibleNodes.map((n) => {

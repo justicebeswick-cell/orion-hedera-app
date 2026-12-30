@@ -44,14 +44,14 @@ const starters = [
 function Studio() {
   const nav = useNavigate();
   const [tab, setTab] = useState<"chat" | "agents" | "discover">("chat");
-  const [threads, setThreads] = useState<Thread[]>([]);
-  const [images, setImages] = useState<SavedImage[]>([]);
+  const [threads, setThreads] = useState<Thread[]>(() => readThreads());
+  const [images, setImages] = useState<SavedImage[]>(() => readImages());
   const [prompt, setPrompt] = useState("");
   const [attached, setAttached] = useState<FileUIPart[]>([]);
   const [attachErr, setAttachErr] = useState("");
   const fileInput = useRef<HTMLInputElement | null>(null);
   const cameraInput = useRef<HTMLInputElement | null>(null);
-  const [modelId, setModelId] = useState<StudioModelId>(DEFAULT_STUDIO_MODEL);
+  const [modelId, setModelId] = useState<StudioModelId>(() => getSavedStudioModel());
   useEffect(() => {
     setThreads(readThreads());
     setImages(readImages());
