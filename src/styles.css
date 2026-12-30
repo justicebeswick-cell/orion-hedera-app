@@ -1227,29 +1227,34 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   }
   .home-classic.home-unfolded .home-summary { display: contents; }
   .home-classic.home-unfolded .home-balance.home-balance-compact {
-    grid-column: 1 / -1; grid-row: 1; margin-top: 10px !important;
+    grid-column: 1 / -1; grid-row: 1; margin-top: 28px !important; min-height: 57px;
   }
   .home-classic.home-unfolded .home-holdings-switch-unfolded {
     grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: center; align-items: center; gap: 6px;
-    margin: 14px 0 18px;
+    margin: 16px 0 51px;
   }
   .home-classic.home-unfolded .home-actions.home-actions-compact {
     grid-column: 1; grid-row: 3; max-width: none; width: 100%; margin: 0;
-    padding: 6px 24px 10px 0; border-right: 1px solid #1e1d26; align-self: center;
+    padding: 16px 24px 4px 0; border-right: 1px solid #1e1d26; align-self: start;
   }
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact,
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:first-child,
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(2),
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(3),
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(4) { gap: 1px; }
   .home-classic.home-unfolded .home-unfold-chart {
     grid-column: 1; grid-row: 4; display: flex; flex-direction: column; justify-content: flex-end;
-    min-width: 0; min-height: 292px; padding: 8px 24px 0 0; border-right: 1px solid #1e1d26;
+    min-width: 0; min-height: 236px; padding: 8px 24px 0 0; border-right: 1px solid #1e1d26;
   }
   .home-classic.home-unfolded .home-holdings {
     grid-column: 2; grid-row: 3 / 5; display: flex; flex-direction: column; justify-content: space-between;
-    min-width: 0; min-height: 355px; padding: 0 0 0 24px;
+    min-width: 0; min-height: 300px; padding: 0 0 0 24px;
   }
   .home-classic.home-unfolded .home-holdings-assets,
   .home-classic.home-unfolded .home-staking { display: contents; }
   .home-classic.home-unfolded .home-asset.pt-6 { padding-top: 8px; }
   .home-classic.home-unfolded .home-staking > a { border-top: 1px solid var(--glass-edge); }
-  .home-classic.home-unfolded .home-overview > .home-activity { grid-column: 1 / -1; grid-row: 5; margin-top: 78px; }
+  .home-classic.home-unfolded .home-overview > .home-activity { grid-column: 1 / -1; grid-row: 5; margin-top: 120px; }
   .home-unfold-chart .performance-chart-compact {
     width: 100%; height: 85px; margin: 8px 0 0;
   }
