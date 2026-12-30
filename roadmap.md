@@ -241,4 +241,6 @@
 - [x] Rename AI Studio to Studio everywhere it is shown.
 - [x] Add an NFTs area to Studio: held NFTs (view, send, receive, add a collection), live market prices with search, and the minter; checked in the browser at 390px and by 10 new requirement tests.
 - [x] One-tap Paste & connect for apps, automatic connect on paste, clearer status and expired-code messages.
-- [ ] Buy and list inside Orion without leaving the app — Kabila's trading service did not answer from the build environment, so its purchase and listing steps could not be tested with confidence; SentX requires partner approval. Waiting on the owner's marketplace choice and a reachable service. Until then trades open the marketplace and return to Orion for approval.
+- [x] Owner chose both marketplaces: Kabila buying, listing and delisting run inside Orion with a pre-signing check on every purchase; SentX opens on its own site. Screens checked in the browser with stand-in listings; 17 focused tests pass.
+- [ ] Confirm a real Kabila purchase, listing and delisting — Kabila's service does not answer from the build environment, so the live steps (and whether it accepts calls from Orion's address) need a real signing wallet on the published app or TestFlight.
+- [ ] SentX trading inside Orion — waits on SentX approving Orion as a partner.

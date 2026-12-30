@@ -12,6 +12,7 @@ import { HASHSCAN } from "@/lib/hedera";
 import { audit } from "@/lib/guard";
 import { getCollectionFacts, getMarketSummary, getTopCollections, hbar, searchCollections, type MarketCollection } from "@/lib/nft-market";
 import { MarketTrade } from "@/components/nft-market-links";
+import { KabilaListings } from "@/components/kabila-trade";
 
 type View = "mine" | "market" | "create";
 const VIEWS: { key: View; label: string; icon: typeof ImageIcon }[] = [
@@ -54,7 +55,7 @@ function Market({ accountId }: { accountId: string }) {
       <div><span>Collections</span><strong className="tnum">{summary.data?.collections?.toLocaleString("en-US") ?? "—"}</strong></div>
     </div>
     <label className="studio-market-search"><Search size={17} aria-hidden="true" /><input aria-label="Search NFT collections" placeholder="Search collections" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-    <div className="vault-section-title"><h2>{searching ? "Results" : "Trending today"}</h2><span className="vault-subtle">Live from SentX</span></div>
+    <div className="vault-section-title"><h2>{searching ? "Results" : "Trending today"}</h2><span className="vault-subtle">Prices from SentX · buy on Kabila</span></div>
     {active.isPending && (searching || top.isPending) && <div className="space-y-2">{[0, 1, 2].map((key) => <div key={key} className="h-16 animate-pulse rounded-2xl bg-secondary" />)}</div>}
     {active.isError && <p role="alert" className="text-sm text-destructive">{active.error.message}</p>}
     {!active.isPending && !active.isError && list.length === 0 && <div className="vault-empty"><Store size={28} /><p>No collections found</p></div>}
@@ -67,7 +68,7 @@ function Market({ accountId }: { accountId: string }) {
         </button>
       </li>)}
     </ul>
-    <p className="vault-subtle mt-4">Prices are set by sellers on SentX and can change before a trade completes.</p>
+    <p className="vault-subtle mt-4">Collection figures come from SentX. Open a collection to buy what is listed on Kabila without leaving Orion; prices can change until you approve.</p>
     <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="max-h-[85dvh] overflow-y-auto">{selected && <CollectionSheet key={selected.token} row={selected} accountId={accountId} />}</DialogContent></Dialog>
   </section>;
 }
@@ -88,6 +89,7 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
       {fact("Supply", data.supply?.toLocaleString("en-US") ?? "—")}
       {fact("Floor yesterday", hbar(data.floor24hAgo))}
     </dl>
+    <KabilaListings tokenId={row.token} accountId={accountId} />
     <MarketTrade url={data.url} verb="Buy or make an offer" />
     <div className="space-y-2 border-t border-border pt-4">
       <p className="text-sm font-medium">Add to this wallet</p>

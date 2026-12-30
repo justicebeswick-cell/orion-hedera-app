@@ -2544,3 +2544,11 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-market-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 16px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
 .studio-market-facts dt { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .studio-market-facts dd { margin-top: 4px; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Kabila buying and listing inside Studio */
+.kabila-trade { display: grid; gap: 10px; }
+.kabila-list { display: grid; gap: 2px; }
+.kabila-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 58px; padding: 8px 4px; border-bottom: 1px solid var(--vault-divider, var(--border)); }
+.kabila-list li:last-child { border-bottom: 0; }
+.kabila-review { display: grid; gap: 10px; padding: 16px; border-radius: 18px; background: var(--vault-control-finish, var(--secondary)); border: 1px solid var(--vault-divider, var(--border)); }
+.kabila-price { font-size: 26px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }

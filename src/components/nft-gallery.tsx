@@ -64,7 +64,7 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
-    <ListForSale tokenId={nft.token_id} />
+    <ListForSale accountId={accountId} tokenId={nft.token_id} serial={nft.serial_number} />
     {!sending ? <Button variant="outline" onClick={() => setSending(true)}><ArrowUpRight size={17} />Send NFT</Button> : <div className="space-y-4 border-t border-border pt-4">
       {!reviewed ? <><RecipientField value={to} self={accountId} onChange={setTo} /><Button className="w-full" disabled={!valid} onClick={() => setReviewed(true)}>Review transfer</Button></> : <>
         <p className="text-sm">Send <strong>{name}</strong></p><p className="break-all font-mono text-sm">To {recipient}</p>
