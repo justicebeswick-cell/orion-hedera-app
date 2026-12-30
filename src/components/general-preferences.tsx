@@ -20,24 +20,38 @@ export function GeneralPreferences() {
     media.addEventListener("change", update); return () => { media.removeEventListener("change", update); };
   }, [prefs.theme, prefs.customColor, prefs.customBackground]);
   useEffect(() => {
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";
-    document.body.appendChild(probe);
+    const folds = [window.matchMedia("(horizontal-viewport-segments: 2)"), window.matchMedia("(vertical-viewport-segments: 2)")];
+    let animation: Animation | undefined;
     const update = () => {
-      const style = getComputedStyle(probe);
-      document.documentElement.dataset["dock"] = resolveDock(prefs.dock, window.innerWidth, parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0);
+      const root = document.documentElement;
+      const next = resolveDock(window.innerWidth, window.innerHeight, folds.some((media) => media.matches));
+      if (root.dataset["dock"] === next) return;
+      const nav = document.querySelector<HTMLElement>(".app-dock-nav");
+      animation?.cancel();
+      const before = nav?.getBoundingClientRect();
+      const hadPosition = Boolean(root.dataset["dock"]);
+      root.dataset["dock"] = next;
+      const after = nav?.getBoundingClientRect();
+      if (hadPosition && nav && before && after && after.width && after.height && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && nav.animate) {
+        animation = nav.animate([
+          { transformOrigin: "top left", transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})`, opacity: 0.6 },
+          { transformOrigin: "top left", transform: "none", opacity: 1 },
+        ], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
     };
     update();
     window.addEventListener("resize", update);
     window.addEventListener("orientationchange", update);
     window.visualViewport?.addEventListener("resize", update);
+    folds.forEach((media) => media.addEventListener("change", update));
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("orientationchange", update);
       window.visualViewport?.removeEventListener("resize", update);
-      probe.remove();
+      folds.forEach((media) => media.removeEventListener("change", update));
+      animation?.cancel();
     };
-  }, [prefs.dock]);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     if (prefs.currency === "USD") return;

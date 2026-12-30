@@ -16,11 +16,11 @@ export function getPreferences(): Preferences {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
     delete stored["showChart"];
-    return schema.parse({ ...DEFAULT_PREFERENCES, ...stored, showWorth: true, showPrices: true, showReserve: true });
+    return schema.parse({ ...DEFAULT_PREFERENCES, ...stored, dock: "auto", showWorth: true, showPrices: true, showReserve: true });
   } catch { return { ...DEFAULT_PREFERENCES }; }
 }
 export function savePreferences(patch: Partial<Preferences>) {
-  const next = schema.parse({ ...getPreferences(), ...patch, showWorth: true, showPrices: true, showReserve: true });
+  const next = schema.parse({ ...getPreferences(), ...patch, dock: "auto", showWorth: true, showPrices: true, showReserve: true });
   try { localStorage.setItem(KEY, JSON.stringify(next)); window.dispatchEvent(new Event(EVENT)); } catch { /* Storage may be unavailable. */ }
 }
 export function usePreferences() {
@@ -31,10 +31,7 @@ export function usePreferences() {
 // Light mode was retired: older saved Light or automatic choices now open in the dark Default.
 export function resolvedTheme(prefs: Preferences, _light?: boolean) { return prefs.theme === "default" ? "dark" : prefs.theme; }
 export function showAuditEvent(action: string, prefs: Preferences) { return !(prefs.hideFees && action === "swap fee"); }
-/** Phone-width screens always use the bottom bar. Auto may use the side rail only on tablet-width layouts. */
-export function resolveDock(choice: Preferences["dock"], width: number, insetLeft: number, insetRight: number): "bottom" | "side" {
-  if (width < 768) return "bottom";
-  if (choice === "bottom") return "bottom";
-  if (choice === "side") return "side";
-  return insetRight >= 20 && insetRight - insetLeft >= 12 ? "side" : "bottom";
+/** Roomy inner displays use Side in either orientation; landscape phones stay Bottom. */
+export function resolveDock(width: number, height: number, spanning = false): "bottom" | "side" {
+  return spanning || Math.min(width, height) >= 600 ? "side" : "bottom";
 }

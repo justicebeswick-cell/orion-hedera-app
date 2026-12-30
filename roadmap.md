@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## Automatic folding-screen dock
+- [x] Remove the position choice and ignore older saved dock choices.
+- [x] Switch smoothly between Bottom on phone-sized screens and Side on unfolded roomy displays.
+- [x] Verify folding, landscape phones, navigation and reduced motion in the browser; all 452 tests pass. Physical foldable behavior remains unverified.
+
 ## Recent events and distinctive Settings
 - [x] Raise Home’s recent section and rename it Recent events.
 - [x] Refine Settings with distinctive Orion glass groups and typography while preserving every control.
