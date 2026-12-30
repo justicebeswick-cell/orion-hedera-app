@@ -69,13 +69,17 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        authenticate(reason: "Use Face ID or Touch ID to enable Orion biometric unlock") { [weak self] result in
+        // Enrollment must also wait for the app to be frontmost; otherwise iOS can
+        // reject the preflight immediately without ever showing the biometric prompt.
+        whenActive { [weak self] in
             guard let self else { return }
-            switch result {
-            case .failure(let error):
-                call.reject(error.localizedDescription)
-            case .success:
-                self.store(OrionBiometricSeal(code: code, binding: binding), call: call)
+            self.authenticate(reason: "Use Face ID or Touch ID to enable Orion biometric unlock") { result in
+                switch result {
+                case .failure(let error):
+                    call.reject(error.localizedDescription)
+                case .success:
+                    self.store(OrionBiometricSeal(code: code, binding: binding), call: call)
+                }
             }
         }
     }
@@ -234,7 +238,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
                 return OrionBiometricError.failed(error.code)
             }
         }
-        return OrionBiometricError.authenticationFailed
+        return OrionBiometricError.failed(error.code)
     }
 
     private func reject(_ call: CAPPluginCall, status: OSStatus, error: NSError? = nil) {

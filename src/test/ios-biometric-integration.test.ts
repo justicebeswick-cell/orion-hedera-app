@@ -42,6 +42,12 @@ describe('iOS biometric native integration', () => {
     expect(plugin).toContain('context.localizedReason = "Use Face ID or Touch ID to unlock Orion"');
   });
 
+  it('waits until the app is frontmost before starting Face ID enrollment', () => {
+    const enroll = plugin.slice(plugin.indexOf('@objc func enroll'), plugin.indexOf('private func store'));
+    expect(enroll).toContain('whenActive {');
+    expect(enroll.indexOf('whenActive {')).toBeLessThan(enroll.indexOf('self.authenticate('));
+  });
+
   it('waits until the app is frontmost and asks for biometrics before reading the protected code', () => {
     const unlock = plugin.slice(plugin.indexOf('@objc func unlock'), plugin.indexOf('private func readSeal'));
     expect(unlock).toContain('whenActive {');
