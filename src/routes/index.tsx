@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ChevronDown, ChevronRight, Coins, CreditCard, Network, Copy, Pencil, ImageIcon, RefreshCw } from "lucide-react";
 import { PortfolioPerformance } from "@/components/portfolio-performance";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { Button } from "@/components/ui/button";
@@ -155,7 +155,7 @@ function Home() {
   const change = balanceChange(rangePoints(historyPoints, range, Date.now()));
 
   return (
-    <Shell title="Home" className={prefs.showChart ? "home-classic" : "home-classic home-chart-hidden"}>
+    <Shell title="Home" className={prefs.showChart ? "home-classic" : "home-classic home-chart-hidden"} hideBuy={!prefs.showChart}>
       <PortfolioTracker key={id} accountId={id} />
       {lag.data !== undefined && lag.data > 120 && (
         <p className="mb-4 rounded-md border border-destructive/40 p-3 text-xs text-destructive">
@@ -228,13 +228,9 @@ function Home() {
         </Link>
       )}
       {prefs.showWorth && !prefs.showChart && (
-        <Link to="/vault" search={{ section: "holdings" }} className="home-balance home-balance-compact group relative mb-1 block transition-opacity duration-300 active:opacity-80">
-          <span className="home-balance-label block text-[11px] font-medium uppercase text-muted-foreground">Total balance</span>
+        <Link to="/vault" search={{ section: "holdings" }} className="home-balance home-balance-compact group relative mb-1 block transition-opacity duration-300 active:opacity-80" aria-label="Portfolio holdings">
           <span data-density={numberDensity} className="home-balance-number mt-2 block leading-none text-foreground tnum">
             {parts ? <>{parts.main}{parts.frac ? <span className="text-[0.5em] font-extralight text-muted-foreground">{parts.frac}</span> : null}</> : "—"}
-          </span>
-          <span className="home-balance-hbar mt-2 flex items-center justify-center gap-1.5 text-sm font-light text-muted-foreground tnum">
-            <HbarLogo size={13} /><span>{hbarText}</span><span className="text-xs uppercase tracking-[0.18em]">HBAR</span>
           </span>
           <span className="home-balance-change mt-2 flex items-center justify-center gap-1.5 text-xs tnum">
             <span className="text-muted-foreground">{prefs.currency}</span>
@@ -256,6 +252,7 @@ function Home() {
         <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight /></span><span>Send</span></Link></Button>
         <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight /></span><span>Swap</span></Link></Button>
         <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft /></span><span>Receive</span></Link></Button>
+        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard /></span><span>Buy</span></Link></Button>
       </div>
       )}
       </div>

@@ -81,12 +81,12 @@ const groups = [
 /** Inside a Vault section, a page's Shell renders only its content. */
 export const ShellEmbed = createContext(false);
 
-export function Shell({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
+export function Shell({ title, children, hideBranding = false, hideBuy = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; hideBuy?: boolean; className?: string }) {
   if (useContext(ShellEmbed)) return <>{children}</>;
-  return <ShellFrame title={title} hideBranding={hideBranding} className={className}>{children}</ShellFrame>;
+  return <ShellFrame title={title} hideBranding={hideBranding} hideBuy={hideBuy} className={className}>{children}</ShellFrame>;
 }
 
-function ShellFrame({ title, children, hideBranding = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; className?: string }) {
+function ShellFrame({ title, children, hideBranding = false, hideBuy = false, className = "" }: { title: string; children: ReactNode; hideBranding?: boolean; hideBuy?: boolean; className?: string }) {
   const { id } = useAccount();
   const [walletLabel, setWalletLabel] = useState("Wallet");
   useEffect(() => { setWalletLabel(id ? listSavedAccounts().find((account) => account.id === id)?.label || "Wallet" : "Wallet"); }, [id]);
@@ -222,7 +222,7 @@ function ShellFrame({ title, children, hideBranding = false, className = "" }: {
         {!hideBranding && id && title !== "Home" && <Button asChild variant="outline" className="page-account rounded-full">
           <Link to="/wallet" aria-label={`Wallet ${walletLabel}`} title={id}><span className="truncate">{walletLabel}</span></Link>
         </Button>}
-        {!hideBranding && id && title === "Home" && (
+        {!hideBranding && id && title === "Home" && !hideBuy && (
           <Button asChild size="sm" variant="secondary" className="h-9 rounded-full px-3 text-xs font-medium">
             <Link to="/vault" search={{ section: "buy" }} aria-label="Buy HBAR">
               <CreditCard size={14} />

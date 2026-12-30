@@ -7,7 +7,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...real,
-    Link: ({ children, to }: { children?: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
+    Link: ({ children, to, ...props }: { children?: React.ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
   };
 });
 vi.mock("@/lib/hedera", async (importOriginal) => {
@@ -47,13 +47,18 @@ describe("The portfolio chart preference controls the Home layout", () => {
   it("opens Home with the chart on by default", async () => {
     const client = openHome();
     expect(await screen.findByRole("group", { name: "Portfolio timeframe" })).toBeInTheDocument();
+    expect(screen.getByText("Total balance")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Buy HBAR/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Send/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Buy$/ })).not.toBeInTheDocument();
     client.clear();
   });
   it("hides the chart and range tabs after the saved choice is off", async () => {
     savePreferences({ showChart: false });
     const client = openHome();
-    expect(await screen.findByText("Total balance")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
+    expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
+    expect(document.querySelector(".home-balance-hbar")).toBeNull();
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Portfolio value/ })).not.toBeInTheDocument();
     expect(screen.getByText("USD")).toBeInTheDocument();
@@ -61,6 +66,9 @@ describe("The portfolio chart preference controls the Home layout", () => {
     expect(screen.getByRole("link", { name: /Send/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Swap/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Receive/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Buy$/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Buy HBAR/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Scan/ })).not.toBeInTheDocument();
     client.clear();
   });
   it("keeps the hidden chart choice after a reload", () => {

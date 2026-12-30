@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...real,
-    Link: ({ children, to }: { children?: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
+    Link: ({ children, to, ...props }: { children?: React.ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
   };
 });
 vi.mock("@/lib/hedera", async (importOriginal) => {
@@ -46,12 +46,13 @@ function openHome() {
 describe("Home screen features stay enabled without General settings switches", () => {
   it("A wallet owner sees the portfolio balance despite a previously disabled choice", async () => {
     const client = openHome();
-    expect(await screen.findByText("Total balance")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     client.clear();
   });
   it("A wallet owner can hide the portfolio chart from a saved choice", async () => {
     const client = openHome();
-    expect(await screen.findByText("Total balance")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
+    expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
     client.clear();
@@ -63,7 +64,7 @@ describe("Home screen features stay enabled without General settings switches", 
   });
   it("A wallet owner no longer sees the removed HBAR reserve row on Home", async () => {
     const client = openHome();
-    await screen.findByText("Total balance");
+    await screen.findByRole("link", { name: "Portfolio holdings" });
     expect(screen.queryByText("Required HBAR reserve")).not.toBeInTheDocument();
     client.clear();
   });

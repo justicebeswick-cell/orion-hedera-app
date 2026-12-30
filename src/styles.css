@@ -1098,25 +1098,24 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   gap: 0; width: 100%; margin: 10px 0 0 !important; padding: 8px 8px 0 !important;
   text-align: center;
 }
-.home-classic.home-chart-hidden .home-balance-compact .home-balance-label { letter-spacing: 0.14em; }
 .home-classic.home-chart-hidden .home-balance-compact .home-balance-number {
-  margin-top: 10px; font-size: clamp(2.5rem, 12vw, 3.35rem); font-weight: 300; line-height: 1.05;
+  margin-top: 4px; font-size: clamp(2.5rem, 12vw, 3.35rem); font-weight: 300; line-height: 1.05;
 }
 .home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="compact"] { font-size: clamp(2.1rem, 10vw, 2.85rem); }
 .home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="dense"] { font-size: clamp(1.8rem, 8.4vw, 2.4rem); }
 .home-classic.home-chart-hidden .home-balance-compact .home-balance-number[data-density="small"] { font-size: clamp(1.5rem, 7vw, 2rem); }
-.home-classic.home-chart-hidden .home-balance-hbar { margin-top: 10px; }
-.home-classic.home-chart-hidden .home-balance-change { margin-top: 8px; font-size: 13px; }
+.home-classic.home-chart-hidden .home-balance-change { margin-top: 10px; font-size: 13px; }
 .home-classic.home-chart-hidden .home-actions.home-actions-compact {
-  display: flex; justify-content: center; align-items: flex-start; gap: 28px;
-  width: 100%; max-width: 22rem; margin: 4px auto 0; grid-template-columns: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: flex-start;
+  gap: 8px; width: 100%; max-width: none; margin: 4px 0 0;
 }
 .home-classic.home-chart-hidden .home-actions-compact a.home-action-compact,
 .home-classic.home-chart-hidden .home-actions-compact a.home-action-compact:first-child,
 .home-classic.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(2),
-.home-classic.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(3) {
+.home-classic.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(3),
+.home-classic.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(4) {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  gap: 8px; width: auto; min-width: 4.5rem; height: auto !important; padding: 0;
+  gap: 8px; width: 100%; min-width: 0; height: auto !important; padding: 0;
   border: 0 !important; border-radius: 0 !important; background: none !important;
   box-shadow: none !important; color: var(--foreground) !important; font-size: 12px; font-weight: 500;
 }
@@ -1143,6 +1142,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   border-color: color-mix(in oklab, oklch(0.71 0.145 166) 38%, transparent);
   color: oklch(0.78 0.12 166) !important;
 }
+.home-classic.home-chart-hidden .home-actions-compact a:nth-child(4) .home-action-icon {
+  background: color-mix(in oklab, oklch(0.78 0.12 85) 16%, var(--background));
+  border-color: color-mix(in oklab, oklch(0.78 0.12 85) 36%, transparent);
+  color: oklch(0.84 0.1 85) !important;
+}
 .home-classic.home-chart-hidden .home-holdings { padding: 4px 0 0; border-left: 0; }
 .home-classic.home-chart-hidden .home-holdings-assets,
 .home-classic.home-chart-hidden .home-staking > a,
@@ -1152,11 +1156,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 @media (max-width: 420px) {
   .home-classic.home-chart-hidden .home-balance.home-balance-compact { align-items: center; }
-  .home-classic.home-chart-hidden .home-actions.home-actions-compact { gap: 22px; }
+  .home-classic.home-chart-hidden .home-actions.home-actions-compact { gap: 6px; }
   .home-classic.home-chart-hidden .home-action-icon { width: 48px; height: 48px; }
 }
 @media (max-width: 359px) {
-  .home-classic.home-chart-hidden .home-actions.home-actions-compact { gap: 16px; max-width: 100%; }
+  .home-classic.home-chart-hidden .home-actions.home-actions-compact { gap: 4px; max-width: 100%; }
   .home-classic.home-chart-hidden .home-action-icon { width: 46px; height: 46px; }
 }
 @media (min-width: 640px) {
@@ -1176,6 +1180,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 @media (min-width: 800px) {
   .home-classic.home-chart-hidden .home-summary { max-width: 36rem; margin-inline: auto; width: 100%; }
+  .home-classic.home-chart-hidden .home-actions.home-actions-compact { max-width: 28rem; margin-inline: auto; }
 }
 
 /* Side mode: controls sit at the top of the iOS status strip, just under the clock and signal, evenly spaced. */
