@@ -1234,13 +1234,15 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   }
   .home-classic.home-unfolded .home-actions.home-actions-compact {
     grid-column: 1; grid-row: 3; max-width: none; width: 100%; margin: 0;
-    padding: 32px 24px 4px 0; border-right: 1px solid #1e1d26; align-self: start;
+    padding: 3px 24px 4px 0; border-right: 1px solid #1e1d26; align-self: start;
   }
   .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact,
   .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:first-child,
   .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(2),
   .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(3),
-  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(4) { gap: 1px; }
+  .home-classic.home-unfolded.home-chart-hidden .home-actions-compact a.home-action-compact:nth-child(4) { gap: 6px; }
+  .home-classic.home-unfolded .home-actions-compact a.home-action-compact { font-size: 14px; }
+  .home-classic.home-unfolded .home-action-icon svg { width: 30px; height: 30px; }
   :root[data-dock="side"] .home-classic.home-unfolded .home-actions.home-actions-compact {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }

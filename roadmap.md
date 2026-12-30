@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Home action buttons aligned with the HBAR amount
+- [x] Enlarge the four unfolded Home actions and raise them so their vertical center matches the HBAR row; browser checks confirm the alignment and no sideways overflow.
+- [x] Answered: the Build iOS workflow runs on every push to main and can be started manually from GitHub → Actions → Build iOS → Run workflow; Apple then processes the upload before it appears in TestFlight.
+
 ## Home Send action color
 - [x] Match Send's accent color to the other Home actions; all four action icons have the same computed color in the running app.
 
