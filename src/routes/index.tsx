@@ -238,10 +238,10 @@ function Home() {
       )}
 
       <div className="home-actions home-actions-compact">
-        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight strokeWidth={1.6} /></span><span>Send</span></Link></Button>
-        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight strokeWidth={1.6} /></span><span>Swap</span></Link></Button>
-        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft strokeWidth={1.6} /></span><span>Receive</span></Link></Button>
-        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard strokeWidth={1.6} /></span><span>Buy</span></Link></Button>
+        <Button asChild variant="send" className="home-action-compact"><Link to="/vault" search={{ section: "send" }}><span className="home-action-icon"><ArrowUpRight strokeWidth={unfolded ? 2 : 1.6} /></span><span>Send</span></Link></Button>
+        <Button asChild variant="swap" className="home-action-compact"><Link to="/vault" search={{ section: "swap" }}><span className="home-action-icon"><ArrowLeftRight strokeWidth={unfolded ? 2 : 1.6} /></span><span>Swap</span></Link></Button>
+        <Button asChild variant="receive" className="home-action-compact"><Link to="/vault" search={{ section: "receive" }}><span className="home-action-icon"><ArrowDownLeft strokeWidth={unfolded ? 2 : 1.6} /></span><span>Receive</span></Link></Button>
+        <Button asChild variant="secondary" className="home-action-compact"><Link to="/vault" search={{ section: "buy" }}><span className="home-action-icon"><CreditCard strokeWidth={unfolded ? 2 : 1.6} /></span><span>Buy</span></Link></Button>
       </div>
       {unfolded && <HomeUnfoldedChart accountId={id} />}
       </div>
@@ -265,7 +265,7 @@ function Home() {
       </div>
       <div className="home-staking mt-4 border-t border-border">
         <Link to="/stake" className="flex items-center gap-3 py-3 text-sm"><Network size={16} className="text-primary" /><span className="flex-1">{acct.data?.stakedNode != null ? `Staked to node ${acct.data.stakedNode}` : "Choose a staking node"}</span><ChevronRight size={15} className="text-muted-foreground" /></Link>
-        <div className="home-rewards"><ClaimRewards key={id} compact accountId={id} pendingReward={acct.isError ? undefined : acct.data?.pendingReward} /></div>
+        <div className="home-rewards"><ClaimRewards key={id} compact shortSubtitle={unfolded} accountId={id} pendingReward={acct.isError ? undefined : acct.data?.pendingReward} /></div>
       </div>
       </div>
       <div className="home-activity">
@@ -310,7 +310,7 @@ function Home() {
       </div>
       </div>
       </div>
-      <Button variant="outline" onClick={signOut} className="mt-9 w-full text-muted-foreground">
+      <Button variant="outline" onClick={signOut} className="home-sign-out mt-9 w-full text-muted-foreground">
         Sign out
       </Button>
     </Shell>
