@@ -11,8 +11,14 @@ const FRAME_ANCESTORS = [
   "https://*.lovableproject.com",
 ].join(" ");
 
+// NFT metadata may be hosted on any public HTTPS origin; nftUrl() still
+// rejects credentials, local/private destinations and non-HTTPS URLs.
+// data:/blob: keep local Studio image exports and attachments working.
 const CONNECT_SRC = [
   "'self'",
+  "https:",
+  "data:",
+  "blob:",
   "https://orion-hedera.app",
   "https://mainnet-public.mirrornode.hedera.com",
   "https://testnet.mirrornode.hedera.com",

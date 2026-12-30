@@ -29,6 +29,17 @@ describe("HTML responses carry clickjacking and CSP headers", () => {
     expect(CONTENT_SECURITY_POLICY).toContain("https://clprouter-demo.doyoka-platform.workers.dev");
   });
 
+  it("allows public NFT metadata and local image data without allowing insecure HTTP", () => {
+    const connect = CONTENT_SECURITY_POLICY.split("; ").find((directive) => directive.startsWith("connect-src "));
+    expect(connect?.split(" ")).toEqual(expect.arrayContaining(["https:", "data:", "blob:"]));
+    expect(connect).not.toContain("http:");
+
+    const published = readFileSync(resolve("public/_headers"), "utf8");
+    const publishedConnect = published.split("; ").find((directive) => directive.includes("connect-src "));
+    expect(publishedConnect?.split(" ")).toEqual(expect.arrayContaining(["https:", "data:", "blob:"]));
+    expect(publishedConnect).not.toContain("http:");
+  });
+
   it("overwrites a weaker CSP already present on the response", () => {
     const secured = applySecurityHeaders(
       new Response("ok", {
