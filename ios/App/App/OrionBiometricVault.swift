@@ -2,6 +2,7 @@ import Capacitor
 import Foundation
 import LocalAuthentication
 import Security
+import UIKit
 
 private struct OrionBiometricSeal: Codable {
     let code: String
@@ -11,7 +12,10 @@ private struct OrionBiometricSeal: Codable {
 private enum OrionBiometricError: LocalizedError {
     case unavailable
     case cancelled
+    case interrupted
+    case lockedOut
     case authenticationFailed
+    case failed(Int)
     case invalidSeal
 
     var errorDescription: String? {
@@ -20,8 +24,14 @@ private enum OrionBiometricError: LocalizedError {
             return "Set up Face ID or Touch ID in iPhone Settings, then try again."
         case .cancelled:
             return "Biometric setup cancelled. Your device code still works."
+        case .interrupted:
+            return "Face ID or Touch ID was interrupted. Tap the fingerprint key to try again."
+        case .lockedOut:
+            return "Face ID or Touch ID is locked after too many tries. Lock your iPhone, unlock it with its passcode, then try again."
         case .authenticationFailed:
             return "Face ID or Touch ID could not be verified. Try again or use your device code."
+        case .failed(let code):
+            return "Face ID or Touch ID could not be verified (code \(code)). Try again or use your device code."
         case .invalidSeal:
             return "Biometric unlock needs to be set up again. Use your device code, then retry in Settings."
         }
@@ -108,18 +118,35 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func unlock(_ call: CAPPluginCall) {
-        let context = LAContext()
-        context.localizedFallbackTitle = ""
-        context.localizedCancelTitle = "Cancel"
-        context.localizedReason = "Use Face ID or Touch ID to unlock Orion"
-        context.touchIDAuthenticationAllowableReuseDuration = 0
+        // iOS refuses a biometric prompt requested before the app is frontmost, so wait for that first.
+        whenActive { [weak self] in
+            guard let self else { return }
+            let context = LAContext()
+            context.localizedFallbackTitle = ""
+            context.localizedCancelTitle = "Cancel"
+            context.localizedReason = "Use Face ID or Touch ID to unlock Orion"
+            context.touchIDAuthenticationAllowableReuseDuration = 0
 
-        var availabilityError: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &availabilityError) else {
-            call.reject(mappedError(availabilityError).localizedDescription)
-            return
+            var availabilityError: NSError?
+            guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &availabilityError) else {
+                call.reject(self.mappedError(availabilityError).localizedDescription)
+                return
+            }
+
+            // Ask explicitly, as enrollment does, then read the protected item with the approved context.
+            context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Use Face ID or Touch ID to unlock Orion") { [weak self] success, error in
+                guard let self else { return }
+                guard success else {
+                    call.reject(self.mappedError(error as? NSError).localizedDescription)
+                    return
+                }
+                self.readSeal(context: context, call: call)
+            }
         }
+    }
 
+    /// Runs off the main thread: the Keychain still enforces the current biometric set for this context.
+    private func readSeal(context: LAContext, call: CAPPluginCall) {
         var query = baseQuery
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -128,7 +155,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         guard status == errSecSuccess else {
-            reject(call, status: status, error: availabilityError)
+            reject(call, status: status)
             return
         }
         guard let data = item as? Data,
@@ -139,6 +166,18 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         }
 
         call.resolve(["code": seal.code, "binding": seal.binding])
+    }
+
+    private func whenActive(attempt: Int = 0, _ work: @escaping () -> Void) {
+        DispatchQueue.main.async { [weak self] in
+            if UIApplication.shared.applicationState == .active || attempt >= 20 {
+                work()
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                self?.whenActive(attempt: attempt + 1, work)
+            }
+        }
     }
 
     @objc func remove(_ call: CAPPluginCall) {
@@ -183,12 +222,16 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         guard let error else { return OrionBiometricError.authenticationFailed }
         if error.domain == LAError.errorDomain {
             switch LAError.Code(rawValue: error.code) {
-            case .userCancel, .systemCancel, .appCancel:
+            case .userCancel:
                 return OrionBiometricError.cancelled
+            case .systemCancel, .appCancel, .notInteractive:
+                return OrionBiometricError.interrupted
+            case .biometryLockout:
+                return OrionBiometricError.lockedOut
             case .biometryNotAvailable, .biometryNotEnrolled, .passcodeNotSet:
                 return OrionBiometricError.unavailable
             default:
-                return OrionBiometricError.authenticationFailed
+                return OrionBiometricError.failed(error.code)
             }
         }
         return OrionBiometricError.authenticationFailed
@@ -201,7 +244,7 @@ public final class OrionBiometricVault: CAPPlugin, CAPBridgedPlugin {
         case errSecItemNotFound:
             call.reject(OrionBiometricError.invalidSeal.localizedDescription)
         case errSecAuthFailed:
-            call.reject(OrionBiometricError.authenticationFailed.localizedDescription)
+            call.reject(OrionBiometricError.failed(Int(status)).localizedDescription)
         case errSecInteractionNotAllowed:
             call.reject("Unlock your iPhone, then try biometric setup again.")
         default:

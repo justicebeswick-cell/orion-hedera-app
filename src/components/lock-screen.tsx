@@ -28,8 +28,8 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
     } catch (e) {
       const message = (e as Error).message;
       // Dismissing the automatic Face ID prompt is not an error: the code keypad is simply ready.
-      // A prompt the system closed or could not show is not an error either; the fingerprint key retries it.
-      setErr(automatic && /cancel|could not be verified/i.test(message) ? "" : message); setPass("");
+      // A prompt the system interrupted is not an error either; the fingerprint key retries it.
+      setErr(automatic && /cancel|interrupted/i.test(message) ? "" : message); setPass("");
     }
     finally { setBusy(false); }
   };

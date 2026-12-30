@@ -42,6 +42,16 @@ describe('iOS biometric native integration', () => {
     expect(plugin).toContain('context.localizedReason = "Use Face ID or Touch ID to unlock Orion"');
   });
 
+  it('waits until the app is frontmost and asks for biometrics before reading the protected code', () => {
+    const unlock = plugin.slice(plugin.indexOf('@objc func unlock'), plugin.indexOf('private func readSeal'));
+    expect(unlock).toContain('whenActive {');
+    expect(unlock.indexOf('context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics')).toBeGreaterThan(0);
+    expect(unlock).not.toContain('SecItemCopyMatching');
+    expect(plugin).toContain('UIApplication.shared.applicationState == .active');
+    expect(plugin).toContain('query[kSecUseAuthenticationContext as String] = context');
+    expect(plugin).toContain('case .biometryLockout:');
+  });
+
   it('calls the private reject helper with a status so the plugin still compiles', () => {
     const helperCalls = plugin.split('\n').filter((line) => /\breject\(call,/.test(line));
     expect(helperCalls.length).toBeGreaterThan(0);

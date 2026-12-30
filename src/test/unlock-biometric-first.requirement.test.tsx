@@ -39,11 +39,18 @@ describe("Opening a locked wallet asks for Face ID or fingerprint first", () => 
   });
 
   it("A wallet owner whose automatic prompt is closed by the phone sees no error and can tap the fingerprint key", async () => {
-    mock.bio.mockRejectedValue(new Error("Face ID or Touch ID could not be verified. Try again or use your device code."));
+    mock.bio.mockRejectedValue(new Error("Face ID or Touch ID was interrupted. Tap the fingerprint key to try again."));
     render(<LockScreen onUnlock={vi.fn()} />);
     await waitFor(() => expect(mock.bio).toHaveBeenCalledTimes(1));
     expect(await screen.findByText("Enter your device code")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Unlock with biometrics" })).toBeEnabled();
+  });
+
+  it("A wallet owner whose phone has locked Face ID after too many tries is told why", async () => {
+    mock.bio.mockRejectedValue(new Error("Face ID or Touch ID is locked after too many tries. Lock your iPhone, unlock it with its passcode, then try again."));
+    render(<LockScreen onUnlock={vi.fn()} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("locked after too many tries");
     expect(screen.getByRole("button", { name: "Unlock with biometrics" })).toBeEnabled();
   });
 
