@@ -24,6 +24,29 @@ describe("Opening a locked wallet asks for Face ID or fingerprint first", () => 
     expect(mock.unlock).toHaveBeenCalledWith("48291736");
   });
 
+  it("A wallet owner is asked only once the opening animation has left the screen", async () => {
+    const splash = document.createElement("div");
+    splash.className = "launch-screen";
+    document.body.appendChild(splash);
+    const onUnlock = vi.fn();
+    render(<LockScreen onUnlock={onUnlock} />);
+    await screen.findByText("Enter your device code");
+    await new Promise((done) => setTimeout(done, 300));
+    expect(mock.bio).not.toHaveBeenCalled();
+    splash.remove();
+    await waitFor(() => expect(mock.bio).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onUnlock).toHaveBeenCalledTimes(1));
+  });
+
+  it("A wallet owner whose automatic prompt is closed by the phone sees no error and can tap the fingerprint key", async () => {
+    mock.bio.mockRejectedValue(new Error("Face ID or Touch ID could not be verified. Try again or use your device code."));
+    render(<LockScreen onUnlock={vi.fn()} />);
+    await waitFor(() => expect(mock.bio).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("Enter your device code")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Unlock with biometrics" })).toBeEnabled();
+  });
+
   it("A wallet owner without biometrics set up sees the code keypad and no biometric prompt", async () => {
     mock.enrolled = false;
     render(<LockScreen onUnlock={vi.fn()} />);

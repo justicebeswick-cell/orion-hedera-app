@@ -28,23 +28,31 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
     } catch (e) {
       const message = (e as Error).message;
       // Dismissing the automatic Face ID prompt is not an error: the code keypad is simply ready.
-      setErr(automatic && /cancel/i.test(message) ? "" : message); setPass("");
+      // A prompt the system closed or could not show is not an error either; the fingerprint key retries it.
+      setErr(automatic && /cancel|could not be verified/i.test(message) ? "" : message); setPass("");
     }
     finally { setBusy(false); }
   };
-  // Face ID / fingerprint is offered first, once, as soon as the lock screen is on a visible page.
+  // Face ID / fingerprint is offered first, once, as soon as the lock screen itself is showing.
+  // Asking while the opening animation still covers it makes iOS close the prompt as a failure.
   const asked = useRef(false);
   useEffect(() => {
     if (!bio || asked.current) return;
+    const opening = () => !!document.querySelector(".launch-screen") && !document.documentElement.classList.contains("launch-complete");
+    let timer: number | undefined;
     const ask = () => {
-      if (asked.current || document.visibilityState !== "visible") return;
+      if (asked.current || document.visibilityState !== "visible" || opening()) return;
       asked.current = true;
-      document.removeEventListener("visibilitychange", ask);
+      stop();
       void unlock(true, "", true);
     };
+    const stop = () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", ask); };
     ask();
-    document.addEventListener("visibilitychange", ask);
-    return () => document.removeEventListener("visibilitychange", ask);
+    if (!asked.current) {
+      timer = window.setInterval(ask, 120);
+      document.addEventListener("visibilitychange", ask);
+    }
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bio]);
   const digit = (n: string) => {

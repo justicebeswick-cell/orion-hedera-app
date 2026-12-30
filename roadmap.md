@@ -232,3 +232,7 @@
 - [x] Bottom dock anchored to the screen edge with a sleeker finish
 - [x] Optional account checksum
 - [x] Lavender wash covers the top half and fades to black
+
+## Dec 30 follow-ups
+- [x] Face ID prompt waits for the opening animation so iOS no longer rejects it; needs confirming on TestFlight
+- [x] Bottom dock full width: already fixed in build 295 (user was on 294)
