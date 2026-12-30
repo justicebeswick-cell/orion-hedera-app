@@ -217,11 +217,11 @@ function Home() {
               {parts ? <>{parts.main}{parts.frac ? <span className="home-balance-cents">{parts.frac}</span> : null}</> : "—"}
             </Link>
           </div>
-          <button type="button" className="home-balance-change tnum" aria-label="Portfolio performance">
+          <Link to="/performance" className="home-balance-change tnum" aria-label="Portfolio performance">
             <span className="text-muted-foreground">{prefs.currency}</span>
             {!security.hideBalance && <span className={change === null ? "text-muted-foreground" : change >= 0 ? "text-success" : "text-destructive"}>{change === null ? "0.00" : `${change >= 0 ? "+" : ""}${change.toFixed(2)}`}%</span>}
             <span className="text-muted-foreground">Past {range}</span>
-          </button>
+          </Link>
         </div>
       )}
 
@@ -240,7 +240,7 @@ function Home() {
       </div>
       {acct.isError && <p className="py-4 text-xs text-destructive">{(acct.error as Error).message}</p>}
       <Link to="/vault" search={{ section: "market" }} aria-label="HBAR price chart and history" className="home-asset pt-6">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center text-primary"><HbarLogo size={32} /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center"><HbarLogo size={32} className="hbar-asset-glyph" /></span>
         <span className="shrink-0"><span className="block font-semibold">HBAR</span><span className="block text-xs text-muted-foreground">Hedera</span></span>
         <span className="min-w-0 flex-1 text-right"><span className="block text-sm font-semibold tnum [overflow-wrap:anywhere] sm:text-lg">{acct.data ? hbar(acct.data.tinybar) : "—"} ℏ</span>{prefs.showPrices && <span className="block text-xs text-muted-foreground tnum">{rate.data ? `${usd(rate.data)} per HBAR` : "—"}</span>}</span>
         <ChevronRight size={14} className="text-muted-foreground" />

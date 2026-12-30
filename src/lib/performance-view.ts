@@ -1,0 +1,92 @@
+import { validPoints, type PortfolioPoint, type PortfolioRange } from "@/lib/portfolio-history";
+
+export const PERFORMANCE_TABS = [
+  { id: "1H", range: "1 HR" as PortfolioRange, period: "Past hour" },
+  { id: "1D", range: "1D" as PortfolioRange, period: "Past day" },
+  { id: "1W", range: "1W" as PortfolioRange, period: "Past week" },
+  { id: "1M", range: "1M" as PortfolioRange, period: "Past month" },
+  { id: "1Y", range: "1Y" as PortfolioRange, period: "Past year" },
+  { id: "All", range: "All" as PortfolioRange, period: "All time" },
+] as const;
+
+export type PerformanceTabId = typeof PERFORMANCE_TABS[number]["id"];
+
+export function performanceTab(id: string | undefined) {
+  return PERFORMANCE_TABS.find((tab) => tab.id === id) ?? PERFORMANCE_TABS[2];
+}
+
+export function balanceDelta(points: PortfolioPoint[]): number | null {
+  const first = points[0];
+  const last = points.at(-1);
+  if (points.length < 2 || !first || !last) return null;
+  return last.value - first.value;
+}
+
+function cacheKey(accountId: string, range: PortfolioRange) {
+  return `orion.performance.range.${accountId}.${range}`;
+}
+
+export function readRangeCache(accountId: string, range: PortfolioRange): PortfolioPoint[] {
+  try { return validPoints(JSON.parse(localStorage.getItem(cacheKey(accountId, range)) ?? "[]")); } catch { return []; }
+}
+
+export function writeRangeCache(accountId: string, range: PortfolioRange, points: PortfolioPoint[]) {
+  if (!points.length) return;
+  try { localStorage.setItem(cacheKey(accountId, range), JSON.stringify(points)); } catch { /* Storage unavailable. */ }
+}
+
+export type ChartPlot = {
+  width: number;
+  height: number;
+  line: string;
+  area: string;
+  baselineY: number;
+  end: { x: number; y: number };
+  high: { x: number; y: number; value: number };
+  low: { x: number; y: number; value: number };
+};
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Map a balance series onto a full-bleed chart with room for High/Low chips. */
+export function plotPerformanceChart(points: PortfolioPoint[], width: number, height: number): ChartPlot | null {
+  if (points.length < 2 || width < 8 || height < 8) return null;
+  const values = points.map((point) => point.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const padX = 10;
+  const padTop = 28;
+  const padBottom = 28;
+  const innerW = Math.max(1, width - padX * 2);
+  const innerH = Math.max(1, height - padTop - padBottom);
+  const span = Math.max(max - min, max * 0.002, 0.000001);
+  const yFor = (value: number) => padTop + ((max - value) / span) * innerH;
+  const xFor = (index: number) => padX + (index / (points.length - 1)) * innerW;
+  const coords = points.map((point, index) => ({ x: xFor(index), y: yFor(point.value), value: point.value }));
+  const line = coords.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
+  const first = coords[0]!;
+  const last = coords.at(-1)!;
+  const area = `${line} L${last.x.toFixed(2)} ${height} L${first.x.toFixed(2)} ${height} Z`;
+  let high = coords[0]!;
+  let low = coords[0]!;
+  for (const point of coords) {
+    if (point.value > high.value) high = point;
+    if (point.value < low.value) low = point;
+  }
+  return {
+    width,
+    height,
+    line,
+    area,
+    baselineY: yFor(points[0]!.value),
+    end: { x: last.x, y: last.y },
+    high: { x: high.x, y: high.y, value: high.value },
+    low: { x: low.x, y: low.y, value: low.value },
+  };
+}
+
+export function clampChipX(center: number, chipWidth: number, screenWidth: number, margin = 8) {
+  return clamp(center - chipWidth / 2, margin, Math.max(margin, screenWidth - chipWidth - margin));
+}

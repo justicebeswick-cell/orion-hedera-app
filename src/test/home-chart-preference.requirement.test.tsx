@@ -53,7 +53,7 @@ describe("Home always uses the chart-free layout", () => {
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Portfolio value/ })).not.toBeInTheDocument();
     expect(screen.getByText("USD")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Portfolio performance" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Portfolio performance" })).toHaveAttribute("href", "/performance");
     expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Send/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Swap/ })).toBeInTheDocument();

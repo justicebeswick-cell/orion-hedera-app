@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const real = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
     ...real,
-    Link: ({ children, to }: { children?: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
+    Link: ({ children, to, ...props }: { children?: React.ReactNode; to: string }) => <a href={to} {...props}>{children}</a>,
   };
 });
 vi.mock("@/lib/hedera", async (importOriginal) => {
@@ -47,7 +47,7 @@ describe("Home keeps the 1 hour performance window without showing the chart", (
       </QueryClientProvider>,
     );
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Portfolio performance" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Portfolio performance" })).toHaveAttribute("href", "/performance"));
     expect(screen.getByText(/Past 1 HR/)).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
     client.clear();

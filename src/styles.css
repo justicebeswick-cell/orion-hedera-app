@@ -1211,6 +1211,113 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .home-classic.home-chart-hidden .home-actions.home-actions-compact { max-width: 26rem; margin-inline: auto; }
 }
 
+.hbar-asset-glyph {
+  font-family: "Times New Roman", "Iowan Old Style", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  color: #fff !important;
+}
+
+.app-shell.performance-screen .shell-header,
+.app-shell.performance-screen .shell-footer { display: none; }
+.app-shell.performance-screen { background: #000; }
+:root[data-theme="lavender"] .app-shell.performance-screen { background: transparent; }
+.app-shell.performance-screen .shell-content { animation: performance-slide-in 280ms ease-out; }
+@keyframes performance-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.performance-screen .shell-content { animation: none; }
+}
+:root:is([data-theme="dark"], :not([data-theme])) .app-shell.performance-screen[data-screen="page"]::before { background: #000 !important; }
+:root[data-theme="lavender"] .app-shell.performance-screen[data-screen="page"]::before {
+  background-color: #000 !important;
+  background-image:
+    radial-gradient(ellipse 72% 26% at 50% 16%,
+      rgb(48 25 96 / 0.34) 0%,
+      rgb(48 25 96 / 0.28) 16%,
+      rgb(48 25 96 / 0.18) 34%,
+      rgb(48 25 96 / 0.10) 52%,
+      rgb(48 25 96 / 0.04) 70%,
+      transparent 100%),
+    radial-gradient(ellipse 110% 30% at 0% 16%,
+      rgb(48 25 96 / 0.58) 0%,
+      rgb(48 25 96 / 0.42) 20%,
+      rgb(48 25 96 / 0.24) 42%,
+      rgb(48 25 96 / 0.10) 64%,
+      transparent 100%),
+    radial-gradient(ellipse 110% 30% at 100% 16%,
+      rgb(48 25 96 / 0.58) 0%,
+      rgb(48 25 96 / 0.42) 20%,
+      rgb(48 25 96 / 0.24) 42%,
+      rgb(48 25 96 / 0.10) 64%,
+      transparent 100%) !important;
+}
+.performance-header {
+  display: grid; grid-template-columns: 40px 1fr 40px; align-items: center;
+  min-height: 44px; margin: 4px 0 10px;
+}
+.performance-header h1 {
+  margin: 0; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.2;
+}
+.performance-back {
+  display: grid; place-items: center; width: 40px; height: 40px; color: var(--foreground);
+}
+.performance-balance { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.performance-balance-number { margin: 0; font-size: 41px; font-weight: 300; line-height: 1; color: var(--foreground); }
+.performance-balance-cents { font-size: 0.6em; font-weight: 400; color: color-mix(in oklab, var(--foreground) 55%, transparent); }
+:root[data-theme="lavender"] .performance-screen .performance-balance-number { font-weight: 700; }
+:root[data-theme="lavender"] .performance-screen .performance-balance-cents { font-weight: 600; }
+.performance-change { display: flex; justify-content: center; gap: 6px; margin: 0; font-size: 13px; }
+.performance-chart {
+  position: relative; width: calc(100% + 2 * var(--app-gutter)); height: 195px;
+  margin: 14px calc(-1 * var(--app-gutter)) 0; overflow: hidden;
+}
+.performance-chart svg { display: block; width: 100%; height: 100%; }
+.performance-chart-empty {
+  display: grid; place-items: center; height: 100%; margin: 0; color: var(--muted-foreground); font-size: 13px;
+}
+.performance-chip {
+  position: absolute; padding: 3px 8px; border-radius: 999px; background: #16141c;
+  font-size: 11px; line-height: 1.2; white-space: nowrap; pointer-events: none;
+}
+.performance-chip-high { color: #c4b5fd; }
+.performance-chip-low { color: #9a96a3; }
+.app-shell.performance-screen[data-screen="page"] .performance-tabs[role="tablist"] {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 0; margin-top: 4px; padding: 0 2px 10px; border-radius: 0;
+  background: none; border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); box-shadow: none;
+}
+.app-shell.performance-screen[data-screen="page"] .performance-tab[role="tab"] {
+  position: relative; min-height: 0; padding: 8px 0; border: 0; border-radius: 0;
+  background: none !important; box-shadow: none; color: #8d8896; font-size: 13px; font-weight: 500;
+}
+.app-shell.performance-screen[data-screen="page"] .performance-tab[role="tab"].is-selected {
+  background: none !important; border-color: transparent; color: #fff !important; font-weight: 600; box-shadow: none;
+}
+.app-shell.performance-screen[data-screen="page"] .performance-tab.is-selected::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; width: 16px; height: 3px;
+  border-radius: 999px; background: #c4b5fd; transform: translateX(-50%);
+}
+.performance-pnl, .performance-assets { margin-top: 22px; }
+.performance-pnl h2, .performance-assets h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
+.performance-pnl-card {
+  display: grid; grid-template-columns: 1fr 1fr; min-height: 64px;
+  border-radius: 16px; background: #121118; overflow: hidden;
+}
+:root[data-theme="lavender"] .performance-pnl-card { background: #15111f; }
+.performance-pnl-card > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; }
+.performance-pnl-card > div + div { border-left: 1px solid rgb(255 255 255 / 0.08); }
+.performance-pnl-card p { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.performance-pnl-card strong { font-size: 16px; font-weight: 600; }
+.performance-realized { color: #fff; }
+.performance-assets .home-asset { border-bottom: 1px solid var(--glass-edge); }
+.performance-hbar-icon { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; }
+@media (max-width: 359px) {
+  .performance-balance-number { font-size: 38px; }
+}
+
 /* Side mode: controls sit at the top of the iOS status strip, just under the clock and signal, evenly spaced. */
 :root[data-dock="side"] .side-orbs {
   gap: 14px; bottom: auto;

@@ -54,7 +54,7 @@ describe("Home screen features stay enabled without General settings switches", 
     expect(await screen.findByRole("link", { name: "Portfolio holdings" })).toBeInTheDocument();
     expect(screen.queryByText("Total balance")).not.toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Portfolio timeframe" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Portfolio performance" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Portfolio performance" })).toHaveAttribute("href", "/performance");
     client.clear();
   });
   it("A wallet owner sees the HBAR price despite a previously disabled choice", async () => {
