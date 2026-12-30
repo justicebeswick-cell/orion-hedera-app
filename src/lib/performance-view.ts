@@ -51,14 +51,14 @@ function clamp(value: number, min: number, max: number) {
 }
 
 /** Map a balance series onto a full-bleed chart with room for High/Low chips. */
-export function plotPerformanceChart(points: PortfolioPoint[], width: number, height: number): ChartPlot | null {
+export function plotPerformanceChart(points: PortfolioPoint[], width: number, height: number, compact = false): ChartPlot | null {
   if (points.length < 2 || width < 8 || height < 8) return null;
   const values = points.map((point) => point.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const padX = 10;
-  const padTop = 28;
-  const padBottom = 28;
+  const padX = compact ? 6 : 10;
+  const padTop = compact ? 16 : 28;
+  const padBottom = compact ? 16 : 28;
   const innerW = Math.max(1, width - padX * 2);
   const innerH = Math.max(1, height - padTop - padBottom);
   const span = Math.max(max - min, max * 0.002, 0.000001);

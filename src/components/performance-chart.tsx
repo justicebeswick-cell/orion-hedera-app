@@ -3,26 +3,26 @@ import { fmtUsd } from "@/lib/display";
 import { clampChipX, plotPerformanceChart } from "@/lib/performance-view";
 import type { PortfolioPoint } from "@/lib/portfolio-history";
 
-export function PerformanceChart({ points, hidden }: { points: PortfolioPoint[]; hidden: boolean }) {
+export function PerformanceChart({ points, hidden, compact = false }: { points: PortfolioPoint[]; hidden: boolean; compact?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 390, height: 195 });
+  const [size, setSize] = useState({ width: 390, height: compact ? 85 : 195 });
   const ids = useId().replace(/:/g, "");
   useEffect(() => {
     const node = frame.current;
     if (!node) return;
-    const update = () => setSize({ width: node.clientWidth || 390, height: node.clientHeight || 195 });
+    const update = () => setSize({ width: node.clientWidth || 390, height: node.clientHeight || (compact ? 85 : 195) });
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
-  const plot = hidden ? null : plotPerformanceChart(points, size.width, size.height);
+  }, [compact]);
+  const plot = hidden ? null : plotPerformanceChart(points, size.width, size.height, compact);
   const highLabel = plot ? `High ${fmtUsd(plot.high.value)}` : "";
   const lowLabel = plot ? `Low ${fmtUsd(plot.low.value)}` : "";
   const highWidth = Math.max(72, highLabel.length * 6.4);
   const lowWidth = Math.max(68, lowLabel.length * 6.4);
   return (
-    <div ref={frame} className="performance-chart" role="img" aria-label={hidden ? "Portfolio balance hidden" : "Portfolio value chart"}>
+    <div ref={frame} className={compact ? "performance-chart performance-chart-compact" : "performance-chart"} role="img" aria-label={hidden ? "Portfolio balance hidden" : "Portfolio value chart"}>
       {plot ? (
         <>
           <svg viewBox={`0 0 ${plot.width} ${plot.height}`} width="100%" height="100%" aria-hidden="true">
