@@ -5,7 +5,7 @@
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
 
 ## Seamless SentX marketplace inside Orion
-- [ ] Diagnose rejected SentX credential verification; no matching connection log or saved SentX connector is available, so obtain the exact error and check whether the key requires a project-name header before retrying.
+- [ ] Resolve rejected SentX credential verification: owner confirmed project name `Orion`; screenshot shows rejection even in the two-field key/project form. No matching connection logs are available. SentX documentation requires activation of new public-data keys; awaiting confirmation of activation before another retry.
 - [ ] Show genuine new listings, the selected wallet’s listings and live marketplace updates with each NFT’s published rarity diamond; waiting on a supported SentX read-only connection.
 - [ ] Verify public browsing and wallet-specific listings for an ordinary Orion user without requiring them to provide an API key.
 - [ ] Keep every trade behind the user’s explicit wallet approval; direct trading still waits on supported SentX partner access.
