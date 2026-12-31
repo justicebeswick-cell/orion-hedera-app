@@ -95,7 +95,7 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
     const list = await screen.findByRole("button", { name: "List for sale" });
     expect(list).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Price in HBAR"), { target: { value: "250" } });
+    fireEvent.change(screen.getByLabelText("Price in whole HBAR"), { target: { value: "250" } });
     fireEvent.click(list);
     await waitFor(() => expect(market.listed).toEqual(["0.0.7001/4/250"]));
   });

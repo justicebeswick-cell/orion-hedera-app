@@ -20,11 +20,11 @@ describe("SentX marketplace rows", () => {
     expect(eventFromRow(row)).toMatchObject({ type: "sold", price: 300, buyer: "0.0.3003", at: 1798732061000 });
     expect(eventFromRow({ ...row, eventType: "burned" })).toBeNull();
   });
-  it("accepts listing prices from 1 HBAR with up to two decimals", () => {
+  it("accepts whole-HBAR listing prices from 1 HBAR", () => {
     expect(parseListPrice("2,400")).toBe(2400);
-    expect(parseListPrice("12.5")).toBe(12.5);
+    expect(parseListPrice("12.5")).toBeNull();
     expect(parseListPrice("0.5")).toBeNull();
-    expect(parseListPrice("1.234")).toBeNull();
+    expect(parseListPrice("0")).toBeNull();
     expect(parseListPrice("abc")).toBeNull();
   });
   it("only yields safe picture addresses and reads SentX times as UTC", () => {

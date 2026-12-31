@@ -115,12 +115,14 @@ const said = (body: Record<string, unknown>, fallback: string) => (typeof body["
 
 /** Asks SentX to prepare a purchase, a listing or a delisting. Nothing happens until the wallet checks and signs the result. */
 export const prepareSentxTrade = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ kind: z.enum(["buy", "list", "unlist"]), token: id, serial, account: id, price: z.number().positive().max(1e9).optional() }).parse(input))
+  .inputValidator((input) => z.object({ kind: z.enum(["buy", "list", "unlist"]), token: id, serial, account: id, price: z.number().int().positive().max(2_147_483_647).optional() }).parse(input))
   .handler(async ({ data }): Promise<PreparedTrade> => {
     try {
       if (data.kind !== "unlist" && data.price === undefined) return { ok: false, message: "A price is needed.", retryable: false };
       const path = data.kind === "buy" ? "buynft" : data.kind === "list" ? "listnft" : "unlistnft";
-      const body = await sentxTrade(path, { token_address: data.token, serial_number: data.serial, user_address: data.account, ...(data.price !== undefined ? { price: data.price } : {}) });
+      // SentX reads these from the request body on some routes and from the address on others, so both carry them.
+      const fields = { token_address: data.token, serial_number: data.serial, user_address: data.account, ...(data.price !== undefined ? { price: data.price } : {}) };
+      const body = await sentxTrade(path, fields, fields);
       const bytes = bytesOf(body["transBytes"]);
       const code = typeof body["saleVerificationCode"] === "string" ? body["saleVerificationCode"] : "";
       if (body["success"] !== true || !bytes || !code) return { ok: false, message: said(body, "SentX could not prepare this right now."), retryable: body["retryable"] === true };
@@ -134,7 +136,7 @@ export const confirmSentxTrade = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ ok: boolean; retryable: boolean; message: string }> => {
     try {
       const path = data.kind === "buy" ? "buynftres" : data.kind === "list" ? "listnftres" : "unlistnftres";
-      const body = await sentxTrade(path, data.kind === "buy" ? {} : { saleVerificationCode: data.code }, { saleVerificationCode: data.code, transactionId: data.transactionId, user_address: data.account });
+      const body = await sentxTrade(path, { saleVerificationCode: data.code }, { saleVerificationCode: data.code, transactionId: data.transactionId, user_address: data.account });
       if (body["success"] === true) return { ok: true, retryable: false, message: "" };
       const code = typeof body["errorCode"] === "string" ? body["errorCode"] : "";
       const retryable = body["retryable"] === true || /TXUNCONFIRMED|LISTING_BUYER_LOCKED|TRADE_CHECK_UNAVAILABLE/.test(`${code} ${said(body, "")}`);

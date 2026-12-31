@@ -151,7 +151,7 @@ export async function buyOnSentx(accountId: string, reviewed: { token: string; s
 export async function listOnSentx(accountId: string, token: string, serial: number, priceText: string, passphrase: string): Promise<string> {
   ready(accountId);
   const price = parseListPrice(priceText);
-  if (price === null) throw new Error("Enter a price of at least 1 HBAR, with up to two decimals.");
+  if (price === null) throw new Error("Enter a whole number of HBAR, at least 1.");
   if ((await owner(token, serial)) !== accountId) throw new Error("This wallet no longer owns this NFT.");
   const prepared = await prepare("list", accountId, token, serial, price);
   const txId = await signChecked(accountId, passphrase, prepared.bytes, (sdk, bytes) => checkList(sdk, bytes, { owner: accountId, token, serial, spender: prepared.spender }));

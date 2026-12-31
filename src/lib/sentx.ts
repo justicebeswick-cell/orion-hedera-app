@@ -100,10 +100,10 @@ export function activityExtras(rows: unknown): Map<string, { images: string[]; r
   return found;
 }
 
-/** A listing price typed by the owner: whole HBAR or up to two decimals, at least 1. */
+/** A listing price typed by the owner: SentX takes whole HBAR only, at least 1. */
 export function parseListPrice(value: string): number | null {
   const typed = value.trim().replace(/,/g, "");
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(typed)) return null;
+  if (!/^\d{1,9}$/.test(typed)) return null;
   const price = Number(typed);
   return price >= 1 ? price : null;
 }

@@ -251,7 +251,7 @@ export function ListingSheet({ item, accountId }: { item: MarketItem; accountId:
 }
 
 function PriceField({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  return <label className="market-price-field"><span>{label}</span><span className="market-price-input"><input inputMode="decimal" aria-label={label} placeholder="0" value={value} onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, "").slice(0, 14))} /><b aria-hidden="true">ℏ</b></span></label>;
+  return <label className="market-price-field"><span>{label}</span><span className="market-price-input"><input inputMode="numeric" aria-label={label} placeholder="0" value={value} onChange={(event) => onChange(event.target.value.replace(/[^\d,]/g, "").slice(0, 12))} /><b aria-hidden="true">ℏ</b></span></label>;
 }
 
 function ListButton({ token, serial, accountId, text, verb }: { token: string; serial: number; accountId: string; text: string; verb: string }) {
@@ -274,7 +274,7 @@ function ManageListing({ token, serial, accountId, price, trading }: { token: st
   const [text, setText] = useState("");
   if (!trading) return <MarketTrade url={sentxPage(token, serial)} verb="Manage listing" />;
   return <div className="space-y-3">
-    <PriceField label="New price in HBAR" value={text} onChange={setText} />
+    <PriceField label="New price in whole HBAR" value={text} onChange={setText} />
     <ListButton token={token} serial={serial} accountId={accountId} text={text} verb="Change price" />
     <SignButton accountId={accountId} verb="Remove from sale" run={async (pass) => {
       const detail = `${accountId} delists ${token} #${serial}`;
@@ -304,7 +304,7 @@ export function SellOnSentx({ token, serial, accountId, floor }: { token: string
     {live.data && !live.data.error && (mine
       ? <><div className="market-price" data-listed="true"><small>Your asking price</small><strong className="tnum">{hbar(state?.price ?? null)}</strong></div><ManageListing token={token} serial={serial} accountId={accountId} price={state?.price ?? null} trading={live.data.trading} /></>
       : live.data.trading
-        ? <><PriceField label="Price in HBAR" value={text} onChange={setText} /><ListButton token={token} serial={serial} accountId={accountId} text={text} verb="List for sale" />
+        ? <><PriceField label="Price in whole HBAR" value={text} onChange={setText} /><ListButton token={token} serial={serial} accountId={accountId} text={text} verb="List for sale" />
           <p className="vault-subtle">Listing lets SentX move only this NFT, and only when a buyer pays your price. SentX keeps 2% of the sale and creator royalties also come out of it. Network fee is a few cents.</p></>
         : <MarketTrade url={sentxPage(token, serial)} verb="List for sale" />)}
   </div>;
