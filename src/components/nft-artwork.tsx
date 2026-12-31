@@ -12,7 +12,7 @@ const VIDEO = /\.(mp4|m4v|mov|webm)$/i;
 const isVideo = (src: string) => { try { return VIDEO.test(new URL(src).pathname); } catch { return false; } };
 
 /** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
-export function NftArtwork({ images, name, pending = false, fit = "cover", className = "", priority = false }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string; priority?: boolean }) {
+export function NftArtwork({ images, name, pending = false, fit = "cover", className = "", priority = false, onShown }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string; priority?: boolean; onShown?: (src: string | null) => void }) {
   const key = images.join("|");
   const [unwrapped, setUnwrapped] = useState<{ source: string; url: string } | null>(null);
   useEffect(() => () => { if (unwrapped) URL.revokeObjectURL(unwrapped.url); }, [unwrapped]);
@@ -68,7 +68,7 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
     {src && !current.waiting && film ? <video key={src} src={`${src}#t=0.1`} aria-label={name} muted playsInline preload="metadata" controls={fit === "contain"} data-loaded={current.loaded ? "true" : undefined}
       onLoadedMetadata={() => setStep({ ...current, loaded: true })} onError={failed} />
       : src && !current.waiting ? <img key={unwrapped?.source === src ? unwrapped.url : src} src={unwrapped?.source === src ? unwrapped.url : src} alt={name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
-      onLoad={() => setStep({ ...current, loaded: true })} onError={() => { void recover(); }} />
+      onLoad={(event) => { setStep({ ...current, loaded: true }); onShown?.(event.currentTarget.src); }} onError={() => { onShown?.(null); void recover(); }} />
       : !busy && <ImageIcon className="nft-art-empty" aria-hidden="true" />}
   </div>;
 }

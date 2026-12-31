@@ -39,7 +39,7 @@ export function NftGallery({ accountId }: { accountId: string }) {
     <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} onOpen={() => setSelected(nft)} />)}</div>
     {nfts.hasNextPage && <Button variant="outline" className="mt-5 w-full" disabled={nfts.isFetchingNextPage} onClick={() => nfts.fetchNextPage()}>{nfts.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
     <NftReceive key={accountId} accountId={accountId} />
-    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="max-h-[85dvh] overflow-y-auto">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} />}</DialogContent></Dialog>
+    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="nft-immersive">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} />}</DialogContent></Dialog>
   </Panel>;
 }
 
@@ -49,13 +49,19 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
   const [sending, setSending] = useState(false);
   const [to, setTo] = useState("");
   const [reviewed, setReviewed] = useState(false);
+  const [ambient, setAmbient] = useState<string | null>(null);
   const name = meta.data?.name ?? `${nft.token_id} #${nft.serial_number}`;
   const recipient = parseTypedAccountId(to) ?? to.trim();
   const valid = !!parseTypedAccountId(to) && parseTypedAccountId(to) !== accountId;
   return <>
-    <DialogTitle className="break-words">{name}</DialogTitle>
-    <DialogDescription>{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>
-    <NftHologram images={meta.data?.images ?? []} name={name} pending={meta.isPending} />
+    <div className="nft-immersive-ambient" aria-hidden="true">{ambient && <img key={ambient} src={ambient} alt="" referrerPolicy="no-referrer" decoding="async" />}</div>
+    <div className="nft-immersive-scroll">
+    <NftHologram images={meta.data?.images ?? []} name={name} pending={meta.isPending} onArtwork={setAmbient}>
+      <DialogDescription className="nft-immersive-kicker">{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>
+      <DialogTitle className="nft-immersive-title">{name}</DialogTitle>
+    </NftHologram>
+    <div className="nft-immersive-sheet">
+    <div className="nft-immersive-grabber" aria-hidden="true" />
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
@@ -78,6 +84,8 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
         <Button variant="ghost" onClick={() => setReviewed(false)}>Change recipient</Button>
       </>}
     </div>}
+    </div>
+    </div>
   </>;
 }
 function TokenFacts({ tokenId, serial }: { tokenId: string; serial: number }) {

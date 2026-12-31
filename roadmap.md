@@ -280,3 +280,7 @@
 - [x] Capitalize the Studio tab as DAPPS; checked opening its panel.
 - [x] Verify 652×579, 390×579, 390×844 and 1280×1800 with saved chats/images and no vertical panel movement.
 - [x] Recover older multipart NFT images and skip gateway HTML error pages; real Just PFP Art cover loaded at 2230×2230 in Studio. All existing tests and the new fallback checks pass; availability of every published NFT image cannot be guaranteed.
+
+## Immersive NFT viewer (Dec 31)
+- [x] "View NFT" opens full screen: artwork floats large over a backdrop lit by the picture, with drag tilt, light base, original view and details below; checked in the browser at phone and wide sizes.
+- [ ] "Move with phone" (tilting the phone moves the artwork) — only a real phone can confirm it; not exercised here.

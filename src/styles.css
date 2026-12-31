@@ -2715,25 +2715,64 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-saved-grid .studio-threads li { height: 58px; }
 .studio-saved-grid .studio-section-title { white-space: nowrap; gap: 4px; }
 
-/* A holographic case around genuine owned artwork, with no perpetual animation. */
-.nft-hologram { --holo-silver: oklch(.88 .015 285); --holo-ice: oklch(.8 .09 205); --holo-rose: oklch(.78 .1 330); border: 1px solid var(--glass-edge); border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%), var(--card); }
-.nft-hologram-toolbar, .nft-hologram-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
-.nft-hologram-toolbar > span { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--holo-silver); }
-.nft-hologram-toolbar button { font-size: 11px; }
-.nft-hologram-stage { position: relative; display: grid; place-items: center; padding: 20px 30px 36px; perspective: 950px; touch-action: pan-y; outline-offset: -3px; }
-.nft-hologram-stage:focus-visible { outline: 1px solid var(--primary); border-radius: 16px; }
+/* An immersive, full-screen showcase around genuine owned artwork. */
+.nft-immersive.nft-immersive { --holo-silver: oklch(.92 .012 285); --holo-ice: oklch(.82 .1 205); --holo-rose: oklch(.8 .11 330); --holo-gold: oklch(.86 .09 85); inset: 0; left: 0; top: 0; translate: none; width: 100vw; max-width: none; height: 100dvh; display: block; padding: 0; gap: 0; border: 0; border-radius: 0; overflow: hidden; background: var(--background); box-shadow: none; }
+.nft-immersive > button:last-child { top: calc(env(safe-area-inset-top) + 14px); right: calc(env(safe-area-inset-right) + 16px); z-index: 5; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; opacity: 1; border: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--background) 45%, transparent); backdrop-filter: blur(18px) saturate(1.4); color: var(--foreground); }
+.nft-immersive-ambient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse 90% 60% at 50% 38%, color-mix(in oklab, var(--primary) 26%, transparent), transparent 72%), var(--background); }
+.nft-immersive-ambient img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(56px) saturate(1.7) brightness(.62); opacity: 0; animation: holo-ambient-in 1.4s .15s var(--motion-ease) forwards, holo-ambient-drift 22s 1.6s ease-in-out infinite alternate; }
+.nft-immersive-ambient::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 55% at 50% 40%, transparent 30%, color-mix(in oklab, var(--background) 62%, transparent) 100%), linear-gradient(to bottom, color-mix(in oklab, var(--background) 55%, transparent), transparent 22%, transparent 55%, var(--background) 96%); }
+.nft-immersive-scroll { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.nft-hologram { position: relative; display: flex; flex-direction: column; align-items: center; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 74px); padding-bottom: 10px; }
+.nft-hologram-toolbar { align-self: stretch; display: flex; align-items: center; min-height: 66px; padding: 14px 64px 0 16px; }
+.nft-hologram-modes { display: flex; gap: 6px; }
+.nft-hologram-modes button { height: 38px; padding-inline: 14px; border-radius: 999px; font-size: 12px; gap: 7px; border: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--background) 45%, transparent); backdrop-filter: blur(18px) saturate(1.4); color: var(--foreground); }
+.nft-hologram-modes button[aria-pressed="true"] { border-color: color-mix(in oklab, var(--primary) 70%, transparent); background: color-mix(in oklab, var(--primary) 28%, transparent); }
+.nft-hologram-stage { position: relative; flex: 1; align-self: stretch; display: grid; place-items: center; min-height: 0; padding: 12px 24px 96px; perspective: 1100px; touch-action: pan-y; outline: none; user-select: none; }
+.nft-hologram-stage:focus-visible .nft-hologram-card { outline: 2px solid var(--primary); outline-offset: 6px; }
 .nft-hologram[data-mode="holographic"] .nft-hologram-stage { touch-action: none; cursor: grab; }
 .nft-hologram[data-mode="holographic"] .nft-hologram-stage:active { cursor: grabbing; }
-.nft-hologram-card { position: relative; width: min(100%, 310px); transform-style: preserve-3d; transform: rotateX(var(--holo-x)) rotateY(var(--holo-y)); transition: transform 140ms ease-out; border-radius: 17px; padding: 7px; background: linear-gradient(145deg, var(--holo-silver), color-mix(in oklab, var(--primary) 60%, var(--card)) 25%, var(--card) 60%, var(--holo-ice)); box-shadow: 0 20px 40px color-mix(in oklab, var(--background) 75%, transparent), 0 0 24px color-mix(in oklab, var(--primary) 15%, transparent); }
-.nft-hologram-card .nft-art { width: 100%; border-radius: 11px; background: var(--background); }
-.nft-hologram-foil, .nft-hologram-rim { position: absolute; pointer-events: none; inset: 7px; border-radius: 11px; }
-.nft-hologram-foil { background: linear-gradient(115deg, transparent 24%, color-mix(in oklab, var(--holo-ice) 14%, transparent) 38%, color-mix(in oklab, var(--holo-rose) 12%, transparent) 46%, transparent 57%), radial-gradient(ellipse at var(--holo-light) 10%, color-mix(in oklab, var(--holo-silver) 15%, transparent), transparent 65%); mix-blend-mode: screen; }
-.nft-hologram-rim { border: 1px solid color-mix(in oklab, var(--holo-silver) 28%, transparent); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--holo-silver) 20%, transparent); }
-.nft-hologram-plinth { position: absolute; bottom: 8px; width: 66%; height: 15px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); background: radial-gradient(ellipse, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%); box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 12%, transparent); }
-.nft-hologram-footer { border-top: 1px solid var(--glass-edge); min-height: 40px; }
-.nft-hologram-footer p { font-size: 10px; color: var(--muted-foreground); }
-.nft-hologram-footer button { width: 28px; height: 28px; }
-.nft-hologram[data-mode="original"] .nft-hologram-card { transform: none; background: transparent; box-shadow: none; }
-.nft-hologram[data-mode="original"] :is(.nft-hologram-foil, .nft-hologram-rim, .nft-hologram-plinth) { display: none; }
-@media (prefers-reduced-motion: reduce) { .nft-hologram-card { transform: none; transition: none; } }
-@media (max-height: 700px) { .nft-hologram-card { max-width: 220px; } .nft-hologram-stage { padding-block: 12px 28px; } }
+.nft-hologram-enter, .nft-hologram-float { position: relative; transform-style: preserve-3d; }
+.nft-hologram-enter { width: min(82vw, 54dvh, 500px); animation: holo-enter 1.1s var(--motion-ease) backwards; }
+.nft-hologram-float { animation: holo-float 7s ease-in-out infinite; }
+.nft-hologram-card { position: relative; z-index: 1; transform-style: preserve-3d; transform: rotateX(var(--holo-x)) rotateY(var(--holo-y)) translateZ(24px); transition: transform 520ms var(--motion-ease); border-radius: 24px; padding: 2px; background: linear-gradient(calc(135deg + var(--holo-y) * 3), var(--holo-silver), color-mix(in oklab, var(--primary) 70%, transparent) 28%, color-mix(in oklab, var(--foreground) 10%, transparent) 55%, var(--holo-ice) 80%, var(--holo-rose)); box-shadow: 0 1px 0 color-mix(in oklab, var(--holo-silver) 40%, transparent), calc(var(--holo-y) * -1.4px) calc(34px + var(--holo-x) * 1.4px) 70px color-mix(in oklab, var(--background) 82%, transparent), 0 0 90px color-mix(in oklab, var(--primary) 30%, transparent); will-change: transform; }
+.nft-hologram[data-dragging="true"] .nft-hologram-card { transition-duration: 90ms; transition-timing-function: linear; }
+.nft-hologram-card .nft-art { width: 100%; border-radius: 22px; background: var(--background); }
+.nft-hologram-foil, .nft-hologram-glare, .nft-hologram-sweep, .nft-hologram-rim { position: absolute; pointer-events: none; inset: 2px; border-radius: 22px; }
+.nft-hologram-foil { background: repeating-linear-gradient(calc(112deg + var(--holo-y) * 1.5), transparent 0%, color-mix(in oklab, var(--holo-ice) 30%, transparent) 9%, color-mix(in oklab, var(--holo-rose) 28%, transparent) 17%, color-mix(in oklab, var(--holo-gold) 22%, transparent) 25%, transparent 34%); background-size: 220% 220%; background-position: var(--holo-glare-x) var(--holo-glare-y); mix-blend-mode: color-dodge; opacity: .42; transition: background-position 520ms var(--motion-ease); }
+.nft-hologram-glare { background: radial-gradient(circle at var(--holo-glare-x) var(--holo-glare-y), color-mix(in oklab, var(--holo-silver) 46%, transparent), color-mix(in oklab, var(--holo-silver) 10%, transparent) 32%, transparent 62%); mix-blend-mode: soft-light; }
+.nft-hologram-sweep { overflow: hidden; }
+.nft-hologram-sweep::before { content: ""; position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, color-mix(in oklab, var(--holo-silver) 55%, transparent) 50%, transparent 58%); transform: translateX(-70%); animation: holo-sweep 1.5s .55s var(--motion-ease) both; }
+.nft-hologram-rim { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--holo-silver) 45%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--holo-silver) 14%, transparent), inset 0 -30px 50px -30px color-mix(in oklab, var(--background) 55%, transparent); }
+.nft-hologram-reflection { position: absolute; left: 4%; right: 4%; top: calc(100% + 10px); height: 30%; overflow: hidden; border-radius: 22px 22px 0 0; opacity: .24; filter: blur(7px); transform: rotateX(calc(var(--holo-x) * -1)) rotateY(var(--holo-y)); transition: transform 520ms var(--motion-ease); mask-image: radial-gradient(ellipse 62% 100% at 50% 0, black 20%, transparent 78%); }
+.nft-hologram-reflection img { width: 100%; aspect-ratio: 1; object-fit: cover; transform: scaleY(-1); }
+.nft-hologram-plinth { position: absolute; top: calc(100% + 52px); left: 50%; width: 78%; height: 26px; translate: -50% 0; transform: translateZ(-140px); border-radius: 50%; border: 1px solid color-mix(in oklab, var(--holo-silver) 30%, transparent); background: radial-gradient(ellipse, color-mix(in oklab, var(--primary) 55%, transparent), transparent 70%); box-shadow: 0 0 46px 6px color-mix(in oklab, var(--primary) 34%, transparent), inset 0 0 16px color-mix(in oklab, var(--holo-ice) 30%, transparent); animation: holo-pulse 4.5s ease-in-out infinite; }
+.nft-hologram-beam { position: absolute; top: 62%; left: 50%; width: 104%; height: calc(38% + 66px); translate: -50% 0; transform: translateZ(-140px); background: linear-gradient(to top, color-mix(in oklab, var(--primary) 30%, transparent), transparent 85%); clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); filter: blur(12px); opacity: .5; animation: holo-pulse 4.5s ease-in-out infinite; }
+.nft-hologram-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.nft-hologram-dust i { position: absolute; bottom: -4px; left: var(--dust-x); width: var(--dust-size); height: var(--dust-size); border-radius: 50%; background: var(--holo-silver); box-shadow: 0 0 6px var(--holo-ice); opacity: 0; animation: holo-dust var(--dust-time) var(--dust-delay) linear infinite; }
+.nft-hologram-caption { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 24px; text-align: center; animation: holo-caption .8s .35s var(--motion-ease) both; }
+.nft-immersive-kicker { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--holo-silver); opacity: .75; }
+.nft-immersive-title { font-size: clamp(22px, 5.6vw, 32px); font-weight: 650; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.nft-hologram-footer { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin-top: 4px; }
+.nft-hologram-footer p { font-size: 11px; color: var(--muted-foreground); }
+.nft-hologram-footer button { width: 30px; height: 30px; border-radius: 50%; }
+.nft-immersive-sheet { position: relative; display: grid; gap: 16px; width: min(100% - 24px, 560px); margin: 0 auto 24px; padding: 12px 18px 22px; border: 1px solid var(--glass-edge); border-radius: 28px; background: color-mix(in oklab, var(--card) 62%, transparent); backdrop-filter: blur(28px) saturate(1.5); box-shadow: 0 -18px 60px color-mix(in oklab, var(--background) 60%, transparent); }
+.nft-immersive-grabber { justify-self: center; width: 38px; height: 4px; border-radius: 4px; background: color-mix(in oklab, var(--foreground) 26%, transparent); }
+.nft-hologram[data-mode="original"] .nft-hologram-card { transform: none; padding: 0; background: transparent; box-shadow: none; }
+.nft-hologram[data-mode="original"] .nft-art { border-radius: 6px; }
+.nft-hologram[data-mode="original"] :is(.nft-hologram-foil, .nft-hologram-glare, .nft-hologram-sweep, .nft-hologram-rim, .nft-hologram-plinth, .nft-hologram-beam, .nft-hologram-dust, .nft-hologram-reflection) { display: none; }
+.nft-hologram[data-mode="original"] .nft-hologram-float { animation: none; }
+@keyframes holo-enter { from { opacity: 0; transform: translateY(40px) rotateY(-42deg) scale(.8); } }
+@keyframes holo-float { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(6px); } }
+@keyframes holo-sweep { to { transform: translateX(70%); } }
+@keyframes holo-pulse { 0%, 100% { opacity: .42; } 50% { opacity: .7; } }
+@keyframes holo-dust { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .7; } 100% { transform: translateY(-62dvh) translateX(14px); opacity: 0; } }
+@keyframes holo-caption { from { opacity: 0; transform: translateY(14px); } }
+@keyframes holo-ambient-in { to { opacity: 1; } }
+@keyframes holo-ambient-drift { to { transform: scale(1.12) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .nft-hologram-card, .nft-hologram-reflection { transform: none; transition: none; }
+  .nft-hologram-enter, .nft-hologram-float, .nft-hologram-plinth, .nft-hologram-beam, .nft-hologram-caption { animation: none; }
+  .nft-hologram-dust, .nft-hologram-sweep { display: none; }
+  .nft-immersive-ambient img { animation: none; opacity: 1; }
+}
+@media (max-height: 620px) { .nft-hologram-enter { width: min(70vw, 46dvh); } .nft-hologram-stage { padding-bottom: 84px; } }
