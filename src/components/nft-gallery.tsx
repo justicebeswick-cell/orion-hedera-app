@@ -29,16 +29,18 @@ function NftTile({ nft, rarity, onOpen }: { nft: Nft; rarity: NftRarity | null; 
 
 export function NftGallery({ accountId }: { accountId: string }) {
   const [selected, setSelected] = useState<Nft | null>(null);
-  const rarities = useNftRarityMap(accountId);
+  const rarityQuery = useNftRarityMap(accountId);
+  const { rarities } = rarityQuery;
   const nfts = useInfiniteQuery({ queryKey: ["nfts", accountId], initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => getNfts(accountId, pageParam), getNextPageParam: (last) => last.links.next ?? undefined,
     refetchInterval: REFRESH_MS, retry: 1 });
   const rows = nfts.data?.pages.flatMap((page) => page.nfts) ?? [];
   return <Panel className="vault-nft-gallery">
-    <div className="vault-section-title"><h2>Collectibles</h2><div className="flex items-center gap-2"><span className="vault-subtle tnum">{rows.length}{nfts.hasNextPage ? "+" : ""} NFTs</span><Button variant="ghost" size="icon" aria-label="Refresh NFTs" disabled={nfts.isFetching} onClick={() => nfts.refetch()}><RefreshCw size={17} className={nfts.isFetching ? "animate-spin" : ""} /></Button></div></div>
+    <div className="vault-section-title"><h2>Collectibles</h2><div className="flex items-center gap-2"><span className="vault-subtle tnum">{rows.length}{nfts.hasNextPage ? "+" : ""} NFTs</span><Button variant="ghost" size="icon" aria-label="Refresh NFTs" disabled={nfts.isFetching || rarityQuery.isFetching} onClick={() => { void nfts.refetch(); void rarityQuery.refetch(); }}><RefreshCw size={17} className={nfts.isFetching || rarityQuery.isFetching ? "animate-spin" : ""} /></Button></div></div>
     {nfts.isPending && <div className="grid grid-cols-2 gap-4">{[0, 1].map((key) => <div key={key} className="aspect-square animate-pulse rounded-lg bg-secondary" />)}</div>}
     {nfts.isError && <p role="alert" className="mb-4 text-sm text-destructive">{nfts.error.message}</p>}
     {!nfts.isPending && !nfts.isError && rows.length === 0 && <div className="vault-empty"><ImageIcon size={30} /><p>No collectibles yet</p><span className="vault-subtle tnum">{accountId}</span></div>}
+    {rows.length > 0 && rarityQuery.isError && <div role="status" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>SentX rarity couldn’t load. Your NFTs are still here.</span><Button variant="ghost" size="sm" disabled={rarityQuery.isFetching} onClick={() => { void rarityQuery.refetch(); }}>Retry rarity</Button></div>}
     <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} rarity={rarities.get(rarityKey(nft.token_id, nft.serial_number)) ?? null} onOpen={() => setSelected(nft)} />)}</div>
     {nfts.hasNextPage && <Button variant="outline" className="mt-5 w-full" disabled={nfts.isFetchingNextPage} onClick={() => nfts.fetchNextPage()}>{nfts.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
     <NftReceive key={accountId} accountId={accountId} />

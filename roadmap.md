@@ -4,6 +4,11 @@
 - [x] Replace raw private-key viewing with the saved 24 recovery words and a compact Reveal / Copy / Close panel, keeping warnings and device-code checks.
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
 
+## Missing rarity diamonds on the live site
+- [x] Reproduce missing badges on the published site in Studio and confirm Vault uses the same lookup; the public test wallet shows badges in preview but the published rarity lookup returns an unavailable error.
+- [ ] Connect the supported SentX API and verify the affected wallet on the published site; waiting on a SentX read-only connection.
+- [ ] Make failed rarity visible and retry it with NFT refresh; verify the shared Studio/Vault gallery and regression tests.
+
 ## Premium owned-NFT viewing
 - [x] Smooth phone and pointer tilt with frame-based easing, and show real SentX rarity diamonds on owned NFTs.
 - [x] Verify fluid tilt, reset, rarity tiers and hidden/unavailable rarity in the running app (simulated phone-tilt sensor and a real public wallet) and regression tests. Tilt on a physical iPhone remains unverified.

@@ -10,9 +10,11 @@ export function useNftRarityMap(accountId: string) {
     queryKey: ["nft-rarity", accountId],
     queryFn: () => getWalletNftRarities({ data: { accountId } }),
     staleTime: 300_000,
-    retry: false,
+    retry: 1,
+    enabled: /^0\.0\.\d{1,12}$/.test(accountId),
   });
-  return useMemo(() => new Map((query.data ?? []).map((rarity) => [rarityKey(rarity.token, rarity.serial), rarity])), [query.data]);
+  const rarities = useMemo(() => new Map((query.data ?? []).map((rarity) => [rarityKey(rarity.token, rarity.serial), rarity])), [query.data]);
+  return { rarities, isError: query.isError, isFetching: query.isFetching, refetch: query.refetch };
 }
 
 export function NftRarityBadge({ rarity, showLabel = false, className = "" }: { rarity: NftRarity | null; showLabel?: boolean; className?: string }) {

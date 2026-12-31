@@ -11,10 +11,10 @@ vi.mock("@/lib/account", () => ({ useAccount: () => ({ id: "0.0.1001", ready: tr
 vi.mock("@/lib/signer", () => ({ signMode: () => ({ kind: "device" }), createAndMintNft: vi.fn(), createFungibleToken: vi.fn() }));
 vi.mock("@/lib/nft-upload.functions", () => ({ confirmNftMedia: vi.fn(), uploadNftMedia: vi.fn() }));
 vi.mock("@/lib/nft-upload-client", () => ({ proveNftUpload: vi.fn() }));
-const rarityRows = vi.hoisted(() => ({ rows: [] as unknown[] }));
+const rarityRows = vi.hoisted(() => ({ rows: [] as unknown[], failed: false }));
 vi.mock("@/lib/nft-rarity.functions", async () => {
   const { rarityFromRow } = await import("@/lib/nft-rarity");
-  return { getWalletNftRarities: vi.fn(async () => rarityRows.rows.map(rarityFromRow).filter((row) => !!row)) };
+  return { getWalletNftRarities: vi.fn(async () => { if (rarityRows.failed) throw new Error("NFT rarity is unavailable."); return rarityRows.rows.map(rarityFromRow).filter((row) => !!row); }) };
 });
 import { Route } from "@/routes/studio.index";
 
@@ -26,6 +26,7 @@ const starMeta = (n: number) => btoa(JSON.stringify({ name: `Synthetic Star ${n}
 beforeEach(() => {
   requests.length = 0;
   rarityRows.rows = [];
+  rarityRows.failed = false;
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const url = String(input); requests.push(url);
@@ -115,6 +116,29 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     fireEvent.click(tile);
     const viewer = screen.getByRole("region", { name: "NFT artwork viewer" });
     expect(within(viewer).getByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveTextContent("Legendary");
+  });
+  it("An owner can retry unavailable rarity without losing the NFTs and then sees the real diamond", async () => {
+    rarityRows.failed = true;
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    const tile = await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" });
+    expect(await screen.findByText("SentX rarity couldn’t load. Your NFTs are still here.", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(tile).toBeInTheDocument();
+    rarityRows.failed = false;
+    rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0" }];
+    fireEvent.click(screen.getByRole("button", { name: "Retry rarity" }));
+    expect(await within(tile).findByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveTextContent("51");
+    expect(screen.queryByText("SentX rarity couldn’t load. Your NFTs are still here.")).not.toBeInTheDocument();
+  });
+  it("An owner refreshing NFTs also refreshes the genuine rarity diamonds", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    const tile = await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" });
+    const refresh = screen.getByRole("button", { name: "Refresh NFTs" });
+    await waitFor(() => expect(refresh).toBeEnabled());
+    rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0" }];
+    fireEvent.click(refresh);
+    expect(await within(tile).findByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveTextContent("51");
   });
   it("An owner holding an NFT whose collection hides rarity, or has none published, sees no rarity diamond", async () => {
     rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0", hideRarity: 1 }];
