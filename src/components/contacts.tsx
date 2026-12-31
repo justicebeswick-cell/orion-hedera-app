@@ -16,8 +16,8 @@ export function RecipientField({ value, onChange, onPaymentRequest, self, allowE
   useEffect(() => { if (autoScan) setScan(true); }, [autoScan]);
   const [name, setName] = useState("");
   const v = value.trim();
-  const match = contacts.find((c) => c.account === (typed ?? v));
   const typed = parseTypedAccountId(v);
+  const match = contacts.find((c) => c.account === (typed ?? v));
   const canSave = !!typed && !match && typed !== self;
   const isValidAddr = allowEvm ? isHbarRecipient(v) : !!typed;
   const isNewUnknown = isValidAddr && !match && (typed ?? v) !== self;

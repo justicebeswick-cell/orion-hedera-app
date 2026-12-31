@@ -9,7 +9,12 @@ const EVT = "aurion-contacts";
 
 export function readContacts(): Contact[] {
   if (typeof window === "undefined") return [];
-  try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; }
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    // A damaged entry must never stop the pages that list contacts from opening.
+    return saved.filter((c): c is Contact => !!c && typeof c.id === "string" && typeof c.name === "string" && typeof c.account === "string" && (c.note === undefined || typeof c.note === "string"));
+  } catch { return []; }
 }
 function write(list: Contact[]) {
   localStorage.setItem(KEY, JSON.stringify(list));
