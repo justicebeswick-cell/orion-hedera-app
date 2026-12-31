@@ -1,0 +1,106 @@
+// SentX marketplace rows, validated before anything is shown or traded. Client-safe: no keys, no network.
+import { nftUrls } from "./nfts";
+import { rarityFromRow, type NftRarity } from "./nft-rarity";
+
+const ID = /^0\.0\.\d{1,12}$/;
+export const isHederaId = (value: unknown): value is string => typeof value === "string" && ID.test(value);
+
+export type MarketListing = {
+  token: string; serial: number; name: string; collection: string; price: number; seller: string;
+  listedAt: number | null; images: string[]; evm: boolean; rarity: NftRarity | null;
+};
+export type MarketEventType = "listed" | "price_changed" | "sold" | "delisted";
+export type MarketEvent = {
+  id: string; type: MarketEventType; token: string; serial: number; name: string; price: number | null;
+  seller: string | null; buyer: string | null; at: number; images: string[]; rarity: NftRarity | null;
+};
+export type ListingState = { listed: boolean; price: number | null; seller: string | null };
+export type BuyQuote = { quotable: boolean; price: number | null; seller: string | null; reason: string | null; associated: boolean | null; affordable: boolean | null };
+
+export const EVENT_LABELS: Record<MarketEventType, string> = { listed: "Listed", price_changed: "Price changed", sold: "Sold", delisted: "Delisted" };
+
+const text = (value: unknown, max = 140) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const whole = (value: unknown) => { const n = typeof value === "number" || typeof value === "string" ? Number(value) : NaN; return Number.isSafeInteger(n) && n > 0 ? n : null; };
+const amount = (value: unknown) => { const n = typeof value === "number" || typeof value === "string" ? Number(value) : NaN; return Number.isFinite(n) && n > 0 && n < 1e12 ? n : null; };
+/** SentX dates are UTC without a zone mark. */
+export function sentxTime(value: unknown): number | null {
+  if (typeof value !== "string" || !value) return null;
+  const at = Date.parse(/Z|[+-]\d\d:?\d\d$/.test(value) ? value : `${value.replace(" ", "T")}Z`);
+  return Number.isFinite(at) ? at : null;
+}
+
+/** Safe picture addresses for a SentX image reference, including on-chain (hcs) artwork served by SentX's picture host. */
+export function sentxImages(value: unknown): string[] {
+  if (typeof value !== "string") return [];
+  const ref = value.trim();
+  if (/^hcs:\/\/\d+\/0\.0\.\d{1,12}$/.test(ref)) return [`https://sentx.b-cdn.net/${ref}?optimizer=image`];
+  return nftUrls(ref);
+}
+
+const hbarOnly = (row: Record<string, unknown>) => {
+  const token = row["paymentToken"];
+  const symbol = token && typeof token === "object" ? (token as Record<string, unknown>)["symbol"] : row["priceSymbol"] ?? row["salePriceSymbol"];
+  return symbol === undefined || symbol === null || symbol === "HBAR";
+};
+
+/** One row of SentX's listings feed. Listings priced in anything but HBAR are left out. */
+export function listingFromRow(value: unknown): MarketListing | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const token = row["nftTokenAddress"], serial = whole(row["nftSerialId"] ?? row["serialId"]), price = amount(row["salePrice"]), seller = row["sellerAccount"] ?? row["sellerAddress"];
+  if (!isHederaId(token) || !isHederaId(seller) || serial === null || price === null || !hbarOnly(row)) return null;
+  if (row["isAvailableForPurchase"] !== undefined && Number(row["isAvailableForPurchase"]) !== 1) return null;
+  return { token, serial, name: text(row["nftName"]) || `#${serial}`, collection: text(row["collectionName"]), price, seller,
+    listedAt: sentxTime(row["listingDate"] ?? row["saleDate"]), images: sentxImages(row["nftImage"]), evm: whole(row["token_type_id"]) !== null, rarity: null };
+}
+
+/** One row of a collection's NFT list that is for sale, with its rarity. */
+export function collectionListingFromRow(token: string, supply: number | null, value: unknown): MarketListing | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const serial = whole(row["serialId"]), price = amount(row["listingPrice"]), seller = row["sellerAddress"];
+  if (row["isListed"] !== true || serial === null || price === null || !isHederaId(seller)) return null;
+  return { token, serial, name: text(row["name"]) || `#${serial}`, collection: "", price, seller, listedAt: sentxTime(row["listingDate"]),
+    images: sentxImages(row["image"]), evm: false, rarity: rarityFromRow({ ...row, token, nftcount: supply }) };
+}
+
+export function eventFromRow(value: unknown): MarketEvent | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const type = row["eventType"], token = row["token"], serial = whole(row["serialId"]), at = whole(row["eventDateUnix"]);
+  if ((type !== "listed" && type !== "price_changed" && type !== "sold" && type !== "delisted") || !isHederaId(token) || serial === null || at === null || !hbarOnly(row)) return null;
+  const seller = row["sellerAddress"], buyer = row["buyerAddress"];
+  return { id: `${type}/${token}/${serial}/${at}`, type, token, serial, name: text(row["nftName"]) || `#${serial}`, price: amount(row["price"]),
+    seller: isHederaId(seller) ? seller : null, buyer: isHederaId(buyer) ? buyer : null, at: at * 1000, images: [], rarity: null };
+}
+
+/** Picture and rarity that SentX's activity feed publishes for an NFT, keyed token/serial. */
+export function activityExtras(rows: unknown): Map<string, { images: string[]; rarity: NftRarity | null; collection: string }> {
+  const found = new Map<string, { images: string[]; rarity: NftRarity | null; collection: string }>();
+  if (!Array.isArray(rows)) return found;
+  for (const value of rows) {
+    if (!value || typeof value !== "object") continue;
+    const row = value as Record<string, unknown>;
+    const token = row["nftTokenAddress"], serial = whole(row["nftSerialId"]);
+    if (!isHederaId(token) || serial === null || found.has(`${token}/${serial}`)) continue;
+    found.set(`${token}/${serial}`, { images: sentxImages(row["nftImage"]), rarity: rarityFromRow({ ...row, token, serial }), collection: text(row["collectionName"]) });
+  }
+  return found;
+}
+
+/** A listing price typed by the owner: whole HBAR or up to two decimals, at least 1. */
+export function parseListPrice(value: string): number | null {
+  const typed = value.trim().replace(/,/g, "");
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(typed)) return null;
+  const price = Number(typed);
+  return price >= 1 ? price : null;
+}
+
+export function timeAgo(at: number | null, now = Date.now()): string {
+  if (at === null) return "";
+  const seconds = Math.max(0, Math.round((now - at) / 1000));
+  if (seconds < 45) return "just now";
+  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))}m ago`;
+  if (seconds < 86_400) return `${Math.round(seconds / 3600)}h ago`;
+  return `${Math.round(seconds / 86_400)}d ago`;
+}
