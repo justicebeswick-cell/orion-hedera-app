@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, LayoutGrid, Search, BadgeCheck, CircleSlash, HandCoins, Radio, RefreshCw, ShoppingBag, Tag, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,24 @@ function useRefreshMarket(accountId: string) {
 /** Read the NFT's published artwork when SentX omits a picture or its supplied picture fails. */
 function useNftPicture(token: string, serial: number, images: string[], failed: boolean, near: boolean) {
   const cache = useQueryClient();
-  const indexed = useQuery({ queryKey: ["sentx-indexed-artwork", token, serial], enabled: near && (images.length === 0 || failed), staleTime: 3_600_000, retry: 1, queryFn: async () => {
+  const [slow, setSlow] = useState(false);
+  const picture = useQuery({ queryKey: ["sentx-nft-picture", token, serial], enabled: near && (images.length === 0 || failed), staleTime: 3_600_000, retry: 3, queryFn: async () => {
+    const response = await fetch(`${MIRROR}/api/v1/tokens/${token}/nfts/${serial}`, { signal: AbortSignal.timeout(15000) });
+    if (response.status === 404) {
+      const page = await getCollectionNfts(token, `/api/v1/tokens/${token}/nfts?contract=${serial}`, 1);
+      const nft = page.nfts.find((item) => item.serial_number === serial);
+      if (nft) return (await getNftMetadata(nft)).images;
+    }
+    if (!response.ok) throw new Error("NFT artwork details are unavailable right now.");
+    return (await getNftMetadata(await response.json() as Nft)).images;
+  } });
+  useEffect(() => {
+    if (!near || images.length || !picture.isPending) return;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(timer);
+  }, [near, token, serial, images.length, picture.isPending]);
+  const needsIndex = failed || slow || picture.failureCount > 0 || picture.isError || (picture.isSuccess && picture.data.length === 0);
+  const indexed = useQuery({ queryKey: ["sentx-indexed-artwork", token, serial], enabled: near && needsIndex, staleTime: 3_600_000, retry: 1, queryFn: async () => {
     let page = Math.max(1, Math.ceil(serial / 60));
     // Burned serials shift page positions. Share actual pages, but match only the exact NFT.
     for (let hop = 0; hop < 4; hop++) {
@@ -56,16 +73,6 @@ function useNftPicture(token: string, serial: number, images: string[], failed: 
     return [] as string[];
   } });
   const published = indexed.data ?? [];
-  const picture = useQuery({ queryKey: ["sentx-nft-picture", token, serial], enabled: near && (images.length === 0 || failed), staleTime: 3_600_000, retry: 3, queryFn: async () => {
-    const response = await fetch(`${MIRROR}/api/v1/tokens/${token}/nfts/${serial}`, { signal: AbortSignal.timeout(15000) });
-    if (response.status === 404) {
-      const page = await getCollectionNfts(token, `/api/v1/tokens/${token}/nfts?contract=${serial}`, 1);
-      const nft = page.nfts.find((item) => item.serial_number === serial);
-      if (nft) return (await getNftMetadata(nft)).images;
-    }
-    if (!response.ok) throw new Error("NFT artwork details are unavailable right now.");
-    return (await getNftMetadata(await response.json() as Nft)).images;
-  } });
   const alternatives = [...published, ...(picture.data ?? [])].filter((src) => !failed || !images.includes(src));
   return { images: images.length && !failed ? images : [...new Set([...alternatives, ...images])], pending: images.length === 0 && published.length === 0 && picture.isPending };
 }

@@ -44,6 +44,12 @@ beforeEach(() => {
   browse.collections = []; browse.nfts = [];
   Object.assign(market, { trading: false, listings: [], mine: [], events: [], history: [], state: { listed: false, price: null, seller: null }, listed: [] });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(private callback: IntersectionObserverCallback) {}
+    observe(target: Element) { this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
+    unobserve() {}
+    disconnect() {}
+  });
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const url = String(input); requests.push(url);
     if (url.includes("/accounts/0.0.1001/nfts")) return json({ nfts: [{ token_id: "0.0.7001", serial_number: 4, account_id: "0.0.1001", metadata }], links: { next: null } });
@@ -406,17 +412,32 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
   });
   it("An owner sees a collection's genuine indexed picture even when its original metadata host is unavailable", async () => {
     browse.nfts = [{ token: "0.0.8001", serial: 1, name: "Synthetic Star 1", images: ["https://media.example/indexed-star.png"] }];
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa("https://details.example/unavailable.json") }], links: { next: null } });
+      if (String(input) === "https://details.example/unavailable.json") return json({}, 503);
+      return original(input, init);
+    }));
     await openNfts();
     const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
     expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/indexed-star.png");
-    expect(requests.some((url) => url.includes("/tokens/0.0.8001/nfts"))).toBe(false);
   });
   it("An owner sees original collection artwork when the indexed collection picture fails", async () => {
     browse.nfts = [{ token: "0.0.8001", serial: 1, name: "Synthetic Star 1", images: ["https://media.example/indexed-star.png"] }];
+    let available = false;
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa("https://details.example/unavailable.json") }], links: { next: null } });
+      if (String(input) === "https://details.example/unavailable.json") return available ? json({ image: "ipfs://bafymadeupstar/1.png" }) : json({}, 503);
+      return original(input, init);
+    }));
     await openNfts();
     const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
-    fireEvent.error(await within(tile).findByRole("img", { name: "Synthetic Stars" }));
-    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png"));
+    const picture = await within(tile).findByRole("img", { name: "Synthetic Stars" });
+    expect(picture).toHaveAttribute("src", "https://media.example/indexed-star.png");
+    available = true;
+    fireEvent.error(picture);
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png"), { timeout: 3000 });
   });
   it("An owner sees the exact NFT's indexed picture in Live activity when its metadata host is unavailable", async () => {
     market.events = [{ id: "a", type: "sold", token: "0.0.8001", serial: 7, name: "Synthetic Star 7", price: 300, seller: "0.0.2002", buyer: "0.0.3003", at: Date.now(), images: [], rarity: null }];
