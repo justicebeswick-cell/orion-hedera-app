@@ -13,12 +13,12 @@ import {
 
 const linksKey = (email: string | null) => ["wallet-email-links", email] as const;
 
-function useWalletLinks(email: string | null) {
+export function useWalletLinks(email: string | null) {
   return useQuery({ queryKey: linksKey(email), queryFn: listWalletLinks, enabled: !!email, staleTime: 30_000, retry: 1 });
 }
 
 /** Email box plus the "check your inbox" state. The link signs this browser in when it is opened here. */
-function EmailRequest({ returnPath, walletPublicKey, cta }: { returnPath: string; walletPublicKey?: string; cta: string }) {
+export function EmailRequest({ returnPath, walletPublicKey, cta }: { returnPath: string; walletPublicKey?: string; cta: string }) {
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,6 +69,13 @@ export function VerifiedEmailCard({ meta, returnPath, title = "Verified email" }
     void act(() => linkWallet(meta.publicKey, meta.accountId), "Email confirmed. This wallet is verified.");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email, links.isSuccess, link, meta.publicKey, meta.accountId]);
+
+  // Once the wallet has its account number, keep it on the link so a restore can name it.
+  useEffect(() => {
+    if (!link || !meta.accountId || link.accountId === meta.accountId) return;
+    void linkWallet(meta.publicKey, meta.accountId).then(refresh).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [link?.accountId, meta.accountId, meta.publicKey]);
 
   if (isNativeApp()) return null;
   return (

@@ -259,3 +259,10 @@
 - [x] Email verification for wallets on the website: confirm by emailed link, Verified badge, optional encrypted backup kept with the email, and "Email backup" restore on a new device; 9 requirement tests pass (access rules and screens). Real email delivery not exercised.
 - [ ] Email verification inside the iPhone app — needs emailed codes instead of links, which needs an email sending address on a domain the owner sets up (More → Emails).
 - [ ] Owner to decide whether "your keys never leave this device" wording should mention the optional email backup.
+
+## Email-linked wallets and account management (Dec 31)
+- [x] Create a wallet starting from the email: confirm email, 24 words made and kept locked on the device, backup locked with a recovery passphrase saved with the email automatically; checked by tests with a stand-in email service.
+- [x] Returning with the same email offers the saved wallet (email plus passphrase), as chosen by the owner.
+- [x] Settings → Accounts: name, linked email, recovery words and private key behind warnings and the device code, remove from device; words and warnings checked in the browser at phone size, all 514 tests pass.
+- [ ] Real emailed sign-in for the email setup has not been exercised end to end — needs the owner to try it with a real inbox.
+- [ ] Typed 6-digit email codes (and email setup in the iPhone app) — needs an email sending address on a domain the owner sets up (More → Emails).

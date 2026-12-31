@@ -10,6 +10,7 @@ const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as
 export const KEYSTORE_KDF = Object.freeze({ parallelism: 1, iterations: 4, memorySize: 65536, hashLength: 32 });
 const LEGACY_KDF = { ...KEYSTORE_KDF, iterations: 3 };
 const ENVELOPE_AAD = new TextEncoder().encode("Orion keystore v2:argon2id:m65536:t4:p1:aes256gcm");
+const PHRASE_AAD = new TextEncoder().encode("Orion recovery words v1:aes256gcm");
 
 function requireSecureCrypto() {
   if (typeof crypto === "undefined" || !crypto.subtle || typeof crypto.getRandomValues !== "function") {
@@ -29,7 +30,8 @@ async function deriveKey(pass: string, salt: Uint8Array, version: 1 | 2) {
 
 export type StoredKey = { publicKey: string; evm: string; accountId: string | null; kind?: "ecdsa" | "ed25519"; codeLength?: number | undefined };
 
-export async function saveKeystore(privHex: string, pass: string, meta: StoredKey) {
+/** `phrase` keeps the wallet's recovery words on this device, locked with the same code as the key. */
+export async function saveKeystore(privHex: string, pass: string, meta: StoredKey, phrase?: string | null) {
   await initializeWalletStorage();
   requireSecureCrypto();
   const salt = crypto.getRandomValues(new Uint8Array(32));
@@ -40,7 +42,15 @@ export async function saveKeystore(privHex: string, pass: string, meta: StoredKe
   try {
     ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: ENVELOPE_AAD, tagLength: 128 }, key, plaintext));
   } finally { plaintext.fill(0); }
-  await writeWalletStorage(KS, JSON.stringify({ ...meta, v: 2, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+  let words: { iv: string; ct: string } | undefined;
+  if (phrase) {
+    const wordsIv = crypto.getRandomValues(new Uint8Array(12));
+    const wordsPlain = new TextEncoder().encode(phrase.trim());
+    try {
+      words = { iv: b64(wordsIv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: wordsIv, additionalData: PHRASE_AAD, tagLength: 128 }, key, wordsPlain))) };
+    } finally { wordsPlain.fill(0); }
+  }
+  await writeWalletStorage(KS, JSON.stringify({ ...meta, v: 2, salt: b64(salt), iv: b64(iv), ct: b64(ct), ...(words ? { words } : {}) }));
   await rememberKeystore();
   markUnlocked(); // just created or imported — no lock screen this session
 }
@@ -127,6 +137,27 @@ export async function unlockKeystore(pass: string): Promise<string> {
   }
 }
 
+/** Whether the active wallet's recovery words were kept on this device when it was created. */
+export function keystoreHasPhrase(): boolean {
+  try { return !!JSON.parse(readWalletStorage(KS) ?? "null")?.words?.ct; } catch { return false; }
+}
+
+async function readPhrase(pass: string): Promise<string | null> {
+  const s = JSON.parse(readWalletStorage(KS) ?? "null");
+  if (!s?.words?.ct || s.v !== 2) return null;
+  const key = await deriveKey(pass, unb64(s.salt), 2);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(s.words.iv), additionalData: PHRASE_AAD, tagLength: 128 }, key, unb64(s.words.ct)));
+  try { return new TextDecoder().decode(pt); } finally { pt.fill(0); }
+}
+
+/** The active wallet's recovery words, after the device code is checked with the usual wrong-code waits. */
+export async function revealRecoveryPhrase(pass: string): Promise<string> {
+  await unlockKeystore(pass);
+  const phrase = await readPhrase(pass);
+  if (!phrase) throw new Error("This wallet's recovery words are not kept on this device. Use your written copy.");
+  return phrase;
+}
+
 export async function clearKeystore() {
   await writeWalletStorage(KS, null);
 }
@@ -140,8 +171,9 @@ export async function changeDeviceCode(current: string, code: string) {
   const meta = readKeystoreMeta();
   if (!original || !meta) throw new Error("No key on this device");
   const privateKey = await unlockKeystore(current);
+  const phrase = await readPhrase(current);
   try {
-    await saveKeystore(privateKey, code, { ...meta, codeLength: /^\d+$/.test(code) ? code.length : undefined });
+    await saveKeystore(privateKey, code, { ...meta, codeLength: /^\d+$/.test(code) ? code.length : undefined }, phrase);
   } catch (e) {
     await writeWalletStorage(KS, original);
     if (saved === null) await writeWalletStorage(SAVED, null); else await writeWalletStorage(SAVED, saved);

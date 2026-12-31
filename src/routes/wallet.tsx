@@ -4,20 +4,18 @@ import { QRCodeSVG } from "qrcode.react";
 import { Shell, Panel, Label, BindAccount } from "@/components/aurion";
 import { useAccount } from "@/lib/account";
 import {
-  generateWallet, importWallet, saveKeystore, readKeystoreMeta, setKeystoreAccount,
+  importWallet, saveKeystore, readKeystoreMeta, setKeystoreAccount,
   findAccountByKey, findAccountByEvm, clearKeystore, SCAN_INDEXES, type StoredKey, type ImportCandidate,
 } from "@/lib/keystore";
-import { pickCheckPositions } from "@/lib/passphrase";
-import { DeviceCode } from "@/components/device-code";
-import { Button } from "@/components/ui/button";
 import { EXCHANGES } from "@/lib/exchanges";
-import { decryptEncryptedBackup, markEncryptedBackupSaved, markPhraseVerified } from "@/lib/recovery";
+import { decryptEncryptedBackup, markEncryptedBackupSaved } from "@/lib/recovery";
+import { CREATE_STEPS, CreateWallet, Passphrase, SetupProgress } from "@/components/wallet-create";
 import { ExternalLink, Check, Copy } from "lucide-react";
 import { EmailRestore, VerifiedEmailCard } from "@/components/verified-email";
 import { isNativeApp } from "@/lib/native";
 
 export const Route = createFileRoute("/wallet")({
-  validateSearch: (search: Record<string, unknown>): { restore?: "email" } => (search["restore"] === "email" ? { restore: "email" } : {}),
+  validateSearch: (search: Record<string, unknown>): { restore?: "email"; setup?: "email" } => (search["restore"] === "email" ? { restore: "email" } : search["setup"] === "email" ? { setup: "email" } : {}),
   head: () => ({
     meta: [
       { title: "Wallet — Orion" },
@@ -35,43 +33,12 @@ export const Route = createFileRoute("/wallet")({
 
 type Mode = "create" | "import" | "watch";
 
-const CREATE_STEPS = ["Create key", "Back up", "Protect", "Add HBAR"] as const;
 const IMPORT_STEPS = ["Find wallet", "Protect"] as const;
 
-function SetupProgress({ steps, current, note }: { steps: readonly string[]; current: number; note?: string }) {
-  const pct = Math.round(((current + 1) / steps.length) * 100);
-  return (
-    <div className="mb-4 rounded-xl border border-border/70 bg-secondary/40 p-3">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-foreground tnum">
-          Step {current + 1} of {steps.length}: {steps[current]}
-        </span>
-        {note && <span className="text-muted-foreground">{note}</span>}
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Wallet setup progress"
-        aria-valuenow={current + 1}
-        aria-valuemin={1}
-        aria-valuemax={steps.length}
-        className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-graphite"
-      >
-        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
-      </div>
-      <ol className="mt-2 grid gap-1 text-[11px] text-muted-foreground" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-        {steps.map((label, idx) => (
-          <li key={label} className={`truncate ${idx === current ? "font-medium text-primary" : idx < current ? "text-foreground" : ""}`}>
-            {idx + 1}. {label}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 function Wallet() {
-  const { restore } = Route.useSearch();
+  const { restore, setup } = Route.useSearch();
   const [mode, setMode] = useState<Mode>(restore === "email" ? "import" : "create");
+  const [emailRestore, setEmailRestore] = useState(restore === "email");
   const [pending, setPending] = useState<StoredKey | null>(null);
   useEffect(() => {
     const m = readKeystoreMeta();
@@ -86,7 +53,7 @@ function Wallet() {
       <Shell title="Wallet">
         <SetupProgress steps={CREATE_STEPS} current={3} note="Final step" />
         <AwaitFunding k={pending} onFound={done} />
-        <div className="mt-4"><VerifiedEmailCard meta={pending} returnPath="/wallet" title="Verify with your email (optional)" /></div>
+        <div className="mt-4"><VerifiedEmailCard meta={pending} returnPath="/wallet" title="Linked email" /></div>
         <button className="btn-ghost mt-4 w-full" onClick={async () => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
           await clearKeystore(); setPending(null); setMode("import");
@@ -108,120 +75,10 @@ function Wallet() {
           ? "Connect a Ledger, Tangem or other cold wallet by its 0.0 account ID or 0x address. No keys or phrases are needed. Orion tracks balances, tokens and staking rewards, and prepares unsigned payments for your device to sign."
           : "Face ID / fingerprint signing works once the wallet's key is saved on this device."}
       </p>
-      {mode === "create" && <Create onPending={setPending} />}
-      {mode === "import" && <Import onDone={done} startWithEmail={restore === "email"} />}
+      {mode === "create" && <CreateWallet onPending={setPending} startWithEmail={setup === "email"} onRestore={() => { setEmailRestore(true); setMode("import"); }} />}
+      {mode === "import" && <Import onDone={done} startWithEmail={emailRestore} />}
       {mode === "watch" && <BindAccount onBind={done} />}
     </Shell>
-  );
-}
-
-function Passphrase({ onSubmit, busy, cta }: { onSubmit: (p: string) => Promise<() => void>; busy: boolean; cta: string }) {
-  const [err, setErr] = useState("");
-  const [saving, setSaving] = useState(false);
-  return <><DeviceCode busy={busy || saving} cta={cta} onSubmit={async (code, biometric) => {
-    if (saving || busy) return;
-    setSaving(true);
-    setErr("");
-    try {
-      const done = await onSubmit(code);
-      const b = await import("@/lib/biometric");
-      if (biometric) {
-        try { await b.bioEnroll(code); }
-        catch (e) { setErr(`Key saved. Use your code, or retry fingerprint setup: ${(e as Error).message}`); return; }
-      } else b.bioRemove();
-      done();
-    } catch (e) { setErr(`Key not saved: ${(e as Error).message}`); }
-    finally { setSaving(false); }
-  }} />{err && <p role="alert" className="mt-2 text-xs text-destructive">{err}</p>}</>;
-}
-
-function Create({ onPending }: { onPending: (k: StoredKey) => void }) {
-  const [w, setW] = useState<Awaited<ReturnType<typeof generateWallet>> | null>(null);
-  const [wrote, setWrote] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [saveErr, setSaveErr] = useState("");
-
-  if (!w)
-    return (
-      <Panel>
-        <SetupProgress steps={CREATE_STEPS} current={0} note="Under 2 min" />
-        <Label>New Hedera wallet</Label>
-        <p className="text-sm text-muted-foreground">
-          Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Your key is created on this device and never leaves it.
-        </p>
-        <Button className="mt-4 min-h-11 w-full" disabled={busy} onClick={async () => {
-          if (busy) return;
-          setBusy(true); setSaveErr("");
-          try { setW(await generateWallet()); }
-          catch (e) { setSaveErr(e instanceof Error ? e.message : "Could not create your wallet. Please try again."); }
-          finally { setBusy(false); }
-        }}>{busy ? "Creating wallet…" : "Create wallet"}</Button>
-        {saveErr && <p role="alert" className="mt-3 text-sm text-destructive">{saveErr}</p>}
-      </Panel>
-    );
-
-  const words = w.phrase.trim().split(/\s+/);
-
-  return (
-    <Panel>
-      <SetupProgress steps={CREATE_STEPS} current={wrote ? 2 : 1} note="Under 2 min" />
-      <Label>Recovery phrase</Label>
-      <ol className="grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3">
-        {words.map((word, i) => (
-          <li key={i} className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-md bg-graphite px-2 py-1.5">
-            <span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
-            <span className="min-w-0 break-all">{word}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-xs text-destructive">Write it down. Orion cannot restore it. Anyone with it can move your HBAR.</p>
-      {!wrote && <BackupCheck words={words} onPass={() => setWrote(true)} />}
-      {wrote && <p className="mt-4 text-sm text-success">Backup checked.</p>}
-      {wrote && (
-        <Passphrase busy={busy} cta="Save key on this device" onSubmit={async (p) => {
-          setBusy(true); setSaveErr("");
-          try {
-            const meta = { publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa" as const, codeLength: /^\d+$/.test(p) ? p.length : undefined };
-            await saveKeystore(w.privHex, p, meta);
-            markPhraseVerified(w.publicKey);
-            return () => onPending(meta);
-          } catch (e) {
-            setSaveErr(`Key not saved: ${(e as Error).message}`);
-            throw e;
-          } finally { setBusy(false); }
-        }} />
-      )}
-      {saveErr && <p role="alert" className="mt-2 text-xs text-destructive">{saveErr}</p>}
-    </Panel>
-  );
-}
-
-function BackupCheck({ words, onPass }: { words: string[]; onPass: () => void }) {
-  const [pos] = useState(() => pickCheckPositions(words.length, 3));
-  const [vals, setVals] = useState<string[]>(["", "", ""]);
-  const [err, setErr] = useState(false);
-  const check = () => {
-    const norm = (s: string) => (s ?? "").normalize("NFKD").toLowerCase().replace(/[^a-z]/g, "");
-    const good = pos.every((p, i) => !!words[p] && norm(vals[i] ?? "") === norm(words[p] ?? ""));
-    if (good) onPass(); else setErr(true);
-  };
-  return (
-    <div className="mt-5">
-      <Label>Check your backup</Label>
-      <p className="text-xs text-muted-foreground">Type these words from your written copy.</p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-        {pos.map((p, i) => (
-          <input key={p} className="field font-mono text-xs" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-            placeholder={`Word ${p + 1}`} value={vals[i]}
-            onChange={(e) => { const v = [...vals]; v[i] = e.target.value; setVals(v); setErr(false); }} />
-        ))}
-      </div>
-      {err && <p className="mt-2 text-xs text-destructive">Those don't match. Check your written copy.</p>}
-      <button className="btn mt-3 w-full" disabled={vals.some((v) => !v.trim())} onClick={check}>Check backup</button>
-    </div>
   );
 }
 

@@ -23,14 +23,25 @@ vi.mock("@/integrations/supabase/client", () => {
     }),
   } };
 });
-vi.mock("@/components/aurion", () => ({ Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section> }));
-vi.mock("@/lib/recovery", () => ({ validateBackupPassphrase: () => null, createEncryptedBackup: async () => ({ json: ENCRYPTED }) }));
+vi.mock("@/components/aurion", () => ({ Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section>, Label: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2> }));
+vi.mock("@/lib/recovery", () => ({ validateBackupPassphrase: () => null, createEncryptedBackup: async () => ({ json: ENCRYPTED }), markPhraseVerified: vi.fn() }));
+const WORDS = Array.from({ length: 24 }, (_, i) => `word${i + 1}`).join(" ");
+const device = vi.hoisted(() => ({ save: vi.fn(async (..._args: unknown[]) => {}) }));
+vi.mock("@/lib/keystore", () => ({ generateWallet: async () => ({ phrase: WORDS, privHex: "synthetic-private", publicKey: KEY, evm: "0xabc" }), saveKeystore: device.save }));
+vi.mock("@/lib/biometric", () => ({ bioEnroll: vi.fn(), bioRemove: vi.fn() }));
+vi.mock("@/components/device-code", () => ({ DeviceCode: ({ cta, onSubmit }: { cta: string; onSubmit: (code: string, biometric: boolean) => void }) => <button onClick={() => onSubmit("48291736", false)}>{cta}</button> }));
 
 const meta = { publicKey: KEY, evm: "0xabc", accountId: "0.0.1001" };
 async function show(node: (m: typeof import("@/components/verified-email")) => React.ReactNode) {
   vi.resetModules();
   const m = await import("@/components/verified-email");
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{node(m)}</QueryClientProvider>);
+}
+
+async function showCreate(onPending: (k: unknown) => void, onRestore?: () => void) {
+  vi.resetModules();
+  const m = await import("@/components/wallet-create");
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><m.CreateWallet onPending={onPending} startWithEmail {...(onRestore ? { onRestore } : {})} /></QueryClientProvider>);
 }
 
 beforeEach(() => { cloud.email = null; cloud.rows = []; vi.clearAllMocks(); localStorage.clear(); });
@@ -80,5 +91,44 @@ describe("A wallet can be verified with an email and restored from its email bac
     cloud.rows = [{ public_key: KEY, account_id: "0.0.1001", backup: null, backup_saved_at: null }];
     await show((m) => <m.EmailRestore onPick={vi.fn()} />);
     expect(await screen.findByText(/No backup is saved with this email/)).toBeInTheDocument();
+  });
+
+  it("A newcomer who enters their email on the setup screen is sent a link that returns to email setup", async () => {
+    await showCreate(vi.fn());
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: "new@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue with email" }));
+    expect(await screen.findByText("Check your inbox")).toBeInTheDocument();
+    expect(cloud.otp).toHaveBeenCalledWith(expect.objectContaining({ email: "new@example.com", options: expect.objectContaining({ emailRedirectTo: `${window.location.origin}/wallet?setup=email` }) }));
+  });
+
+  it("A newcomer who confirmed their email gets a wallet linked to it, with its recovery words kept on the device and a locked backup saved, without writing the words down first", async () => {
+    cloud.email = "new@example.com";
+    const onPending = vi.fn();
+    await showCreate(onPending);
+    fireEvent.click(await screen.findByRole("button", { name: "Create my wallet" }));
+    expect(screen.queryByText("word1")).not.toBeInTheDocument();
+    fireEvent.change(await screen.findByLabelText("Recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Finish and lock my wallet" }));
+    await waitFor(() => expect(onPending).toHaveBeenCalledWith(expect.objectContaining({ publicKey: KEY, accountId: null })));
+    expect(device.save).toHaveBeenCalledWith("synthetic-private", "48291736", expect.objectContaining({ publicKey: KEY }), WORDS);
+    expect(cloud.rows).toEqual([expect.objectContaining({ public_key: KEY, backup: ENCRYPTED })]);
+  });
+
+  it("A newcomer cannot finish email setup until they have chosen a recovery passphrase", async () => {
+    cloud.email = "new@example.com";
+    await showCreate(vi.fn());
+    fireEvent.click(await screen.findByRole("button", { name: "Create my wallet" }));
+    expect(await screen.findByLabelText("Recovery passphrase")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Finish and lock my wallet" })).not.toBeInTheDocument();
+  });
+
+  it("An owner signing in with an email that already has a saved wallet is offered to bring it back", async () => {
+    cloud.email = "owner@example.com";
+    cloud.rows = [{ public_key: KEY, account_id: "0.0.1001", backup: ENCRYPTED, backup_saved_at: "2026-12-30T00:00:00Z" }];
+    const onRestore = vi.fn();
+    await showCreate(vi.fn(), onRestore);
+    fireEvent.click(await screen.findByRole("button", { name: "Bring my wallet back" }));
+    expect(onRestore).toHaveBeenCalled();
   });
 });

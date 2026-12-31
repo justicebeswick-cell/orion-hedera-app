@@ -1,4 +1,3 @@
-import { copySensitive } from "@/lib/clipboard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shell, Panel, Label } from "@/components/aurion";
@@ -8,15 +7,17 @@ import { useAccount } from "@/lib/account";
 import { readKeystoreMeta, unlockKeystore, changeDeviceCode, type StoredKey } from "@/lib/keystore";
 import { DeviceCode } from "@/components/device-code";
 import { bioEnrolled, bioRemove } from "@/lib/biometric";
-import { getLimits, setLimits, DEFAULT_LIMITS, audit } from "@/lib/guard";
-import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity, Shield, CircleHelp, Info, FileText, Eye, EyeOff, Copy, ShieldAlert, type LucideIcon } from "lucide-react";
+import { getLimits, setLimits, DEFAULT_LIMITS } from "@/lib/guard";
+import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity, Shield, CircleHelp, Info, FileText, ShieldAlert, type LucideIcon } from "lucide-react";
 import { GeneralSettings } from "@/components/general-settings";
 import { ContactsPanel } from "@/components/contacts";
 import { AdvancedSettings } from "@/components/advanced-settings";
 import { SecurityCheck } from "@/components/security-check";
+import { AccountManager } from "@/components/account-manager";
 import { SecurityOptions } from "@/components/security-options";
 
 export const Route = createFileRoute("/settings")({
+  validateSearch: (search: Record<string, unknown>): { open?: "accounts" } => (search["open"] === "accounts" ? { open: "accounts" } : {}),
   head: () => ({
     meta: [
       { title: "Settings — Orion" },
@@ -30,20 +31,13 @@ export const Route = createFileRoute("/settings")({
   component: Settings,
 });
 
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-border/50 py-2 text-sm last:border-0">
-      <span className="text-muted-foreground">{k}</span>
-      <span className="truncate font-mono text-xs">{v}</span>
-    </div>
-  );
-}
-
 type Category = "General" | "Accounts" | "Advanced" | "Security" | "Address book";
 
 function Settings() {
   const [category, setCategory] = useState<Category | null>(null);
-  const { id, bind } = useAccount();
+  // Returning from the email confirmation link lands back on Accounts.
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("open") === "accounts") setCategory("Accounts"); }, []);
+  const { id } = useAccount();
   const [meta, setMeta] = useState<StoredKey | null>(() => typeof window === "undefined" ? null : readKeystoreMeta());
   const [bio, setBio] = useState(() => typeof window === "undefined" ? false : bioEnrolled());
   const [limits, setL] = useState(() => typeof window === "undefined" ? DEFAULT_LIMITS : getLimits());
@@ -62,7 +56,7 @@ function Settings() {
         <section className="settings-group">
           <h2 className="settings-group-title">Your experience <span>01</span></h2>
           <SettingsItem icon={SlidersHorizontal} label="General" description="Appearance, currency & preferences" onClick={() => setCategory("General")} />
-          <SettingsItem icon={Wallet} label="Accounts" description="Manage your wallets & connections" onClick={() => setCategory("Accounts")} />
+          <SettingsItem icon={Wallet} label="Accounts" description="Wallet, linked email & keys" onClick={() => setCategory("Accounts")} />
           <SettingsItem icon={BookUser} label="Address book" description="The people you send to" onClick={() => setCategory("Address book")} />
         </section>
         <section className="settings-group">
@@ -82,18 +76,7 @@ function Settings() {
         </section>
       </div>}
       <div className="space-y-4">
-        {category === "Accounts" && <Panel>
-          <Label>Account</Label>
-          <Row k="Account" v={id ?? "Not signed in"} />
-          <Row k="Signs with" v={meta ? "This device" : id ? "Wallet app or view only" : "—"} />
-          {meta && <Row k="Key type" v={(meta.kind ?? "ecdsa").toUpperCase()} />}
-          {meta?.evm && <Row k="EVM address" v={meta.evm} />}
-          <Row k="Network" v="Hedera mainnet" />
-          <div className="mt-4 flex gap-2">
-            <Button asChild variant="secondary" size="sm"><Link to="/wallet">Switch wallet</Link></Button>
-            {id && <Button variant="ghost" size="sm" onClick={() => { if (confirm("Sign out on this device? Your saved key stays.")) bind(null); }}>Sign out</Button>}
-          </div>
-        </Panel>}
+        {category === "Accounts" && <AccountManager />}
 
         {category === "Security" && <h2 className="-mx-5 bg-secondary px-5 py-3 text-sm font-semibold">Authentication</h2>}
         {category === "Security" && meta?.codeLength && meta.codeLength < 8 && <p role="status" className="my-3 text-sm text-muted-foreground">Upgrade your existing device code to at least eight digits or an alphanumeric passphrase. Your current code still unlocks this wallet.</p>}
@@ -123,7 +106,11 @@ function Settings() {
           </Button>
         </Panel>}
         {category === "Security" && <SecurityCheck id={id} />}
-        {category === "Security" && meta && <RevealKey />}
+        {category === "Security" && meta && <Panel>
+          <Label>Private key & recovery words</Label>
+          <p className="text-xs text-muted-foreground">These now live with the rest of your wallet details.</p>
+          <Button variant="secondary" size="sm" className="mt-3" onClick={() => setCategory("Accounts")}>Open Accounts</Button>
+        </Panel>}
 
         {category === "General" && <GeneralSettings />}
         {category === "Address book" && <ContactsPanel unframed />}
@@ -191,51 +178,6 @@ function ChangeCode({ onChanged }: { onChanged: () => void }) {
     {done && <p role="status" className="mt-2 text-sm text-success">Device code changed.</p>}
     {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
   </Panel>;
-}
-
-function RevealKey() {
-  const [pass, setPass] = useState("");
-  const [key, setKey] = useState<string | null>(null);
-  const [show, setShow] = useState(false);
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  // Hide again after 60 seconds.
-  useEffect(() => { if (!key) return; const t = setTimeout(() => { setKey(null); setShow(false); }, 60000); return () => clearTimeout(t); }, [key]);
-
-  const reveal = async () => {
-    setBusy(true); setErr("");
-    try {
-      setKey(await unlockKeystore(pass));
-      setPass("");
-      audit({ action: "reveal key", detail: "Private key shown in Settings", ok: true });
-    } catch (e) { setErr(e instanceof Error ? e.message : "Wrong passphrase"); }
-    finally { setBusy(false); }
-  };
-
-  return (
-    <Panel>
-      <Label>Private key</Label>
-      <p className="mb-3 flex gap-2 text-xs text-muted-foreground"><ShieldAlert size={16} className="shrink-0 text-destructive" />Anyone with this key controls your money. Never share it or paste it into a website.</p>
-      {!key ? (
-        <div className="flex gap-2">
-          <Input type="password" placeholder="Your passphrase" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && pass && reveal()} autoComplete="current-password" />
-          <Button disabled={!pass || busy} onClick={reveal}>{busy ? "Checking…" : "Show"}</Button>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <div className="break-all rounded-md bg-graphite p-3 font-mono text-xs">{show ? key : "•".repeat(48)}</div>
-          <div className="flex gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}{show ? "Hide" : "Reveal"}</Button>
-            <Button size="sm" variant="secondary" onClick={() => void copySensitive(key)}><Copy />Copy</Button>
-            <Button size="sm" variant="ghost" onClick={() => { setKey(null); setShow(false); }}>Lock</Button>
-          </div>
-          <p className="text-[11px] text-muted-foreground">Hides itself after 60 seconds.</p>
-        </div>
-      )}
-      {err && <p className="mt-2 text-xs text-destructive">{err}</p>}
-    </Panel>
-  );
 }
 
 function BioTurnOn({ onOn }: { onOn: () => void }) {

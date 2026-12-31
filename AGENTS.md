@@ -48,4 +48,5 @@
 
 - Branding changes preserve domain, bundle IDs, local storage keys and keystore authenticated context to retain installed identity and existing wallet access.
 - Public identity and verified links use public-profile.ts; null fields stay hidden and adding a company never finalizes legal drafts, preventing invented credentials.
+- Recovery words of wallets created here are stored inside the keystore blob (`words`), encrypted with the same device-code key under their own AAD; saveKeystore takes them as an optional argument and code rotation must carry them over. Secrets are revealed only through SecretReveal (acknowledgements plus device code).
 - Verified email uses Supabase Auth email links through the browser client (verified-email.ts), keyed by wallet public key so unfunded wallets can verify; it is hidden in the native app until emailed codes exist, because a link opens the browser, not the app.
