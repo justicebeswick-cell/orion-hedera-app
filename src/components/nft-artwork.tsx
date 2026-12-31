@@ -15,7 +15,7 @@ const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
 const isImage = (src: string) => { try { return IMAGE.test(new URL(src).pathname); } catch { return false; } };
 
 /** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
-export function NftArtwork({ images, name, pending = false, fit = "cover", className = "", priority = false, onShown, onUnavailable }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string; priority?: boolean; onShown?: (src: string | null) => void; onUnavailable?: () => void }) {
+export function NftArtwork({ images, name, pending = false, fit = "cover", className = "", priority = false, onShown, onUnavailable, onNear }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string; priority?: boolean; onShown?: (src: string | null) => void; onUnavailable?: () => void; onNear?: () => void }) {
   const key = images.join("|");
   const [unwrapped, setUnwrapped] = useState<{ source: string; url: string } | null>(null);
   useEffect(() => () => { if (unwrapped) URL.revokeObjectURL(unwrapped.url); }, [unwrapped]);
@@ -25,6 +25,8 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
   active.current = { ...current, count: images.length };
   const unavailable = useRef(onUnavailable);
   unavailable.current = onUnavailable;
+  const near = useRef(onNear);
+  near.current = onNear;
   const round = Math.floor(current.index / Math.max(images.length, 1));
   const base = images.length && round < ROUNDS ? images[current.index % images.length] : undefined;
   const src = base && round > 0 ? `${base}${base.includes("?") ? "&" : "?"}retry=${round}` : base;
@@ -61,10 +63,11 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const node = frame.current;
-    if (!node || typeof IntersectionObserver === "undefined") { setInView(true); return; }
+    if (!node || typeof IntersectionObserver === "undefined") { setInView(true); near.current?.(); return; }
     let wasVisible = false;
     const watch = new IntersectionObserver((entries) => {
       const visible = entries.some((entry) => entry.isIntersecting);
+      if (visible) near.current?.();
       const now = active.current;
       // Exhausted hosts get a fresh chance when the owner returns to the picture, not an endless background loop.
       if (visible && !wasVisible && now.count > 0 && now.index >= now.count * ROUNDS) setStep({ key: now.key, index: 0, loaded: false, waiting: false });
@@ -108,23 +111,35 @@ export const nftMetaQuery = (nft: Nft) => ({ queryKey: ["nft-meta", nft.token_id
 
 /** A collection's picture: genuine artwork from its first available NFTs, read from Hedera itself. */
 export function CollectionCover({ token, name, className }: { token: string; name: string; className?: string }) {
-  const indexed = useQuery({ queryKey: ["sentx-artwork-page", token, 1], queryFn: () => getSentxCollectionNfts({ data: { token, page: 1 } }), staleTime: HOUR, retry: 1 });
-  const published = indexed.data?.nfts.find((nft) => nft.images.length)?.images ?? [];
-  const identity = `${token}/${published.join("|")}`;
+  const [near, setNear] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [failedSource, setFailedSource] = useState<string | null>(null);
-  const recover = published.length === 0 || failedSource === identity;
-  const cover = useQuery({ queryKey: ["nft-collection-cover", token], enabled: !indexed.isPending && recover, staleTime: HOUR, ...busyRetry, queryFn: async () => {
+  const cover = useQuery({ queryKey: ["nft-collection-cover", token], enabled: near, staleTime: HOUR, ...busyRetry, queryFn: async () => {
     const candidates = (await getCollectionNfts(token, undefined, 3)).nfts;
     let lastError: unknown;
     for (const nft of candidates) {
       try {
         const metadata = await getNftMetadata(nft);
         if (metadata.images.length) return metadata;
-      } catch (error) { lastError = error; }
+      } catch (error) { lastError = error; if (error instanceof NftMediaBusy) throw error; }
     }
     if (lastError) throw lastError;
     return null;
   } });
-  const images = recover && cover.data?.images.length ? [...new Set([...cover.data.images, ...published])] : published.length ? published : cover.data?.images ?? [];
-  return <NftArtwork images={images} name={name} pending={indexed.isPending || (images.length === 0 && cover.isPending)} onUnavailable={() => setFailedSource(identity)} {...(className ? { className } : {})} />;
+  useEffect(() => {
+    if (!near || cover.data?.images.length) return;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(timer);
+  }, [near, token, cover.data]);
+  const original = cover.data?.images ?? [];
+  const identity = `${token}/${original.join("|")}`;
+  const needsIndex = failedSource === identity || cover.failureCount > 0 || cover.isError || slow || (cover.isSuccess && original.length === 0);
+  const indexed = useQuery({ queryKey: ["sentx-artwork-page", token, 1], enabled: near && needsIndex, queryFn: async () => {
+    const result = await getSentxCollectionNfts({ data: { token, page: 1 } });
+    if (result.error) throw new Error(result.error);
+    return result;
+  }, staleTime: HOUR, retry: 1 });
+  const published = indexed.data?.nfts.find((nft) => nft.images.length)?.images ?? [];
+  const images = original.length && failedSource !== identity ? original : [...new Set([...published, ...original])];
+  return <NftArtwork images={images} name={name} pending={images.length === 0 && (cover.isPending || (needsIndex && indexed.isPending))} onNear={() => setNear(true)} onUnavailable={() => setFailedSource(identity)} {...(className ? { className } : {})} />;
 }
