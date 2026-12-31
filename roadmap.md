@@ -5,7 +5,7 @@
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
 
 ## Seamless SentX marketplace inside Orion
-- [ ] Resolve rejected SentX credential verification: screenshots confirm project name `Orion`, public reporting enabled, allowed domain `Orion-Hedera.app`, blank IP restrictions and “No requests yet.” No saved connection or matching failure logs reveal the provider reason. Awaiting owner approval to store the API key as a Cloud secret and obtain SentX’s direct response instead of repeating connector verification.
+- [ ] Resolve rejected SentX credential verification: owner approved direct testing and saved `SENTX_API_KEY` securely. Direct request with `X-Sentx-Project: Orion` and JSON headers returned HTTP 401 `AUTH_INVALID`: SentX says the key is unknown, revoked or expired. Awaiting a freshly copied valid key from SentX; do not loosen public-reporting permissions or key restrictions.
 - [ ] Show genuine new listings, the selected wallet’s listings and live marketplace updates with each NFT’s published rarity diamond; waiting on a supported SentX read-only connection.
 - [ ] Verify public browsing and wallet-specific listings for an ordinary Orion user without requiring them to provide an API key.
 - [ ] Keep every trade behind the user’s explicit wallet approval; direct trading still waits on supported SentX partner access.
