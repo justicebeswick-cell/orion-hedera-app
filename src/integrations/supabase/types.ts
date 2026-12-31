@@ -36,6 +36,40 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_email_links: {
+        Row: {
+          account_id: string | null
+          backup: string | null
+          backup_saved_at: string | null
+          created_at: string
+          id: string
+          public_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          backup?: string | null
+          backup_saved_at?: string | null
+          created_at?: string
+          id?: string
+          public_key: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          account_id?: string | null
+          backup?: string | null
+          backup_saved_at?: string | null
+          created_at?: string
+          id?: string
+          public_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

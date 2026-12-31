@@ -28,6 +28,13 @@ function Privacy() {
           browser&apos;s storage on web, and encrypted wallet keys and saved encrypted account copies use native Keychain / Keystore secure storage in the locally bundled app. Removing browser data, losing your device, or uninstalling the app can
           remove locally stored information. Keep an independent recovery backup.
         </p>
+        <p>
+          <strong className="text-foreground">Optional verified email:</strong> if you choose to verify a wallet with your email, Orion&apos;s
+          backend stores your email address, that wallet&apos;s public key and account number, and the date. If you also choose to save an
+          email backup, it stores a copy of that wallet&apos;s key that was encrypted on your device with a backup passphrase you
+          pick. The passphrase is never sent, so Orion cannot open the backup or reset the passphrase. You can remove the backup or the
+          verification at any time in Recovery, which deletes it from the backend. Confirmation emails are sent through Lovable Cloud.
+        </p>
         <p>Never enter a recovery phrase, private key, or passphrase into an AI prompt or send one to support.</p>
         <p>Studio conversations, generated images, payment plans, portfolio observations, and app preferences are also saved on your device. These remain until removed through the app or browser controls; browser storage limits can also affect availability.</p>
       </section>

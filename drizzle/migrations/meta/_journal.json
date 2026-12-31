@@ -8,6 +8,13 @@
       "when": 1797097604815,
       "tag": "0000_create_ai_usage_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798680231611,
+      "tag": "0001_create_wallet_email_links",
+      "breakpoints": true
     }
   ]
 }

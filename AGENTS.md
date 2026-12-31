@@ -18,7 +18,7 @@
 - Hedera mainnet only; reads go through the public mirror node from the browser (no server needed for public chain data).
 - Mirror freshness checks the latest ingested block with unique supported timestamp-filter cache keys and HTTP response time (cache-busted same-origin HEAD fallback when CORS hides Date), never the device clock or last user transaction; this avoids cached or idle-network false lag alerts.
 - HBAR sends explicitly opt into fresh EVM-alias funding; other transfers retain existing-account checks, and alias lookups enforce canonical account blocklists and confirmed receipts to avoid bypassing safeguards.
-- Device keys remain AES-GCM encrypted with Argon2id and never reach the server. Web uses localStorage; native uses non-synchronized ThisDeviceOnly SecureStorage with an in-memory cache behind WalletStorageGate. Verify both legacy encrypted copies before deletion and await storage mutations; preserve the biometric Swift plugin and revision-bound seals.
+- Device keys remain AES-GCM encrypted with Argon2id and never reach the server, except the opt-in email backup: the existing encrypted backup file (separate 10+ character passphrase, never the device-code blob) stored per verified email in wallet_email_links under owner-only RLS. Web uses localStorage; native uses non-synchronized ThisDeviceOnly SecureStorage with an in-memory cache behind WalletStorageGate. Verify both legacy encrypted copies before deletion and await storage mutations; preserve the biometric Swift plugin and revision-bound seals.
 - WalletConnect signing uses @hiero-ledger/sdk classes (the version hedera-wallet-connect depends on); local-key signing uses @hashgraph/sdk. Mixing them fails type checks.
 - AI activity answers: server route /api/ask fetches mirror-node data itself (never trusts client-supplied history) and streams via the Responses API.
 - Biometric unlock seals only a verified code after saving the key, binds the local WebAuthn PRF seal to that encrypted wallet revision, and validates legacy seals before migration; this prevents stale or another wallet's code reaching signers without weakening device-local custody.
@@ -48,3 +48,4 @@
 
 - Branding changes preserve domain, bundle IDs, local storage keys and keystore authenticated context to retain installed identity and existing wallet access.
 - Public identity and verified links use public-profile.ts; null fields stay hidden and adding a company never finalizes legal drafts, preventing invented credentials.
+- Verified email uses Supabase Auth email links through the browser client (verified-email.ts), keyed by wallet public key so unfunded wallets can verify; it is hidden in the native app until emailed codes exist, because a link opens the browser, not the app.

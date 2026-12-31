@@ -2647,3 +2647,4 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 @media (max-width: 359px) { .app-shell[data-screen="page"] .studio-nav[role="tablist"] { gap: 18px; } }
 .performance-chart:not(.performance-chart-compact) { width: auto; max-width: none; height: 210px; }
 .app-shell[data-screen="page"] .studio-assistant :is(.studio-composer-shell, .studio-starters) { width: 100%; max-width: none; margin-inline: 0; }
+.verified-badge { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--success); background: color-mix(in oklab, var(--success) 15%, transparent); }

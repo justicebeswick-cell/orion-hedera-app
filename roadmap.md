@@ -256,4 +256,6 @@
 - [x] Remove the Limits screen from the Vault (limits stay in Settings → Advanced).
 - [x] Receive: choose the wallet ID with or without checksum there instead of in Settings; checked in the browser and by tests.
 - [x] Performance chart redrawn: clean smooth line through real observations, soft fill, date marks, reaches both screen edges.
-- [ ] Email or phone verification for newly created wallets: verified badge plus fetching the encrypted backup on a new phone (owner chose both) — owner chose email only; in progress.
+- [x] Email verification for wallets on the website: confirm by emailed link, Verified badge, optional encrypted backup kept with the email, and "Email backup" restore on a new device; 9 requirement tests pass (access rules and screens). Real email delivery not exercised.
+- [ ] Email verification inside the iPhone app — needs emailed codes instead of links, which needs an email sending address on a domain the owner sets up (More → Emails).
+- [ ] Owner to decide whether "your keys never leave this device" wording should mention the optional email backup.

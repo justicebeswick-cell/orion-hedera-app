@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Download, Fingerprint, KeyRound, ShieldAlert, Smartphone } from "lucide-react";
 import { Shell, Panel, Label } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
+import { VerifiedEmailCard } from "@/components/verified-email";
 import { useAccount } from "@/lib/account";
 import { bioEnrolled, bioEnroll, bioRemove } from "@/lib/biometric";
 import { importWallet, readKeystoreMeta, unlockKeystore, type StoredKey } from "@/lib/keystore";
@@ -76,7 +77,7 @@ function Recovery() {
             Your HBAR lives on the Hedera network, not inside this phone. If your phone is lost, broken, or wiped, your HBAR is still safe — as long as you have a backup.
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Because Orion never stores your keys, <strong className="font-medium text-foreground">only you</strong> can restore your wallet on a new device using your <strong className="font-medium text-foreground">24-word recovery phrase</strong> or your <strong className="font-medium text-foreground">encrypted backup file</strong>.
+            Because Orion can never read your keys, <strong className="font-medium text-foreground">only you</strong> can restore your wallet on a new device using your <strong className="font-medium text-foreground">24-word recovery phrase</strong> or your <strong className="font-medium text-foreground">encrypted backup file</strong>.
           </p>
           {!meta && (
             <p className="mt-3 rounded-lg bg-secondary/50 p-3 text-xs text-muted-foreground">
@@ -90,6 +91,7 @@ function Recovery() {
             <PasskeyCard bio={bio} onChanged={() => setBio(bioEnrolled())} />
             <EncryptedBackupCard savedAt={record.encryptedBackupAt} />
             <PhraseVerifyCard publicKey={meta.publicKey} verifiedAt={record.phraseVerifiedAt} />
+            <VerifiedEmailCard meta={meta} returnPath="/recovery" title="4. Verified email" />
           </>
         )}
 

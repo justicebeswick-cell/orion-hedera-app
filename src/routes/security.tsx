@@ -32,7 +32,7 @@ function SecurityPage() {
             1. Self-custody model
           </h2>
           <p className="leading-7 text-muted-foreground">
-            Orion never holds, stores, or transmits your private keys or recovery phrase. Signing happens locally on
+            Orion never holds, stores, or transmits your private keys or recovery phrase in a form it can read. Signing happens locally on
             your device (or inside a connected external wallet) only after you approve with your fingerprint, Face ID,
             passkey, or device passphrase.
           </p>
@@ -65,7 +65,9 @@ function SecurityPage() {
             <li>
               <strong className="text-foreground">Encrypted backups you control:</strong> Optional backup files are
               encrypted in your browser with Argon2id + AES-256-GCM using a separate backup passphrase before download.
-              Orion never sees the file or passphrase.
+              Orion never sees the file or passphrase. If you choose an email backup, that same encrypted file is kept with
+              your verified email so you can fetch it on a new phone; the passphrase still never leaves your device, so Orion
+              cannot open it.
             </li>
           </ul>
         </section>
@@ -103,7 +105,7 @@ function SecurityPage() {
           </h2>
           <ul className="list-disc space-y-2 pl-5 leading-7 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Security safeguards:</strong> Keys are kept off Orion&apos;s servers,
+              <strong className="text-foreground">Security safeguards:</strong> Readable keys are kept off Orion&apos;s servers,
               signing requires your approval, and key derivation slows offline password guessing. These measures reduce
               risk; they do not guarantee protection against every attack.
             </li>

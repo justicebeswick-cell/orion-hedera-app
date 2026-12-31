@@ -13,8 +13,11 @@ import { Button } from "@/components/ui/button";
 import { EXCHANGES } from "@/lib/exchanges";
 import { decryptEncryptedBackup, markEncryptedBackupSaved, markPhraseVerified } from "@/lib/recovery";
 import { ExternalLink, Check, Copy } from "lucide-react";
+import { EmailRestore, VerifiedEmailCard } from "@/components/verified-email";
+import { isNativeApp } from "@/lib/native";
 
 export const Route = createFileRoute("/wallet")({
+  validateSearch: (search: Record<string, unknown>): { restore?: "email" } => (search["restore"] === "email" ? { restore: "email" } : {}),
   head: () => ({
     meta: [
       { title: "Wallet — Orion" },
@@ -67,7 +70,8 @@ function SetupProgress({ steps, current, note }: { steps: readonly string[]; cur
 }
 
 function Wallet() {
-  const [mode, setMode] = useState<Mode>("create");
+  const { restore } = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(restore === "email" ? "import" : "create");
   const [pending, setPending] = useState<StoredKey | null>(null);
   useEffect(() => {
     const m = readKeystoreMeta();
@@ -82,6 +86,7 @@ function Wallet() {
       <Shell title="Wallet">
         <SetupProgress steps={CREATE_STEPS} current={3} note="Final step" />
         <AwaitFunding k={pending} onFound={done} />
+        <div className="mt-4"><VerifiedEmailCard meta={pending} returnPath="/wallet" title="Verify with your email (optional)" /></div>
         <button className="btn-ghost mt-4 w-full" onClick={async () => {
           if (!confirm("Use a wallet you already have instead? The new unfunded key will be removed from this device. If you wrote down its 24 words you can still restore it later.")) return;
           await clearKeystore(); setPending(null); setMode("import");
@@ -104,7 +109,7 @@ function Wallet() {
           : "Face ID / fingerprint signing works once the wallet's key is saved on this device."}
       </p>
       {mode === "create" && <Create onPending={setPending} />}
-      {mode === "import" && <Import onDone={done} />}
+      {mode === "import" && <Import onDone={done} startWithEmail={restore === "email"} />}
       {mode === "watch" && <BindAccount onBind={done} />}
     </Shell>
   );
@@ -303,8 +308,10 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
 
 type Found = ImportCandidate & { id: string };
 
-function Import({ onDone }: { onDone: (id: string) => void }) {
-  const [method, setMethod] = useState<"phrase" | "backup">("phrase");
+function Import({ onDone, startWithEmail = false }: { onDone: (id: string) => void; startWithEmail?: boolean }) {
+  const [emailRestore, setEmailRestore] = useState(false);
+  useEffect(() => setEmailRestore(!isNativeApp()), []);
+  const [method, setMethod] = useState<"phrase" | "backup" | "email">(startWithEmail ? "email" : "phrase");
   const [input, setInput] = useState("");
   const [backupJson, setBackupJson] = useState("");
   const [backupPass, setBackupPass] = useState("");
@@ -352,13 +359,16 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
       <Label>Connect an existing wallet</Label>
       {!found ? (
         <>
-          <div className="mb-3 grid grid-cols-2 gap-2">
+          <div className={`mb-3 grid gap-2 ${emailRestore ? "grid-cols-3" : "grid-cols-2"}`}>
             <button type="button" onClick={() => { setMethod("phrase"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "phrase" ? "border-primary text-primary" : ""}`}>
               Recovery phrase / key
             </button>
             <button type="button" onClick={() => { setMethod("backup"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "backup" ? "border-primary text-primary" : ""}`}>
               Encrypted backup file
             </button>
+            {emailRestore && <button type="button" onClick={() => { setMethod("email"); setErr(""); }} className={`btn-ghost py-2 text-xs ${method === "email" ? "border-primary text-primary" : ""}`}>
+              Email backup
+            </button>}
           </div>
           {method === "phrase" ? (
             <>
@@ -368,6 +378,8 @@ function Import({ onDone }: { onDone: (id: string) => void }) {
                 {busy ? "Looking up accounts…" : "Find my Hedera accounts"}
               </button>
             </>
+          ) : method === "email" && emailRestore ? (
+            <EmailRestore onPick={(json) => { setBackupJson(json); setErr(""); setMethod("backup"); }} />
           ) : (
             <div className="space-y-3">
               <label className="block text-xs text-muted-foreground">
