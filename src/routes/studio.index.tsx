@@ -32,7 +32,7 @@ export const Route = createFileRoute("/studio/")({
 type Tab = "nfts" | "apps" | "chat";
 const TABS: { key: Tab; label: string; icon: typeof Gem }[] = [
   { key: "nfts", label: "NFTs", icon: Gem },
-  { key: "apps", label: "Apps", icon: LayoutGrid },
+  { key: "apps", label: "dApps", icon: LayoutGrid },
   { key: "chat", label: "Assistant", icon: MessageCircle },
 ];
 
@@ -114,7 +114,7 @@ function Studio() {
         <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-secondary" />}><StudioNfts /></Suspense>
       </div>
 
-      <div hidden={tab !== "apps"} role="tabpanel" aria-label="Apps" className="studio-view"><DappBrowser /></div>
+      <div hidden={tab !== "apps"} role="tabpanel" aria-label="dApps" className="studio-view"><DappBrowser /></div>
 
       <div hidden={tab !== "chat"} role="tabpanel" aria-label="Assistant" className="studio-view">
         <div className="studio-assistant">
