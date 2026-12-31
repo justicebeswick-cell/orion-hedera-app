@@ -8,6 +8,8 @@ const HOUR = 3_600_000;
 
 const ROUNDS = 4;
 const STALL = 12_000;
+const VIDEO = /\.(mp4|m4v|mov|webm)$/i;
+const isVideo = (src: string) => { try { return VIDEO.test(new URL(src).pathname); } catch { return false; } };
 
 /** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
 export function NftArtwork({ images, name, pending = false, fit = "cover", className = "" }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string }) {
@@ -24,6 +26,8 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
     const timer = setTimeout(() => setStep((now) => (now.key === key ? { ...now, waiting: false } : now)), 2500 * round);
     return () => clearTimeout(timer);
   }, [current.waiting, key, round]);
+  // Some artwork is a short film: when no host can show it as an image, the next try opens it as a video, then as an image again.
+  const film = !!base && (isVideo(base) || round % 2 === 1);
   const failed = () => {
     const next = current.index + 1;
     // A new round starts only after a pause, so slow hosts get time to find the file.
@@ -61,7 +65,9 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
   }, [stalled, key, current.index]);
   const busy = pending || current.waiting || (!!src && !current.loaded);
   return <div ref={frame} className={`nft-art ${className}`} data-fit={fit} data-busy={busy ? "true" : undefined}>
-    {src && !current.waiting ? <img key={unwrapped?.source === src ? unwrapped.url : src} src={unwrapped?.source === src ? unwrapped.url : src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
+    {src && !current.waiting && film ? <video key={src} src={`${src}#t=0.1`} aria-label={name} muted playsInline preload="metadata" controls={fit === "contain"} data-loaded={current.loaded ? "true" : undefined}
+      onLoadedMetadata={() => setStep({ ...current, loaded: true })} onError={failed} />
+      : src && !current.waiting ? <img key={unwrapped?.source === src ? unwrapped.url : src} src={unwrapped?.source === src ? unwrapped.url : src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
       onLoad={() => setStep({ ...current, loaded: true })} onError={() => { void recover(); }} />
       : !busy && <ImageIcon className="nft-art-empty" aria-hidden="true" />}
   </div>;

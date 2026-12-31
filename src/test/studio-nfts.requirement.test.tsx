@@ -148,6 +148,22 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
     expect(await within(row).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/STAR%231.png");
   });
+  it("An owner sees a collection whose artwork is a short film as a video", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ name: "Synthetic Stars", image: "https://media.example/star-film.mp4" })) }], links: { next: null } });
+      return original(input, init);
+    }));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    const film = await within(row).findByLabelText("Synthetic Stars");
+    expect(film.tagName).toBe("VIDEO");
+    expect(film).toHaveAttribute("src", "https://media.example/star-film.mp4#t=0.1");
+    fireEvent.loadedMetadata(film);
+    expect(within(row).getByLabelText("Synthetic Stars")).toHaveAttribute("data-loaded", "true");
+  });
   it("An owner tapping an NFT in a market collection sees its picture, owner and traits, and can go back", async () => {
     await openNfts();
     fireEvent.click(screen.getByRole("tab", { name: "Market" }));

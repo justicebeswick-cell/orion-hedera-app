@@ -80,7 +80,8 @@ it("escapes a # inside an IPFS file name so the file is reached instead of an an
 });
 it("reads a contract-based collection's NFTs from the contract when the token list is empty", async () => {
   const text = (value: string) => { const hex = Array.from(new TextEncoder().encode(value), (b) => b.toString(16).padStart(2, "0")).join(""); return "0x" + (32).toString(16).padStart(64, "0") + (hex.length / 2).toString(16).padStart(64, "0") + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0"); };
-  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+  vi.stubGlobal("fetch", vi.fn(async (input: string | URL, init?: RequestInit) => {
+    const url = String(input);
     if (url.endsWith("/contracts/call")) {
       const data: string = JSON.parse(String(init?.body)).data;
       if (data === "0x18160ddd") return json({ result: "0x" + (3).toString(16).padStart(64, "0") });

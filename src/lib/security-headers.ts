@@ -59,7 +59,7 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob: data:",
+  "media-src 'self' blob: data: https:",
   `connect-src ${CONNECT_SRC}`,
   "frame-src 'self' https://*.walletconnect.com https://*.walletconnect.org https://*.reown.com https://*.web3modal.org https://verify.walletconnect.com https://verify.walletconnect.org https://clprouter-demo.doyoka-platform.workers.dev",
   "worker-src 'self' blob:",

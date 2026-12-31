@@ -2498,9 +2498,9 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-market-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 16px; color: var(--foreground); }
 /* NFT pictures: shimmer while loading, fade in when ready */
 .nft-art { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
-.nft-art img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--motion-ease), transform .5s var(--motion-ease); }
-.nft-art[data-fit="contain"] img { object-fit: contain; }
-.nft-art img[data-loaded="true"] { opacity: 1; }
+.nft-art img, .nft-art video { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s var(--motion-ease), transform .5s var(--motion-ease); }
+.nft-art[data-fit="contain"] img, .nft-art[data-fit="contain"] video { object-fit: contain; }
+.nft-art img[data-loaded="true"], .nft-art video[data-loaded="true"] { opacity: 1; }
 .nft-art-empty { width: 28%; height: 28%; color: var(--muted-foreground); opacity: .6; }
 .nft-art[data-busy="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--foreground) 9%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: nft-shimmer 1.4s linear infinite; }
 @keyframes nft-shimmer { from { background-position: 180% 0; } to { background-position: -40% 0; } }
