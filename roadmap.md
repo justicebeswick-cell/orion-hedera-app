@@ -264,12 +264,12 @@
 - [x] One-tap Paste & connect for apps, automatic connect on paste, clearer status and expired-code messages.
 - [x] Owner chose both marketplaces: Kabila buying, listing and delisting run inside Orion with a pre-signing check on every purchase; SentX opens on its own site. Screens checked in the browser with stand-in listings; 17 focused tests pass.
 - [x] Kabila closed all its products, so its buying, listing and delisting were removed from Orion (Dec 30).
-- [ ] SentX trading inside Orion — waits on SentX approving Orion as a partner.
+- [ ] SentX trading inside Orion — built; waits on the owner's SentX affiliate key.
 
 ## Marketplace redesign (Dec 30)
 - [x] NFT market: pictures load from working hosts with retries, collections shown as cards, tapping opens items and details; checked in the browser at wide and phone sizes.
 - [x] Apps under Discover redesigned: 17 checked apps with their own logos, categories, search, favorites and recent; checked in the browser at wide and phone sizes.
-- [ ] Live asking prices and in-app buying for individual NFTs — needs SentX partner approval or a SentX API key from the owner.
+- [x] Live asking prices for individual NFTs (in-app buying waits on the affiliate key).
 - [x] Recover wrapped image uploads, including Just PFP Art; its real cover now loads in Studio.
 
 ## Studio refresh, Vault and Receive (Dec 31)
@@ -297,3 +297,11 @@
 ## Immersive NFT viewer (Dec 31)
 - [x] "View NFT" opens full screen: artwork floats large over a backdrop lit by the picture, with drag tilt, light base, original view and details below; checked in the browser at phone and wide sizes.
 - [ ] "Move with phone" (tilting the phone moves the artwork) — only a real phone can confirm it; not exercised here.
+
+## SentX marketplace inside Orion (Dec 31)
+- [x] New listings, live activity (listed, sold, price changed, delisted), my listings and for-sale items per collection, each with genuine rarity diamonds; checked in the browser with live SentX data.
+- [x] Owned-NFT rarity now comes from the owner's SentX connection (the earlier feed failed on the published site).
+- [ ] Buying, listing, changing price and delisting inside Orion: built with a pre-signing safety check (10 tests), switched off until the owner adds a SentX affiliate key; no real trade exercised.
+- [x] Reviewed every new marketplace screen at phone and wide sizes; 553 tests pass.
+- [x] Marketplace pictures: on-chain (Hashinal) artwork and rows SentX sends without a picture now load; 127 of 127 counted in the browser across New listings, Live, Trending and My NFTs.
+- [x] HBAR an item was listed, sold and bought for: price history and offers in the listing and owned-NFT views, recent activity per collection, my offers; checked in the browser with the owner's real listing.

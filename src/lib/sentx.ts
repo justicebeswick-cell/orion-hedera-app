@@ -14,6 +14,7 @@ export type MarketEvent = {
   id: string; type: MarketEventType; token: string; serial: number; name: string; price: number | null;
   seller: string | null; buyer: string | null; at: number; images: string[]; rarity: NftRarity | null;
 };
+export type MarketOffer = { id: string; token: string; serial: number | null; buyer: string; seller: string | null; price: number; listedPrice: number | null; at: number | null; status: string };
 export type ListingState = { listed: boolean; price: number | null; seller: string | null };
 export type BuyQuote = { quotable: boolean; price: number | null; seller: string | null; reason: string | null; associated: boolean | null; affordable: boolean | null };
 
@@ -33,7 +34,9 @@ export function sentxTime(value: unknown): number | null {
 export function sentxImages(value: unknown): string[] {
   if (typeof value !== "string") return [];
   const ref = value.trim();
-  if (/^hcs:\/\/\d+\/0\.0\.\d{1,12}$/.test(ref)) return [`https://sentx.b-cdn.net/${ref}?optimizer=image`];
+  const inscribed = /^hcs:\/\/\d+\/(0\.0\.\d{1,12})$/.exec(ref);
+  // Artwork written onto Hedera itself (a Hashinal) is read through the inscription host, then SentX's picture host.
+  if (inscribed) return [`https://kiloscribe.com/api/inscription-cdn/${inscribed[1]}?network=mainnet`, `https://sentx.b-cdn.net/${ref}?optimizer=image`];
   return nftUrls(ref);
 }
 
@@ -74,6 +77,15 @@ export function eventFromRow(value: unknown): MarketEvent | null {
     seller: isHederaId(seller) ? seller : null, buyer: isHederaId(buyer) ? buyer : null, at: at * 1000, images: [], rarity: null };
 }
 
+export function offerFromRow(value: unknown): MarketOffer | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const token = row["token"], buyer = row["buyerAccount"], seller = row["sellerAccount"], price = amount(row["offeredPrice"]);
+  if (!isHederaId(token) || !isHederaId(buyer) || price === null) return null;
+  const serial = whole(row["serialId"]), at = sentxTime(row["offerDate"]);
+  return { id: `${token}/${serial ?? 0}/${buyer}/${at ?? 0}/${price}`, token, serial, buyer, seller: isHederaId(seller) ? seller : null, price, listedPrice: amount(row["listedPrice"]), at, status: text(row["statusName"], 30) || "Offer" };
+}
+
 /** Picture and rarity that SentX's activity feed publishes for an NFT, keyed token/serial. */
 export function activityExtras(rows: unknown): Map<string, { images: string[]; rarity: NftRarity | null; collection: string }> {
   const found = new Map<string, { images: string[]; rarity: NftRarity | null; collection: string }>();
@@ -94,6 +106,10 @@ export function parseListPrice(value: string): number | null {
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(typed)) return null;
   const price = Number(typed);
   return price >= 1 ? price : null;
+}
+
+export function shortDate(at: number | null): string {
+  return at === null ? "" : new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function timeAgo(at: number | null, now = Date.now()): string {

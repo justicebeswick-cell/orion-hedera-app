@@ -2785,3 +2785,59 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   .nft-immersive-ambient img { animation: none; opacity: 1; }
 }
 @media (max-height: 620px) { .nft-hologram-enter { width: min(70vw, 46dvh); } .nft-hologram-stage { padding-bottom: 84px; } }
+
+/* SentX marketplace inside Studio: boards, listing tiles, live feed and prices. */
+.market-boards { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.market-boards::-webkit-scrollbar { display: none; }
+.market-boards > button, .market-chips > button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 550; color: var(--muted-foreground); background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: color .2s var(--motion-ease), background-color .2s var(--motion-ease), border-color .2s var(--motion-ease); }
+.market-boards > button[aria-selected="true"], .market-chips > button[aria-pressed="true"] { color: var(--foreground); background: color-mix(in oklab, var(--primary) 22%, transparent); border-color: color-mix(in oklab, var(--primary) 55%, transparent); }
+.market-boards > button[aria-selected="true"] svg { color: var(--primary); }
+.market-boards > button:focus-visible, .market-chips > button:focus-visible, .market-tile:focus-visible, .market-event:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.market-chips { display: flex; gap: 6px; margin: 4px 0 12px; overflow-x: auto; scrollbar-width: none; }
+.market-chips > button { min-height: 30px; padding: 4px 11px; font-size: 11.5px; }
+.market-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
+.market-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent); animation: market-live 2s ease-out infinite; }
+@keyframes market-live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .market-live i { animation: none; } }
+.market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 16px 12px; margin-top: 12px; }
+.market-tile { display: grid; gap: 2px; width: 100%; min-width: 0; padding: 0 0 10px; text-align: left; border-radius: 18px; overflow: hidden; background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: transform .25s var(--motion-ease), border-color .25s var(--motion-ease); }
+.market-tile:active { transform: scale(.98); }
+@media (hover: hover) { .market-tile:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 60%, transparent); } }
+.market-art { position: relative; display: block; margin-bottom: 8px; }
+.market-art .nft-art { border-radius: 0; }
+.market-art > .nft-rarity { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
+.market-tile-name, .market-tile-sub, .market-tile-price { padding-inline: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-tile-name { font-size: 13.5px; font-weight: 600; }
+.market-tile-sub { font-size: 11.5px; color: var(--muted-foreground); min-height: 1em; }
+.market-tile-price { margin-top: 4px; font-size: 15px; font-weight: 650; color: var(--foreground); }
+.market-feed { display: grid; gap: 8px; }
+.market-event { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; text-align: left; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.market-event:active { opacity: .8; }
+.market-event-art .nft-art { border-radius: 12px; }
+.market-event-main { display: grid; gap: 3px; min-width: 0; }
+.market-event-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-event-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.market-event[data-kind="sold"] .market-event-kind { color: var(--success); }
+.market-event[data-kind="listed"] .market-event-kind svg, .market-event[data-kind="price_changed"] .market-event-kind svg { color: var(--primary); }
+.market-event-side { display: grid; gap: 3px; justify-items: end; text-align: right; }
+.market-event-side b { font-size: 14px; font-weight: 650; }
+.market-event-side small { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; }
+.market-price { display: grid; gap: 2px; padding: 14px 16px; border-radius: 18px; background: color-mix(in oklab, var(--primary) 12%, var(--glass-finish)); border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--glass-edge)); }
+.market-price[data-listed="false"] { background: var(--glass-finish); border-color: var(--glass-edge); }
+.market-price small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.market-price strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
+.market-price-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted-foreground); }
+.market-price-input { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 16px; border-radius: 16px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
+.market-price-input:focus-within { border-color: color-mix(in oklab, var(--primary) 60%, transparent); }
+.market-price-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 18px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.market-price-input b { font-size: 16px; color: var(--muted-foreground); }
+.market-listed-tag { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: var(--primary); background: color-mix(in oklab, var(--primary) 16%, transparent); white-space: nowrap; }
+.market-history { display: grid; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--glass-finish); }
+.market-history > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; }
+.market-history > li + li { border-top: 1px solid var(--glass-edge); }
+.market-history > li > svg { color: var(--primary); }
+.market-history > li[data-kind="sold"] > svg { color: var(--success); }
+.market-history > li[data-kind="delisted"] > svg { color: var(--muted-foreground); }
+.market-history b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.market-history small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-history time { font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }

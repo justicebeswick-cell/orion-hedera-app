@@ -16,7 +16,18 @@ vi.mock("@/lib/nft-rarity.functions", async () => {
   const { rarityFromRow } = await import("@/lib/nft-rarity");
   return { getWalletNftRarities: vi.fn(async () => { if (rarityRows.failed) throw new Error("NFT rarity is unavailable."); return rarityRows.rows.map(rarityFromRow).filter((row) => !!row); }) };
 });
+const market = vi.hoisted(() => ({ trading: false, listings: [] as unknown[], mine: [] as unknown[], events: [] as unknown[], history: [] as unknown[], state: { listed: false, price: null as number | null, seller: null as string | null }, listed: [] as string[] }));
+vi.mock("@/lib/sentx.functions", () => ({
+  getSentxListings: vi.fn(async ({ data }: { data: { seller?: string; token?: string } }) => ({ listings: data.seller ? market.mine : data.token ? [] : market.listings, error: null })),
+  getSentxEvents: vi.fn(async ({ data }: { data: { serial?: number } }) => ({ events: data.serial ? market.history : market.events, error: null })),
+  getSentxOffers: vi.fn(async () => ({ offers: [], error: null })),
+  getSentxNftState: vi.fn(async () => ({ state: market.state, quote: null, trading: market.trading, error: null })),
+  prepareSentxTrade: vi.fn(), confirmSentxTrade: vi.fn(),
+}));
+vi.mock("@/lib/sentx-trade", () => ({ listOnSentx: vi.fn(async (_account: string, token: string, serial: number, price: string) => { market.listed.push(`${token}/${serial}/${price}`); return "0.0.1001@1.1"; }), buyOnSentx: vi.fn(), unlistOnSentx: vi.fn() }));
 import { Route } from "@/routes/studio.index";
+const forSale = (over: Record<string, unknown> = {}) => ({ token: "0.0.8001", serial: 7, name: "Synthetic Star 7", collection: "Synthetic Stars", price: 2400, seller: "0.0.2002", listedAt: Date.now() - 120_000, images: ["https://media.example/star7.png"], evm: false,
+  rarity: { token: "0.0.8001", serial: 7, rank: 51, supply: 5000, fraction: 0.0102, tier: "legendary", label: "Legendary" }, ...over });
 
 const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
 const metadata = btoa(JSON.stringify({ name: "Synthetic Comet", description: "A made-up collectible", image: "https://media.example/comet.png" }));
@@ -27,6 +38,7 @@ beforeEach(() => {
   requests.length = 0;
   rarityRows.rows = [];
   rarityRows.failed = false;
+  Object.assign(market, { trading: false, listings: [], mine: [], events: [], history: [], state: { listed: false, price: null, seller: null }, listed: [] });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const url = String(input); requests.push(url);
@@ -75,6 +87,65 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
     fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
     expect(await screen.findByRole("link", { name: /List for sale on SentX/ })).toBeInTheDocument();
+  });
+  it("An owner with in-app trading on sets a price and lists an NFT they hold without leaving Orion", async () => {
+    market.trading = true;
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    const list = await screen.findByRole("button", { name: "List for sale" });
+    expect(list).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Price in HBAR"), { target: { value: "250" } });
+    fireEvent.click(list);
+    await waitFor(() => expect(market.listed).toEqual(["0.0.7001/4/250"]));
+  });
+  it("An owner opening New listings sees NFTs for sale with their price and genuine rarity diamond", async () => {
+    market.listings = [forSale(), forSale({ serial: 9, name: "Synthetic Star 9", price: 80, rarity: null })];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "New listings" }));
+    const tile = await screen.findByRole("button", { name: "View Synthetic Star 7 for 2,400 ℏ" });
+    expect(within(tile).getByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveAttribute("data-tier", "legendary");
+    expect(within(screen.getByRole("button", { name: "View Synthetic Star 9 for 80 ℏ" })).queryByRole("img", { name: /rarity/ })).not.toBeInTheDocument();
+  });
+  it("An owner tapping a new listing sees its live price and, with trading on, a button to buy it", async () => {
+    market.trading = true; market.listings = [forSale()]; market.state = { listed: true, price: 2400, seller: "0.0.2002" };
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "New listings" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View Synthetic Star 7 for 2,400 ℏ" }));
+    expect(await screen.findByRole("button", { name: "Buy for 2,400 ℏ" })).toBeInTheDocument();
+    expect(screen.getByText("0.0.2002")).toBeInTheDocument();
+  });
+  it("An owner viewing an NFT they hold sees the HBAR it was bought, sold and listed for", async () => {
+    market.history = [
+      { id: "h1", type: "listed", token: "0.0.7001", serial: 4, name: "Synthetic Comet", price: 2400, seller: "0.0.1001", buyer: null, at: Date.UTC(2026, 11, 31), images: [], rarity: null },
+      { id: "h2", type: "sold", token: "0.0.7001", serial: 4, name: "Synthetic Comet", price: 1500, seller: "0.0.2002", buyer: "0.0.1001", at: Date.UTC(2026, 11, 1), images: [], rarity: null },
+    ];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    const history = await screen.findByRole("region", { name: "Price history" });
+    expect(within(history).getByText("You bought this for").parentElement).toHaveTextContent("1,500 ℏ");
+    expect(within(history).getByText(/Listed for/)).toHaveTextContent("2,400 ℏ");
+    expect(within(history).getByText(/Sold for/)).toHaveTextContent("1,500 ℏ");
+  });
+  it("An owner opening Live sees listings and sales as they happen, and can show sales only", async () => {
+    market.events = [
+      { id: "a", type: "sold", token: "0.0.8001", serial: 3, name: "Synthetic Star 3", price: 300, seller: "0.0.2002", buyer: "0.0.3003", at: Date.now() - 60_000, images: [], rarity: null },
+      { id: "b", type: "listed", token: "0.0.8001", serial: 5, name: "Synthetic Star 5", price: 120, seller: "0.0.2002", buyer: null, at: Date.now() - 90_000, images: [], rarity: null },
+    ];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Live" }));
+    expect(await screen.findByRole("button", { name: "Sold: Synthetic Star 3" })).toHaveTextContent("300 ℏ");
+    expect(screen.getByRole("button", { name: "Listed: Synthetic Star 5" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sold", pressed: false }));
+    expect(screen.queryByRole("button", { name: "Listed: Synthetic Star 5" })).not.toBeInTheDocument();
+  });
+  it("An owner opening My listings sees what their wallet has for sale, marked as theirs", async () => {
+    market.mine = [forSale({ seller: "0.0.1001" })];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My listings" }));
+    const tile = await screen.findByRole("button", { name: "View Synthetic Star 7 for 2,400 ℏ" });
+    expect(within(tile).getByText("Your listing")).toBeInTheDocument();
   });
   it("An owner opening View NFT can explore the holographic angle and reset it", async () => {
     await openNfts();
@@ -125,6 +196,7 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     expect(await screen.findByText("SentX rarity couldn’t load. Your NFTs are still here.", {}, { timeout: 5000 })).toBeInTheDocument();
     expect(tile).toBeInTheDocument();
     rarityRows.failed = false;
+  Object.assign(market, { trading: false, listings: [], mine: [], events: [], history: [], state: { listed: false, price: null, seller: null }, listed: [] });
     rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0" }];
     fireEvent.click(screen.getByRole("button", { name: "Retry rarity" }));
     expect(await within(tile).findByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveTextContent("51");

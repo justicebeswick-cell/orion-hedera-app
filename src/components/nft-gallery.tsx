@@ -17,13 +17,15 @@ import { NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
 import { NftHologram } from "@/components/nft-hologram";
 import { NftRarityBadge, useNftRarityMap } from "@/components/nft-rarity";
 import { rarityKey, type NftRarity } from "@/lib/nft-rarity";
+import { NftHistory, useMyListings } from "@/components/sentx-market";
+import { hbar } from "@/lib/nft-market";
 
-function NftTile({ nft, rarity, onOpen }: { nft: Nft; rarity: NftRarity | null; onOpen: () => void }) {
+function NftTile({ nft, rarity, listed, onOpen }: { nft: Nft; rarity: NftRarity | null; listed: number | null; onOpen: () => void }) {
   const meta = useQuery(nftMetaQuery(nft));
   return <Button variant="ghost" onClick={onOpen} aria-label={`View NFT ${nft.token_id} #${nft.serial_number}`} className="vault-nft-tile h-auto min-w-0 flex-col items-stretch gap-2 p-0 text-left hover:bg-transparent">
     <div className="vault-nft-art"><NftArtwork images={meta.data?.images ?? []} name={meta.data?.name ?? "NFT"} pending={meta.isPending} /><NftRarityBadge rarity={rarity} /></div>
     <span className="truncate text-sm font-semibold">{meta.data?.name ?? nft.token_id}</span>
-    <span className="text-xs text-muted-foreground">#{nft.serial_number}</span>
+    <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span>#{nft.serial_number}</span>{listed !== null && <span className="market-listed-tag tnum">Listed {hbar(listed)}</span>}</span>
   </Button>;
 }
 
@@ -31,6 +33,8 @@ export function NftGallery({ accountId }: { accountId: string }) {
   const [selected, setSelected] = useState<Nft | null>(null);
   const rarityQuery = useNftRarityMap(accountId);
   const { rarities } = rarityQuery;
+  const mine = useMyListings(accountId);
+  const asking = new Map((mine.data?.listings ?? []).map((row) => [rarityKey(row.token, row.serial), row.price]));
   const nfts = useInfiniteQuery({ queryKey: ["nfts", accountId], initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => getNfts(accountId, pageParam), getNextPageParam: (last) => last.links.next ?? undefined,
     refetchInterval: REFRESH_MS, retry: 1 });
@@ -41,7 +45,7 @@ export function NftGallery({ accountId }: { accountId: string }) {
     {nfts.isError && <p role="alert" className="mb-4 text-sm text-destructive">{nfts.error.message}</p>}
     {!nfts.isPending && !nfts.isError && rows.length === 0 && <div className="vault-empty"><ImageIcon size={30} /><p>No collectibles yet</p><span className="vault-subtle tnum">{accountId}</span></div>}
     {rows.length > 0 && rarityQuery.isError && <div role="status" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>SentX rarity couldn’t load. Your NFTs are still here.</span><Button variant="ghost" size="sm" disabled={rarityQuery.isFetching} onClick={() => { void rarityQuery.refetch(); }}>Retry rarity</Button></div>}
-    <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} rarity={rarities.get(rarityKey(nft.token_id, nft.serial_number)) ?? null} onOpen={() => setSelected(nft)} />)}</div>
+    <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} rarity={rarities.get(rarityKey(nft.token_id, nft.serial_number)) ?? null} listed={asking.get(rarityKey(nft.token_id, nft.serial_number)) ?? null} onOpen={() => setSelected(nft)} />)}</div>
     {nfts.hasNextPage && <Button variant="outline" className="mt-5 w-full" disabled={nfts.isFetchingNextPage} onClick={() => nfts.fetchNextPage()}>{nfts.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
     <NftReceive key={accountId} accountId={accountId} />
     <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="nft-immersive">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} rarity={rarities.get(rarityKey(selected.token_id, selected.serial_number)) ?? null} />}</DialogContent></Dialog>
@@ -71,7 +75,8 @@ function NftDetails({ nft, accountId, rarity }: { nft: Nft; accountId: string; r
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
-    <ListForSale tokenId={nft.token_id} />
+    <ListForSale tokenId={nft.token_id} serial={nft.serial_number} accountId={accountId} />
+    <NftHistory token={nft.token_id} serial={nft.serial_number} accountId={accountId} />
     {!sending ? <Button variant="outline" onClick={() => setSending(true)}><ArrowUpRight size={17} />Send NFT</Button> : <div className="space-y-4 border-t border-border pt-4">
       {!reviewed ? <><RecipientField value={to} self={accountId} onChange={setTo} /><Button className="w-full" disabled={!valid} onClick={() => setReviewed(true)}>Review transfer</Button></> : <>
         <p className="text-sm">Send <strong>{name}</strong></p><p className="break-all font-mono text-sm">To {recipient}</p>
