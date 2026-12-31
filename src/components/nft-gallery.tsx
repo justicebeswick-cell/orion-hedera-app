@@ -15,11 +15,13 @@ import { NftReceive } from "@/components/nft-receive";
 import { ListForSale } from "@/components/nft-market-links";
 import { NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
 import { NftHologram } from "@/components/nft-hologram";
+import { NftRarityBadge, useNftRarityMap } from "@/components/nft-rarity";
+import { rarityKey, type NftRarity } from "@/lib/nft-rarity";
 
-function NftTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
+function NftTile({ nft, rarity, onOpen }: { nft: Nft; rarity: NftRarity | null; onOpen: () => void }) {
   const meta = useQuery(nftMetaQuery(nft));
   return <Button variant="ghost" onClick={onOpen} aria-label={`View NFT ${nft.token_id} #${nft.serial_number}`} className="vault-nft-tile h-auto min-w-0 flex-col items-stretch gap-2 p-0 text-left hover:bg-transparent">
-    <NftArtwork images={meta.data?.images ?? []} name={meta.data?.name ?? "NFT"} pending={meta.isPending} />
+    <div className="vault-nft-art"><NftArtwork images={meta.data?.images ?? []} name={meta.data?.name ?? "NFT"} pending={meta.isPending} /><NftRarityBadge rarity={rarity} /></div>
     <span className="truncate text-sm font-semibold">{meta.data?.name ?? nft.token_id}</span>
     <span className="text-xs text-muted-foreground">#{nft.serial_number}</span>
   </Button>;
@@ -27,6 +29,7 @@ function NftTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
 
 export function NftGallery({ accountId }: { accountId: string }) {
   const [selected, setSelected] = useState<Nft | null>(null);
+  const rarities = useNftRarityMap(accountId);
   const nfts = useInfiniteQuery({ queryKey: ["nfts", accountId], initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => getNfts(accountId, pageParam), getNextPageParam: (last) => last.links.next ?? undefined,
     refetchInterval: REFRESH_MS, retry: 1 });
@@ -36,14 +39,14 @@ export function NftGallery({ accountId }: { accountId: string }) {
     {nfts.isPending && <div className="grid grid-cols-2 gap-4">{[0, 1].map((key) => <div key={key} className="aspect-square animate-pulse rounded-lg bg-secondary" />)}</div>}
     {nfts.isError && <p role="alert" className="mb-4 text-sm text-destructive">{nfts.error.message}</p>}
     {!nfts.isPending && !nfts.isError && rows.length === 0 && <div className="vault-empty"><ImageIcon size={30} /><p>No collectibles yet</p><span className="vault-subtle tnum">{accountId}</span></div>}
-    <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} onOpen={() => setSelected(nft)} />)}</div>
+    <div className="vault-nft-grid">{rows.map((nft) => <NftTile key={`${nft.token_id}/${nft.serial_number}`} nft={nft} rarity={rarities.get(rarityKey(nft.token_id, nft.serial_number)) ?? null} onOpen={() => setSelected(nft)} />)}</div>
     {nfts.hasNextPage && <Button variant="outline" className="mt-5 w-full" disabled={nfts.isFetchingNextPage} onClick={() => nfts.fetchNextPage()}>{nfts.isFetchingNextPage ? "Loading…" : "Load more"}</Button>}
     <NftReceive key={accountId} accountId={accountId} />
-    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="nft-immersive">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} />}</DialogContent></Dialog>
+    <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }}><DialogContent className="nft-immersive">{selected && <NftDetails key={`${selected.token_id}/${selected.serial_number}`} nft={selected} accountId={accountId} rarity={rarities.get(rarityKey(selected.token_id, selected.serial_number)) ?? null} />}</DialogContent></Dialog>
   </Panel>;
 }
 
-function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
+function NftDetails({ nft, accountId, rarity }: { nft: Nft; accountId: string; rarity: NftRarity | null }) {
   const meta = useQuery(nftMetaQuery(nft));
   const cache = useQueryClient();
   const [sending, setSending] = useState(false);
@@ -59,6 +62,7 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
     <NftHologram images={meta.data?.images ?? []} name={name} pending={meta.isPending} onArtwork={setAmbient}>
       <DialogDescription className="nft-immersive-kicker">{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>
       <DialogTitle className="nft-immersive-title">{name}</DialogTitle>
+      <NftRarityBadge rarity={rarity} showLabel />
     </NftHologram>
     <div className="nft-immersive-sheet">
     <div className="nft-immersive-grabber" aria-hidden="true" />

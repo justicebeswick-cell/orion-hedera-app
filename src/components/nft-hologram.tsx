@@ -19,6 +19,9 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
   const root = useRef<HTMLElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const angle = useRef(REST);
+  const target = useRef(REST);
+  const frame = useRef<number | null>(null);
+  const lastFrame = useRef(0);
   const held = useRef(false);
   const release = () => { held.current = false; setDragging(false); };
   const paint = (x: number, y: number) => {
@@ -33,7 +36,25 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
       node?.style.setProperty("--holo-glare-y", `${50 - (x / MAX_X) * 42}%`);
     }
   };
-  const reset = () => paint(REST.x, REST.y);
+  useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
+  // Sensor events only choose a destination. One animation frame loop eases toward it, so 20 Hz sensor noise never becomes a 20 Hz picture.
+  const aim = (x: number, y: number) => {
+    target.current = { x, y };
+    if (frame.current !== null) return;
+    lastFrame.current = 0;
+    const step = (time: number) => {
+      const elapsed = lastFrame.current ? Math.min((time - lastFrame.current) / 1000, 0.05) : 1 / 60;
+      lastFrame.current = time;
+      const ease = 1 - Math.exp(-22 * elapsed);
+      const current = angle.current, destination = target.current;
+      paint(current.x + (destination.x - current.x) * ease, current.y + (destination.y - current.y) * ease);
+      const remaining = Math.abs(destination.x - angle.current.x) + Math.abs(destination.y - angle.current.y);
+      if (remaining > 0.004) frame.current = requestAnimationFrame(step);
+      else { paint(destination.x, destination.y); frame.current = null; lastFrame.current = 0; }
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  const reset = () => aim(REST.x, REST.y);
   const artwork = (src: string | null) => { setShown(src); onArtwork?.(src); };
   useEffect(() => { setCanFollow(typeof DeviceOrientationEvent !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true); }, []);
   // Tilting the phone moves the artwork, measured from how the phone was held when this was switched on.
@@ -43,7 +64,7 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
     const turn = (event: DeviceOrientationEvent) => {
       if (event.beta == null || event.gamma == null) return;
       start ??= { beta: event.beta, gamma: event.gamma };
-      paint(clamp(-(event.beta - start.beta) * 0.6, MAX_X), clamp((event.gamma - start.gamma) * 0.7, MAX_Y));
+      aim(clamp(-(event.beta - start.beta) * 0.6, MAX_X), clamp((event.gamma - start.gamma) * 0.7, MAX_Y));
     };
     window.addEventListener("deviceorientation", turn);
     return () => { window.removeEventListener("deviceorientation", turn); reset(); };
@@ -60,15 +81,15 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
     const box = event.currentTarget.getBoundingClientRect();
     const x = clamp((event.clientX - box.left) / box.width * 2 - 1, 1);
     const y = clamp((event.clientY - box.top) / box.height * 2 - 1, 1);
-    paint(-y * MAX_X, x * MAX_Y);
+    aim(-y * MAX_X, x * MAX_Y);
   };
   const key = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!holographic) return;
-    const { x, y } = angle.current;
-    if (event.key === "ArrowLeft") paint(x, Math.max(-MAX_Y, y - 4));
-    else if (event.key === "ArrowRight") paint(x, Math.min(MAX_Y, y + 4));
-    else if (event.key === "ArrowUp") paint(Math.max(-MAX_X, x - 4), y);
-    else if (event.key === "ArrowDown") paint(Math.min(MAX_X, x + 4), y);
+    const { x, y } = target.current;
+    if (event.key === "ArrowLeft") aim(x, Math.max(-MAX_Y, y - 4));
+    else if (event.key === "ArrowRight") aim(x, Math.min(MAX_Y, y + 4));
+    else if (event.key === "ArrowUp") aim(Math.max(-MAX_X, x - 4), y);
+    else if (event.key === "ArrowDown") aim(Math.min(MAX_X, x + 4), y);
     else if (event.key === "Home") reset();
     else return;
     event.preventDefault();
@@ -99,7 +120,7 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
       </div></div>
     </div>
     <div className="nft-hologram-caption">{children}</div>
-    <div className="nft-hologram-footer"><p id="nft-hologram-hint">{holographic ? "Drag to tilt · Arrow keys to explore" : "The artwork, without lighting effects"}</p>
+    <div className="nft-hologram-footer"><p id="nft-hologram-hint">{holographic ? (following ? "Tilt your phone · Drag anytime" : "Drag to tilt · Arrow keys to explore") : "The artwork, without lighting effects"}</p>
       {holographic && <Button variant="ghost" size="icon" aria-label="Reset viewing angle" onClick={() => { setFollowing(false); reset(); }}><RotateCcw size={14} /></Button>}
     </div>
   </section>;
