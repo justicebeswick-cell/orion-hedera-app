@@ -35,12 +35,7 @@ export function sentxTime(value: unknown): number | null {
 
 /** Safe picture addresses for a SentX image reference, including on-chain (hcs) artwork served by SentX's picture host. */
 export function sentxImages(value: unknown): string[] {
-  if (typeof value !== "string") return [];
-  const ref = value.trim();
-  const inscribed = /^hcs:\/\/\d+\/(0\.0\.\d{1,12})$/.exec(ref);
-  // Artwork written onto Hedera itself (a Hashinal) is read through the inscription host, then SentX's picture host.
-  if (inscribed) return [`https://kiloscribe.com/api/inscription-cdn/${inscribed[1]}?network=mainnet`, `https://sentx.b-cdn.net/${ref}?optimizer=image`];
-  return nftUrls(ref);
+  return nftUrls(value);
 }
 
 const hbarOnly = (row: Record<string, unknown>) => {

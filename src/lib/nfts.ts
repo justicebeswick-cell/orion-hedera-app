@@ -73,6 +73,7 @@ async function getContractNfts(token: string, from: number, limit: number): Prom
 const IPFS_HOSTS = ["https://sentx.b-cdn.net/", "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
 const IPFS_PATH = /^https:\/\/[a-z0-9.-]+\/ipfs\/([a-z0-9]{40,}(?:[/?#].*)?)$/i;
 const IPFS_SUBDOMAIN = /^https:\/\/([a-z0-9]{40,})\.ipfs\.[a-z0-9.-]+(\/.*)?$/i;
+const SENTX_IPFS_PATH = /^https:\/\/sentx\.b-cdn\.net\/([a-z0-9]{40,}(?:[/?#].*)?)$/i;
 const BARE_CID = /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{50,})(\/.*)?$/;
 
 function safeUrl(source: string): string | null {
@@ -89,10 +90,12 @@ function safeUrl(source: string): string | null {
 export function nftUrls(value: unknown): string[] {
   if (typeof value !== "string" || value.length > 4096) return [];
   const text = value.trim();
+  const inscribed = /^hcs:\/\/\d+\/(0\.0\.\d{1,12})$/.exec(text);
+  if (inscribed) return [`https://kiloscribe.com/api/inscription-cdn/${inscribed[1]}?network=mainnet`, `https://sentx.b-cdn.net/${text}?optimizer=image`];
   let ipfs: string | null = null;
   if (text.startsWith("ipfs://")) ipfs = text.slice(7).replace(/^ipfs\//, "");
   else if (BARE_CID.test(text)) ipfs = text;
-  else { const path = IPFS_PATH.exec(text), sub = IPFS_SUBDOMAIN.exec(text); if (path) ipfs = path[1] ?? null; else if (sub) ipfs = `${sub[1]}${sub[2] ?? ""}`; }
+  else { const path = IPFS_PATH.exec(text) ?? SENTX_IPFS_PATH.exec(text), sub = IPFS_SUBDOMAIN.exec(text); if (path) ipfs = path[1] ?? null; else if (sub) ipfs = `${sub[1]}${sub[2] ?? ""}`; }
   // A "#" inside an IPFS file name is part of the name, not a page anchor, so it must be escaped to reach the file.
   if (ipfs) ipfs = ipfs.replace(/#/g, "%23");
   const sources = ipfs ? IPFS_HOSTS.map((host) => host + ipfs) : [text.startsWith("ar://") ? `https://arweave.net/${text.slice(5)}` : text];
@@ -129,6 +132,8 @@ export async function getNftMetadata(nft: Nft): Promise<NftMetadata> {
         try {
           const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(6000) });
           if (response.ok) {
+            // A few collections point straight to their artwork rather than a JSON document.
+            if (/^(image|video)\//i.test(response.headers.get("content-type") ?? "")) return { ...fallback, image: urls[0] ?? null, images: urls };
             const candidate = await response.text();
             // A gateway may return an HTML error page with HTTP 200; do not cache it as missing metadata.
             const content = candidate.trim();
@@ -143,7 +148,7 @@ export async function getNftMetadata(nft: Nft): Promise<NftMetadata> {
     // Some older uploads wrap the details in a multipart envelope; the details are the JSON object inside it.
     if (text.startsWith("--") && text.includes("{")) text = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     const metadata = JSON.parse(text);
-    const images = nftUrls(metadata.image);
+    const images = [...new Set([...nftUrls(metadata.image), ...nftUrls(metadata.image_url), ...nftUrls(metadata.animation_url)])];
     return { name: typeof metadata.name === "string" ? metadata.name.slice(0, 200) : fallback.name, description: typeof metadata.description === "string" ? metadata.description.slice(0, 2000) : "", image: images[0] ?? null, images, traits: traits(metadata.attributes) };
   } catch (error) { if (error instanceof NftMediaBusy) throw error; return fallback; }
 }

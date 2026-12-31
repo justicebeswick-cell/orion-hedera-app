@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => vi.fn(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
@@ -327,8 +327,149 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     const film = await within(row).findByLabelText("Synthetic Stars");
     expect(film.tagName).toBe("VIDEO");
     expect(film).toHaveAttribute("src", "https://media.example/star-film.mp4#t=0.1");
-    fireEvent.loadedMetadata(film);
+    fireEvent.loadedData(film);
     expect(within(row).getByLabelText("Synthetic Stars")).toHaveAttribute("data-loaded", "true");
+  });
+  it("An owner viewing New listings sees the published NFT picture when the supplied picture fails", async () => {
+    market.listings = [forSale()];
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith("/tokens/0.0.8001/nfts/7")
+      ? json({ token_id: "0.0.8001", serial_number: 7, account_id: "0.0.2002", metadata }) : original(input, init)));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "New listings" }));
+    const tile = await screen.findByRole("button", { name: "View Synthetic Star 7 for 2,400 ℏ" });
+    fireEvent.error(within(tile).getByRole("img", { name: "Synthetic Star 7" }));
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("src", "https://media.example/comet.png"));
+    fireEvent.load(within(tile).getByRole("img", { name: "Synthetic Star 7" }));
+    expect(within(tile).getByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("data-loaded", "true");
+  });
+  it("An owner viewing My listings sees the published NFT picture when the supplied picture fails", async () => {
+    market.mine = [forSale({ seller: "0.0.1001" })];
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith("/tokens/0.0.8001/nfts/7")
+      ? json({ token_id: "0.0.8001", serial_number: 7, account_id: "0.0.1001", metadata }) : original(input, init)));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My listings" }));
+    const tile = await screen.findByRole("button", { name: "View Synthetic Star 7 for 2,400 ℏ" });
+    fireEvent.error(within(tile).getByRole("img", { name: "Synthetic Star 7" }));
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("src", "https://media.example/comet.png"));
+  });
+  it("An owner viewing Live activity sees the published NFT picture when the supplied picture fails", async () => {
+    market.events = [{ id: "a", type: "sold", token: "0.0.8001", serial: 7, name: "Synthetic Star 7", price: 300, seller: "0.0.2002", buyer: "0.0.3003", at: Date.now(), images: ["https://media.example/broken.png"], rarity: null }];
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith("/tokens/0.0.8001/nfts/7")
+      ? json({ token_id: "0.0.8001", serial_number: 7, account_id: "0.0.3003", metadata }) : original(input, init)));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Live" }));
+    const tile = await screen.findByRole("button", { name: "Sold: Synthetic Star 7" });
+    fireEvent.error(within(tile).getByRole("img", { name: "Synthetic Star 7" }));
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("src", "https://media.example/comet.png"));
+  });
+  it("An owner opening a collection sees on-chain artwork published in the NFT metadata", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).includes("/tokens/0.0.8001/nfts")
+      ? json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ image: "hcs://1/0.0.9001" })) }], links: { next: null } }) : original(input, init)));
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://kiloscribe.com/api/inscription-cdn/0.0.9001?network=mainnet");
+  });
+  it("An owner sees a collection picture when its metadata points directly to the original image", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa("https://media.example/direct.png") }], links: { next: null } });
+      if (url === "https://media.example/direct.png") return Promise.resolve(new Response("image bytes", { headers: { "content-type": "image/png" } }));
+      return original(input, init);
+    }));
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/direct.png");
+  });
+  it("An owner sees the published alternative picture when a collection uses an image_url field", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).includes("/tokens/0.0.8001/nfts")
+      ? json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ image_url: "https://media.example/alternative.png" })) }], links: { next: null } }) : original(input, init)));
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/alternative.png");
+  });
+  it("An owner sees genuine artwork from the collection when its first NFT has no picture", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).includes("/tokens/0.0.8001/nfts")
+      ? json({ nfts: [
+        { token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ name: "No published picture" })) },
+        { token_id: "0.0.8001", serial_number: 2, account_id: "0.0.2002", metadata: starMeta(2) },
+      ], links: { next: null } }) : original(input, init)));
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/2.png");
+  });
+  it("An owner sees a collection's genuine indexed picture even when its original metadata host is unavailable", async () => {
+    browse.nfts = [{ token: "0.0.8001", serial: 1, name: "Synthetic Star 1", images: ["https://media.example/indexed-star.png"] }];
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/indexed-star.png");
+    expect(requests.some((url) => url.includes("/tokens/0.0.8001/nfts"))).toBe(false);
+  });
+  it("An owner sees original collection artwork when the indexed collection picture fails", async () => {
+    browse.nfts = [{ token: "0.0.8001", serial: 1, name: "Synthetic Star 1", images: ["https://media.example/indexed-star.png"] }];
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    fireEvent.error(await within(tile).findByRole("img", { name: "Synthetic Stars" }));
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png"));
+  });
+  it("An owner sees the exact NFT's indexed picture in Live activity when its metadata host is unavailable", async () => {
+    market.events = [{ id: "a", type: "sold", token: "0.0.8001", serial: 7, name: "Synthetic Star 7", price: 300, seller: "0.0.2002", buyer: "0.0.3003", at: Date.now(), images: [], rarity: null }];
+    browse.nfts = [{ token: "0.0.8001", serial: 7, name: "Synthetic Star 7", images: ["https://media.example/indexed-star7.png"] }];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Live" }));
+    const tile = await screen.findByRole("button", { name: "Sold: Synthetic Star 7" });
+    expect(await within(tile).findByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("src", "https://media.example/indexed-star7.png");
+  });
+  it("An owner sees the correct Live activity picture when burned NFTs have shifted its collection page", async () => {
+    const { getSentxCollectionNfts } = await import("@/lib/sentx.functions");
+    const api = vi.mocked(getSentxCollectionNfts);
+    const original = api.getMockImplementation()!;
+    market.events = [{ id: "a", type: "sold", token: "0.0.8003", serial: 153, name: "Synthetic Star 153", price: 300, seller: "0.0.2002", buyer: "0.0.3003", at: Date.now(), images: [], rarity: null }];
+    api.mockImplementation(async (args) => {
+      const data = args?.data;
+      if (!data || typeof data !== "object" || !("token" in data) || data["token"] !== "0.0.8003") return original(args);
+      const serial = "page" in data && data["page"] === 2 ? 153 : 180;
+      return { nfts: [{ token: "0.0.8003", serial, name: "Synthetic Star", images: [`https://media.example/star${serial}.png`], listed: false, price: null, seller: null, listedAt: null, rarity: null }], total: 200, more: true, error: null };
+    });
+    try {
+      await openNfts();
+      fireEvent.click(screen.getByRole("tab", { name: "Live" }));
+      const tile = await screen.findByRole("button", { name: "Sold: Synthetic Star 153" });
+      expect(await within(tile).findByRole("img", { name: "Synthetic Star 153" })).toHaveAttribute("src", "https://media.example/star153.png");
+    } finally { api.mockImplementation(original); }
+  });
+  it("An owner reconnecting to the internet gets a fresh picture attempt without refreshing the marketplace", async () => {
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    const picture = await within(tile).findByRole("img", { name: "Synthetic Stars" });
+    fireEvent.error(picture);
+    expect(within(tile).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://ipfs.filebase.io/ipfs/bafymadeupstar/1.png");
+    fireEvent(window, new Event("online"));
+    const recovered = within(tile).getByRole("img", { name: "Synthetic Stars" });
+    expect(recovered).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png");
+    fireEvent.load(recovered);
+    fireEvent(window, new Event("online"));
+    expect(recovered).toHaveAttribute("data-loaded", "true");
+  });
+  it("An owner whose PNG hosts temporarily fail gets a fresh image attempt rather than an incorrect video", async () => {
+    await openNfts();
+    const tile = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    await within(tile).findByRole("img", { name: "Synthetic Stars" });
+    vi.useFakeTimers();
+    try {
+      for (let index = 0; index < 3; index++) fireEvent.error(within(tile).getByRole("img", { name: "Synthetic Stars" }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
+      const image = within(tile).getByRole("img", { name: "Synthetic Stars" });
+      expect(image).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png?retry=1");
+      fireEvent.load(image);
+      expect(image).toHaveAttribute("data-loaded", "true");
+    } finally { vi.useRealTimers(); }
   });
   it("An owner tapping an NFT in a market collection sees its picture, owner and traits, and can go back", async () => {
     await openNfts();
@@ -383,5 +524,17 @@ describe("The market lists collections, and each collection shows every NFT with
     fireEvent.click(await screen.findByRole("button", { name: "For sale" }));
     expect(await screen.findByRole("button", { name: "View Synthetic Star 1, for sale at 800 ℏ" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("button", { name: "View Synthetic Star 2, not listed" })).not.toBeInTheDocument());
+  });
+  it("An owner browsing every NFT in a collection sees its published picture when the supplied picture fails", async () => {
+    browse.collections = [stars];
+    browse.nfts = [nft(7, 800)];
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith("/tokens/0.0.8001/nfts/7")
+      ? json({ token_id: "0.0.8001", serial_number: 7, account_id: "0.0.2002", metadata }) : original(input, init)));
+    await openCollections();
+    fireEvent.click(await screen.findByRole("button", { name: "Browse Synthetic Stars" }));
+    const tile = await screen.findByRole("button", { name: "View Synthetic Star 7, for sale at 800 ℏ" });
+    fireEvent.error(within(tile).getByRole("img", { name: "Synthetic Star 7" }));
+    await waitFor(() => expect(within(tile).getByRole("img", { name: "Synthetic Star 7" })).toHaveAttribute("src", "https://media.example/comet.png"));
   });
 });

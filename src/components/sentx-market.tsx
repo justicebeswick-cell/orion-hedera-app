@@ -32,18 +32,39 @@ function useRefreshMarket(accountId: string) {
   };
 }
 
-/** Picture for a market row. When SentX sends none, the NFT's own details are read from Hedera instead. */
-function useNftPicture(token: string, serial: number, images: string[]) {
-  const picture = useQuery({ queryKey: ["sentx-nft-picture", token, serial], enabled: images.length === 0, staleTime: 3_600_000, retry: 1, queryFn: async () => {
+/** Read the NFT's published artwork when SentX omits a picture or its supplied picture fails. */
+function useNftPicture(token: string, serial: number, images: string[], failed: boolean) {
+  const cache = useQueryClient();
+  const indexed = useQuery({ queryKey: ["sentx-indexed-artwork", token, serial], enabled: images.length === 0 || failed, staleTime: 3_600_000, retry: 1, queryFn: async () => {
+    let page = Math.max(1, Math.ceil(serial / 60));
+    // Burned serials shift page positions. Share actual pages, but match only the exact NFT.
+    for (let hop = 0; hop < 4; hop++) {
+      const result = await cache.fetchQuery({ queryKey: ["sentx-artwork-page", token, page], queryFn: () => getSentxCollectionNfts({ data: { token, page } }), staleTime: 3_600_000 });
+      const found = result.nfts.find((nft) => nft.serial === serial);
+      if (found) return found.images;
+      if (result.error) throw new Error(result.error);
+      const first = result.nfts[0]?.serial;
+      const last = result.nfts.at(-1)?.serial;
+      if ((first === undefined || serial < first) && page > 1) page--;
+      else if (last !== undefined && serial > last) page++;
+      else break;
+    }
+    return [] as string[];
+  } });
+  const published = indexed.data ?? [];
+  const picture = useQuery({ queryKey: ["sentx-nft-picture", token, serial], enabled: images.length === 0 || failed, staleTime: 3_600_000, retry: 3, queryFn: async () => {
     const response = await fetch(`${MIRROR}/api/v1/tokens/${token}/nfts/${serial}`, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) return [] as string[];
+    if (!response.ok) throw new Error("NFT artwork details are unavailable right now.");
     return (await getNftMetadata(await response.json() as Nft)).images;
   } });
-  return { images: images.length ? images : picture.data ?? [], pending: images.length === 0 && picture.isPending };
+  const alternatives = [...published, ...(picture.data ?? [])].filter((src) => !failed || !images.includes(src));
+  return { images: images.length && !failed ? images : [...new Set([...alternatives, ...images])], pending: images.length === 0 && published.length === 0 && picture.isPending };
 }
 function MarketArt({ item, fit, className, priority }: { item: Pick<MarketItem, "token" | "serial" | "name" | "images">; fit?: "cover" | "contain"; className?: string; priority?: boolean }) {
-  const picture = useNftPicture(item.token, item.serial, item.images);
-  return <NftArtwork images={picture.images} name={item.name} pending={picture.pending} {...(fit ? { fit } : {})} {...(className ? { className } : {})} {...(priority ? { priority } : {})} />;
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  const identity = `${item.token}/${item.serial}/${item.images.join("|")}`;
+  const picture = useNftPicture(item.token, item.serial, item.images, failedSource === identity);
+  return <NftArtwork images={picture.images} name={item.name} pending={picture.pending} onUnavailable={() => setFailedSource(identity)} {...(fit ? { fit } : {})} {...(className ? { className } : {})} {...(priority ? { priority } : {})} />;
 }
 
 function Tile({ item, tag, onOpen }: { item: MarketItem; tag?: ReactNode; onOpen: () => void }) {

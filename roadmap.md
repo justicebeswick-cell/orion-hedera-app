@@ -1,5 +1,10 @@
 # Orion Improvement Roadmap
 
+## Marketplace artwork reliability
+- [x] Recover broken supplied picture links using the NFT's published metadata and SentX's indexed artwork across listings, activity and collection items; handle shifted serial pages, image-only metadata, on-chain art and reconnection. All 570 regression tests pass.
+- [ ] Check artwork recovery and network reconnection, plus current artwork across every marketplace category in the browser.
+- [ ] Restore unavailable original artwork for older MFW's Big Fat Art Bag delisting events; the published image CID returns 404 from SentX's host and alternative gateways did not supply it. Requires the collection publisher to restore the original, not replacement artwork.
+
 ## Recovery phrase reveal
 - [x] Replace raw private-key viewing with the saved 24 recovery words and a compact Reveal / Copy / Close panel, keeping warnings and device-code checks.
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
