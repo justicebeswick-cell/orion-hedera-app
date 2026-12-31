@@ -5,8 +5,8 @@
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
 
 ## Premium owned-NFT viewing
-- [ ] Smooth phone and pointer tilt with frame-based easing, and show real SentX rarity diamonds on owned NFTs.
-- [ ] Verify fluid tilt, reset, rarity tiers and hidden/unavailable rarity in the running app and regression tests.
+- [x] Smooth phone and pointer tilt with frame-based easing, and show real SentX rarity diamonds on owned NFTs.
+- [x] Verify fluid tilt, reset, rarity tiers and hidden/unavailable rarity in the running app (simulated phone-tilt sensor and a real public wallet) and regression tests. Tilt on a physical iPhone remains unverified.
 - [x] Open owned collectibles in a dimensional holographic display with interactive angles, original-artwork mode and reset, shared by Studio and Vault.
 - [x] Verify phone and desktop interaction with real artwork and a simulated held NFT, touch tilt, keyboard angles, reset, original mode and reduced motion; 39 NFT checks pass. Physical iPhone viewing remains unverified.
 

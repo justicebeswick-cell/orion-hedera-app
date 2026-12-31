@@ -11,6 +11,11 @@ vi.mock("@/lib/account", () => ({ useAccount: () => ({ id: "0.0.1001", ready: tr
 vi.mock("@/lib/signer", () => ({ signMode: () => ({ kind: "device" }), createAndMintNft: vi.fn(), createFungibleToken: vi.fn() }));
 vi.mock("@/lib/nft-upload.functions", () => ({ confirmNftMedia: vi.fn(), uploadNftMedia: vi.fn() }));
 vi.mock("@/lib/nft-upload-client", () => ({ proveNftUpload: vi.fn() }));
+const rarityRows = vi.hoisted(() => ({ rows: [] as unknown[] }));
+vi.mock("@/lib/nft-rarity.functions", async () => {
+  const { rarityFromRow } = await import("@/lib/nft-rarity");
+  return { getWalletNftRarities: vi.fn(async () => rarityRows.rows.map(rarityFromRow).filter((row) => !!row)) };
+});
 import { Route } from "@/routes/studio.index";
 
 const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
@@ -20,6 +25,7 @@ const starMeta = (n: number) => btoa(JSON.stringify({ name: `Synthetic Star ${n}
 
 beforeEach(() => {
   requests.length = 0;
+  rarityRows.rows = [];
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const url = String(input); requests.push(url);
@@ -79,9 +85,44 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     expect(artwork).toHaveAttribute("src", "https://media.example/comet.png");
     const card = artwork.closest(".nft-hologram-card") as HTMLElement;
     fireEvent.keyDown(within(viewer).getByRole("group", { name: "Rotate NFT artwork" }), { key: "ArrowRight" });
-    expect(card.style.getPropertyValue("--holo-y")).toBe("11deg");
+    await waitFor(() => expect(card.style.getPropertyValue("--holo-y")).toBe("11deg"));
     fireEvent.click(within(viewer).getByRole("button", { name: "Reset viewing angle" }));
-    expect(card.style.getPropertyValue("--holo-y")).toBe("7deg");
+    await waitFor(() => expect(card.style.getPropertyValue("--holo-y")).toBe("7deg"));
+  });
+  it("An owner tilting the owned NFT sees it glide through in-between angles instead of jumping", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    const viewer = screen.getByRole("region", { name: "NFT artwork viewer" });
+    const card = (await within(viewer).findByRole("img", { name: "Synthetic Comet" })).closest(".nft-hologram-card") as HTMLElement;
+    const seen = new Set<string>();
+    const watch = new MutationObserver(() => seen.add(card.style.getPropertyValue("--holo-y")));
+    watch.observe(card, { attributes: true, attributeFilter: ["style"] });
+    fireEvent.keyDown(within(viewer).getByRole("group", { name: "Rotate NFT artwork" }), { key: "ArrowRight" });
+    await waitFor(() => expect(card.style.getPropertyValue("--holo-y")).toBe("11deg"));
+    watch.disconnect();
+    const between = [...seen].map(parseFloat).filter((value) => value > 7 && value < 11);
+    expect(between.length).toBeGreaterThanOrEqual(3);
+  });
+  it("An owner sees a rarity diamond with the real SentX rank on an NFT they hold and inside its viewer", async () => {
+    rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0", hideRarity: null }];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    const tile = await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" });
+    const badge = await within(tile).findByRole("img", { name: /Legendary rarity, rank 51/ });
+    expect(badge).toHaveAttribute("data-tier", "legendary");
+    expect(badge).toHaveTextContent("51");
+    fireEvent.click(tile);
+    const viewer = screen.getByRole("region", { name: "NFT artwork viewer" });
+    expect(within(viewer).getByRole("img", { name: /Legendary rarity, rank 51/ })).toHaveTextContent("Legendary");
+  });
+  it("An owner holding an NFT whose collection hides rarity, or has none published, sees no rarity diamond", async () => {
+    rarityRows.rows = [{ tokenaddress: "0.0.7001", serialId: 4, rarityRank: 51, rarityPct: "0.0102", nftcount: 5000, rarityColor: "rrank0", hideRarity: 1 }];
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    const tile = await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" });
+    await screen.findByText("Synthetic Comet");
+    expect(within(tile).queryByRole("img", { name: /rarity/ })).not.toBeInTheDocument();
   });
   it("An owner can switch the owned NFT to its original artwork without changing the picture", async () => {
     await openNfts();

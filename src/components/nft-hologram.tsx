@@ -25,9 +25,10 @@ export function NftHologram({ images, name, pending, children, onArtwork }: { im
   const held = useRef(false);
   const release = () => { held.current = false; setDragging(false); };
   const paint = (x: number, y: number) => {
+    // The exact angle is kept for the next frame; only the painted value is rounded, so easing never stalls short of its destination.
+    angle.current = { x, y };
     x = Math.round(x * 100) / 100;
     y = Math.round(y * 100) / 100;
-    angle.current = { x, y };
     for (const node of [surface.current, root.current]) {
       node?.style.setProperty("--holo-x", `${x}deg`);
       node?.style.setProperty("--holo-y", `${y}deg`);
