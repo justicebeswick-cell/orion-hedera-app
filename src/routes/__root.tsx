@@ -137,11 +137,6 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-dvh w-full max-w-full bg-background" style={{ backgroundColor: "#000000" }}>
         {children}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;var hold=reduce?450:2600;var fade=reduce?150:600;function arm(){document.documentElement.classList.remove("launch-complete");window.clearTimeout(window.__orionLaunchTimer);window.clearTimeout(window.__orionLaunchFade);window.__orionLaunchTimer=window.setTimeout(function(){var splash=document.querySelector(".launch-screen");if(splash)splash.classList.add("launch-leaving");window.__orionLaunchFade=window.setTimeout(function(){document.documentElement.classList.add("launch-complete");},fade);},hold);}arm();window.addEventListener("pageshow",function(e){if(e.persisted)arm();});})();`,
-          }}
-        />
         <Scripts />
       </body>
     </html>

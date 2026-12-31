@@ -29,7 +29,11 @@ export function LaunchScreen() {
     const firstPaint = generation === 0 ? performance.getEntriesByType?.("paint").find((entry) => entry.name === "first-contentful-paint")?.startTime : undefined;
     const initialElapsed = firstPaint === undefined ? 0 : Math.max(0, now - firstPaint);
     const stopTimeline = runLaunchTimeline(() => setLeaving(true), () => setVisible(false), prefersReduced, Math.max(0, LAUNCH_VISIBLE_HOLD_MS - initialElapsed));
-    const frame = requestAnimationFrame(() => { void hideNativeSplash(); });
+    // Keep the installed splash through one painted web frame, then crossfade to the matching poster.
+    let nativeFrame = 0;
+    const frame = requestAnimationFrame(() => {
+      nativeFrame = requestAnimationFrame(() => { void hideNativeSplash(); });
+    });
     let started = false;
     let pending = false;
     let disposed = false;
@@ -60,6 +64,7 @@ export function LaunchScreen() {
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(nativeFrame);
       stopTimeline();
       media?.pause();
       media?.removeEventListener("loadeddata", start);

@@ -31,7 +31,7 @@ export async function hideNativeSplash() {
     const { Capacitor } = await import("@capacitor/core");
     if (!Capacitor.isNativePlatform()) return;
     const { SplashScreen } = await import("@capacitor/splash-screen");
-    await SplashScreen.hide({ fadeOutDuration: 0 });
+    await SplashScreen.hide({ fadeOutDuration: 180 });
   } catch {
     // Browser previews and tests have no native splash to dismiss.
   }

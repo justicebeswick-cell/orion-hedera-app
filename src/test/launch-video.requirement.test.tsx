@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { LaunchScreen } from "@/components/launch-screen";
 import { WalletStorageGate } from "@/components/wallet-storage-gate";
@@ -119,6 +119,24 @@ describe("The splash shows the logo immediately and finishes in about 3.2 second
     fireEvent.playing(video);
     expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("img", { name: "Orion logo" })).not.toBeInTheDocument());
+  });
+
+  it("A visitor sees the splash stay in place throughout its exit and leave only when the fade completes", async () => {
+    let fade = () => {};
+    let complete = () => {};
+    vi.mocked(runLaunchTimeline).mockImplementation((onFade, onComplete) => {
+      fade = onFade;
+      complete = onComplete;
+      return () => {};
+    });
+    render(<LaunchScreen />);
+    await act(async () => {});
+    const splash = screen.getByRole("status", { name: "Opening Orion" });
+    act(() => fade());
+    expect(splash).toHaveClass("launch-leaving");
+    expect(screen.getByRole("status", { name: "Opening Orion" })).toBeInTheDocument();
+    act(() => complete());
+    expect(screen.queryByRole("status", { name: "Opening Orion" })).not.toBeInTheDocument();
   });
 
   it("A website visitor receives the splash poster in the page before the app's code has loaded", () => {

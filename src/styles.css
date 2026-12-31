@@ -431,7 +431,7 @@
 .launch-screen:not(.launch-ready) .launch-brand { visibility: hidden; }
 .launch-screen:not(.launch-ready) *, .launch-paused *, .launch-screen:not(.launch-ready) *::before, .launch-paused *::before { animation-play-state: paused !important; }
 /* Keep controls behind the startup presentation, including keyboard focus. */
-:root:has(.launch-screen) :is(.app-dock-nav, .side-orbs, .side-orb-solo) { visibility: hidden !important; }
+:root:has(.launch-screen:not(.launch-leaving)) :is(.app-dock-nav, .side-orbs, .side-orb-solo) { visibility: hidden !important; }
 .launch-screen .orion-home-rings { stroke: var(--signal); }
 .launch-screen .orion-home-node { fill: var(--signal); }
 .launch-logo { position: relative; width: 148px; height: 148px; object-fit: contain; margin-bottom: -14px;
@@ -2235,7 +2235,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .launch-atmosphere { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 43%, color-mix(in oklab, var(--launch-accent) 8%, transparent), transparent 56%);
   animation: launch-atmosphere-in 2.2s ease both; }
-.launch-leaving { animation: launch-exit-soft .6s cubic-bezier(.4,0,.2,1) both; }
+.launch-leaving { animation: launch-exit-soft .6s cubic-bezier(.4,0,.2,1) both; pointer-events: none; }
 .launch-aura { position: absolute; inset: -38%; z-index: -1; border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse, color-mix(in oklab, var(--launch-accent) 16%, transparent), color-mix(in oklab, var(--launch-accent) 5%, transparent) 38%, transparent 67%);
   animation: orium-aura 2.2s cubic-bezier(.22,1,.36,1) both; }
@@ -2303,8 +2303,8 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   object-fit: contain;
   background: #000;
 }
-.launch-ignition .launch-media-frame > video { position: absolute; inset: 0; opacity: 0; }
-.launch-ignition .launch-poster { position: absolute; inset: 0; opacity: 1; }
+.launch-ignition .launch-media-frame > video { position: absolute; inset: 0; opacity: 0; transition: opacity .24s cubic-bezier(.4,0,.2,1); will-change: opacity; }
+.launch-ignition .launch-poster { position: absolute; inset: 0; opacity: 1; transition: opacity .24s cubic-bezier(.4,0,.2,1); will-change: opacity; }
 .launch-ignition .launch-media-frame[data-playing="true"] > video { opacity: 1; }
 .launch-ignition .launch-media-frame[data-playing="true"] .launch-poster { opacity: 0; }
 .launch-ignition .launch-wordmark {
@@ -2332,9 +2332,6 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   animation: launch-tag-in .8s cubic-bezier(.22,1,.36,1) 1.15s both;
 }
 html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-events: none; }
-.launch-ignition.launch-leaving .launch-brand {
-  animation: launch-ignition-exit .6s cubic-bezier(.65,0,.35,1) both;
-}
 .launch-ignition.launch-reduced .launch-name,
 .launch-ignition.launch-reduced .launch-tag { animation: none; opacity: 1; transform: none; }
 @keyframes launch-word-in {
@@ -2345,10 +2342,6 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes launch-ignition-exit {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.04); }
-}
 @media (max-height: 520px) {
   .launch-logo-stage { width: min(42vh, 220px); }
   .launch-ignition .launch-wordmark { margin-top: 12px; width: min(36vw, 150px); }
@@ -2356,7 +2349,6 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 @media (prefers-reduced-motion: reduce) {
   .launch-ignition .launch-name,
   .launch-ignition .launch-tag { animation: none !important; opacity: 1; transform: none; }
-  .launch-ignition.launch-leaving .launch-brand { animation: launch-exit-soft .15s linear both; }
 }
 
 /* ───────── December 30 refresh ───────── */
