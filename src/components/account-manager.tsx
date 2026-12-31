@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Copy, Eye, EyeOff, KeyRound, ListOrdered, Pencil, ShieldAlert, Trash2, Wallet } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, KeyRound, Pencil, ShieldAlert, Trash2, Wallet } from "lucide-react";
 import { Panel, Label } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
 import { VerifiedEmailCard } from "@/components/verified-email";
@@ -10,7 +10,7 @@ import { copySensitive } from "@/lib/clipboard";
 import { audit } from "@/lib/guard";
 import {
   clearKeystore, forgetSavedAccount, keystoreHasPhrase, listSavedAccounts, readKeystoreMeta, renameSavedAccount,
-  revealRecoveryPhrase, unlockKeystore, type SavedAccount, type StoredKey,
+  revealRecoveryPhrase, type SavedAccount, type StoredKey,
 } from "@/lib/keystore";
 
 const PROMISES = [
@@ -20,8 +20,8 @@ const PROMISES = [
 ] as const;
 
 /** Shows a secret only after every warning is acknowledged and the device code is correct. Hides itself after a minute. */
-export function SecretReveal({ kind, onClose }: { kind: "words" | "key"; onClose: () => void }) {
-  const name = kind === "words" ? "recovery words" : "private key";
+export function SecretReveal({ onClose }: { onClose: () => void }) {
+  const name = "recovery words";
   const [agreed, setAgreed] = useState<boolean[]>(PROMISES.map(() => false));
   const [code, setCode] = useState("");
   const [secret, setSecret] = useState<string | null>(null);
@@ -35,9 +35,9 @@ export function SecretReveal({ kind, onClose }: { kind: "words" | "key"; onClose
   const open = async () => {
     setBusy(true); setErr("");
     try {
-      setSecret(kind === "words" ? await revealRecoveryPhrase(code) : await unlockKeystore(code));
+      setSecret(await revealRecoveryPhrase(code));
       setCode("");
-      audit({ action: kind === "words" ? "reveal words" : "reveal key", detail: `${kind === "words" ? "Recovery words" : "Private key"} shown in Settings`, ok: true });
+      audit({ action: "reveal words", detail: "Recovery words shown in Settings", ok: true });
     } catch (e) { setErr(e instanceof Error && e.message !== "Wrong passphrase" ? e.message : "That code is not right."); }
     finally { setBusy(false); }
   };
@@ -45,7 +45,7 @@ export function SecretReveal({ kind, onClose }: { kind: "words" | "key"; onClose
   if (!secret) return (
     <div className="secret-gate" role="group" aria-label={`Before you see your ${name}`}>
       <p className="secret-gate-title"><ShieldAlert size={16} aria-hidden="true" />Pause before you continue</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your {name} {kind === "words" ? "are" : "is"} the wallet itself. Tick each line to confirm you understand.</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Your {name} are the wallet itself. Tick each line to confirm you understand.</p>
       <ul className="mt-3 space-y-2">
         {PROMISES.map((text, i) => (
           <li key={text}><label className="secret-promise"><input type="checkbox" checked={agreed[i] ?? false} onChange={(e) => setAgreed(agreed.map((v, j) => (j === i ? e.target.checked : v)))} /><span>{text}</span></label></li>
@@ -60,22 +60,19 @@ export function SecretReveal({ kind, onClose }: { kind: "words" | "key"; onClose
     </div>
   );
 
-  const words = kind === "words" ? secret.trim().split(/\s+/) : [];
   return (
-    <div className="secret-gate secret-gate-open">
-      <p className="secret-gate-title"><ShieldAlert size={16} aria-hidden="true" />Your {name} — keep {kind === "words" ? "them" : "it"} private</p>
-      {kind === "words" ? (
-        <ol className={`mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3 ${visible ? "" : "secret-blur"}`} aria-hidden={!visible} data-testid="secret-value">
-          {words.map((word, i) => <li key={i} className="flex min-h-9 min-w-0 items-center gap-1.5 rounded-md bg-graphite px-2 py-1.5"><span className="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span><span className="min-w-0 break-all">{visible ? word : "•••••"}</span></li>)}
-        </ol>
-      ) : (
-        <div className="mt-3 break-all rounded-md bg-graphite p-3 font-mono text-xs" data-testid="secret-value">{visible ? secret : "•".repeat(48)}</div>
-      )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" variant="secondary" onClick={() => setVisible(!visible)}>{visible ? <EyeOff /> : <Eye />}{visible ? "Cover" : "Uncover"}</Button>
-        <Button size="sm" variant="secondary" onClick={() => void copySensitive(secret).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {})}>{copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy"}</Button>
-        <Button size="sm" variant="ghost" onClick={onClose}>Done</Button>
+    <div className="secret-gate secret-gate-open recovery-reveal">
+      <span className="recovery-reveal-icon"><KeyRound size={26} strokeWidth={1.6} aria-hidden="true" /></span>
+      <h3 className="text-lg font-semibold text-foreground">Wallet recovery phrase</h3>
+      <p className="text-xs leading-relaxed text-destructive">Keep these 24 words somewhere only you can access. Never share them — they give full control of your wallet.</p>
+      <div className={`recovery-phrase-value ${visible ? "" : "recovery-phrase-covered"}`} aria-label={visible ? "Recovery phrase" : "Recovery phrase hidden"} data-testid="secret-value">
+        {visible ? secret.trim().split(/\s+/).map((word, i) => <span key={i}>{word}{" "}</span>) : <span aria-hidden="true">{Array.from({ length: 24 }, () => "•••••").join(" ")}</span>}
       </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setVisible(!visible)}>{visible ? <EyeOff /> : <Eye />}{visible ? "Hide" : "Reveal"}</Button>
+        <Button size="sm" variant="secondary" onClick={() => void copySensitive(secret).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {})}>{copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy"}</Button>
+      </div>
+      <Button className="w-full" onClick={onClose}>Close</Button>
       <p className="mt-2 text-[11px] text-muted-foreground">Closes by itself after 60 seconds. A copy is wiped from your clipboard after 45 seconds.</p>
     </div>
   );
@@ -93,7 +90,7 @@ export function AccountManager() {
   const [hasWords, setHasWords] = useState(false);
   const [name, setName] = useState("");
   const [renaming, setRenaming] = useState(false);
-  const [secret, setSecret] = useState<"words" | "key" | null>(null);
+  const [secret, setSecret] = useState(false);
   const [sure, setSure] = useState(false);
   const sync = () => {
     const m = readKeystoreMeta();
@@ -151,17 +148,12 @@ export function AccountManager() {
       {meta && <Panel>
         <Label>Keys to this wallet</Label>
         <p className="text-xs leading-relaxed text-muted-foreground">Kept locked on this device. You will be asked to confirm a few things and enter your device code before anything is shown.</p>
-        {secret ? <div className="mt-3"><SecretReveal key={secret} kind={secret} onClose={() => setSecret(null)} /></div> : (
+        {secret ? <div className="mt-3"><SecretReveal onClose={() => setSecret(false)} /></div> : (
           <div className="mt-3 space-y-2">
-            <button type="button" className="secret-row" disabled={!hasWords} onClick={() => setSecret("words")}>
-              <span className="settings-icon"><ListOrdered size={19} strokeWidth={1.7} aria-hidden="true" /></span>
+            <button type="button" className="secret-row" disabled={!hasWords} onClick={() => setSecret(true)}>
+              <span className="settings-icon"><KeyRound size={19} strokeWidth={1.7} aria-hidden="true" /></span>
               <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-medium text-foreground">24 recovery words</span><span className="block text-[11px] text-muted-foreground">{hasWords ? "Restores this wallet in Orion or any Hedera wallet" : "Not kept on this device for this wallet — use your written copy"}</span></span>
               {hasWords && <span className="text-xs font-medium text-primary">View</span>}
-            </button>
-            <button type="button" className="secret-row" onClick={() => setSecret("key")}>
-              <span className="settings-icon"><KeyRound size={19} strokeWidth={1.7} aria-hidden="true" /></span>
-              <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-medium text-foreground">Private key</span><span className="block text-[11px] text-muted-foreground">The single key that signs for this account</span></span>
-              <span className="text-xs font-medium text-primary">View</span>
             </button>
           </div>
         )}

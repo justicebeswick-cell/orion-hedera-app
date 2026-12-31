@@ -7,7 +7,7 @@ vi.mock("@/lib/biometric", () => ({ bioRemove: vi.fn() }));
 const WORDS = Array.from({ length: 24 }, (_, i) => `word${i + 1}`).join(" ");
 const meta = { publicKey: "test-public", evm: "test-evm", accountId: null };
 
-describe("The private key and recovery words are shown only after the warnings and the device code", () => {
+describe("Recovery words are shown only after the warnings and the device code", () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal("crypto", webcrypto); });
 
   it("A new wallet's recovery words are stored locked, and only the right device code reads them back", async () => {

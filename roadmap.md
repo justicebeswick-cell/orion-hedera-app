@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Recovery phrase reveal
+- [x] Replace raw private-key viewing with the saved 24 recovery words and a compact Reveal / Copy / Close panel, keeping warnings and device-code checks.
+- [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
+
 ## Premium owned-NFT viewing
 - [x] Open owned collectibles in a dimensional holographic display with interactive angles, original-artwork mode and reset, shared by Studio and Vault.
 - [x] Verify phone and desktop interaction with real artwork and a simulated held NFT, touch tilt, keyboard angles, reset, original mode and reduced motion; 39 NFT checks pass. Physical iPhone viewing remains unverified.
