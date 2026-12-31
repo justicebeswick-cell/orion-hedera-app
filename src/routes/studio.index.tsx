@@ -32,7 +32,7 @@ export const Route = createFileRoute("/studio/")({
 type Tab = "nfts" | "apps" | "chat";
 const TABS: { key: Tab; label: string; icon: typeof Gem }[] = [
   { key: "nfts", label: "NFTs", icon: Gem },
-  { key: "apps", label: "dApps", icon: LayoutGrid },
+  { key: "apps", label: "DAPPS", icon: LayoutGrid },
   { key: "chat", label: "Assistant", icon: MessageCircle },
 ];
 
@@ -114,9 +114,9 @@ function Studio() {
         <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-secondary" />}><StudioNfts /></Suspense>
       </div>
 
-      <div hidden={tab !== "apps"} role="tabpanel" aria-label="dApps" className="studio-view"><DappBrowser /></div>
+      <div hidden={tab !== "apps"} role="tabpanel" aria-label="DAPPS" className="studio-view"><DappBrowser /></div>
 
-      <div hidden={tab !== "chat"} role="tabpanel" aria-label="Assistant" className="studio-view">
+      <div hidden={tab !== "chat"} role="tabpanel" aria-label="Assistant" className="studio-view studio-assistant-view">
         <div className="studio-assistant">
           <div className="studio-assistant-head">
             <AurionLogo className="size-10 shrink-0" sizes="40px" />
@@ -203,6 +203,7 @@ function Studio() {
             })}
           </div>
 
+          <div className="studio-saved-grid">
           {threads.length > 0 && (
             <section>
               <div className="studio-section-title"><h3>Recent chats</h3><span className="tnum">{threads.length}</span></div>
@@ -241,7 +242,7 @@ function Studio() {
           {images.length > 0 && (
             <section>
               <div className="studio-section-title"><h3>Created images</h3><span className="tnum">{images.length}</span></div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="studio-saved-images">
                 {images.map((image) => (
                   <button
                     key={image.id}
@@ -257,6 +258,7 @@ function Studio() {
             </section>
           )}
 
+          </div>
           {(threads.length > 0 || images.length > 0) && (
             <Button
               variant="ghost"

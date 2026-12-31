@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => vi.fn(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
@@ -82,6 +82,43 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
     fireEvent.error(await within(row).findByRole("img", { name: "Synthetic Stars" }));
     expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://gateway.pinata.cloud/ipfs/bafymadeupstar/1.png");
+  });
+  it("An owner sees the NFT picture when the first details host returns an error page", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa("ipfs://sample-details/1.json") }], links: { next: null } });
+      if (url === "https://ipfs.filebase.io/ipfs/sample-details/1.json") return Promise.resolve(new Response("<html>Temporarily unavailable</html>"));
+      if (url === "https://gateway.pinata.cloud/ipfs/sample-details/1.json") return json({ name: "Synthetic Stars", image: "https://media.example/star.png" });
+      return original(input, init);
+    }));
+    await openNfts();
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(row).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/star.png");
+  });
+  it("An owner sees artwork from an older multipart image upload", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ name: "Synthetic Stars", image: "ar://sampleArt" })) }], links: { next: null } });
+      if (url === "https://arweave.net/sampleArt") {
+        const start = new TextEncoder().encode('--sample\r\ncontent-disposition: inline\r\n\r\n');
+        const end = new TextEncoder().encode('\r\n--sample--');
+        const bytes = new Uint8Array([...start, 137,80,78,71,13,10,26,10, ...end]);
+        return Promise.resolve(new Response(bytes));
+      }
+      return original(input, init);
+    }));
+    const create = vi.fn((_blob: Blob) => "blob:synthetic-art");
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+    await openNfts();
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    fireEvent.error(await within(row).findByRole("img", { name: "Synthetic Stars" }));
+    await waitFor(() => expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "blob:synthetic-art"));
+    fireEvent.load(within(row).getByRole("img", { name: "Synthetic Stars" }));
+    expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("data-loaded", "true");
+    expect(create.mock.calls[0]?.[0]).toMatchObject({ type: "image/png" });
   });
   it("An owner tapping an NFT in a market collection sees its picture, owner and traits, and can go back", async () => {
     await openNfts();

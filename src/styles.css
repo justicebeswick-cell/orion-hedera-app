@@ -2673,3 +2673,38 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 /* Original Studio-only stars, behind the refreshed content. */
 .studio-night-sky { --star-core: oklch(0.94 0.012 285); position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .studio-screen > :is(.shell-header, .shell-content) { position: relative; z-index: 1; }
+
+/* Assistant is a fitted canvas, not a vertically scrolling panel. */
+.app-shell[data-screen="page"].studio-screen .studio-assistant-view:not([hidden]) { flex: 1; overflow: hidden; padding-bottom: 0; }
+.studio-assistant-view .studio-assistant { height: 100%; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: clamp(8px, 1.5dvh, 18px); }
+.studio-assistant-view .studio-assistant > * { flex-shrink: 0; min-width: 0; }
+.studio-assistant-view .studio-composer-shell { flex: 1 1 auto; min-height: 136px; max-height: 260px; display: flex; flex-direction: column; }
+.studio-assistant-view .studio-composer-shell textarea { flex: 1; min-height: 48px; max-height: none; }
+.studio-assistant-view .studio-composer-toolbar { flex-shrink: 0; }
+.studio-saved-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.studio-saved-grid:empty { display: none; }
+.studio-saved-grid > section { min-width: 0; }
+.studio-saved-grid > section:only-child { grid-column: 1 / -1; }
+.studio-saved-grid .studio-section-title { margin: 0 0 6px; }
+.studio-saved-grid .studio-section-title h3 { font-size: 13px; }
+.studio-saved-grid .studio-threads { display: flex; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.studio-saved-grid .studio-threads li { flex: 0 0 100%; min-width: 0; }
+.studio-saved-grid .studio-threads li + li { border-top: 0; border-left: 1px solid var(--glass-edge); }
+.studio-saved-grid .studio-thread { padding: 8px; gap: 8px; }
+.studio-saved-grid .studio-thread-mark { width: 28px; height: 28px; }
+.studio-saved-images { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.studio-saved-images > button { width: 64px; height: 64px; flex-shrink: 0; }
+.studio-saved-images img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-height: 680px) {
+ .studio-assistant-view .studio-assistant { gap: 2px; }
+ .studio-assistant-view .studio-assistant-head h2 { font-size: 18px; }
+ .studio-assistant-view .studio-composer-shell { min-height: 120px; padding-block: 8px; }
+ .studio-assistant-view .studio-composer-toolbar { padding-top: 4px; margin-top: 0; }
+ .app-shell[data-screen="page"] .studio-assistant-view .studio-starters { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: thin; }
+ .studio-assistant-view .studio-starters > button { flex-shrink: 0; min-height: 36px; padding: 6px 10px; }
+ .studio-assistant-view .studio-saved-images > button { width: 48px; height: 48px; }
+ .studio-assistant-view .studio-assistant > p { font-size: 10px; }
+}
+.studio-saved-grid .studio-thread .min-w-0 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-saved-grid .studio-threads li { height: 58px; }
+.studio-saved-grid .studio-section-title { white-space: nowrap; gap: 4px; }

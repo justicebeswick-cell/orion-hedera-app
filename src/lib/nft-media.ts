@@ -29,3 +29,27 @@ export function detectNftImageType(
     return "image/webp";
   return null;
 }
+
+/** Unwrap older public multipart artwork without interpreting any HTML or script. */
+export function unwrapNftImage(bytes: Uint8Array): { bytes: Uint8Array; type: string } | null {
+  const header = new TextDecoder().decode(bytes.slice(0, 4096));
+  if (!header.startsWith("--")) return null;
+  const boundary = header.split(/\r?\n/, 1)[0];
+  const inline = header.indexOf("content-disposition: inline");
+  if (!boundary || inline < 0) return null;
+  const separator = /\r?\n\r?\n/.exec(header.slice(inline));
+  if (!separator) return null;
+  const start = inline + (separator.index ?? 0) + separator[0].length;
+  const marker = new TextEncoder().encode(boundary);
+  let end = bytes.length;
+  for (let i = start; i <= bytes.length - marker.length; i++) {
+    if (bytes[i - 1] === 10 && marker.every((value, j) => bytes[i + j] === value)) {
+      end = i - 1;
+      if (bytes[end - 1] === 13) end--;
+      break;
+    }
+  }
+  const payload = bytes.slice(start, end);
+  const type = detectNftImageType(payload);
+  return type ? { bytes: payload, type } : null;
+}

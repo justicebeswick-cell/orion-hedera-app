@@ -82,7 +82,12 @@ export async function getNftMetadata(nft: Nft): Promise<NftMetadata> {
       for (const url of urls) {
         try {
           const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) });
-          if (response.ok) { found = await response.text(); break; }
+          if (response.ok) {
+            const candidate = await response.text();
+            // A gateway may return an HTML error page with HTTP 200; do not cache it as missing metadata.
+            const content = candidate.trim();
+            if (content.startsWith("{") || content.startsWith("--")) { found = candidate; break; }
+          }
         } catch { /* try the next host */ }
       }
       if (found === null) throw new NftMediaBusy();

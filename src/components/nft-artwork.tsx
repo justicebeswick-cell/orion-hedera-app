@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { unwrapNftImage } from "@/lib/nft-media";
 import { ImageIcon } from "lucide-react";
 import { getCollectionNfts, getNftMetadata, NftMediaBusy, type Nft } from "@/lib/nfts";
 
@@ -10,6 +11,8 @@ const ROUNDS = 4;
 /** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
 export function NftArtwork({ images, name, pending = false, fit = "cover", className = "" }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string }) {
   const key = images.join("|");
+  const [unwrapped, setUnwrapped] = useState<{ source: string; url: string } | null>(null);
+  useEffect(() => () => { if (unwrapped) URL.revokeObjectURL(unwrapped.url); }, [unwrapped]);
   const [step, setStep] = useState({ key, index: 0, loaded: false, waiting: false });
   const current = step.key === key ? step : { key, index: 0, loaded: false, waiting: false };
   const round = Math.floor(current.index / Math.max(images.length, 1));
@@ -25,10 +28,23 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
     // A new round starts only after a pause, so slow hosts get time to find the file.
     setStep({ key, index: next, loaded: false, waiting: images.length > 0 && next % images.length === 0 && next / images.length < ROUNDS });
   };
+  const recover = async () => {
+    if (!src || unwrapped?.source === src || !new URL(src).hostname.endsWith("arweave.net")) { failed(); return; }
+    try {
+      const response = await fetch(src, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) });
+      if (!response.ok || Number(response.headers.get("content-length")) > 20_000_000) { failed(); return; }
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength > 20_000_000) { failed(); return; }
+      const image = unwrapNftImage(new Uint8Array(buffer));
+      if (!image) { failed(); return; }
+      const url = URL.createObjectURL(new Blob([image.bytes.slice().buffer], { type: image.type }));
+      setUnwrapped({ source: src, url });
+    } catch { failed(); }
+  };
   const busy = pending || current.waiting || (!!src && !current.loaded);
   return <div className={`nft-art ${className}`} data-fit={fit} data-busy={busy ? "true" : undefined}>
-    {src && !current.waiting ? <img key={src} src={src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
-      onLoad={() => setStep({ ...current, loaded: true })} onError={failed} />
+    {src && !current.waiting ? <img key={unwrapped?.source === src ? unwrapped.url : src} src={unwrapped?.source === src ? unwrapped.url : src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
+      onLoad={() => setStep({ ...current, loaded: true })} onError={() => { void recover(); }} />
       : !busy && <ImageIcon className="nft-art-empty" aria-hidden="true" />}
   </div>;
 }

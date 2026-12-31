@@ -249,7 +249,7 @@
 - [x] NFT market: pictures load from working hosts with retries, collections shown as cards, tapping opens items and details; checked in the browser at wide and phone sizes.
 - [x] Apps under Discover redesigned: 17 checked apps with their own logos, categories, search, favorites and recent; checked in the browser at wide and phone sizes.
 - [ ] Live asking prices and in-app buying for individual NFTs — needs SentX partner approval or a SentX API key from the owner.
-- [ ] A few collections (e.g. Just PFP Art) store pictures in a wrapped format the browser cannot show yet.
+- [x] Recover wrapped image uploads, including Just PFP Art; its real cover now loads in Studio.
 
 ## Studio refresh, Vault and Receive (Dec 31)
 - [x] Remove Agents and the stars from Studio; lead with NFTs and Apps, keep the assistant with its model choices; checked in the browser at phone and wide sizes.
@@ -266,3 +266,9 @@
 - [x] Settings → Accounts: name, linked email, recovery words and private key behind warnings and the device code, remove from device; words and warnings checked in the browser at phone size, all 514 tests pass.
 - [ ] Real emailed sign-in for the email setup has not been exercised end to end — needs the owner to try it with a real inbox.
 - [ ] Typed 6-digit email codes (and email setup in the iPhone app) — needs an email sending address on a domain the owner sets up (More → Emails).
+
+## Stationary Assistant and DAPPS label
+- [x] Fit the Assistant tab without vertical scrolling; keep model, message tools, starters and horizontally browsable saved content visible.
+- [x] Capitalize the Studio tab as DAPPS; checked opening its panel.
+- [x] Verify 652×579, 390×579, 390×844 and 1280×1800 with saved chats/images and no vertical panel movement.
+- [x] Recover older multipart NFT images and skip gateway HTML error pages; real Just PFP Art cover loaded at 2230×2230 in Studio. All existing tests and the new fallback checks pass; availability of every published NFT image cannot be guaranteed.
