@@ -20,13 +20,57 @@ export async function getCollectionNfts(token: string, next?: string, limit = 12
   if (!TOKEN_ID.test(token)) throw new Error("NFT mirror: invalid collection.");
   const url = next ? new URL(next, MIRROR) : new URL(`/api/v1/tokens/${token}/nfts?limit=${limit}&order=asc`, MIRROR);
   if (url.origin !== MIRROR || !url.pathname.startsWith(`/api/v1/tokens/${token}/nfts`)) throw new Error("NFT mirror: invalid page.");
+  const from = Number(url.searchParams.get("contract"));
+  if (Number.isSafeInteger(from) && from > 0) return getContractNfts(token, from, limit);
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error("NFT mirror: collection unavailable. Try again.");
-  return response.json();
+  const page: NftPage = await response.json();
+  // Some collections are smart contracts rather than Hedera tokens, so the token list is empty; read those from the contract.
+  if (!next && Array.isArray(page.nfts) && page.nfts.length === 0) return getContractNfts(token, 1, limit).catch(() => page);
+  return page;
 }
 
-// Public IPFS hosts, tried in order: several older hosts no longer serve files, so every IPFS link is re-pointed here.
-const IPFS_HOSTS = ["https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
+const word = (value: number) => value.toString(16).padStart(64, "0");
+
+async function contractCall(to: string, data: string): Promise<string | null> {
+  try {
+    const response = await fetch(`${MIRROR}/api/v1/contracts/call`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to, data, block: "latest" }), signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return null;
+    const result: unknown = (await response.json()).result;
+    return typeof result === "string" && /^0x[0-9a-f]*$/i.test(result) ? result.slice(2) : null;
+  } catch { return null; }
+}
+
+/** The text a contract returns, decoded from its standard encoding. */
+function contractText(hex: string | null): string | null {
+  if (!hex || hex.length < 128) return null;
+  const offset = Number.parseInt(hex.slice(0, 64), 16) * 2;
+  const length = Number.parseInt(hex.slice(offset, offset + 64), 16);
+  if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || length < 1 || length > 4096) return null;
+  const body = hex.slice(offset + 64, offset + 64 + length * 2);
+  if (body.length !== length * 2) return null;
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(body.match(/../g) ?? [], (byte) => Number.parseInt(byte, 16))); } catch { return null; }
+}
+
+/** NFTs of a contract-based collection (the ERC-721 kind), read through the public mirror; nothing here signs or spends. */
+async function getContractNfts(token: string, from: number, limit: number): Promise<NftPage> {
+  const empty: NftPage = { nfts: [], links: { next: null } };
+  const lookup = await fetch(`${MIRROR}/api/v1/contracts/${token}`, { signal: AbortSignal.timeout(15000) });
+  if (!lookup.ok) return empty;
+  const address: unknown = (await lookup.json()).evm_address;
+  if (typeof address !== "string" || !/^0x[0-9a-f]{40}$/i.test(address)) return empty;
+  const supply = Number.parseInt((await contractCall(address, "0x18160ddd")) ?? "", 16);
+  const last = Number.isSafeInteger(supply) && supply > 0 ? Math.min(supply, from + limit - 1) : from + limit - 1;
+  const serials = Array.from({ length: Math.max(last - from + 1, 0) }, (_, index) => from + index);
+  const links = await Promise.all(serials.map((serial) => contractCall(address, `0xc87b56dd${word(serial)}`).then(contractText)));
+  const nfts = serials.flatMap((serial, index) => { const link = links[index]; return link ? [{ token_id: token, serial_number: serial, account_id: "", metadata: btoa(unescape(encodeURIComponent(link))) }] : []; });
+  const more = Number.isSafeInteger(supply) ? last < supply : nfts.length === serials.length;
+  return { nfts, links: { next: more && nfts.length ? `/api/v1/tokens/${token}/nfts?contract=${last + 1}` : null } };
+}
+
+// Hosts that serve IPFS files, tried in order: several older hosts no longer serve files, so every IPFS link is re-pointed here.
+// SentX's picture host answers first for the collections on its market; the public hosts cover everything else.
+const IPFS_HOSTS = ["https://sentx.b-cdn.net/", "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
 const IPFS_PATH = /^https:\/\/[a-z0-9.-]+\/ipfs\/([a-z0-9]{40,}(?:[/?#].*)?)$/i;
 const IPFS_SUBDOMAIN = /^https:\/\/([a-z0-9]{40,})\.ipfs\.[a-z0-9.-]+(\/.*)?$/i;
 const BARE_CID = /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{50,})(\/.*)?$/;
@@ -49,6 +93,8 @@ export function nftUrls(value: unknown): string[] {
   if (text.startsWith("ipfs://")) ipfs = text.slice(7).replace(/^ipfs\//, "");
   else if (BARE_CID.test(text)) ipfs = text;
   else { const path = IPFS_PATH.exec(text), sub = IPFS_SUBDOMAIN.exec(text); if (path) ipfs = path[1] ?? null; else if (sub) ipfs = `${sub[1]}${sub[2] ?? ""}`; }
+  // A "#" inside an IPFS file name is part of the name, not a page anchor, so it must be escaped to reach the file.
+  if (ipfs) ipfs = ipfs.replace(/#/g, "%23");
   const sources = ipfs ? IPFS_HOSTS.map((host) => host + ipfs) : [text.startsWith("ar://") ? `https://arweave.net/${text.slice(5)}` : text];
   return sources.map(safeUrl).filter((url): url is string => !!url);
 }
@@ -81,7 +127,7 @@ export async function getNftMetadata(nft: Nft): Promise<NftMetadata> {
       let found: string | null = null;
       for (const url of urls) {
         try {
-          const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(10000) });
+          const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(6000) });
           if (response.ok) {
             const candidate = await response.text();
             // A gateway may return an HTML error page with HTTP 200; do not cache it as missing metadata.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { unwrapNftImage } from "@/lib/nft-media";
 import { ImageIcon } from "lucide-react";
@@ -7,6 +7,7 @@ import { getCollectionNfts, getNftMetadata, NftMediaBusy, type Nft } from "@/lib
 const HOUR = 3_600_000;
 
 const ROUNDS = 4;
+const STALL = 12_000;
 
 /** NFT picture that fades in, shimmers while it loads, moves to the next host when one fails and asks again when all are slow. */
 export function NftArtwork({ images, name, pending = false, fit = "cover", className = "" }: { images: string[]; name: string; pending?: boolean; fit?: "cover" | "contain"; className?: string }) {
@@ -41,8 +42,25 @@ export function NftArtwork({ images, name, pending = false, fit = "cover", class
       setUnwrapped({ source: src, url });
     } catch { failed(); }
   };
+  // A host that never answers gives no error, so a picture still loading after a while moves on to the next host.
+  // Pictures further down the page start loading only when scrolled near, so the wait counts from when they come into view.
+  const frame = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const node = frame.current;
+    if (!node || typeof IntersectionObserver === "undefined") { setInView(true); return; }
+    const watch = new IntersectionObserver((entries) => setInView(entries.some((entry) => entry.isIntersecting)));
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
+  const stalled = inView && !!src && !current.loaded && !current.waiting && unwrapped?.source !== src;
+  useEffect(() => {
+    if (!stalled) return;
+    const timer = setTimeout(() => setStep((now) => (now.key === key && now.index === current.index && !now.loaded ? { key, index: now.index + 1, loaded: false, waiting: false } : now)), STALL);
+    return () => clearTimeout(timer);
+  }, [stalled, key, current.index]);
   const busy = pending || current.waiting || (!!src && !current.loaded);
-  return <div className={`nft-art ${className}`} data-fit={fit} data-busy={busy ? "true" : undefined}>
+  return <div ref={frame} className={`nft-art ${className}`} data-fit={fit} data-busy={busy ? "true" : undefined}>
     {src && !current.waiting ? <img key={unwrapped?.source === src ? unwrapped.url : src} src={unwrapped?.source === src ? unwrapped.url : src} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" data-loaded={current.loaded ? "true" : undefined}
       onLoad={() => setStep({ ...current, loaded: true })} onError={() => { void recover(); }} />
       : !busy && <ImageIcon className="nft-art-empty" aria-hidden="true" />}

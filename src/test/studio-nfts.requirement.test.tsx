@@ -74,14 +74,14 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Market" }));
     const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
     const picture = await within(row).findByRole("img", { name: "Synthetic Stars" });
-    expect(picture).toHaveAttribute("src", "https://ipfs.filebase.io/ipfs/bafymadeupstar/1.png");
+    expect(picture).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/1.png");
   });
   it("An owner whose first picture host fails still sees the collection's picture from the next host", async () => {
     await openNfts();
     fireEvent.click(screen.getByRole("tab", { name: "Market" }));
     const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
     fireEvent.error(await within(row).findByRole("img", { name: "Synthetic Stars" }));
-    expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://gateway.pinata.cloud/ipfs/bafymadeupstar/1.png");
+    expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://ipfs.filebase.io/ipfs/bafymadeupstar/1.png");
   });
   it("An owner sees the NFT picture when the first details host returns an error page", async () => {
     const original = vi.mocked(fetch).getMockImplementation()!;
@@ -120,13 +120,41 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     expect(within(row).getByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("data-loaded", "true");
     expect(create.mock.calls[0]?.[0]).toMatchObject({ type: "image/png" });
   });
+  it("An owner opening Market sees the picture of a collection that is a smart contract", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    const text = (value: string) => { const hex = Array.from(new TextEncoder().encode(value), (b) => b.toString(16).padStart(2, "0")).join(""); return "0x" + (32).toString(16).padStart(64, "0") + (hex.length / 2).toString(16).padStart(64, "0") + hex.padEnd(Math.ceil(hex.length / 64) * 64, "0"); };
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [], links: { next: null } });
+      if (url.endsWith("/contracts/call")) return json({ result: String(init?.body).includes("0x18160ddd") ? "0x" + (5).toString(16).padStart(64, "0") : text("https://details.example/star/1") });
+      if (url.includes("/contracts/0.0.8001")) return json({ evm_address: "0x" + "cd".repeat(20) });
+      if (url === "https://details.example/star/1") return json({ name: "Synthetic Stars #1", image: "https://media.example/contract-star.png" });
+      return original(input, init);
+    }));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(row).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://media.example/contract-star.png");
+  });
+  it("An owner sees an NFT picture whose file name contains a # sign", async () => {
+    const original = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/tokens/0.0.8001/nfts")) return json({ nfts: [{ token_id: "0.0.8001", serial_number: 1, account_id: "0.0.2002", metadata: btoa(JSON.stringify({ name: "Synthetic Stars", image: "ipfs://bafymadeupstar/STAR#1.png" })) }], links: { next: null } });
+      return original(input, init);
+    }));
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    const row = await screen.findByRole("button", { name: "View Synthetic Stars" });
+    expect(await within(row).findByRole("img", { name: "Synthetic Stars" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/STAR%231.png");
+  });
   it("An owner tapping an NFT in a market collection sees its picture, owner and traits, and can go back", async () => {
     await openNfts();
     fireEvent.click(screen.getByRole("tab", { name: "Market" }));
     fireEvent.click(await screen.findByRole("button", { name: "View Synthetic Stars" }));
     fireEvent.click(await screen.findByRole("button", { name: "View item #2" }));
     expect(await screen.findByRole("heading", { name: "Synthetic Star 2" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Synthetic Star 2" })).toHaveAttribute("src", "https://ipfs.filebase.io/ipfs/bafymadeupstar/2.png");
+    expect(screen.getByRole("img", { name: "Synthetic Star 2" })).toHaveAttribute("src", "https://sentx.b-cdn.net/bafymadeupstar/2.png");
     expect(screen.getByText("0.0.2002")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Traits" })).getByText("Violet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Buy or make an offer on SentX/ })).toHaveAttribute("href", "https://sentx.io/nft-marketplace/collections");

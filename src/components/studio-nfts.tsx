@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, Flame, ImageIcon, Search, Sparkles, Store } from "lucide-react";
@@ -89,6 +89,7 @@ function Market({ accountId }: { accountId: string }) {
 function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId: string }) {
   const cache = useQueryClient();
   const [item, setItem] = useState<Nft | null>(null);
+  const [contract, setContract] = useState(false);
   const facts = useQuery({ queryKey: ["nft-market-facts", row.token], queryFn: () => getCollectionFacts(row.token), staleTime: 60_000, retry: 1 });
   const data = facts.data ?? { ...row, highestOffer: null, floor24hAgo: null };
   const change = data.floor !== null && data.floor24hAgo ? ((data.floor - data.floor24hAgo) / data.floor24hAgo) * 100 : null;
@@ -111,9 +112,9 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
       {fact("Supply", data.supply?.toLocaleString("en-US") ?? "—")}
       {fact("Floor yesterday", hbar(data.floor24hAgo))}
     </dl>
-    <CollectionItems token={row.token} onOpen={setItem} />
+    <CollectionItems token={row.token} onOpen={setItem} onContract={setContract} />
     <MarketTrade url={data.url} verb="Buy or make an offer" />
-    <div className="space-y-2 border-t border-border pt-4">
+    {!contract && <div className="space-y-2 border-t border-border pt-4">
       <p className="text-sm font-medium">Add to this wallet</p>
       <p className="vault-subtle">Lets {accountId} receive NFTs from this collection. Network fee about $0.05.</p>
       <SignButton accountId={accountId} verb="Add collection to wallet" run={async (pass) => {
@@ -125,15 +126,18 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
           return txId;
         } catch (error) { audit({ action: "NFT association", detail: `${row.token} · ${(error as Error).message}`, ok: false }); throw error; }
       }} done={(txId) => <><p className="font-semibold text-success">Collection added to your wallet</p><a href={`${HASHSCAN}/transaction/${txId}`} target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs text-foreground">View transaction ↗</a></>} />
-    </div>
+    </div>}
   </>;
 }
 
 /** The collection's NFTs with their pictures, read straight from Hedera. */
-function CollectionItems({ token, onOpen }: { token: string; onOpen: (nft: Nft) => void }) {
+function CollectionItems({ token, onOpen, onContract }: { token: string; onOpen: (nft: Nft) => void; onContract: (contract: boolean) => void }) {
   const items = useInfiniteQuery({ queryKey: ["nft-collection-items", token], initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => getCollectionNfts(token, pageParam), getNextPageParam: (last) => last.links.next ?? undefined, staleTime: 300_000, retry: 1 });
   const rows = items.data?.pages.flatMap((page) => page.nfts) ?? [];
+  // Contract-based collections carry no owner account on their NFTs and need no "add to wallet" step.
+  const contract = rows.length > 0 && rows[0]?.account_id === "";
+  useEffect(() => { onContract(contract); }, [contract, onContract]);
   return <section className="grid gap-3" aria-label="NFTs in this collection">
     <div className="vault-section-title"><h2>In this collection</h2><span className="vault-subtle">Tap one for details</span></div>
     {items.isPending && <div className="nft-tile-grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((key) => <div key={key} className="nft-art" data-busy="true" />)}</div>}
@@ -165,13 +169,13 @@ function ItemView({ nft, collection, accountId, url, onBack }: { nft: Nft; colle
         <DialogDescription className="mt-1.5">{collection} · Serial #{nft.serial_number}</DialogDescription>
       </div>
       <dl className="nft-item-rows">
-        <div><dt>Owner</dt><dd className="tnum">{nft.account_id === accountId ? "You own this" : nft.account_id}</dd></div>
+        {nft.account_id && <div><dt>Owner</dt><dd className="tnum">{nft.account_id === accountId ? "You own this" : nft.account_id}</dd></div>}
         <div><dt>Collection</dt><dd className="tnum">{nft.token_id}</dd></div>
       </dl>
       {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
       {!!meta.data?.traits.length && <ul className="nft-traits" aria-label="Traits">{meta.data.traits.map((trait, index) => <li key={index}><small>{trait.trait}</small><b>{trait.value}</b></li>)}</ul>}
       {nft.account_id !== accountId && <MarketTrade url={url} verb="Buy or make an offer" />}
-      <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
+      <Button asChild variant="ghost" className="justify-start"><a href={nft.account_id ? `${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}` : `${HASHSCAN}/contract/${nft.token_id}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
     </div>
   </div>;
 }
