@@ -4,10 +4,15 @@
 - [x] Replace raw private-key viewing with the saved 24 recovery words and a compact Reveal / Copy / Close panel, keeping warnings and device-code checks.
 - [x] Check Accounts at desktop and phone sizes with a synthetic wallet; eight recovery protection and storage tests pass. Wallets without a saved phrase keep an unavailable notice rather than invented words.
 
+## Seamless SentX marketplace inside Orion
+- [ ] Show genuine new listings, the selected wallet’s listings and live marketplace updates with each NFT’s published rarity diamond; waiting on a supported SentX read-only connection.
+- [ ] Verify public browsing and wallet-specific listings for an ordinary Orion user without requiring them to provide an API key.
+- [ ] Keep every trade behind the user’s explicit wallet approval; direct trading still waits on supported SentX partner access.
+
 ## Missing rarity diamonds on the live site
 - [x] Reproduce missing badges on the published site in Studio and confirm Vault uses the same lookup; the public test wallet shows badges in preview but the published rarity lookup returns an unavailable error.
 - [ ] Connect the supported SentX API and verify the affected wallet on the published site; waiting on a SentX read-only connection.
-- [ ] Make failed rarity visible and retry it with NFT refresh; verify the shared Studio/Vault gallery and regression tests.
+- [x] Make failed rarity visible and retry it with NFT refresh; Studio and Vault checks passed at 466px and 1280px, with 20 regression tests passing. The live-site lookup remains blocked pending the supported connection.
 
 ## Premium owned-NFT viewing
 - [x] Smooth phone and pointer tilt with frame-based easing, and show real SentX rarity diamonds on owned NFTs.
