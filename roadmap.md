@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Premium owned-NFT viewing
+- [x] Open owned collectibles in a dimensional holographic display with interactive angles, original-artwork mode and reset, shared by Studio and Vault.
+- [x] Verify phone and desktop interaction with real artwork and a simulated held NFT, touch tilt, keyboard angles, reset, original mode and reduced motion; 39 NFT checks pass. Physical iPhone viewing remains unverified.
+
 ## Automatic folding-screen dock
 - [x] Remove the position choice and ignore older saved dock choices.
 - [x] Switch smoothly between Bottom on phone-sized screens and Side on unfolded roomy displays.

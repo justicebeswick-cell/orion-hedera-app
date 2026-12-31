@@ -69,6 +69,31 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
     expect(await screen.findByRole("link", { name: /List for sale on SentX/ })).toBeInTheDocument();
   });
+  it("An owner opening View NFT can explore the holographic angle and reset it", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    const viewer = screen.getByRole("region", { name: "NFT artwork viewer" });
+    expect(viewer).toHaveAttribute("data-mode", "holographic");
+    const artwork = await within(viewer).findByRole("img", { name: "Synthetic Comet" });
+    expect(artwork).toHaveAttribute("src", "https://media.example/comet.png");
+    const card = artwork.closest(".nft-hologram-card") as HTMLElement;
+    fireEvent.keyDown(within(viewer).getByRole("group", { name: "Rotate NFT artwork" }), { key: "ArrowRight" });
+    expect(card.style.getPropertyValue("--holo-y")).toBe("11deg");
+    fireEvent.click(within(viewer).getByRole("button", { name: "Reset viewing angle" }));
+    expect(card.style.getPropertyValue("--holo-y")).toBe("7deg");
+  });
+  it("An owner can switch the owned NFT to its original artwork without changing the picture", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
+    const viewer = screen.getByRole("region", { name: "NFT artwork viewer" });
+    fireEvent.click(within(viewer).getByRole("button", { name: "View original" }));
+    expect(viewer).toHaveAttribute("data-mode", "original");
+    expect(await within(viewer).findByRole("img", { name: "Synthetic Comet" })).toHaveAttribute("src", "https://media.example/comet.png");
+    fireEvent.click(within(viewer).getByRole("button", { name: "View hologram" }));
+    expect(viewer).toHaveAttribute("data-mode", "holographic");
+  });
   it("An owner opening Market sees each collection's picture", async () => {
     await openNfts();
     fireEvent.click(screen.getByRole("tab", { name: "Market" }));

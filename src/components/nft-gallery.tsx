@@ -14,6 +14,7 @@ import { REFRESH_MS } from "@/lib/refresh";
 import { NftReceive } from "@/components/nft-receive";
 import { ListForSale } from "@/components/nft-market-links";
 import { NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
+import { NftHologram } from "@/components/nft-hologram";
 
 function NftTile({ nft, onOpen }: { nft: Nft; onOpen: () => void }) {
   const meta = useQuery(nftMetaQuery(nft));
@@ -54,7 +55,7 @@ function NftDetails({ nft, accountId }: { nft: Nft; accountId: string }) {
   return <>
     <DialogTitle className="break-words">{name}</DialogTitle>
     <DialogDescription>{nft.token_id} · Serial #{nft.serial_number}</DialogDescription>
-    <NftArtwork images={meta.data?.images ?? []} name={name} pending={meta.isPending} fit="contain" className="mx-auto w-full max-w-72" />
+    <NftHologram images={meta.data?.images ?? []} name={name} pending={meta.isPending} />
     {meta.data?.description && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{meta.data.description}</p>}
     <TokenFacts tokenId={nft.token_id} serial={nft.serial_number} />
     <Button asChild variant="ghost" className="justify-start"><a href={`${HASHSCAN}/token/${nft.token_id}/${nft.serial_number}`} target="_blank" rel="noreferrer"><ExternalLink size={15} />View on HashScan</a></Button>
