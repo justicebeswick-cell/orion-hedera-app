@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { sentxRarities, sentxRead, sentxTrade, sentxTradeEnabled, SentxUnavailable } from "./sentx.server";
-import { activityExtras, collectionListingFromRow, eventFromRow, listingFromRow, offerFromRow, type BuyQuote, type ListingState, type MarketEvent, type MarketListing, type MarketOffer } from "./sentx";
+import { activityExtras, collectionFromRow, collectionListingFromRow, collectionNftFromRow, type CollectionNft, type CollectionRow, eventFromRow, listingFromRow, offerFromRow, type BuyQuote, type ListingState, type MarketEvent, type MarketListing, type MarketOffer } from "./sentx";
 
 const id = z.string().regex(/^0\.0\.\d{1,12}$/);
 const serial = z.number().int().min(1).max(2_147_483_647);
@@ -39,6 +39,38 @@ export const getSentxListings = createServerFn({ method: "GET" })
         return extra ? { ...row, rarity: extra.rarity, collection: extra.collection, images: row.images.length ? row.images : extra.images } : row;
       }), error: null };
     } catch (error) { return { listings: [], error: failure(error) }; }
+  });
+
+/** The collections SentX ranks across today, the month and the year, biggest all-time volume first. */
+export const getSentxCollections = createServerFn({ method: "GET" })
+  .handler(async (): Promise<{ collections: CollectionRow[]; error: string | null }> => {
+    try {
+      const bodies = await Promise.all([365, 30, 7, 1].map((range) => sentxRead("market/topcollections", { range }).catch(() => null)));
+      if (bodies.every((body) => !body)) throw new SentxUnavailable("SentX is unavailable right now.");
+      const found = new Map<string, CollectionRow>();
+      for (const body of bodies) for (const row of list(body?.["collections"]).map(collectionFromRow)) if (row && !found.has(row.token)) found.set(row.token, row);
+      setResponseHeader("Cache-Control", "public, max-age=60");
+      return { collections: [...found.values()].sort((a, b) => (b.volume ?? 0) - (a.volume ?? 0)), error: null };
+    } catch (error) { return { collections: [], error: failure(error) }; }
+  });
+
+const NFT_PAGE = 60;
+/** One page of every NFT in a collection with its status, or only the ones for sale (newest listing first). */
+export const getSentxCollectionNfts = createServerFn({ method: "GET" })
+  .inputValidator((input) => z.object({ token: id, page: z.number().int().min(1).max(100_000), sale: z.boolean().optional() }).parse(input))
+  .handler(async ({ data }): Promise<{ nfts: CollectionNft[]; total: number | null; more: boolean; error: string | null }> => {
+    try {
+      const body = await sentxRead("token/nfts", { token: data.token, limit: NFT_PAGE, page: data.page, sortBy: data.sale ? "listingDate" : "serial", sortDirection: data.sale ? "DESC" : "ASC" });
+      const total = Number(body["total"]);
+      const supply = Number.isFinite(total) && total > 0 ? total : null;
+      const raw = list(body["nfts"]);
+      const all = raw.map((row) => collectionNftFromRow(data.token, supply, row)).filter((row): row is CollectionNft => !!row);
+      const nfts = data.sale ? all.filter((row) => row.listed) : all;
+      shortCache();
+      // For-sale pages end when a page stops holding listings; the full list ends at the collection's size.
+      const more = raw.length >= NFT_PAGE && (data.sale ? nfts.length === all.length : supply === null || data.page * NFT_PAGE < supply);
+      return { nfts, total: supply, more, error: null };
+    } catch (error) { return { nfts: [], total: null, more: false, error: failure(error) }; }
   });
 
 /** Everything happening on SentX right now: listings, price changes, sales and delistings. */

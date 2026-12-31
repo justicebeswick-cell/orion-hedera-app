@@ -15,6 +15,9 @@ export type MarketEvent = {
   seller: string | null; buyer: string | null; at: number; images: string[]; rarity: NftRarity | null;
 };
 export type MarketOffer = { id: string; token: string; serial: number | null; buyer: string; seller: string | null; price: number; listedPrice: number | null; at: number | null; status: string };
+/** One NFT in a collection with its market status: for sale at a price, or not listed. */
+export type CollectionNft = { token: string; serial: number; name: string; images: string[]; listed: boolean; price: number | null; seller: string | null; listedAt: number | null; rarity: NftRarity | null };
+export type CollectionRow = { token: string; name: string; creator: string; floor: number | null; volume: number | null; sales: number | null; owners: number | null; supply: number | null; url: string; listed: number | null };
 export type ListingState = { listed: boolean; price: number | null; seller: string | null };
 export type BuyQuote = { quotable: boolean; price: number | null; seller: string | null; reason: string | null; associated: boolean | null; affordable: boolean | null };
 
@@ -65,6 +68,30 @@ export function collectionListingFromRow(token: string, supply: number | null, v
   if (row["isListed"] !== true || serial === null || price === null || !isHederaId(seller)) return null;
   return { token, serial, name: text(row["name"]) || `#${serial}`, collection: "", price, seller, listedAt: sentxTime(row["listingDate"]),
     images: sentxImages(row["image"]), evm: false, rarity: rarityFromRow({ ...row, token, nftcount: supply }) };
+}
+
+/** Any NFT of a collection, listed or not. A listing without a usable HBAR price counts as not listed. */
+export function collectionNftFromRow(token: string, supply: number | null, value: unknown): CollectionNft | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const serial = whole(row["serialId"]);
+  if (serial === null) return null;
+  const price = amount(row["listingPrice"]), seller = row["sellerAddress"];
+  const listed = row["isListed"] === true && price !== null && isHederaId(seller);
+  return { token, serial, name: text(row["name"]) || `#${serial}`, images: sentxImages(row["image"]), listed, price: listed ? price : null, seller: listed ? seller as string : null,
+    listedAt: listed ? sentxTime(row["listingDate"]) : null, rarity: rarityFromRow({ ...row, token, nftcount: supply }) };
+}
+
+/** One collection from SentX's collection rankings. */
+export function collectionFromRow(value: unknown): CollectionRow | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const token = row["token"];
+  if (!isHederaId(token)) return null;
+  const count = (v: unknown) => { const n = Number(v); return (typeof v === "number" || typeof v === "string") && v !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
+  const slug = text(row["slug"], 80);
+  return { token, name: text(row["name"]) || token, creator: "", floor: amount(row["floor"]), volume: count(row["volumetotal"] ?? row["volume"]), sales: count(row["sales"]), owners: count(row["owners"]), supply: count(row["supply"]),
+    url: /^[a-z0-9-]+$/.test(slug) ? `https://sentx.io/nft-marketplace/${slug}` : "https://sentx.io/nft-marketplace/collections", listed: count(row["listed"]) };
 }
 
 export function eventFromRow(value: unknown): MarketEvent | null {

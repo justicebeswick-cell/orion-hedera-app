@@ -17,10 +17,13 @@ vi.mock("@/lib/nft-rarity.functions", async () => {
   return { getWalletNftRarities: vi.fn(async () => { if (rarityRows.failed) throw new Error("NFT rarity is unavailable."); return rarityRows.rows.map(rarityFromRow).filter((row) => !!row); }) };
 });
 const market = vi.hoisted(() => ({ trading: false, listings: [] as unknown[], mine: [] as unknown[], events: [] as unknown[], history: [] as unknown[], state: { listed: false, price: null as number | null, seller: null as string | null }, listed: [] as string[] }));
+const browse = vi.hoisted(() => ({ collections: [] as unknown[], nfts: [] as unknown[] }));
 vi.mock("@/lib/sentx.functions", () => ({
   getSentxListings: vi.fn(async ({ data }: { data: { seller?: string; token?: string } }) => ({ listings: data.seller ? market.mine : data.token ? [] : market.listings, error: null })),
   getSentxEvents: vi.fn(async ({ data }: { data: { serial?: number } }) => ({ events: data.serial ? market.history : market.events, error: null })),
   getSentxOffers: vi.fn(async () => ({ offers: [], error: null })),
+  getSentxCollections: vi.fn(async () => ({ collections: browse.collections, error: null })),
+  getSentxCollectionNfts: vi.fn(async ({ data }: { data: { sale?: boolean } }) => ({ nfts: data.sale ? browse.nfts.filter((nft) => (nft as { listed: boolean }).listed) : browse.nfts, total: browse.nfts.length || null, more: false, error: null })),
   getSentxNftState: vi.fn(async () => ({ state: market.state, quote: null, trading: market.trading, error: null })),
   prepareSentxTrade: vi.fn(), confirmSentxTrade: vi.fn(),
 }));
@@ -38,6 +41,7 @@ beforeEach(() => {
   requests.length = 0;
   rarityRows.rows = [];
   rarityRows.failed = false;
+  browse.collections = []; browse.nfts = [];
   Object.assign(market, { trading: false, listings: [], mine: [], events: [], history: [], state: { listed: false, price: null, seller: null }, listed: [] });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
@@ -343,5 +347,41 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
     await openNfts();
     fireEvent.click(screen.getByRole("tab", { name: "Create" }));
     expect(screen.getByRole("button", { name: "Create collection and mint" })).toBeInTheDocument();
+  });
+});
+
+describe("The market lists collections, and each collection shows every NFT with its status", () => {
+  const stars = { token: "0.0.8001", name: "Synthetic Stars", creator: "", floor: 267, volume: 900000, sales: 40, owners: 151, supply: 2000, url: "https://sentx.io/nft-marketplace/synthetic-stars", listed: 12 };
+  const nft = (serial: number, price: number | null) => ({ token: "0.0.8001", serial, name: `Synthetic Star ${serial}`, images: [`https://media.example/star${serial}.png`], listed: price !== null, price, seller: price !== null ? "0.0.2002" : null, listedAt: null, rarity: null });
+  async function openCollections() {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "Market" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Collections" }));
+  }
+  it("An owner opening Collections sees each collection with how many NFTs it has and how many are for sale", async () => {
+    browse.collections = [stars, { ...stars, token: "0.0.8002", name: "Synthetic Moons", supply: 500, listed: 3 }];
+    await openCollections();
+    const card = await screen.findByRole("button", { name: "Browse Synthetic Stars" });
+    expect(within(card).getByText("2,000")).toBeInTheDocument();
+    expect(within(card).getByText("12")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Browse Synthetic Moons" })).toBeInTheDocument();
+  });
+  it("An owner opening a collection sees every NFT marked for sale with its price or not listed", async () => {
+    browse.collections = [stars];
+    browse.nfts = [nft(1, 800), nft(2, null), nft(3, null)];
+    await openCollections();
+    fireEvent.click(await screen.findByRole("button", { name: "Browse Synthetic Stars" }));
+    expect(await screen.findByRole("button", { name: "View Synthetic Star 1, for sale at 800 ℏ" })).toBeInTheDocument();
+    expect(within(screen.getByRole("button", { name: "View Synthetic Star 2, not listed" })).getByText("Not listed")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "View Synthetic Star 3, not listed" })).toBeInTheDocument();
+  });
+  it("An owner choosing For sale in a collection sees only the NFTs that are listed", async () => {
+    browse.collections = [stars];
+    browse.nfts = [nft(1, 800), nft(2, null)];
+    await openCollections();
+    fireEvent.click(await screen.findByRole("button", { name: "Browse Synthetic Stars" }));
+    fireEvent.click(await screen.findByRole("button", { name: "For sale" }));
+    expect(await screen.findByRole("button", { name: "View Synthetic Star 1, for sale at 800 ℏ" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "View Synthetic Star 2, not listed" })).not.toBeInTheDocument());
   });
 });

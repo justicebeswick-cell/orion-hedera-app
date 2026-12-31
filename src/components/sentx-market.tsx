@@ -1,18 +1,18 @@
 import { useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, BadgeCheck, CircleSlash, HandCoins, Radio, RefreshCw, ShoppingBag, Tag, TrendingUp } from "lucide-react";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRight, LayoutGrid, Search, BadgeCheck, CircleSlash, HandCoins, Radio, RefreshCw, ShoppingBag, Tag, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SignButton } from "@/components/aurion";
-import { NftArtwork } from "@/components/nft-artwork";
+import { CollectionCover, NftArtwork } from "@/components/nft-artwork";
 import { NftRarityBadge } from "@/components/nft-rarity";
 import { MarketTrade } from "@/components/nft-market-links";
 import { HASHSCAN, MIRROR } from "@/lib/hedera";
 import { audit } from "@/lib/guard";
-import { hbar, marketUrl } from "@/lib/nft-market";
+import { hbar, marketUrl, searchCollections, type MarketCollection } from "@/lib/nft-market";
 import { getNftMetadata, type Nft } from "@/lib/nfts";
-import { getSentxEvents, getSentxListings, getSentxNftState, getSentxOffers } from "@/lib/sentx.functions";
-import { EVENT_LABELS, parseListPrice, shortDate, timeAgo, type MarketEvent, type MarketEventType, type MarketListing, type MarketOffer } from "@/lib/sentx";
+import { getSentxCollectionNfts, getSentxCollections, getSentxEvents, getSentxListings, getSentxNftState, getSentxOffers } from "@/lib/sentx.functions";
+import { EVENT_LABELS, parseListPrice, shortDate, timeAgo, type CollectionNft, type MarketEvent, type MarketEventType, type MarketListing, type MarketOffer } from "@/lib/sentx";
 
 export type MarketItem = Pick<MarketListing, "token" | "serial" | "name" | "collection" | "price" | "seller" | "images" | "rarity"> & { listedAt?: number | null };
 const sentxPage = (token: string, serial: number) => marketUrl(`https://sentx.io/nft-marketplace/${token}/${serial}`);
@@ -93,6 +93,78 @@ export function CollectionListings({ token, collection, accountId }: { token: st
   return <section className="grid gap-3" aria-label="For sale in this collection">
     <div className="vault-section-title"><h2>For sale now</h2><span className="vault-subtle">{rows.length ? `${rows.length} newest listings` : "Live from SentX"}</span></div>
     <Listings rows={rows} pending={q.isPending} error={q.isError ? "SentX is unavailable right now." : q.data?.error ?? null} empty="Nothing is for sale" accountId={accountId} onRetry={() => { void q.refetch(); }} />
+  </section>;
+}
+
+/** Every collection SentX ranks, biggest first, with a search that reaches the rest of SentX. */
+export function Collections({ onOpen }: { onOpen: (row: MarketCollection) => void }) {
+  const [query, setQuery] = useState("");
+  const term = query.trim();
+  const q = useQuery({ queryKey: ["sentx-collections"], queryFn: () => getSentxCollections(), staleTime: 120_000, retry: 1 });
+  const found = useQuery({ queryKey: ["nft-market-search", term], queryFn: () => searchCollections(term), enabled: term.length >= 3, staleTime: 60_000, retry: 1 });
+  const all = q.data?.collections ?? [];
+  const needle = term.toLowerCase();
+  const local = needle ? all.filter((row) => row.name.toLowerCase().includes(needle) || row.token === term) : all;
+  const extra = (found.data ?? []).filter((row) => !local.some((known) => known.token === row.token)).map((row) => ({ ...row, listed: null }));
+  const rows = [...local, ...extra];
+  const error = q.isError ? "SentX is unavailable right now." : q.data?.error ?? null;
+  const count = (value: number | null) => value?.toLocaleString("en-US") ?? "—";
+  return <section aria-label="Collections">
+    <LiveTitle title="Collections" busy={q.isFetching} onRefresh={() => { void q.refetch(); }} />
+    <label className="studio-market-search"><Search size={17} aria-hidden="true" /><input aria-label="Search all collections" placeholder="Search every collection on SentX" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    {q.isPending && <div className="nft-market-grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((key) => <div key={key} className="nft-card animate-pulse" />)}</div>}
+    {error && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>{error}</span><Button variant="ghost" size="sm" onClick={() => { void q.refetch(); }}>Try again</Button></div>}
+    {!q.isPending && !error && rows.length === 0 && !found.isFetching && <div className="vault-empty"><LayoutGrid size={28} /><p>No collections found</p></div>}
+    <ul className="nft-market-grid">{rows.map((row) => <li key={row.token}>
+      <button type="button" className="nft-card" aria-label={`Browse ${row.name}`} onClick={() => onOpen({ ...row, url: marketUrl(row.url) })}>
+        <CollectionCover token={row.token} name={row.name} className="nft-card-art" />
+        <span className="nft-card-body">
+          <span className="nft-card-name">{row.name}</span>
+          <span className="nft-card-by">{row.token}</span>
+          <span className="nft-card-stats">
+            <span><small>Floor</small><b className="tnum">{hbar(row.floor)}</b></span>
+            <span><small>Items</small><b className="tnum">{count(row.supply)}</b></span>
+            <span><small>For sale</small><b className="tnum">{count(row.listed)}</b></span>
+          </span>
+        </span>
+        <span className="nft-card-foot"><span className="tnum">{count(row.owners)} owners</span><span>View all NFTs</span></span>
+      </button>
+    </li>)}</ul>
+    {!term && rows.length > 0 && <p className="vault-subtle mt-4">These are the collections SentX ranks by trading. Search by name to open any other collection on SentX.</p>}
+  </section>;
+}
+
+/** Every NFT in one collection with its status: for sale at a price, or not listed. Null when SentX has no list for it. */
+export function CollectionNfts({ token, collection, accountId, fallback }: { token: string; collection: string; accountId: string; fallback: ReactNode }) {
+  const [sale, setSale] = useState(false);
+  const [open, setOpen] = useState<MarketItem | null>(null);
+  const q = useInfiniteQuery({ queryKey: ["sentx-collection-nfts", token, sale], initialPageParam: 1, staleTime: 15_000, retry: 1,
+    queryFn: ({ pageParam }) => getSentxCollectionNfts({ data: { token, page: pageParam, sale } }), getNextPageParam: (last, pages) => (last.more ? pages.length + 1 : undefined) });
+  const rows = q.data?.pages.flatMap((page) => page.nfts) ?? [];
+  const total = q.data?.pages[0]?.total ?? null;
+  const error = q.isError ? "SentX is unavailable right now." : q.data?.pages[0]?.error ?? null;
+  // Collections SentX keeps no list for (such as smart-contract ones) fall back to the list read from Hedera.
+  if (!sale && !q.isPending && (error || rows.length === 0)) return <>{fallback}</>;
+  const item = (nft: CollectionNft): MarketItem => ({ token, serial: nft.serial, name: nft.name, collection, price: nft.price ?? 0, seller: nft.seller ?? "", images: nft.images, rarity: nft.rarity, listedAt: nft.listedAt });
+  return <section className="grid gap-3" aria-label="NFTs in this collection">
+    <div className="vault-section-title"><h2>{sale ? "For sale" : "Every NFT"}</h2><span className="vault-subtle tnum">{total !== null ? `${total.toLocaleString("en-US")} in this collection` : "Live from SentX"}</span></div>
+    <div className="market-chips" role="group" aria-label="Which NFTs to show">
+      <button type="button" aria-pressed={!sale} onClick={() => setSale(false)}>All NFTs</button>
+      <button type="button" aria-pressed={sale} onClick={() => setSale(true)}>For sale</button>
+    </div>
+    {q.isPending && <div className="market-grid" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((key) => <div key={key} className="nft-art" data-busy="true" />)}</div>}
+    {sale && !q.isPending && rows.length === 0 && <p className="vault-subtle">{error ?? "Nothing in this collection is for sale right now."}</p>}
+    <ul className="market-grid">{rows.map((nft) => <li key={nft.serial}>
+      <button type="button" className="market-tile" data-listed={nft.listed ? "true" : "false"} aria-label={`View ${nft.name}, ${nft.listed ? `for sale at ${hbar(nft.price)}` : "not listed"}`} onClick={() => setOpen(item(nft))}>
+        <span className="market-art"><MarketArt item={{ token, serial: nft.serial, name: nft.name, images: nft.images }} /><NftRarityBadge rarity={nft.rarity} /></span>
+        <span className="market-tile-name">{nft.name}</span>
+        <span className="market-tile-sub tnum">#{nft.serial}</span>
+        {nft.listed ? <span className="market-tile-price tnum">{hbar(nft.price)}</span> : <span className="market-tile-status">Not listed</span>}
+        <span className="market-tile-sub">{nft.listed ? (nft.seller === accountId ? "Your listing" : "For sale") : "Held by its owner"}</span>
+      </button>
+    </li>)}</ul>
+    {q.hasNextPage && <Button variant="outline" className="w-full" disabled={q.isFetchingNextPage} onClick={() => { void q.fetchNextPage(); }}>{q.isFetchingNextPage ? "Loading…" : `Show more${!sale && total !== null ? ` (${rows.length.toLocaleString("en-US")} of ${total.toLocaleString("en-US")})` : ""}`}</Button>}
+    <ListingDialog item={open} accountId={accountId} onClose={() => setOpen(null)} />
   </section>;
 }
 

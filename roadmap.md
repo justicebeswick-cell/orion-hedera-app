@@ -305,3 +305,4 @@
 - [x] Reviewed every new marketplace screen at phone and wide sizes; 553 tests pass.
 - [x] Marketplace pictures: on-chain (Hashinal) artwork and rows SentX sends without a picture now load; 127 of 127 counted in the browser across New listings, Live, Trending and My NFTs.
 - [x] HBAR an item was listed, sold and bought for: price history and offers in the listing and owned-NFT views, recent activity per collection, my offers; checked in the browser with the owner's real listing.
+- [x] Collections section in the Market: SentX's ranked collections (55 at the time of the check) plus name search for any other; opening one shows every NFT with rarity and status (for sale with price, or not listed), a For sale filter and paging; checked in the browser with live data at phone and wide sizes, and by tests.

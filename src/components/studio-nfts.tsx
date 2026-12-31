@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Flame, ImageIcon, Radio, Search, Sparkles, Store, Tag, UserRound } from "lucide-react";
+import { ArrowLeft, ExternalLink, Flame, ImageIcon, LayoutGrid, Radio, Search, Sparkles, Store, Tag, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SignButton } from "@/components/aurion";
@@ -14,7 +14,7 @@ import { getCollectionFacts, getMarketSummary, getTopCollections, hbar, searchCo
 import { MarketTrade } from "@/components/nft-market-links";
 import { CollectionCover, NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
 import { getCollectionNfts, type Nft } from "@/lib/nfts";
-import { CollectionListings, LiveActivity, MyListings, NewListings } from "@/components/sentx-market";
+import { CollectionNfts, Collections, LiveActivity, MyListings, NewListings } from "@/components/sentx-market";
 
 type View = "mine" | "market" | "create";
 const VIEWS: { key: View; label: string; icon: typeof ImageIcon }[] = [
@@ -40,9 +40,10 @@ export function StudioNfts() {
   </div>;
 }
 
-type Board = "trending" | "new" | "live" | "mine";
+type Board = "trending" | "collections" | "new" | "live" | "mine";
 const BOARDS: { key: Board; label: string; icon: typeof Flame }[] = [
   { key: "trending", label: "Trending", icon: Flame },
+  { key: "collections", label: "Collections", icon: LayoutGrid },
   { key: "new", label: "New listings", icon: Tag },
   { key: "live", label: "Live", icon: Radio },
   { key: "mine", label: "My listings", icon: UserRound },
@@ -69,6 +70,7 @@ function Market({ accountId }: { accountId: string }) {
     <div className="market-boards" role="tablist" aria-label="Market sections">
       {BOARDS.map(({ key, label, icon: Icon }) => <button key={key} type="button" role="tab" aria-selected={board === key} onClick={() => setBoard(key)}><Icon size={14} aria-hidden="true" />{label}</button>)}
     </div>
+    {board === "collections" && <Collections onOpen={setSelected} />}
     {board === "new" && <NewListings accountId={accountId} />}
     {board === "live" && <LiveActivity accountId={accountId} />}
     {board === "mine" && <MyListings accountId={accountId} />}
@@ -130,8 +132,7 @@ function CollectionSheet({ row, accountId }: { row: MarketCollection; accountId:
       {fact("Supply", data.supply?.toLocaleString("en-US") ?? "—")}
       {fact("Floor yesterday", hbar(data.floor24hAgo))}
     </dl>
-    {!contract && <CollectionListings token={row.token} collection={data.name} accountId={accountId} />}
-    <CollectionItems token={row.token} onOpen={setItem} onContract={setContract} />
+    <CollectionNfts token={row.token} collection={data.name} accountId={accountId} fallback={<CollectionItems token={row.token} onOpen={setItem} onContract={setContract} />} />
     <LiveActivity accountId={accountId} token={row.token} />
     <MarketTrade url={data.url} verb="Buy or make an offer" />
     {!contract && <div className="space-y-2 border-t border-border pt-4">
