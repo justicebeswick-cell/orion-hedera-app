@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, ShieldCheck, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, LockKeyhole, Network } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ArrowDownUp, CalendarClock, History, Receipt, Coins, BookUser, CreditCard, ChartNoAxesCombined, ImageIcon, Check, X, ChevronDown, ExternalLink, Network } from "lucide-react";
 import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { CrossChain } from "@/components/cross-chain";
 import { SwapAmountInput, groupSwapInput, swapDisplayAmount, exactSwapInput } from "@/components/swap-amount";
@@ -33,7 +33,7 @@ import { EVM_RE, isHbarRecipient, normalizeRecipient, parseTypedAccountId } from
 import { parsePaymentRequest } from "@/lib/payment-links";
 import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/lib/safety";
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
-import { audit, checkSend, getLimits, setLimits, readAudit, recordSend, type AuditEntry } from "@/lib/guard";
+import { audit, checkSend, readAudit, recordSend, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
 import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
@@ -100,7 +100,6 @@ function Vault() {
         { key: "buy", label: "Buy", icon: CreditCard, content: <BuyHbar id={id} /> },
         { key: "schedule", label: "Payments", icon: CalendarClock, content: <SchedulePanel id={id} tinybar={acct.data?.tinybar ?? null} /> },
         { key: "contacts", label: "Contacts", icon: BookUser, content: <ContactsPanel /> },
-        { key: "limits", label: "Limits", icon: ShieldCheck, content: <LimitsPanel /> },
         { key: "events", label: "Events", icon: History, content: <EventsPanel /> },
       ]} />
     </Shell>
@@ -565,24 +564,6 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
 
 function Row({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
   return <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className={warn ? "text-destructive" : ""}>{v}</dd></div>;
-}
-
-function LimitsPanel() {
-  const [l, setL] = useState({ perSend: "", perDay: "" });
-  const [saved, setSaved] = useState(false);
-  useEffect(() => { const g = getLimits(); setL({ perSend: String(g.perSend), perDay: String(g.perDay) }); }, []);
-  return (
-    <Panel className="vault-limits-tool">
-      <div className="vault-tool-heading"><span className="vault-tool-icon"><ShieldCheck size={24} /></span><div><h2>Spending limits</h2><p>Saved on this device</p></div><LockKeyhole size={18} className="ml-auto text-muted-foreground" /></div>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="vault-limit-amount"><span>Per payment</span><input aria-label="Per send limit in HBAR" className="tnum" inputMode="decimal" value={l.perSend} onChange={(e) => { setL({ ...l, perSend: e.target.value }); setSaved(false); }} /><span>HBAR</span></label>
-        <label className="vault-limit-amount"><span>Per 24 hours</span><input aria-label="Daily limit in HBAR" className="tnum" inputMode="decimal" value={l.perDay} onChange={(e) => { setL({ ...l, perDay: e.target.value }); setSaved(false); }} /><span>HBAR</span></label>
-      </div>
-      <Button className="vault-primary-action mt-5 w-full" disabled={!(Number(l.perSend) > 0 && Number(l.perDay) > 0)}
-        onClick={() => { setLimits({ perSend: Number(l.perSend), perDay: Number(l.perDay) }); setSaved(true); }}>{saved ? <><Check size={17} />Limits saved</> : "Save limits"}</Button>
-      <p className="mt-3 text-xs text-muted-foreground">Send limits and recipient checks apply. HBAR can activate a new wallet at its 0x address; other transfers require an already-active Hedera account. Deleted and blocked accounts are rejected.</p>
-    </Panel>
-  );
 }
 
 function EventsPanel() {

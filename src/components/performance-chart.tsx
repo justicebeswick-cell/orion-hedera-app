@@ -15,6 +15,16 @@ function formatPointTime(at: number): string {
   );
 }
 
+/** Four evenly spaced time marks under the chart, ending at Now. */
+function axisLabels(coords: { at: number }[]): string[] {
+  const first = coords[0]?.at ?? 0;
+  const last = coords.at(-1)?.at ?? 0;
+  const span = last - first;
+  if (span <= 0) return [];
+  const format: Intl.DateTimeFormatOptions = span <= 2 * 86_400_000 ? { hour: "numeric", minute: "2-digit" } : span <= 400 * 86_400_000 ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" };
+  return [0, 1 / 3, 2 / 3].map((step) => new Date(first + span * step).toLocaleString(undefined, format)).concat("Now");
+}
+
 export function PerformanceChart({ points, hidden, compact = false }: { points: PortfolioPoint[]; hidden: boolean; compact?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   const activePointer = useRef<number | null>(null);
@@ -80,7 +90,10 @@ export function PerformanceChart({ points, hidden, compact = false }: { points: 
     setSelectedIndex(next);
   };
 
+  const axis = !compact && plot ? axisLabels(plot.coords) : [];
+
   return (
+    <>
     <div
       ref={frame}
       className={compact ? "performance-chart performance-chart-compact" : "performance-chart"}
@@ -96,23 +109,37 @@ export function PerformanceChart({ points, hidden, compact = false }: { points: 
           <svg viewBox={`0 0 ${plot.width} ${plot.height}`} width="100%" height="100%" role="img" aria-label="Portfolio value chart">
             <defs>
               <linearGradient id={`${ids}-line`} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#8660EB" />
-                <stop offset="100%" stopColor="#C4B5FD" />
+                <stop offset="0%" stopColor="#7C5CE0" />
+                <stop offset="60%" stopColor="#A78BFA" />
+                <stop offset="100%" stopColor="#DDD6FE" />
               </linearGradient>
               <linearGradient id={`${ids}-fill`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#C4B5FD" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="#C4B5FD" stopOpacity={0} />
+                <stop offset="0%" stopColor="#8660EB" stopOpacity={0.34} />
+                <stop offset="55%" stopColor="#8660EB" stopOpacity={0.08} />
+                <stop offset="100%" stopColor="#8660EB" stopOpacity={0} />
               </linearGradient>
-              <filter id={`${ids}-glow`} x="-8%" y="-20%" width="116%" height="140%">
-                <feGaussianBlur stdDeviation="4.5" />
+              <filter id={`${ids}-glow`} x="-8%" y="-30%" width="116%" height="160%">
+                <feGaussianBlur stdDeviation="3" />
               </filter>
+              <linearGradient id={`${ids}-edges`} gradientUnits="userSpaceOnUse" x1={plot.coords[0]?.x ?? 0} x2={plot.end.x} y1="0" y2="0">
+                <stop offset="0%" stopColor="#fff" stopOpacity={0} />
+                <stop offset="7%" stopColor="#fff" stopOpacity={1} />
+                <stop offset="93%" stopColor="#fff" stopOpacity={1} />
+                <stop offset="100%" stopColor="#fff" stopOpacity={0} />
+              </linearGradient>
+              <mask id={`${ids}-fade`} maskUnits="userSpaceOnUse" x="0" y="0" width={plot.width} height={plot.height}>
+                <rect x="0" y="0" width={plot.width} height={plot.height} fill={`url(#${ids}-edges)`} />
+              </mask>
             </defs>
-            <path d={plot.area} fill={`url(#${ids}-fill)`} />
-            <line x1="0" x2={plot.width} y1={plot.baselineY} y2={plot.baselineY} stroke="rgb(196 181 253 / 0.28)" strokeWidth="1" strokeDasharray="2 5" />
-            <path d={plot.line} fill="none" stroke={`url(#${ids}-line)`} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity="0.45" filter={`url(#${ids}-glow)`} />
-            <path d={plot.line} fill="none" stroke={`url(#${ids}-line)`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx={plot.end.x} cy={plot.end.y} r="6.5" fill="none" stroke="#C4B5FD" strokeWidth="1.2" />
-            <circle cx={plot.end.x} cy={plot.end.y} r="3.1" fill="#C4B5FD" />
+            {!compact && [0.25, 0.5, 0.75].map((step) => <line key={step} x1="0" x2={plot.width} y1={plot.height * step} y2={plot.height * step} stroke="var(--foreground)" strokeOpacity="0.045" strokeWidth="1" />)}
+            <path d={plot.area} fill={`url(#${ids}-fill)`} mask={`url(#${ids}-fade)`} />
+            <line x1="0" x2={plot.width} y1={plot.baselineY} y2={plot.baselineY} stroke="rgb(196 181 253 / 0.22)" strokeWidth="1" strokeDasharray="1 6" strokeLinecap="round" />
+            <path d={plot.line} fill="none" stroke={`url(#${ids}-line)`} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0.28" filter={`url(#${ids}-glow)`} />
+            <path d={plot.line} fill="none" stroke={`url(#${ids}-line)`} strokeWidth={compact ? 1.6 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
+            <circle className="performance-pulse" cx={plot.end.x} cy={plot.end.y} r="9" fill="#C4B5FD" />
+            <circle cx={plot.end.x} cy={plot.end.y} r="3.4" fill="#EDE9FE" stroke="#8660EB" strokeWidth="1.2" />
+            {!compact && !selected && <circle cx={plot.high.x} cy={plot.high.y} r="2.2" fill="#C4B5FD" />}
+            {!compact && !selected && <circle cx={plot.low.x} cy={plot.low.y} r="2.2" fill="#9a96a3" />}
             {selected && (
               <>
                 <line x1={selected.x} x2={selected.x} y1="0" y2={plot.height} stroke="var(--foreground)" strokeOpacity="0.38" strokeWidth="1" strokeDasharray="3 4" />
@@ -156,5 +183,7 @@ export function PerformanceChart({ points, hidden, compact = false }: { points: 
         <p className="performance-chart-empty" role="img" aria-label={hidden ? "Portfolio balance hidden" : "Portfolio value chart"}>{hidden ? "Balance hidden" : "Awaiting performance history"}</p>
       )}
     </div>
+    {axis.length > 0 && <div className="performance-axis tnum" aria-hidden="true">{axis.map((label, index) => <span key={index}>{label}</span>)}</div>}
+    </>
   );
 }

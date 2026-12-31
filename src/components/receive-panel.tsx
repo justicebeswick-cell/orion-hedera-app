@@ -9,7 +9,7 @@ import { HbarLogo } from "@/components/hbar";
 import { NftReceive } from "@/components/nft-receive";
 import { fmtUsd } from "@/lib/display";
 import { hbarUsdLive } from "@/lib/hedera";
-import { usePreferences } from "@/lib/preferences";
+import { savePreferences, usePreferences } from "@/lib/preferences";
 import { displayAccountId } from "@/lib/hip15";
 import { buildPaymentRequestUrl } from "@/lib/payment-links";
 import { REFRESH_MS } from "@/lib/refresh";
@@ -41,7 +41,8 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
 
   const qrValue = hasRequestDetails ? paymentUrl : accountId;
 
-  const shownId = displayAccountId(accountId, usePreferences().showChecksum);
+  const withChecksum = usePreferences().showChecksum;
+  const shownId = displayAccountId(accountId, withChecksum);
 
   const copyId = async () => {
     try {
@@ -62,7 +63,11 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
           <QRCodeSVG value={qrValue} size={184} bgColor="transparent" />
         </div>
         <p className="vault-receive-id mt-5 tnum">{shownId}</p>
-        <p className="mt-1 text-center text-xs text-muted-foreground">
+        <div className="vault-segment vault-receive-format mt-3" role="radiogroup" aria-label="Wallet ID format">
+          <button type="button" role="radio" aria-checked={!withChecksum} onClick={() => savePreferences({ showChecksum: false })}>Without checksum</button>
+          <button type="button" role="radio" aria-checked={withChecksum} onClick={() => savePreferences({ showChecksum: true })}>With checksum</button>
+        </div>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
           {hasRequestDetails
             ? "QR encodes your Orion payment request link"
             : "Hedera · HBAR and allowed tokens"}

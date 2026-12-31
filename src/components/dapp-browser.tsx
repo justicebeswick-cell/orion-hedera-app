@@ -1,7 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Globe, Link2, ScanLine, Heart, Search, ExternalLink, Unplug, ClipboardPaste, Check, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/aurion";
 import { QrScanner } from "@/components/qr-scanner";
 import { extractWcUri } from "@/lib/wc-uri";
 import { DAPPS, DAPP_CATEGORIES, appHost, clearVisits, dappFor, readVisits, recordVisit, sameApp, type DappCategory, type Visit } from "@/lib/dapp-directory";
@@ -93,7 +92,7 @@ export function DappBrowser() {
       </form>
 
       <section className="dapp-connect">
-        <div className="dapp-connect-copy"><Label>Connect an app</Label><p className="vault-subtle">Open an app, choose WalletConnect there and copy its code. Then come back and tap Paste &amp; connect — Orion asks before anything is approved.</p></div>
+        <div className="dapp-connect-copy"><span className="dapp-connect-icon" aria-hidden="true"><Link2 size={18} /></span><div><h2>Connect an app</h2><p className="vault-subtle">Copy the app's WalletConnect code, then tap Paste &amp; connect. Orion asks before anything is approved.</p></div></div>
         <Button className="w-full" disabled={!mod || busy} onClick={pasteAndConnect}><ClipboardPaste />{busy ? "Connecting…" : "Paste & connect"}</Button>
         <div className="flex gap-2">
           <input aria-label="WalletConnect link" className="dapp-code" placeholder="Paste code" value={uri} onChange={(e) => setUri(e.target.value)} onPaste={(e) => { const code = extractWcUri(e.clipboardData.getData("text")); if (code) { e.preventDefault(); setUri(code); void connect(code); } }} />

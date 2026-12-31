@@ -17,16 +17,16 @@ import { getCollectionNfts, type Nft } from "@/lib/nfts";
 
 type View = "mine" | "market" | "create";
 const VIEWS: { key: View; label: string; icon: typeof ImageIcon }[] = [
-  { key: "mine", label: "My NFTs", icon: ImageIcon },
   { key: "market", label: "Market", icon: Store },
+  { key: "mine", label: "My NFTs", icon: ImageIcon },
   { key: "create", label: "Create", icon: Sparkles },
 ];
 
 /** Studio's NFT home: what the wallet holds, the live market, and the minter, side by side. */
 export function StudioNfts() {
   const { id, ready } = useAccount();
-  const [view, setView] = useState<View>("mine");
-  const [marketOpened, setMarketOpened] = useState(false);
+  const [view, setView] = useState<View>("market");
+  const [marketOpened, setMarketOpened] = useState(true);
   if (!ready) return null;
   if (!id) return <div className="studio-nfts"><div className="vault-empty"><ImageIcon size={30} /><p>Add a wallet to hold, trade and create NFTs</p><Link to="/wallet" className="btn">Create or connect a wallet</Link></div></div>;
   return <div className="studio-nfts">

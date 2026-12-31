@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => vi.fn(), Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 vi.mock("@/components/aurion", async () => ({ Shell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, ShellEmbed: (await import("react")).createContext(false), AurionLogo: () => null, Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section>, Label: ({ children }: { children: React.ReactNode }) => <p>{children}</p>, SignButton: ({ verb, run, disabled }: { verb: string; disabled?: boolean; run: (pass: string) => Promise<string> }) => <button type="button" disabled={disabled} onClick={() => { void run("made-up-code").catch(() => {}); }}>{verb}</button> }));
 vi.mock("@/components/studio-model-picker", () => ({ StudioModelPicker: () => null, ProviderMark: () => null }));
-vi.mock("@/components/studio-agents", () => ({ AgentsStudio: () => null }));
 vi.mock("@/components/dapp-browser", () => ({ DappBrowser: () => null }));
 vi.mock("@/components/contacts", () => ({ RecipientField: () => null }));
 vi.mock("@/lib/account", () => ({ useAccount: () => ({ id: "0.0.1001", ready: true, bind: vi.fn() }) }));
@@ -66,6 +65,7 @@ describe("Studio holds, trades and creates NFTs for the wallet", () => {
   });
   it("An owner viewing an NFT they hold is offered a way to list it for sale", async () => {
     await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: "My NFTs" }));
     fireEvent.click(await screen.findByRole("button", { name: "View NFT 0.0.7001 #4" }));
     expect(await screen.findByRole("link", { name: /List for sale on SentX/ })).toBeInTheDocument();
   });

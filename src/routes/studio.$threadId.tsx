@@ -28,13 +28,10 @@ import { Button } from "@/components/ui/button";
 import { GenerationCanvas, saveToPhone } from "@/components/generation-canvas";
 import { readContacts } from "@/lib/contacts";
 import { HASHSCAN } from "@/lib/hedera";
-import { getAgent, agentStatus, agentHash, actionMessage, type Agent, type AgentStatus } from "@/lib/agents";
-import { Bot, ShieldCheck, ShieldAlert } from "lucide-react";
 
 export const Route = createFileRoute("/studio/$threadId")({
   validateSearch: (s: Record<string, unknown>) => ({
     q: typeof s["q"] === "string" ? (s["q"] as string) : undefined,
-    agent: typeof s["agent"] === "string" ? (s["agent"] as string) : undefined,
     model: isStudioModelId(s["model"]) ? s["model"] : undefined,
   }),
   head: () => ({
@@ -52,20 +49,15 @@ export const Route = createFileRoute("/studio/$threadId")({
 
 function ThreadPage() {
   const { threadId } = Route.useParams();
-  const { agent: agentId, model: searchModel } = Route.useSearch();
+  const { model: searchModel } = Route.useSearch();
   const nav = useNavigate();
   const [initial, setInitial] = useState<UIMessage[] | null>(null);
-  const [agent, setAgent] = useState<Agent | null>(null);
-  const [status, setStatus] = useState<AgentStatus>("unregistered");
   const [modelId, setModelId] = useState<StudioModelId>(searchModel ?? DEFAULT_STUDIO_MODEL);
   useEffect(() => {
     const t = getThread(threadId);
     setInitial(hydrateThreadImages(t?.messages ?? []));
     setModelId(searchModel ?? t?.modelId ?? getSavedStudioModel());
-    const a = getAgent(agentId ?? t?.agentId ?? "");
-    setAgent(a);
-    if (a) agentStatus(a).then(setStatus);
-  }, [threadId, agentId, searchModel]);
+  }, [threadId, searchModel]);
 
   const chooseModel = (id: StudioModelId) => {
     setModelId(id);
@@ -82,14 +74,13 @@ function ThreadPage() {
         <button
           type="button"
           aria-label="New chat"
-          onClick={() => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q: undefined, agent: undefined, model: modelId } })}
+          onClick={() => nav({ to: "/studio/$threadId", params: { threadId: crypto.randomUUID() }, search: { q: undefined, model: modelId } })}
           className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90"
         >
           <Plus className="size-4" />
         </button>
       </div>
-      {agent && <AgentBadge agent={agent} status={status} />}
-      {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} agent={agent} agentOk={status === "verified"} modelId={modelId} />}
+      {initial && <ChatWindow key={threadId} threadId={threadId} initial={initial} modelId={modelId} />}
     </Shell>
   );
 }
@@ -102,31 +93,13 @@ const TOOL_TITLES: Record<string, string> = {
   generate_image: "Creating image",
 };
 
-function AgentBadge({ agent, status }: { agent: Agent; status: AgentStatus }) {
-  return (
-    <div className="card-surface mb-3 flex items-center gap-3 p-3">
-      <Bot className="text-signal" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{agent.name}</p>
-        {status === "verified" && <a className="flex items-center gap-1 text-xs text-success" target="_blank" rel="noreferrer" href={`${HASHSCAN}/topic/${agent.topicId}`}><ShieldCheck size={12} /> Agent ID {agent.topicId} · verified on Hedera</a>}
-        {status === "changed" && <p className="flex items-center gap-1 text-xs text-destructive"><ShieldAlert size={12} /> Settings changed since registration. Sends are blocked until you re-register.</p>}
-        {status === "unregistered" && <p className="flex items-center gap-1 text-xs text-muted-foreground"><ShieldAlert size={12} /> No Agent ID yet. It can chat, but can't prepare sends.</p>}
-      </div>
-    </div>
-  );
-}
-
 function ChatWindow({
   threadId,
   initial,
-  agent,
-  agentOk,
   modelId,
 }: {
   threadId: string;
   initial: UIMessage[];
-  agent: Agent | null;
-  agentOk: boolean;
   modelId: StudioModelId;
 }) {
   const { q } = Route.useSearch();
@@ -148,8 +121,8 @@ function ChatWindow({
       model: modelRef.current,
       accountId: localStorage.getItem("aurion.account"),
       contacts: readContacts().map(({ name, account }) => ({ name, account })),
-      agent: agent ? { name: agent.name, instructions: agent.instructions, perms: { ...agent.perms, draftSends: agent.perms.draftSends && agentOk } } : undefined }),
-  }), [threadId, agent, agentOk]);
+    }),
+  }), [threadId]);
   const { messages, sendMessage, status, stop } = useChat({
     id: threadId, messages: initial, transport,
     onError: (e) => {
@@ -191,7 +164,7 @@ function ChatWindow({
   const savedById = useMemo(() => new Map(images.map((img) => [img.id, img])), [images]);
   const legacyImages = useMemo(() => images.filter((img) => !inlineImageIds.has(img.id)), [images, inlineImageIds]);
 
-  useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, agent?.id, modelId); }, [messages, busy, threadId, agent, modelId]);
+  useEffect(() => { if (messages.length && !busy) saveThread(threadId, messages, undefined, modelId); }, [messages, busy, threadId, modelId]);
   useEffect(() => {
     if ((!q && !hasPendingAttachments(threadId)) || initial.length > 0 || startersSent.has(threadId)) return;
     if (containsWalletSecret(q ?? "")) { setErr(SECRET_WARNING); return; }
@@ -285,7 +258,7 @@ function ChatWindow({
                             <ToolOutput output={p.output} errorText={p.errorText} />
                           </ToolContent>
                         </Tool>
-                        {name === "draft_send" && out?.ok && <DraftCard draft={out} agent={agent} />}
+                        {name === "draft_send" && out?.ok && <DraftCard draft={out} />}
                       </div>
                     );
                   }
@@ -359,7 +332,7 @@ function ChatWindow({
   );
 }
 
-function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount_hbar: number; memo: string; contact_name: string }; agent: Agent | null }) {
+function DraftCard({ draft }: { draft: { from: string; to: string; amount_hbar: number; memo: string; contact_name: string } }) {
   return (
     <div className="card-surface mt-3 p-4">
       <p className="text-xs uppercase tracking-widest text-muted-foreground">Ready to sign</p>
@@ -380,26 +353,13 @@ function DraftCard({ draft, agent }: { draft: { from: string; to: string; amount
         }}
         run={async (pass) => {
         const [{ checkSend, audit, recordSend }, { sendHbar }] = await Promise.all([import("@/lib/guard"), import("@/lib/signer")]);
-        let hash = "";
-        if (agent) {
-          // Re-check the agent's Hedera-registered limits right before signing.
-          if ((await agentStatus(agent)) !== "verified") throw new Error("Agent ID check: settings don't match the Hedera registration. Re-register the agent.");
-          if (draft.amount_hbar > agent.perms.maxPerSend) throw new Error(`Agent limit: ${agent.name} may send at most ${agent.perms.maxPerSend} ℏ`);
-          if (agent.perms.contactsOnly && !readContacts().some((c) => c.account === draft.to)) throw new Error(`Agent limit: ${agent.name} may only pay saved contacts`);
-          hash = await agentHash(agent);
-        }
         const block = await checkSend(draft.from, draft.to, draft.amount_hbar);
         const detail = `${draft.from} → ${draft.to} ${draft.amount_hbar} ℏ`;
         if (block) { audit({ action: "blocked", detail: `${detail} · ${block}`, ok: false }); throw new Error(block); }
         try {
           const txId = await sendHbar(draft.from, draft.to, draft.amount_hbar, draft.memo, pass);
-          audit({ action: "send", detail: `${detail} · via ${agent ? agent.name : "Studio"}`, ok: true, txId });
+          audit({ action: "send", detail: `${detail} · via Studio`, ok: true, txId });
           recordSend({ from: draft.from, amount: draft.amount_hbar, txId });
-          if (agent?.topicId) {
-            const { postAgentMessage } = await import("@/lib/signer");
-            await postAgentMessage(draft.from, agent.topicId, actionMessage("send", { to: draft.to, amount_hbar: draft.amount_hbar, tx: txId }, hash), pass)
-              .catch((e) => audit({ action: "agent log", detail: `${agent.name}: ${(e as Error).message}`, ok: false }));
-          }
           return txId;
         } catch (e) { audit({ action: "send", detail: `${detail} · ${(e as Error).message}`, ok: false }); throw e; }
       }} done={(txId) => (

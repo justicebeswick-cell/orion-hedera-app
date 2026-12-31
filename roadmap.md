@@ -250,3 +250,10 @@
 - [x] Apps under Discover redesigned: 17 checked apps with their own logos, categories, search, favorites and recent; checked in the browser at wide and phone sizes.
 - [ ] Live asking prices and in-app buying for individual NFTs — needs SentX partner approval or a SentX API key from the owner.
 - [ ] A few collections (e.g. Just PFP Art) store pictures in a wrapped format the browser cannot show yet.
+
+## Studio refresh, Vault and Receive (Dec 31)
+- [x] Remove Agents and the stars from Studio; lead with NFTs and Apps, keep the assistant with its model choices; checked in the browser at phone and wide sizes.
+- [x] Remove the Limits screen from the Vault (limits stay in Settings → Advanced).
+- [x] Receive: choose the wallet ID with or without checksum there instead of in Settings; checked in the browser and by tests.
+- [x] Performance chart redrawn: clean smooth line through real observations, soft fill, date marks, reaches both screen edges.
+- [ ] Email or phone verification for newly created wallets: verified badge plus fetching the encrypted backup on a new phone (owner chose both) — owner chose email only; in progress.

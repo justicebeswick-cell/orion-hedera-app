@@ -7,7 +7,6 @@ import { parseTypedAccountId } from "@/lib/recipient";
 import { HederaMark } from "@/components/hbar";
 import { Button } from "@/components/ui/button";
 import { OrionName } from "@/components/orion-name";
-import { StudioNightSky } from "@/components/studio-night-sky";
 import orionLogoAsset from "@/assets/orion-logo-v74.png.asset.json";
 import { PortfolioTracker } from "@/components/portfolio-tracker";
 import { useAccount } from "@/lib/account";
@@ -193,7 +192,6 @@ function ShellFrame({ title, children, hideBranding = false, hideBuy = false, cl
   const nav = useNavigate();
   return (
     <div data-screen={title === "Home" ? "home" : "page"} className={`app-shell min-h-dvh w-full max-w-full bg-background ${className}`}>
-      {title === "Studio" && <StudioNightSky />}
       {id && title !== "Home" && <PortfolioTracker key={id} accountId={id} />}
       <header className="shell-header grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         {!hideBranding && title !== "Home" && <div className="page-identity flex min-w-0 items-center gap-3">

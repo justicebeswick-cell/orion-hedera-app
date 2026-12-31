@@ -1,10 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-const routing = vi.hoisted(() => ({ navigate: vi.fn(), search: { q: undefined as string | undefined, agent: undefined, model: undefined }, send: vi.fn(), messages: [] as { id: string; role: "user" | "assistant"; parts: { type: string; text: string }[] }[] }));
+const routing = vi.hoisted(() => ({ navigate: vi.fn(), search: { q: undefined as string | undefined, model: undefined }, send: vi.fn(), messages: [] as { id: string; role: "user" | "assistant"; parts: { type: string; text: string }[] }[] }));
 vi.mock("@tanstack/react-router", async (original) => ({ ...await original<typeof import("@tanstack/react-router")>(), useNavigate: () => routing.navigate, useSearch: () => routing.search, useParams: () => ({ threadId: "synthetic-thread" }), Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
 vi.mock("@/components/aurion", async () => ({ Shell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>, ShellEmbed: (await import("react")).createContext(false), AurionLogo: () => null }));
 vi.mock("@/components/studio-model-picker", () => ({ StudioModelPicker: () => null, ProviderMark: () => null }));
-vi.mock("@/components/studio-agents", () => ({ AgentsStudio: () => null }));
 vi.mock("@/components/dapp-browser", () => ({ DappBrowser: () => null }));
 vi.mock("@ai-sdk/react", () => ({ useChat: () => ({ messages: routing.messages, sendMessage: routing.send, status: "ready", stop: vi.fn() }) }));
 import { Route } from "@/routes/studio.index";
@@ -12,7 +11,7 @@ import { Route as ThreadRoute } from "@/routes/studio.$threadId";
 
 beforeEach(() => { vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); });
 afterEach(() => { cleanup(); localStorage.clear(); routing.search.q = undefined; routing.messages = []; vi.clearAllMocks(); vi.unstubAllGlobals(); });
-function openStudio() { const Page = Route.options.component; if (typeof Page !== "function") throw new Error("Missing Studio page"); render(<Page />); }
+function openStudio() { const Page = Route.options.component; if (typeof Page !== "function") throw new Error("Missing Studio page"); render(<Page />); fireEvent.click(screen.getByRole("tab", { name: "Assistant" })); }
 function openThread() { vi.spyOn(ThreadRoute, "useSearch").mockReturnValue(routing.search); vi.spyOn(ThreadRoute, "useParams").mockReturnValue({ threadId: "synthetic-thread" }); const Page = ThreadRoute.options.component; if (typeof Page !== "function") throw new Error("Missing thread page"); render(<Page />); }
 describe("Studio blocks recovery phrases and private keys before sending", () => {
   it("An owner cannot start a conversation containing a twelve-word recovery phrase", async () => {
