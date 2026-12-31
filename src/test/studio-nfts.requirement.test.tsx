@@ -32,7 +32,7 @@ import { Route } from "@/routes/studio.index";
 const forSale = (over: Record<string, unknown> = {}) => ({ token: "0.0.8001", serial: 7, name: "Synthetic Star 7", collection: "Synthetic Stars", price: 2400, seller: "0.0.2002", listedAt: Date.now() - 120_000, images: ["https://media.example/star7.png"], evm: false,
   rarity: { token: "0.0.8001", serial: 7, rank: 51, supply: 5000, fraction: 0.0102, tier: "legendary", label: "Legendary" }, ...over });
 
-const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
+const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }));
 const metadata = btoa(JSON.stringify({ name: "Synthetic Comet", description: "A made-up collectible", image: "https://media.example/comet.png" }));
 const requests: string[] = [];
 const starMeta = (n: number) => btoa(JSON.stringify({ name: `Synthetic Star ${n}`, description: "A made-up star", image: `ipfs://bafymadeupstar/${n}.png`, attributes: [{ trait_type: "Glow", value: "Violet" }] }));
