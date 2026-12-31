@@ -2787,22 +2787,23 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 @media (max-height: 620px) { .nft-hologram-enter { width: min(70vw, 46dvh); } .nft-hologram-stage { padding-bottom: 84px; } }
 
 /* SentX marketplace inside Studio: boards, listing tiles, live feed and prices. */
-.market-boards { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.market-boards { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding-bottom: 2px; }
 .market-boards::-webkit-scrollbar { display: none; }
 .market-boards > button, .market-chips > button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 550; color: var(--muted-foreground); background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: color .2s var(--motion-ease), background-color .2s var(--motion-ease), border-color .2s var(--motion-ease); }
 .market-boards > button[aria-selected="true"], .market-chips > button[aria-pressed="true"] { color: var(--foreground); background: color-mix(in oklab, var(--primary) 22%, transparent); border-color: color-mix(in oklab, var(--primary) 55%, transparent); }
 .market-boards > button[aria-selected="true"] svg { color: var(--primary); }
 .market-boards > button:focus-visible, .market-chips > button:focus-visible, .market-tile:focus-visible, .market-event:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.market-chips { display: flex; gap: 6px; margin: 4px 0 12px; overflow-x: auto; scrollbar-width: none; }
+.market-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .market-chips > button { min-height: 30px; padding: 4px 11px; font-size: 11.5px; }
 .market-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
 .market-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent); animation: market-live 2s ease-out infinite; }
 @keyframes market-live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .market-live i { animation: none; } }
-.market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 16px 12px; margin-top: 12px; }
+.market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin-top: 12px; min-width: 0; }
+.market-grid > li { min-width: 0; display: flex; }
 .market-tile { display: grid; gap: 2px; width: 100%; min-width: 0; padding: 0 0 10px; text-align: left; border-radius: 18px; overflow: hidden; background: var(--glass-finish); border: 1px solid var(--glass-edge); transition: transform .25s var(--motion-ease), border-color .25s var(--motion-ease); }
-.market-tile:active { transform: scale(.98); }
-@media (hover: hover) { .market-tile:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 60%, transparent); } }
+.market-tile:active { border-color: var(--primary); }
+@media (hover: hover) { .market-tile:hover { border-color: color-mix(in oklab, var(--primary) 60%, transparent); } }
 .market-art { position: relative; display: block; margin-bottom: 8px; }
 .market-art .nft-art { border-radius: 0; }
 .market-art > .nft-rarity { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
@@ -2843,3 +2844,47 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .market-history time { font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
 .market-tile-status { padding-inline: 11px; margin-top: 4px; font-size: 12.5px; font-weight: 550; color: var(--muted-foreground); }
 .market-tile[data-listed="false"] .market-art { opacity: .82; }
+
+/* Stable, vertical-only marketplace browsing; item details retain their full artwork. */
+.studio-screen .studio-view[aria-label="NFTs"] {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-gutter: stable;
+}
+.studio-market, .studio-nfts > [role="tabpanel"] { min-width: 0; max-width: 100%; }
+.studio-market .nft-market-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.studio-market .nft-market-grid > li { min-width: 0; display: flex; }
+.studio-market .nft-card { grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; min-height: 0; border-radius: 14px; }
+.studio-market .nft-card-art { height: auto; width: 100%; aspect-ratio: 1; }
+.studio-market .nft-card-body { padding: 8px; gap: 3px; }
+.studio-market .nft-card-name { font-size: 12px; }
+.studio-market .nft-card-by { font-size: 10px; }
+.studio-market .nft-card-stats { grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 4px; }
+.studio-market .nft-card-stats > span { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; }
+.studio-market .nft-card-stats small { font-size: 8px; letter-spacing: 0; }
+.studio-market .nft-card-stats b { min-width: 0; margin-top: 0; font-size: 10px; }
+.studio-market .nft-card-foot { flex-wrap: wrap; gap: 3px; padding: 6px 8px; font-size: 9px; }
+.studio-market .nft-card-rank { font-size: 9px; gap: 2px; }
+.studio-market .nft-card:active, .studio-market .nft-card:hover { transform: none; }
+.studio-market .nft-card:hover .nft-card-art img { transform: none; }
+.nft-sheet { overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
+.nft-sheet .nft-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.nft-sheet .nft-tile-grid > li { min-width: 0; }
+@media (max-width: 600px) {
+  .studio-nfts { gap: 12px; }
+  .studio-market-stats { gap: 6px; margin-bottom: 10px; }
+  .studio-market-stats > div { padding: 9px 8px; border-radius: 12px; }
+  .studio-market-stats span { font-size: 9px; }
+  .studio-market-stats strong { font-size: 13px; margin-top: 4px; }
+  .studio-market-search { margin-bottom: 12px; min-height: 44px; }
+  .market-boards > button { min-height: 32px; padding: 5px 9px; font-size: 11px; gap: 4px; }
+  .market-tile { border-radius: 12px; padding-bottom: 7px; }
+  .market-art { margin-bottom: 4px; }
+  .market-tile-name, .market-tile-sub, .market-tile-price, .market-tile-status { padding-inline: 6px; }
+  .market-tile-name { font-size: 11px; }
+  .market-tile-sub { font-size: 9px; }
+  .market-tile-price { margin-top: 2px; font-size: 12px; }
+  .market-tile-status { margin-top: 2px; font-size: 10px; }
+  .market-art > .nft-rarity { right: 4px; bottom: 4px; min-height: 21px; padding: 2px 5px; gap: 3px; font-size: 10px; }
+}
