@@ -2,7 +2,7 @@
   "id": "/?app=aurion",
   "name": "Orion \u2014 Self-Custody HBAR Wallet",
   "short_name": "Orion",
-  "description": "Earn on your HBAR and schedule payments, without giving anyone your keys.",
+  "description": "Effortless yield. Absolute custody. Store, stake, swap, and schedule HBAR payments on Hedera.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
