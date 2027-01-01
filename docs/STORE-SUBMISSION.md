@@ -80,3 +80,4 @@ In Android Studio:
 - Native encrypted active/saved-account blobs use non-synchronized ThisDeviceOnly SecureStorage. Signing algorithms and AES-GCM/Argon2id envelope formats are unchanged.
 - Operator copy uses the owner's supplied name, Orion Digital LLC. Incorporation, licensing, export classifications, privacy-label answers and legal adequacy require independent confirmation; no registry details have been invented.
 - Apple review may depend on organization enrollment, regional crypto rules and actual functionality, not just Swap wording or local packaging. These changes do not guarantee approval.
+- Ready-to-paste App Review Notes live in `docs/APP-REVIEW-NOTES.md`. Every iOS archive runs `npm run audit:deps` and stops on a high or critical advisory in production dependencies.

@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
     "native:sync": "npm run build:native && cap sync",
     "ios:sync": "npm run build:native && cap sync ios",
     "ios:open": "cap open ios",

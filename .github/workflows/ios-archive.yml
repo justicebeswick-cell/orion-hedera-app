@@ -105,6 +105,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Check dependencies for known vulnerabilities
+        run: npm run audit:deps
+
       - name: Add and sync iOS
         run: |
           npm run build:native

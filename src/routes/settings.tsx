@@ -15,6 +15,7 @@ import { AdvancedSettings } from "@/components/advanced-settings";
 import { SecurityCheck } from "@/components/security-check";
 import { AccountManager } from "@/components/account-manager";
 import { SecurityOptions } from "@/components/security-options";
+import { HowKeysWork } from "@/components/how-keys-work";
 
 export const Route = createFileRoute("/settings")({
   validateSearch: (search: Record<string, unknown>): { open?: "accounts" } => (search["open"] === "accounts" ? { open: "accounts" } : {}),
@@ -98,6 +99,11 @@ function Settings() {
         </Panel>}
 
         {category === "Security" && <SecurityOptions />}
+        {category === "Security" && <Panel>
+          <Label>Self-custody</Label>
+          <p className="text-xs text-muted-foreground">Orion never holds your keys or your HBAR. See exactly what stays on your device.</p>
+          <HowKeysWork />
+        </Panel>}
         {category === "Security" && <Panel>
           <Label>Recovery & backup</Label>
           <p className="text-xs text-muted-foreground">See what happens if you lose your phone, check your backup status, or download an encrypted backup file.</p>
