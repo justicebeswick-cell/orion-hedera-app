@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Incoming SentX offers
+- [x] Add My offers as a dedicated Market section and account-scoped popups while Orion is open.
+- [x] Verify received offers, no duplicate alerts, outgoing-offer exclusions and empty/error states; 48 focused checks pass and My offers opens in the running app. Live receipt of a real new offer remains unverified.
+
 ## Marketplace artwork reliability
 - [x] Recover broken supplied picture links using the NFT's published metadata and SentX's indexed artwork across listings, activity and collection items; handle shifted serial pages, image-only metadata, on-chain art and reconnection. All 570 regression tests pass.
 - [ ] Check artwork recovery and network reconnection, plus current artwork across every marketplace category in the browser.

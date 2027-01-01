@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Flame, ImageIcon, LayoutGrid, Radio, Search, Sparkles, Store, Tag, UserRound } from "lucide-react";
+import { ArrowLeft, ExternalLink, Flame, HandCoins, ImageIcon, LayoutGrid, Radio, Search, Sparkles, Store, Tag, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SignButton } from "@/components/aurion";
@@ -14,7 +14,7 @@ import { getCollectionFacts, getMarketSummary, getTopCollections, hbar, searchCo
 import { MarketTrade } from "@/components/nft-market-links";
 import { CollectionCover, NftArtwork, nftMetaQuery } from "@/components/nft-artwork";
 import { getCollectionNfts, type Nft } from "@/lib/nfts";
-import { CollectionNfts, Collections, LiveActivity, MyListings, NewListings } from "@/components/sentx-market";
+import { CollectionNfts, Collections, LiveActivity, MyListings, MyOffers, NewListings } from "@/components/sentx-market";
 
 type View = "mine" | "market" | "create";
 const VIEWS: { key: View; label: string; icon: typeof ImageIcon }[] = [
@@ -40,13 +40,14 @@ export function StudioNfts() {
   </div>;
 }
 
-type Board = "trending" | "collections" | "new" | "live" | "mine";
+type Board = "trending" | "collections" | "new" | "live" | "mine" | "offers";
 const BOARDS: { key: Board; label: string; icon: typeof Flame }[] = [
   { key: "trending", label: "Trending", icon: Flame },
   { key: "collections", label: "Collections", icon: LayoutGrid },
   { key: "new", label: "New listings", icon: Tag },
   { key: "live", label: "Live", icon: Radio },
   { key: "mine", label: "My listings", icon: UserRound },
+  { key: "offers", label: "My offers", icon: HandCoins },
 ];
 
 function Market({ accountId }: { accountId: string }) {
@@ -74,6 +75,7 @@ function Market({ accountId }: { accountId: string }) {
     {board === "new" && <NewListings accountId={accountId} />}
     {board === "live" && <LiveActivity accountId={accountId} />}
     {board === "mine" && <MyListings accountId={accountId} />}
+    {board === "offers" && <MyOffers accountId={accountId} />}
     <div hidden={board !== "trending"}>
     <label className="studio-market-search"><Search size={17} aria-hidden="true" /><input aria-label="Search NFT collections" placeholder="Search collections" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
     <div className="vault-section-title"><h2>{searching ? "Results" : "Trending today"}</h2><span className="vault-subtle">Live prices from SentX</span></div>

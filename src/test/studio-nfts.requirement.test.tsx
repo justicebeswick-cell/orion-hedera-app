@@ -71,6 +71,12 @@ async function openNfts() {
 }
 
 describe("Studio holds, trades and creates NFTs for the wallet", () => {
+  it("An owner opens the dedicated My offers market section even with no offers", async () => {
+    await openNfts();
+    fireEvent.click(screen.getByRole("tab", { name: /^My offers$/ }));
+    expect(await screen.findByRole("region", { name: "My offers" })).toBeInTheDocument();
+    expect(await screen.findByText(/No offers yet/)).toBeInTheDocument();
+  });
   it("An owner opening NFTs in Studio sees the collectible their wallet holds", async () => {
     await openNfts();
     expect(await screen.findByText("Synthetic Comet")).toBeInTheDocument();

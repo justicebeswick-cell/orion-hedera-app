@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LaunchScreen } from "@/components/launch-screen";
+import { SentxOfferAlerts } from "@/components/sentx-offer-alerts";
 import { DappApprovals } from "@/components/dapp-approvals";
 import { OfflineBanner, TestnetBanner } from "@/components/pwa-status";
 import { WalletStorageGate } from "@/components/wallet-storage-gate";
@@ -161,6 +162,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LockGate pathname={pathname}>
         <Outlet />
+        {!PUBLIC_INFO_PATHS.has(pathname) && <SentxOfferAlerts />}
       </LockGate>
 
       <Toaster theme="dark" position="top-center" />

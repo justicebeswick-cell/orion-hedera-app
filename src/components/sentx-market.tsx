@@ -289,14 +289,26 @@ function OfferRows({ rows, accountId, named = false }: { rows: MarketOffer[]; ac
   </li>)}</ol>;
 }
 
+export function useMyOffers(accountId: string) {
+  return useQuery({ queryKey: ["sentx-offers", "account", accountId], queryFn: async () => {
+    const result = await getSentxOffers({ data: { account: accountId } });
+    if (result.error) throw new Error(result.error);
+    return result;
+  }, enabled: /^0\.0\.\d{1,12}$/.test(accountId), staleTime: 15_000, refetchInterval: 30_000, retry: 1 });
+}
+
 /** Offers the wallet made or received on SentX. Answering an offer happens on SentX itself. */
 export function MyOffers({ accountId }: { accountId: string }) {
-  const q = useQuery({ queryKey: ["sentx-offers", "account", accountId], queryFn: () => getSentxOffers({ data: { account: accountId } }), staleTime: 30_000, refetchInterval: 60_000, retry: 1 });
+  const q = useMyOffers(accountId);
   const rows = q.data?.offers ?? [];
-  if (rows.length === 0) return null;
   return <section className="mt-6 grid gap-2.5" aria-label="My offers">
     <div className="vault-section-title"><h2>My offers</h2><span className="vault-subtle">Made and received</span></div>
-    <OfferRows rows={rows} accountId={accountId} named />
+    <Button variant="ghost" size="sm" disabled={q.isFetching} onClick={() => { void q.refetch(); }}><RefreshCw size={14} />Refresh offers</Button>
+    {q.isPending && <p role="status">Loading offers…</p>}
+    {q.isError && <p role="alert">SentX offers couldn’t load. Try Refresh offers.</p>}
+    {!q.isPending && !q.isError && rows.length === 0 && <p className="vault-subtle">No offers yet. Offers you make and receive will appear here.</p>}
+    <OfferRows rows={rows.filter((row) => row.seller === accountId)} accountId={accountId} named />
+    {rows.some((row) => row.buyer === accountId) && <><h3>Offers you made</h3><OfferRows rows={rows.filter((row) => row.buyer === accountId)} accountId={accountId} named /></>}
     <Button asChild variant="ghost" className="justify-start"><a href={marketUrl("https://sentx.io/nft-marketplace/collections")} target="_blank" rel="noreferrer"><ArrowUpRight size={15} />Answer offers on SentX</a></Button>
   </section>;
 }
