@@ -10,7 +10,7 @@ import { PUBLIC_PROFILE } from "@/lib/public-profile";
 export const Route = createFileRoute("/company")({
   head: () =>
     publicHead(
-      "Effortless yield. Absolute custody.",
+      "Securely hold and earn on your HBAR, effortlessly.",
       "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with a fingerprint or passphrase — your keys never leave your device.",
       "/company",
     ),
