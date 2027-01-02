@@ -408,6 +408,9 @@
 - [ ] Delivery test: send a message from an outside account to support@, privacy@ and security@orion-hedera.app and confirm each lands in Orion-Digital@outlook.com.
 
 ## Current visual refinements
+- [x] Refine the four smoky themes further with satin dark glass, silver hairlines and quieter selected controls; all four checked in Studio and Settings at phone and desktop sizes, with no horizontal overflow.
+- [x] Replace the dock's glass slider with an elegant satin spotlight and fine accent stroke; both dock orientations checked and 38 existing preference/navigation tests pass. Physical-phone rendering not checked; not published.
+- [x] Clarify the remaining-safety count: last tracked 15 of the original 30 have unfinished work or accepted limitations; the older report needs a separate verified status refresh, not a subtraction for visual changes or settled choices.
 - [x] Replace the four rejected jewel palettes with Midnight Iris, Opal Twilight, Mulberry Silk and Champagne Dusk: smoky complementary two-tone finishes checked at 1280×1800, 538×579 and 390×844, preserving the protected theme palettes.
 - [x] Refine the Home dock's sliding glass highlight with softer theme-matched refraction, layered light and restrained magnification; normal/reduced-motion, hover and release navigation checked in the browser, with 38 preference/dock tests passing. Physical iPhone rendering and publication not performed.
 - [x] Refine other themes with dark complementary palettes; preserve Velvet Noir, Obsidian Pearl, Default and Dark. Theme selection checked on desktop and phone.
