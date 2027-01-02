@@ -26,7 +26,7 @@ export const getSentxListings = createServerFn({ method: "GET" })
       if (data.seller) {
         const body = await sentxRead("market/listings", { filterUserAccount: data.seller, token: data.token, limit: 60, sortBy: "listingDate", sortDirection: "DESC" });
         const listings = list(body["marketListings"]).map(listingFromRow).filter((row): row is MarketListing => !!row && row.seller === data.seller);
-        const rarities = new Map((await sentxRarities(listings.filter((row) => !row.evm).slice(0, 24))).map((rarity) => [`${rarity.token}/${rarity.serial}`, rarity]));
+        const rarities = new Map((await sentxRarities(listings.filter((row) => !row.evm).slice(0, 24), 6)).map((rarity) => [`${rarity.token}/${rarity.serial}`, rarity]));
         return { listings: listings.map((row) => ({ ...row, rarity: rarities.get(`${row.token}/${row.serial}`) ?? null })), error: null };
       }
       const [body, activity] = await Promise.all([
@@ -131,10 +131,6 @@ export const getSentxNftState = createServerFn({ method: "GET" })
       return { state, quote, trading: sentxTradeEnabled(), error: null };
     } catch (error) { return { state: none, quote: null, trading: sentxTradeEnabled(), error: failure(error) }; }
   });
-
-export const getSentxRarities = createServerFn({ method: "GET" })
-  .inputValidator((input) => z.object({ items: z.array(z.object({ token: id, serial })).max(24) }).parse(input))
-  .handler(async ({ data }) => sentxRarities(data.items).catch(() => []));
 
 export type PreparedTrade = { ok: true; bytes: string; code: string; spender: string | null; evm: boolean } | { ok: false; message: string; retryable: boolean };
 const bytesOf = (value: unknown): string | null => {

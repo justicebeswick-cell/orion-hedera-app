@@ -1,9 +1,9 @@
 import { apiFetch } from "./lib/api-base";
-import { nativeWithoutCookies, corsPreflight, corsResponse } from "./lib/native-cors";
+import { nativeVerified, corsPreflight, corsResponse } from "./lib/native-cors";
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { applySecurityHeaders } from "./lib/security-headers";
+import { applySecurityHeaders, newScriptNonce, strictScripts } from "./lib/security-headers";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const nativeCorsMiddleware = createMiddleware().server(async ({ request, next }) => {
@@ -15,10 +15,12 @@ const nativeCorsMiddleware = createMiddleware().server(async ({ request, next })
   return result;
 });
 
+// Each page gets a one-time stamp; only scripts carrying it may run, so injected scripts are refused.
 const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
-  const result = await next();
+  const cspNonce = strictScripts(request) ? newScriptNonce() : null;
+  const result = await next({ context: { cspNonce } });
   if (result?.response instanceof Response) {
-    return { ...result, response: applySecurityHeaders(result.response, request) };
+    return { ...result, response: applySecurityHeaders(result.response, request, cspNonce ?? undefined) };
   }
   return result;
 });
@@ -42,7 +44,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
-  filter: (ctx) => ctx.handlerType === "serverFn" && !nativeWithoutCookies(ctx.request),
+  filter: async (ctx) => ctx.handlerType === "serverFn" && !(await nativeVerified(ctx.request)),
 });
 
 export const startInstance = createStart(() => ({

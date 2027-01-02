@@ -62,3 +62,13 @@ Use mocked transaction handlers or an isolated testnet harness for every transac
 7. Review all screens at 320px, large system text and each theme; inspect NFT imagery, WalletConnect and unlock after any future strict-CSP change.
 8. Turn off Visitor analytics and Click tracking in publishing settings if no third-party visit/click records are desired.
 9. Review licensing, Terms, service-fee behavior and encryption/export classification with counsel before App Store submission.
+
+## Follow-up to the external security report (2 Jan 2027)
+
+| Finding | Change | Evidence | Still open |
+|---|---|---|---|
+| #9573 Secrets reaching AI | Key pieces and recovery words are now recognised when split by labels, parts, attachments or separate messages around a reply. | `studio-security.requirement.test.ts` (labelled pieces, pieces around a reply, ordinary addresses still allowed) | A person who deliberately disguises a secret (for example by encoding it) cannot be stopped by any filter. |
+| #9572 SentX request amplification | The unused open rarity lookup was removed; one request can cause at most 8 new SentX requests (12 for a wallet's rarity, previously 28); answers are shared through the hosting edge cache. | `sentx-limits.requirement.test.ts` | No per-visitor limit (owner declined shared counters). The edge cache could not be exercised before publishing. Distinct requests still each cost a few SentX requests. |
+| #9571 Spoofed app address | A claimed app address no longer skips the cross-site check; the packaged app must show a short-lived server-signed proof. | `native-api.requirement.test.ts`; the report's two requests now return 403 in the preview | Installed iPhone builds made before this change need a new build. A script that first fetches a proof can still call public functions, as any direct caller can. |
+| #9570 AI budget | Already fixed: the counter fails closed and chat image calls use the image allowance. | `ai-budget.requirement.test.ts` | Not re-tested against the live site (it would spend AI credits). |
+| #9564 Inline scripts | Published pages allow only scripts carrying a one-time stamp; `unsafe-inline` removed for scripts. | `security-headers.test.ts`; a real browser refused an injected inline script while the app loaded and navigated | Checked in the preview under the strict policy, not yet on the live site. |

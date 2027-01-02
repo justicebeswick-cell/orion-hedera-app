@@ -29,6 +29,7 @@ import { Route as ApiGenerateImageRouteImport } from './routes/api/generate-imag
 import { Route as ApiHbarEtfRouteImport } from './routes/api/hbar-etf'
 import { Route as ApiHbarRatesRouteImport } from './routes/api/hbar-rates'
 import { Route as ApiMirrorClockRouteImport } from './routes/api/mirror-clock'
+import { Route as ApiNativeProofRouteImport } from './routes/api/native-proof'
 import { Route as ApiPortfolioHistoryRouteImport } from './routes/api/portfolio-history'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
@@ -135,6 +136,11 @@ const ApiMirrorClockRoute = ApiMirrorClockRouteImport.update({
   path: '/api/mirror-clock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNativeProofRoute = ApiNativeProofRouteImport.update({
+  id: '/api/native-proof',
+  path: '/api/native-proof',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPortfolioHistoryRoute = ApiPortfolioHistoryRouteImport.update({
   id: '/api/portfolio-history',
   path: '/api/portfolio-history',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/mirror-clock': typeof ApiMirrorClockRoute
+  '/api/native-proof': typeof ApiNativeProofRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/mirror-clock': typeof ApiMirrorClockRoute
+  '/api/native-proof': typeof ApiNativeProofRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/api/hbar-etf': typeof ApiHbarEtfRoute
   '/api/hbar-rates': typeof ApiHbarRatesRoute
   '/api/mirror-clock': typeof ApiMirrorClockRoute
+  '/api/native-proof': typeof ApiNativeProofRoute
   '/api/portfolio-history': typeof ApiPortfolioHistoryRoute
   '/api/studio': typeof ApiStudioRoute
   '/studio/$threadId': typeof StudioThreadIdRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/mirror-clock'
+    | '/api/native-proof'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/mirror-clock'
+    | '/api/native-proof'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/api/hbar-etf'
     | '/api/hbar-rates'
     | '/api/mirror-clock'
+    | '/api/native-proof'
     | '/api/portfolio-history'
     | '/api/studio'
     | '/studio/$threadId'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   ApiHbarEtfRoute: typeof ApiHbarEtfRoute
   ApiHbarRatesRoute: typeof ApiHbarRatesRoute
   ApiMirrorClockRoute: typeof ApiMirrorClockRoute
+  ApiNativeProofRoute: typeof ApiNativeProofRoute
   ApiPortfolioHistoryRoute: typeof ApiPortfolioHistoryRoute
   ApiStudioRoute: typeof ApiStudioRoute
   StudioThreadIdRoute: typeof StudioThreadIdRoute
@@ -497,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMirrorClockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/native-proof': {
+      id: '/api/native-proof'
+      path: '/api/native-proof'
+      fullPath: '/api/native-proof'
+      preLoaderRoute: typeof ApiNativeProofRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/portfolio-history': {
       id: '/api/portfolio-history'
       path: '/api/portfolio-history'
@@ -556,6 +576,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHbarEtfRoute: ApiHbarEtfRoute,
   ApiHbarRatesRoute: ApiHbarRatesRoute,
   ApiMirrorClockRoute: ApiMirrorClockRoute,
+  ApiNativeProofRoute: ApiNativeProofRoute,
   ApiPortfolioHistoryRoute: ApiPortfolioHistoryRoute,
   ApiStudioRoute: ApiStudioRoute,
   StudioThreadIdRoute: StudioThreadIdRoute,

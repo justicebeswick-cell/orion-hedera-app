@@ -53,3 +53,6 @@
 
 - Signing receipt checks share a device-local unresolved-transaction ledger containing only public transaction IDs; this blocks duplicate retries while receipt status is unknown without changing wallet ciphertext.
 - Signature review pins both its summary and executor when opened; this keeps refreshing quotes from changing the transaction the owner approved.
+- The packaged app skips the cross-site check only when a cookie-free request carries a short-lived server-signed proof from /api/native-proof (added by api-base); a claimed Origin alone is never trusted, because anyone can send it.
+- Published pages allow scripts only by a per-request nonce passed from the security-headers middleware to the router (router.tsx reads it from the global start context); editor previews and localhost keep inline scripts for their tooling, so never add inline event handlers or unstamped inline scripts.
+- SentX reads go through sentxRead's shared edge cache and rarity lookups have a fixed per-request ceiling of new upstream requests; purchase checks are never cached, and no public server function may accept a free-form batch that fans out to SentX.

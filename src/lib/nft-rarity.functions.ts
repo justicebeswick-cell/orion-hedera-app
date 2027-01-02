@@ -4,7 +4,7 @@ import { sentxRarities, sentxRead } from "./sentx.server";
 import type { NftRarity } from "./nft-rarity";
 
 const ACCOUNT = /^0\.0\.\d{1,12}$/;
-const MAX_NFTS = 400;
+const MAX_NFTS = 200;
 
 /** Genuine SentX rarity for the wallet's collectibles, read on the server with the owner's SentX connection. */
 export const getWalletNftRarities = createServerFn({ method: "GET" })
@@ -18,7 +18,7 @@ export const getWalletNftRarities = createServerFn({ method: "GET" })
     const items: { token: string; serial: number }[] = [];
     let startToken: string | undefined;
     try {
-      for (let page = 0; page < 4 && items.length < MAX_NFTS; page += 1) {
+      for (let page = 0; page < 2 && items.length < MAX_NFTS; page += 1) {
         const body = await sentxRead("token/accountnfts", { account: data.accountId, limit: 100, startToken });
         const rows = Array.isArray(body["nfts"]) ? body["nfts"] : [];
         for (const row of rows) {

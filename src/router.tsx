@@ -1,7 +1,17 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { getGlobalStartContext } from "@tanstack/react-start";
 import { routeTree } from "./routeTree.gen";
 import { WALLET_STALE_MS } from "./lib/wallet-prefetch";
+
+/** The one-time script stamp chosen for this page request; the browser reads it back from the page itself. */
+function scriptNonce(): string | undefined {
+  if (typeof window !== "undefined") return undefined;
+  try {
+    const context = getGlobalStartContext() as { cspNonce?: unknown } | undefined;
+    return typeof context?.cspNonce === "string" ? context.cspNonce : undefined;
+  } catch { return undefined; }
+}
 
 export const getRouter = () => {
   const isPrerendering = typeof process !== "undefined" && process.env["TSS_PRERENDERING"] === "true";
@@ -17,12 +27,14 @@ export const getRouter = () => {
     },
   });
 
+  const nonce = scriptNonce();
   const router = createRouter({
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 30_000,
+    ...(nonce ? { ssr: { nonce } } : {}),
   });
 
   return router;

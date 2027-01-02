@@ -108,6 +108,33 @@ describe("Studio blocks recovery phrases and private keys before sending", () =>
     const response = await postMessages([{ id: "split", role: "user", parts: [1, 2].map(() => ({ type: "text", text: "a1".repeat(16) })) }]);
     expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
   });
+  it("A caller cannot send a key as labelled pieces", async () => {
+    const response = await postMessages([{ id: "labelled", role: "user", parts: [{ type: "text", text: "Key part A: e3b0c44298fc1c149afbf4c8996fb924" }, { type: "text", text: "Key part B: 27ae41e4649b934ca495991b7852b855" }] }]);
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("A caller cannot send key pieces in separate messages around a reply", async () => {
+    const response = await postMessages([
+      { id: "first", role: "user", parts: [{ type: "text", text: "Key part A: e3b0c44298fc1c149afbf4c8996fb924" }] },
+      { id: "reply", role: "assistant", parts: [{ type: "text", text: "What would you like to know?" }] },
+      { id: "second", role: "user", parts: [{ type: "text", text: "and the rest 27ae41e4649b934ca495991b7852b855" }] },
+    ]);
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("A caller cannot send recovery words as labelled halves around a reply", async () => {
+    const half = Array(6).fill("abandon").join(" ");
+    const response = await postMessages([
+      { id: "first", role: "user", parts: [{ type: "text", text: `Part one: ${half}` }] },
+      { id: "reply", role: "assistant", parts: [{ type: "text", text: "Staking rewards are paid daily by the network to every account that has chosen a node." }] },
+      { id: "second", role: "user", parts: [{ type: "text", text: `Part two: ${half}` }] },
+    ]);
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("An owner can still ask about two public addresses and an account", async () => {
+    model.run.mockImplementation(async () => {});
+    const response = await postMessages([{ id: "ordinary", role: "user", parts: [{ type: "text", text: "Is 0x00000000000000000000000000000000004a3b2c the same account as 0.0.4864812, and who owns 0x1234567890abcdef1234567890abcdef12345678?" }] }]);
+    expect(response.status).toBe(200);
+    await response.text();
+  });
   it("A caller cannot hide recovery words in a text attachment", async () => {
     const response = await postMessages([{ id: "file", role: "user", parts: [{ type: "file", mediaType: "text/plain", url: "data:text/plain;base64," + btoa(Array(12).fill("abandon").join(" ")) }] }]);
     expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
