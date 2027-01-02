@@ -12,7 +12,6 @@ import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity,
 import { GeneralSettings } from "@/components/general-settings";
 import { ContactsPanel } from "@/components/contacts";
 import { AdvancedSettings } from "@/components/advanced-settings";
-import { WalletNewsSettings } from "@/components/wallet-news";
 import { SecurityCheck } from "@/components/security-check";
 import { AccountManager } from "@/components/account-manager";
 import { SecurityOptions } from "@/components/security-options";
@@ -120,7 +119,6 @@ function Settings() {
         </Panel>}
 
         {category === "General" && <GeneralSettings />}
-        {category === "General" && <WalletNewsSettings />}
         {category === "Address book" && <ContactsPanel unframed />}
         {category === "Advanced" && <AdvancedSettings />}
 

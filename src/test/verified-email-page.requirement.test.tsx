@@ -26,8 +26,8 @@ vi.mock("@/integrations/supabase/client", () => {
 vi.mock("@/components/aurion", () => ({ Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section>, Label: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2> }));
 vi.mock("@/lib/recovery", () => ({ validateBackupPassphrase: () => null, createEncryptedBackup: async () => ({ json: ENCRYPTED }), markPhraseVerified: vi.fn() }));
 const WORDS = Array.from({ length: 24 }, (_, i) => `word${i + 1}`).join(" ");
-const device = vi.hoisted(() => ({ save: vi.fn(async (..._args: unknown[]) => {}) }));
-vi.mock("@/lib/keystore", () => ({ generateWallet: async () => ({ phrase: WORDS, privHex: "synthetic-private", publicKey: KEY, evm: "0xabc" }), saveKeystore: device.save }));
+const device = vi.hoisted(() => ({ save: vi.fn(async (..._args: unknown[]) => {}), generate: vi.fn() }));
+vi.mock("@/lib/keystore", () => ({ generateWallet: device.generate, saveKeystore: device.save }));
 vi.mock("@/lib/biometric", () => ({ bioEnroll: vi.fn(), bioRemove: vi.fn() }));
 vi.mock("@/components/device-code", () => ({ DeviceCode: ({ cta, onSubmit }: { cta: string; onSubmit: (code: string, biometric: boolean) => void }) => <button onClick={() => onSubmit("48291736", false)}>{cta}</button> }));
 
@@ -44,7 +44,7 @@ async function showCreate(onPending: (k: unknown) => void, onRestore?: () => voi
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><m.CreateWallet onPending={onPending} startWithEmail {...(onRestore ? { onRestore } : {})} /></QueryClientProvider>);
 }
 
-beforeEach(() => { cloud.email = null; cloud.rows = []; vi.clearAllMocks(); localStorage.clear(); });
+beforeEach(() => { cloud.email = null; cloud.rows = []; vi.clearAllMocks(); device.generate.mockImplementation(async (kind = "ecdsa") => ({ phrase: WORDS, privHex: "synthetic-private", publicKey: KEY, evm: kind === "ecdsa" ? "0xabc" : "", kind })); localStorage.clear(); });
 afterEach(() => cleanup());
 
 describe("A wallet can be verified with an email and restored from its email backup", () => {
@@ -167,5 +167,42 @@ describe("A wallet can be verified with an email and restored from its email bac
     fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "another passphrase" } });
     expect(screen.getByRole("button", { name: "Link this email" })).toBeDisabled();
     expect(cloud.rows).toEqual([]);
+  });
+});
+
+
+describe("People can choose ECDSA or Ed25519 when creating a new wallet", () => {
+  it("A newcomer creating a wallet by hand can choose Ed25519 before generating the recovery words", async () => {
+    await showCreate(vi.fn());
+    fireEvent.click(await screen.findByRole("radio", { name: "Ed25519" }));
+    expect(screen.getByText(/normal exchange withdrawal cannot activate it/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create wallet" }));
+    expect(await screen.findByText("Recovery phrase")).toBeInTheDocument();
+    expect(device.generate).toHaveBeenCalledWith("ed25519");
+  });
+  it("A newcomer with confirmed email saves an Ed25519 wallet without an EVM address", async () => {
+    cloud.email = "new@example.com";
+    const onPending = vi.fn();
+    await showCreate(onPending);
+    fireEvent.click(await screen.findByRole("radio", { name: "Ed25519" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create my wallet" }));
+    fireEvent.change(await screen.findByLabelText("Recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Finish and lock my wallet" }));
+    await waitFor(() => expect(onPending).toHaveBeenCalledWith(expect.objectContaining({ kind: "ed25519", evm: "" })));
+    expect(device.generate).toHaveBeenCalledWith("ed25519");
+    expect(device.save).toHaveBeenCalledWith("synthetic-private", "48291736", expect.objectContaining({ kind: "ed25519", evm: "" }), WORDS);
+  });
+  it("A newcomer keeps ECDSA as the default and saves its EVM address", async () => {
+    cloud.email = "new@example.com";
+    const onPending = vi.fn();
+    await showCreate(onPending);
+    expect(await screen.findByRole("radio", { name: "ECDSA" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Create my wallet" }));
+    fireEvent.change(await screen.findByLabelText("Recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Finish and lock my wallet" }));
+    await waitFor(() => expect(onPending).toHaveBeenCalledWith(expect.objectContaining({ kind: "ecdsa", evm: "0xabc" })));
+    expect(device.generate).toHaveBeenCalledWith("ecdsa");
   });
 });

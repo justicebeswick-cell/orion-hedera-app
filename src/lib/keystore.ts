@@ -224,18 +224,19 @@ export async function changeDeviceCode(current: string, code: string) {
   (await import("./biometric")).bioRemove();
 }
 
-/** New ECDSA key from a fresh 24-word phrase. */
-export async function generateWallet() {
+/** New single key from a fresh 24-word phrase, using the same derivation as phrase import. */
+export async function generateWallet(kind: "ecdsa" | "ed25519" = "ecdsa") {
   requireSecureCrypto();
   const { Mnemonic } = await import("@hashgraph/sdk");
   const m = await Mnemonic.generate();
   if (m.toString().trim().split(/\s+/).length !== 24) throw new Error("Recovery phrase generation failed");
-  const pk = await m.toStandardECDSAsecp256k1PrivateKey("", 0);
+  const pk = kind === "ed25519" ? await m.toStandardEd25519PrivateKey("", 0) : await m.toStandardECDSAsecp256k1PrivateKey("", 0);
   return {
     phrase: m.toString(),
     privHex: pk.toStringRaw(),
     publicKey: pk.publicKey.toStringRaw(),
-    evm: "0x" + pk.publicKey.toEvmAddress(),
+    evm: kind === "ecdsa" ? "0x" + pk.publicKey.toEvmAddress() : "",
+    kind,
   };
 }
 

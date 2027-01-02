@@ -84,6 +84,8 @@ function Wallet() {
 }
 
 function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => void }) {
+  const nativeKey = k.kind === "ed25519";
+  const activationValue = nativeKey ? k.publicKey : k.evm;
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState(false);
   const [showBuy, setShowBuy] = useState(false);
@@ -91,7 +93,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
     let live = true;
     const tick = async () => {
       try {
-        const id = await findAccountByEvm(k.evm);
+        const id = nativeKey ? await findAccountByKey(k.publicKey) : await findAccountByEvm(k.evm);
         setErr("");
         if (id && live) { await setKeystoreAccount(id); onFound(id); }
       } catch (e) { setErr((e as Error).message); }
@@ -99,24 +101,24 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
     tick();
     const t = setInterval(tick, 8000);
     return () => { live = false; clearInterval(t); };
-  }, [k.evm, onFound]);
+  }, [k.evm, k.publicKey, nativeKey, onFound]);
 
   return (
     <FundingBackupGate publicKey={k.publicKey}><Panel>
-      <Label>Add HBAR to activate your wallet</Label>
+      <Label>{nativeKey ? "Activate your Ed25519 wallet" : "Add HBAR to activate your wallet"}</Label>
       <p className="mb-3 text-xs text-muted-foreground">
-        Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+        {nativeKey ? "Have an existing funded Hedera account create a mainnet account with the public key below. This is a public key, not a payment address. Do not send HBAR to it." : "Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed."}
       </p>
       <div className="flex justify-center rounded-md bg-foreground p-3">
-        <QRCodeSVG value={k.evm} size={150} bgColor="transparent" fgColor="oklch(0.08 0.012 310)" />
+        <QRCodeSVG value={activationValue} size={150} bgColor="transparent" fgColor="oklch(0.08 0.012 310)" />
       </div>
-      <p className="mt-4 break-all font-mono text-sm">{k.evm}</p>
+      <p className="mt-4 break-all font-mono text-sm">{activationValue}</p>
       <button
         type="button"
         className="btn-ghost mt-2 flex w-full items-center justify-center gap-1.5 py-2 text-xs"
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(k.evm);
+            await navigator.clipboard.writeText(activationValue);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
           } catch {
@@ -125,13 +127,13 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
         }}
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
-        {copied ? "Address copied" : "Copy address"}
+        {copied ? nativeKey ? "Public key copied" : "Address copied" : nativeKey ? "Copy public key" : "Copy address"}
       </button>
       <p className="mt-4 text-xs text-muted-foreground">
-        Send HBAR to this address from another Hedera wallet (or an exchange that supports Hedera 0x addresses). Your 0.0 account number appears here automatically as soon as the first HBAR arrives.
+        {nativeKey ? "Orion checks Hedera for an account with this key. Once it is created, your 0.0 account number appears automatically. Ed25519 does not have an EVM address." : "Send HBAR to this address from another Hedera wallet (or an exchange that supports Hedera 0x addresses). Your 0.0 account number appears here automatically as soon as the first HBAR arrives."}
       </p>
-      <p className="mt-3 text-sm text-signal">{err || "Waiting for your first HBAR…"}</p>
-      <div className="mt-4 border-t border-border pt-3">
+      <p className="mt-3 text-sm text-signal">{err || (nativeKey ? "Waiting for your Hedera account…" : "Waiting for your first HBAR…")}</p>
+      {!nativeKey && <div className="mt-4 border-t border-border pt-3">
         <button
           type="button"
           className="text-xs font-medium text-primary underline-offset-4 hover:underline"
@@ -159,7 +161,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
             </ul>
           </div>
         )}
-      </div>
+      </div>}
     </Panel></FundingBackupGate>
   );
 }

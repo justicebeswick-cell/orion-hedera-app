@@ -74,12 +74,13 @@ export function CreateWallet({ onPending, startWithEmail = false, onRestore }: {
   const [busy, setBusy] = useState(false);
   const [saveErr, setSaveErr] = useState("");
   const [emailOk, setEmailOk] = useState(false);
+  const [kind, setKind] = useState<"ecdsa" | "ed25519">("ecdsa");
   useEffect(() => setEmailOk(!isNativeApp()), []);
 
   const make = async (next: "email" | "manual") => {
     if (busy) return;
     setBusy(true); setSaveErr("");
-    try { const made = await generateWallet(); setPath(next); setW(made); }
+    try { const made = await generateWallet(kind); setPath(next); setW(made); }
     catch (e) { setSaveErr(e instanceof Error ? e.message : "Could not create your wallet. Please try again."); }
     finally { setBusy(false); }
   };
@@ -87,12 +88,21 @@ export function CreateWallet({ onPending, startWithEmail = false, onRestore }: {
   if (!w)
     return (
       <div className="space-y-4">
+        <Panel>
+          <Label>Choose your key type</Label>
+          <p className="mb-3 text-xs text-muted-foreground">Both create 24 recovery words and keep your key on this device. This choice applies only to your new wallet.</p>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Wallet key type">
+            <Button role="radio" aria-checked={kind === "ecdsa"} variant={kind === "ecdsa" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ecdsa")}>ECDSA</Button>
+            <Button role="radio" aria-checked={kind === "ed25519"} variant={kind === "ed25519" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ed25519")}>Ed25519</Button>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{kind === "ecdsa" ? "Recommended for most people. Includes a 0x address for EVM compatibility and activation with your first HBAR transfer." : "A native Hedera key without an EVM address. An existing funded Hedera account must create your account using your public key; a normal exchange withdrawal cannot activate it."}</p>
+        </Panel>
         {emailOk && <EmailStart busy={busy} highlight={startWithEmail} onCreate={() => make("email")} onRestore={onRestore} />}
         {emailOk && <div className="setup-divider" aria-hidden="true"><span>or</span></div>}
         <Panel className="setup-choice">
           <div className="setup-choice-head"><span className="setup-choice-icon"><KeyRound size={18} strokeWidth={1.7} aria-hidden="true" /></span><div><Label>Set it up by hand</Label><p className="text-xs text-muted-foreground">For people who prefer to write their 24 words down first.</p></div></div>
           <p className="mt-3 text-sm text-muted-foreground">
-            Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
+            {kind === "ecdsa" ? "Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed." : "After saving your wallet, use its public key to have an existing funded Hedera account create your account. Orion will detect the new account number."}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">Your key is created on this device.</p>
           <Button variant={emailOk ? "secondary" : "default"} className="mt-4 min-h-11 w-full" disabled={busy} onClick={() => make("manual")}>{busy ? "Creating wallet…" : "Create wallet"}</Button>
@@ -101,7 +111,7 @@ export function CreateWallet({ onPending, startWithEmail = false, onRestore }: {
       </div>
     );
 
-  const meta = (code: string): StoredKey => ({ publicKey: w.publicKey, evm: w.evm, accountId: null, kind: "ecdsa", codeLength: /^\d+$/.test(code) ? code.length : undefined });
+  const meta = (code: string): StoredKey => ({ publicKey: w.publicKey, evm: w.evm, accountId: null, kind, codeLength: /^\d+$/.test(code) ? code.length : undefined });
 
   if (path === "email") return <EmailProtect busy={busy} saveErr={saveErr} onSave={async (code, backupPass) => {
     setBusy(true); setSaveErr("");

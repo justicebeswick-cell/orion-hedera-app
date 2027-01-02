@@ -377,8 +377,16 @@
 - [x] Email recovery ends with a new device code + biometrics (already how the website flow ends; iPhone waits on emailed codes)
 - [ ] Emailed codes (needed for the iPhone app): waits on the owner setting up an email sending domain
 - [x] Testnet demo replaces the 0.0.800 demo
-- [x] Wallet news in the app (Settings → General)
-- [ ] Closed-app push for wallet news: needs the owner to connect Firebase and set up Apple push
-- [ ] Key type choice at creation and switching key type afterwards: not built. Ed25519 wallets cannot be activated by a normal exchange withdrawal, and switching rewrites the account key on Hedera (a failure locks funds); build and prove it on the practice wallet first.
+- [x] Wallet news removed at the owner’s request; no in-app price alerts or Settings controls.
+- [x] Closed-app price alerts dropped at the owner’s request; do not implement.
+- [x] Key type choice at creation: ECDSA and Ed25519 supported, with accurate activation instructions.
+- [ ] Switching key type afterwards: not built; it rewrites the account key on Hedera and needs a safe, tested migration before implementation.
 - [ ] Practice wallet: a real testnet send has not been run (needs faucet HBAR)
 - [x] Swipe from the left edge to go back, like iOS (owner, 03:44)
+
+## Current wallet creation and email setup request
+- [x] Offer ECDSA and Ed25519 at creation, preserve selected type through saving, and show correct activation instructions; phone/desktop creation and synthetic pending activation checked.
+- [x] Remove wallet price alerts and their Settings controls (owner confirmed removal); old preferences cannot restart them, and General checked in the browser.
+- [x] Test key choices and alert removal (23 focused checks); explain the sender-domain steps for emailed-code login.
+- [x] Replace the outdated GitHub README with a premium, accurate guide to today’s Orion app; local links and artwork verified.
+- [x] Clarify email setup: users receive the verification code; the owner verifies Orion’s sending domain, not a recipient mailbox.
