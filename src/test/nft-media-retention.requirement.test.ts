@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { runWithStartContext } from "@tanstack/start-storage-context";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 const storage = vi.hoisted(() => ({ remove: vi.fn(), list: vi.fn(), download: vi.fn(), upload: vi.fn() }));
@@ -17,7 +18,11 @@ describe("Uploading new artwork never deletes files an existing NFT may use", ()
     storage.upload.mockResolvedValue({ error: null });
     const challenge = await issueNftUploadChallenge("0.0.1001");
     const signature = hex(secp256k1.sign(keccak_256(new TextEncoder().encode(challenge.message)), secretKey, { prehash: false }));
-    await uploadNftMedia({ data: { accountId: "0.0.1001", challenge: challenge.token, signature, image: btoa(String.fromCharCode(137,80,78,71,13,10,26,10)), type: "image/png", name: "Synthetic artwork", description: "A test upload", origin: "http://localhost" } });
+    await runWithStartContext({
+      request: new Request("http://localhost"), startOptions: {},
+      getRouter: () => { throw new Error("The upload test does not use a router"); },
+      contextAfterGlobalMiddlewares: {}, executedRequestMiddlewares: new Set(), handlerType: "serverFn",
+    }, () => uploadNftMedia({ data: { accountId: "0.0.1001", challenge: challenge.token, signature, image: btoa(String.fromCharCode(137,80,78,71,13,10,26,10)), type: "image/png", name: "Synthetic artwork", description: "A test upload", origin: "http://localhost" } }));
     expect(storage.upload).toHaveBeenCalledTimes(3);
     expect(storage.remove).not.toHaveBeenCalled();
     expect(storage.list).not.toHaveBeenCalled();
