@@ -344,3 +344,18 @@
 ## Build fix and status list (Jan 2)
 - [x] iPhone builds stopped at the dependency check: safe updates applied, check now blocks only on advisories with a safe update; 15 serious advisories remain waiting on upstream (WalletConnect chain, pinned Vite).
 - [x] Sent the owner the 30-item list with current statuses.
+
+## Close the 14 open safety items (Jan 2, owner request "tonight")
+- [ ] 13 Rebuild pending schedules on a new device from Hedera
+- [ ] 3/7 Reconcile unclear schedule and transaction results against Hedera before any retry
+- [ ] 1 Show and allow approval of an existing scheduled action from a DAPP
+- [ ] 8 Daily totals across connected apps and scheduled sends
+- [ ] 15 Backup gate on every place the account ID is shown for funding
+- [ ] 16 Retry delays that survive clearing device state (code length: waiting on owner)
+- [ ] 28 12px minimum and narrow-width check on every screen and theme
+- [ ] 11 Older monthly schedules: let the owner re-pick the day (lost day cannot be recovered)
+- [ ] 5/22 Per-visitor limits — waiting on owner approval of shared counters
+- [ ] 20 Visit and click tracking — waiting on owner
+- [ ] 10 Fee stays a separate transfer by owner choice; cannot be made all-or-nothing
+- [ ] 24 Cleanup stays off; a safe cleanup needs owner approval
+- [x] iPhone build failed again at the dependency check: the build machine's older npm marked 5 packages "fix available" that no safe update changes; the check now tries the safe update on a copy and blocks only if it really removes an advisory. Verified with npm 10.9 and npm 11, and it still fails on the old lock file.
