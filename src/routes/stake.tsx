@@ -117,7 +117,7 @@ function Stake() {
 
   return (
     <Shell title="Stake" className="stake-screen">
-      {choosingNode && <Button variant="ghost" onClick={backToStake} className="mb-2"><ArrowLeft size={16} /> Back to staking</Button>}
+      {choosingNode && <Button data-back variant="ghost" onClick={backToStake} className="mb-2"><ArrowLeft size={16} /> Back to staking</Button>}
       <div className="stake-heading"><h1>{choosingNode ? "Choose a staking node" : "Stake"}</h1>{!choosingNode && <p>Earn on your HBAR without locking it. Spend or switch nodes anytime.</p>}</div>
       {!choosingNode && <FirstTimeTip tip="stake" />}
       {!choosingNode && noHbar && (
@@ -187,7 +187,7 @@ function Stake() {
       </div>}
       {choosingNode && <div className="stake-picker">
       {pick ? (
-        <><Button variant="ghost" className="mb-2" onClick={() => setPick(null)}><ArrowLeft size={15} /> All nodes</Button>
+        <><Button data-back variant="ghost" className="mb-2" onClick={() => setPick(null)}><ArrowLeft size={15} /> All nodes</Button>
         <Redelegate accountId={id} node={pick} balanceTinybar={info.data?.balance} usdRate={rate.data} hasKey={hasKey} wallet={wallet} noHbar={noHbar} onClose={() => setPick(null)} />
         </>
       ) : (

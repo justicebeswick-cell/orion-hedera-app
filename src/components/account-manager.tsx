@@ -9,7 +9,7 @@ import { bioRemove } from "@/lib/biometric";
 import { copySensitive } from "@/lib/clipboard";
 import { audit } from "@/lib/guard";
 import {
-  clearKeystore, forgetSavedAccount, keystoreHasPhrase, listSavedAccounts, readKeystoreMeta, renameSavedAccount,
+  addRecoveryPhrase, clearKeystore, forgetSavedAccount, keystoreHasPhrase, listSavedAccounts, readKeystoreMeta, renameSavedAccount,
   revealRecoveryPhrase, type SavedAccount, type StoredKey,
 } from "@/lib/keystore";
 
@@ -155,6 +155,7 @@ export function AccountManager() {
               <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-medium text-foreground">24 recovery words</span><span className="block text-[11px] text-muted-foreground">{hasWords ? "Restores this wallet in Orion or any Hedera wallet" : "Not kept on this device for this wallet — use your written copy"}</span></span>
               {hasWords && <span className="text-xs font-medium text-primary">View</span>}
             </button>
+            {!hasWords && <AddWords onSaved={sync} />}
           </div>
         )}
       </Panel>}
@@ -173,6 +174,38 @@ export function AccountManager() {
         <label className="secret-promise mt-3"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>I have my 24 recovery words or a backup for this wallet.</span></label>
         <Button variant="destructive" size="sm" className="mt-3" disabled={!sure} onClick={() => void remove()}><Trash2 />Remove from this device</Button>
       </Panel>}
+    </div>
+  );
+}
+
+
+/** For a wallet added without its words: type them once so they are kept locked here and can be shown later. */
+function AddWords({ onSaved }: { onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [words, setWords] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  if (!open) return <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Keep my recovery words on this device</Button>;
+  const save = async () => {
+    setBusy(true); setErr("");
+    try {
+      await addRecoveryPhrase(code, words);
+      audit({ action: "recovery words saved", detail: "Recovery words added to this device in Settings", ok: true });
+      setWords(""); setCode(""); setOpen(false); onSaved();
+    } catch (e) { setErr(e instanceof Error && e.message === "Wrong passphrase" ? "That device code is not right." : (e as Error).message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="space-y-2 rounded-xl border border-border/60 p-3">
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldAlert size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />Type this wallet's recovery words from your written copy. They are checked against this wallet, locked with your device code and never leave this device. Make sure nobody can see your screen.</p>
+      <textarea className="field h-24 font-mono text-xs" aria-label="Recovery words" placeholder="word1 word2 word3 …" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={words} onChange={(e) => { setWords(e.target.value); setErr(""); }} />
+      <input type="password" className="field" aria-label="Device code" placeholder="Your device code or passphrase" autoComplete="current-password" value={code} onChange={(e) => { setCode(e.target.value); setErr(""); }} />
+      {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
+      <div className="flex gap-2">
+        <Button className="flex-1" size="sm" disabled={busy || !code || words.trim().split(/\s+/).length < 12} onClick={() => void save()}>{busy ? "Checking…" : "Save recovery words"}</Button>
+        <Button variant="ghost" size="sm" onClick={() => { setWords(""); setCode(""); setErr(""); setOpen(false); }}>Cancel</Button>
+      </div>
     </div>
   );
 }

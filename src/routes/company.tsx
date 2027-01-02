@@ -4,7 +4,7 @@ import { AurionLogo } from "@/components/aurion";
 import { OrionOverview } from "@/components/orion-overview";
 import { PublicSite, publicHead } from "@/components/public-site";
 import { Button } from "@/components/ui/button";
-import { PublicContact, PublicIdentity, VerificationDetails } from "@/components/public-details";
+import { PublicContact, PublicIdentity } from "@/components/public-details";
 import { PUBLIC_PROFILE } from "@/lib/public-profile";
 
 export const Route = createFileRoute("/company")({
@@ -45,10 +45,6 @@ function Company() {
       </div>
     </section>
     {(PUBLIC_PROFILE.company || PUBLIC_PROFILE.founder) && <section className="border-b py-10"><PublicIdentity /></section>}
-    <section className="border-b py-10">
-      <h2 className="mb-4 text-2xl font-display">Security transparency</h2>
-      <VerificationDetails />
-    </section>
     {(PUBLIC_PROFILE.listings.length > 0 || PUBLIC_PROFILE.community.length > 0) && <section className="grid gap-8 border-b py-10 sm:grid-cols-2">
       {PUBLIC_PROFILE.listings.length > 0 && <div>
         <h2 className="text-2xl font-display">Listed on</h2>
@@ -60,7 +56,7 @@ function Company() {
       </div>}
     </section>}
     <section className="py-10">
-      <h2 className="text-2xl font-display">Protect your wallet</h2>
+      <h2 className="text-2xl font-display">Support contact</h2>
       {PUBLIC_PROFILE.supportEmail && <p className="mt-4 leading-7"><PublicContact purpose="support" /></p>}
       <p className="mt-4 text-sm text-signal">
         Never share your seed phrase, private key or device passphrase with anyone claiming to be support.

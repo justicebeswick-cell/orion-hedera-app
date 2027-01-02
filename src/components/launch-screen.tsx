@@ -90,7 +90,7 @@ export function LaunchScreen() {
         </div>
         <div className="launch-wordmark">
           <div className="launch-name"><LaunchWordmark /></div>
-          <p className="launch-tag"><HederaMark size={13} /> Powered by Hedera</p>
+          <p className="launch-tag"><span className="launch-tag-rule" aria-hidden="true" /><span className="launch-tag-row"><span className="launch-tag-mark"><HederaMark size={18} /></span><span className="launch-tag-text">Powered by <strong>Hedera</strong></span></span></p>
         </div>
       </div>
     </div>

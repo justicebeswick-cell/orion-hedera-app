@@ -1,6 +1,6 @@
 // Client-side encrypted backup & recovery status tracking.
 // Keys and passphrases never leave the browser.
-import { KEYSTORE_KDF, readKeystoreMeta, unlockKeystore, type StoredKey } from "./keystore";
+import { KEYSTORE_KDF, keystoreHasPhrase, readKeystoreMeta, revealRecoveryPhrase, unlockKeystore, type StoredKey } from "./keystore";
 
 const RECOVERY_KEY = "orion.recovery.v1";
 const EVENT_NAME = "orion:recovery";
@@ -36,6 +36,8 @@ export type DecryptedBackup = {
   evm: string;
   kind: "ecdsa" | "ed25519";
   privHex: string;
+  /** Recovery words, when the wallet that made the backup kept them. */
+  phrase?: string;
 };
 
 function readMap(): Record<string, RecoveryRecord> {
@@ -141,6 +143,8 @@ export async function createEncryptedBackup(
   if (!meta) throw new Error("No wallet key is saved on this device.");
 
   const privHex = await unlockKeystore(devicePassphrase);
+  // Words kept on this device travel inside the encrypted copy, so a restored wallet can show them too.
+  const phrase = keystoreHasPhrase() ? await revealRecoveryPhrase(devicePassphrase) : null;
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveBackupKey(backupPassphrase, salt);
@@ -152,6 +156,7 @@ export async function createEncryptedBackup(
       evm: meta.evm,
       kind: meta.kind ?? "ecdsa",
       privHex,
+      ...(phrase ? { phrase } : {}),
     }),
   );
   let ct: Uint8Array;
@@ -219,6 +224,7 @@ export async function decryptEncryptedBackup(rawJson: string, backupPassphrase: 
       evm: inner.evm ?? parsed.evm ?? "",
       kind: inner.kind === "ed25519" ? "ed25519" : "ecdsa",
       privHex: inner.privHex,
+      ...(typeof inner.phrase === "string" && inner.phrase.trim() ? { phrase: inner.phrase.trim() } : {}),
     };
   } finally {
     pt.fill(0);

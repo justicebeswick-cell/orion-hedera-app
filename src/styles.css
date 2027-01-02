@@ -145,7 +145,7 @@
   --send-finish: var(--action-sheen), linear-gradient(135deg, oklch(0.56 0.245 264), oklch(0.44 0.22 264));
 }
 :root[data-theme="custom"] { --primary: oklch(from var(--custom-color, #7a3fd6) clamp(0.52, l, 0.7) min(c, 0.25) h); }
-:root:is([data-theme="amethyst"], [data-theme="lavender"], [data-theme="plum"], [data-theme="blue"], [data-theme="custom"]) {
+:root:is([data-theme="amethyst"], [data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="pearl"], [data-theme="lavender"], [data-theme="plum"], [data-theme="blue"], [data-theme="custom"]) {
   --card: color-mix(in oklab, var(--primary) 16%, var(--background));
   --card-finish: radial-gradient(120% 90% at 6% 0%, color-mix(in oklab, var(--primary) 55%, transparent) 0%, transparent 60%), radial-gradient(110% 110% at 94% 100%, color-mix(in oklab, var(--primary) 30%, transparent) 0%, transparent 58%), var(--card);
 }
@@ -822,7 +822,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   border-color: var(--control-edge);
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent), 0 8px 22px -12px oklch(0 0 0 / 50%);
 }
-:root:is([data-theme="amethyst"], [data-theme="lavender"], [data-theme="plum"], [data-theme="blue"], [data-theme="custom"]) { --card-finish: var(--glass-finish); }
+:root:is([data-theme="amethyst"], [data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="pearl"], [data-theme="lavender"], [data-theme="plum"], [data-theme="blue"], [data-theme="custom"]) { --card-finish: var(--glass-finish); }
 .app-shell { position: relative; isolation: isolate; background: none; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", Arial, sans-serif; }
 /* One viewport-sized paint layer avoids iOS fixed-background clipping and
    keeps the header, long pages, and safe areas on the same continuous canvas. */
@@ -1468,6 +1468,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   :root[data-dock="side"] .home-reference .home-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; margin-right: 0 !important; }
   :root[data-dock="side"] .home-actions a:last-child,
   :root[data-dock="side"] .home-reference .home-actions a:last-child { grid-column: auto !important; }
+  /* Four actions always sit in one even row, in portrait, landscape and unfolded views. */
+  :root[data-dock="side"] .home-actions.home-actions-compact { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   :root[data-dock="side"] .performance-ranges { margin-right: 54px !important; }
   :root[data-dock="side"] .home-receipts { margin-right: 54px; }
 }
@@ -1533,7 +1535,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   --card-finish: var(--glass-finish);
   --card-border: var(--glass-edge);
 }
-:root:is([data-theme="custom"], [data-theme="amethyst"], [data-theme="plum"], [data-theme="blue"], [data-theme="moonlight"], [data-theme="royal"]) {
+:root:is([data-theme="custom"], [data-theme="amethyst"], [data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="pearl"], [data-theme="plum"], [data-theme="blue"], [data-theme="moonlight"], [data-theme="royal"]) {
   --glass-finish: linear-gradient(160deg, color-mix(in oklab, var(--primary) 34%, oklch(0.14 0 0)), color-mix(in oklab, var(--primary) 20%, oklch(0.105 0 0)));
   --glass-edge: color-mix(in oklab, var(--primary) 28%, oklch(1 0 0 / 10%));
   --glass-filter: none;
@@ -2900,3 +2902,75 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 
 /* Minimum readable text size, including older compact utility labels. */
 :root :is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+
+/* ───────── January 2 colorways ─────────
+   Each one names a background tint and an accent; everything else derives from them
+   exactly as Velvet Noir does, so cards, docks and actions stay consistent. */
+:root[data-theme="sapphire"] { --theme-tint: #2f5bff; --primary: oklch(0.64 0.19 262); }
+:root[data-theme="jade"] { --theme-tint: #0fa37f; --primary: oklch(0.74 0.13 168); --primary-foreground: #06110d; }
+:root[data-theme="rose"] { --theme-tint: #c2557a; --primary: oklch(0.77 0.1 12); --primary-foreground: #160a0d; }
+:root[data-theme="ember"] { --theme-tint: #b8651b; --primary: oklch(0.79 0.12 75); --primary-foreground: #140d04; }
+:root[data-theme="pearl"] { --theme-tint: #6b7280; --primary: oklch(0.86 0.012 270); --primary-foreground: #0c0c0e; }
+:root:is([data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="pearl"]) {
+  --background: oklch(from var(--theme-tint) min(l, 0.17) min(c, 0.05) h);
+  --graphite: oklch(from var(--theme-tint) calc(min(l, 0.17) + 0.1) min(c, 0.045) h);
+  --home-canvas: linear-gradient(135deg, oklch(from var(--theme-tint) calc(min(l, 0.17) + 0.14) min(c, 0.085) h), var(--background) 42%, var(--background) 72%, oklch(from var(--theme-tint) calc(min(l, 0.17) + 0.07) min(c, 0.055) h));
+}
+.theme-swatch-sapphire { background: linear-gradient(145deg, oklch(0.64 0.19 262), oklch(0.17 0.05 264)); color: #fff; }
+.theme-swatch-jade { background: linear-gradient(145deg, oklch(0.74 0.13 168), oklch(0.17 0.05 170)); color: #fff; }
+.theme-swatch-rose { background: linear-gradient(145deg, oklch(0.77 0.1 12), oklch(0.17 0.05 5)); color: #fff; }
+.theme-swatch-ember { background: linear-gradient(145deg, oklch(0.79 0.12 75), oklch(0.17 0.05 60)); color: #fff; }
+.theme-swatch-pearl { background: linear-gradient(145deg, oklch(0.86 0.012 270), oklch(0.17 0.012 270)); color: #fff; }
+
+/* Launch: the Hedera attribution as a quiet engraved lockup. */
+.launch-ignition .launch-tag { flex-direction: column; gap: 12px; margin-top: 14px; letter-spacing: .3em; white-space: nowrap; }
+.launch-tag-rule { display: block; width: 72px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, oklch(0.96 0.025 298) 55%, transparent), transparent); }
+.launch-tag-row { display: inline-flex; align-items: center; gap: 10px; }
+.launch-tag-mark { display: grid; place-items: center; border-radius: 999px; padding: 1px; background: linear-gradient(145deg, oklch(1 0 0 / 70%), oklch(1 0 0 / 12%) 55%, oklch(0.8 0.12 298 / 60%)); box-shadow: 0 0 18px -2px oklch(0.72 0.17 298 / 55%); }
+.launch-tag-mark svg { display: block; border-radius: 999px; }
+.launch-tag-text { background: linear-gradient(100deg, oklch(0.96 0.025 298 / 52%) 0%, oklch(0.96 0.025 298 / 52%) 38%, oklch(1 0 0) 50%, oklch(0.96 0.025 298 / 52%) 62%, oklch(0.96 0.025 298 / 52%) 100%); background-size: 260% 100%; background-position: 100% 0; background-clip: text; color: transparent; animation: launch-tag-sheen 1.9s ease 1.5s both; }
+.launch-tag-text strong { font-weight: 500; letter-spacing: .3em; }
+@keyframes launch-tag-sheen { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+.launch-ignition.launch-reduced .launch-tag-text { animation: none; background: none; color: color-mix(in oklab, oklch(0.96 0.025 298) 70%, transparent); }
+@media (prefers-reduced-motion: reduce) { .launch-tag-text { animation: none !important; background: none; color: color-mix(in oklab, oklch(0.96 0.025 298) 70%, transparent); } }
+
+/* Practice wallet (Hedera testnet): a calm, self-contained screen that never borrows the real wallet's shell. */
+.demo-page { min-height: 100dvh; max-width: 34rem; margin: 0 auto; padding: 18px 20px 48px; display: flex; flex-direction: column; gap: 14px; background: radial-gradient(90% 38% at 50% 0%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 72%); }
+.demo-top { display: flex; align-items: center; justify-content: space-between; }
+.demo-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--muted-foreground); }
+.demo-back:hover { color: var(--foreground); }
+.demo-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: oklch(0.86 0.13 85); border: 1px solid oklch(0.86 0.13 85 / 35%); background: oklch(0.86 0.13 85 / 8%); }
+.demo-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0 6px; }
+.demo-hero h1 { font-size: 26px; font-weight: 300; letter-spacing: -.01em; }
+.demo-hero p { max-width: 26rem; font-size: 14px; line-height: 1.6; color: var(--muted-foreground); }
+.demo-card { border-radius: 22px; padding: 18px; border: 1px solid var(--card-border, color-mix(in oklab, var(--foreground) 10%, transparent)); background: var(--card-finish, var(--card)); box-shadow: var(--glass-shadow, none); }
+.demo-card h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+.demo-card h2 svg { color: var(--primary); }
+.demo-copy { font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+.demo-balance { text-align: center; padding: 26px 18px; }
+.demo-eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }
+.demo-amount { margin-top: 8px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.demo-amount span { font-size: 52px; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
+.demo-amount small { font-size: 14px; color: var(--muted-foreground); }
+.demo-address { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 14px; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.demo-address code { min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
+.demo-wait { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.demo-pulse { width: 8px; height: 8px; border-radius: 999px; background: var(--primary); animation: demo-pulse 1.6s ease-in-out infinite; }
+@keyframes demo-pulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .demo-pulse { animation: none; } }
+.demo-field { display: block; margin-top: 10px; }
+.demo-field span { display: block; margin-bottom: 6px; font-size: 12px; color: var(--muted-foreground); }
+.demo-review div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 13px; border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); }
+.demo-review dt { color: var(--muted-foreground); }
+.demo-review dd { min-width: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
+.demo-sent { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--success, oklch(0.8 0.16 160)); }
+.demo-sent a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+.demo-events li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); }
+.demo-events li:last-child { border-bottom: 0; }
+.demo-event-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, transparent); }
+.demo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.demo-foot { text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted-foreground); }
+
+/* Swipe back: a small glass chevron follows the finger in from the left edge. */
+.swipe-back-hint { position: fixed; left: env(safe-area-inset-left); top: 50%; z-index: 80; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; opacity: 0; pointer-events: none; transform: translate3d(-44px, -50%, 0) scale(.8); color: var(--foreground); background: color-mix(in oklab, var(--background) 60%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent); backdrop-filter: blur(14px); box-shadow: 0 8px 24px -10px oklch(0 0 0 / 70%); will-change: transform, opacity; }
+.swipe-back-hint[data-ready="true"] { color: var(--primary-foreground); background: var(--primary); border-color: transparent; }

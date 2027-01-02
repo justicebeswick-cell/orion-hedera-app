@@ -12,6 +12,7 @@ import { ArrowLeft, ChevronRight, SlidersHorizontal, Wallet, BookUser, Activity,
 import { GeneralSettings } from "@/components/general-settings";
 import { ContactsPanel } from "@/components/contacts";
 import { AdvancedSettings } from "@/components/advanced-settings";
+import { WalletNewsSettings } from "@/components/wallet-news";
 import { SecurityCheck } from "@/components/security-check";
 import { AccountManager } from "@/components/account-manager";
 import { SecurityOptions } from "@/components/security-options";
@@ -47,7 +48,7 @@ function Settings() {
 
   return (
     <Shell title="Settings" className="settings-screen">
-      {category && <Button variant="ghost" className="mb-4 -ml-3" onClick={() => setCategory(null)}><ArrowLeft size={18} />Settings</Button>}
+      {category && <Button data-back variant="ghost" className="mb-4 -ml-3" onClick={() => setCategory(null)}><ArrowLeft size={18} />Settings</Button>}
       <div className="settings-heading">
         <p className="settings-eyebrow">{category ? "Wallet preferences" : "Make it yours"}</p>
         <h1>{category ?? "Settings"}</h1>
@@ -119,6 +120,7 @@ function Settings() {
         </Panel>}
 
         {category === "General" && <GeneralSettings />}
+        {category === "General" && <WalletNewsSettings />}
         {category === "Address book" && <ContactsPanel unframed />}
         {category === "Advanced" && <AdvancedSettings />}
 

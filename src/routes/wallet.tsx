@@ -164,7 +164,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
   );
 }
 
-type Found = ImportCandidate & { id: string };
+type Found = ImportCandidate & { id: string; phrase?: string };
 
 function Import({ onDone, startWithEmail = false }: { onDone: (id: string) => void; startWithEmail?: boolean }) {
   const [emailRestore, setEmailRestore] = useState(false);
@@ -185,7 +185,10 @@ function Import({ onDone, startWithEmail = false }: { onDone: (id: string) => vo
       const cands = await importWallet(input);
       const hits = await Promise.all(cands.map(async (c) => ({ ...c, id: await findAccountByKey(c.publicKey) })));
       const seen = new Set<string>();
-      const list = hits.filter((h): h is Found => !!h.id && !seen.has(h.id) && !!seen.add(h.id));
+      const typed = input.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      // Typed recovery words are kept (locked) with the wallet so Settings can show them later.
+      const words = typed.length === 12 || typed.length === 24 ? typed.join(" ") : null;
+      const list = hits.filter((h): h is typeof h & { id: string } => !!h.id && !seen.has(h.id) && !!seen.add(h.id)).map((h): Found => (words ? { ...h, phrase: words } : h));
       if (!list.length) setErr("No Hedera account was found for this recovery phrase or key.");
       else { setRestoredFromBackup(false); setFound(list); setPick(new Set(list.map((l) => l.id))); }
     } catch (e) { setErr((e as Error).message); }
@@ -201,7 +204,7 @@ function Import({ onDone, startWithEmail = false }: { onDone: (id: string) => vo
         setErr("Backup unlocked, but no active Hedera account was found for this key yet.");
         return;
       }
-      const hit: Found = { privHex: dec.privHex, publicKey: dec.publicKey, evm: dec.evm || null, kind: dec.kind, id: resolvedId };
+      const hit: Found = { privHex: dec.privHex, publicKey: dec.publicKey, evm: dec.evm || null, kind: dec.kind, id: resolvedId, ...(dec.phrase ? { phrase: dec.phrase } : {}) };
       setRestoredFromBackup(true);
       setFound([hit]);
       setPick(new Set([resolvedId]));
@@ -300,7 +303,7 @@ function Import({ onDone, startWithEmail = false }: { onDone: (id: string) => vo
             try {
               // Save the first pick last so it becomes the active wallet.
               for (const f of [...chosen].reverse()) {
-                await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: /^\d+$/.test(p) ? p.length : undefined });
+                await saveKeystore(f.privHex, p, { publicKey: f.publicKey, evm: f.evm ?? "", accountId: f.id, kind: f.kind, codeLength: /^\d+$/.test(p) ? p.length : undefined }, f.phrase ?? null);
                 if (restoredFromBackup) markEncryptedBackupSaved(f.publicKey);
               }
               return () => onDone(chosen[0]!.id);

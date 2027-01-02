@@ -158,6 +158,47 @@ export async function revealRecoveryPhrase(pass: string): Promise<string> {
   return phrase;
 }
 
+/**
+ * Keeps the recovery words of a wallet that was added without them. The words must belong to this
+ * wallet and the device code must be right. The encrypted key itself is left untouched, so Face ID
+ * and fingerprint approval keep working.
+ */
+export async function addRecoveryPhrase(pass: string, phrase: string) {
+  const original = readWalletStorage(KS);
+  const saved = readWalletStorage(SAVED);
+  const meta = readKeystoreMeta();
+  if (!original || !meta) throw new Error("No key on this device");
+  const words = phrase.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length !== 12 && words.length !== 24) throw new Error("Enter all 12 or 24 recovery words.");
+  const privateKey = await unlockKeystore(pass);
+  let match = false;
+  try { match = (await importWallet(words.join(" "))).some((c) => c.publicKey === meta.publicKey); }
+  catch { throw new Error("Those are not valid recovery words. Check the spelling and the order."); }
+  if (!match) throw new Error("Those words belong to a different wallet, so they were not saved.");
+  const s = JSON.parse(original);
+  try {
+    if (s.v === 2 && s.salt && s.ct) {
+      const key = await deriveKey(pass, unb64(s.salt), 2);
+      const wordsIv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(words.join(" "));
+      let ct: Uint8Array;
+      try { ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: wordsIv, additionalData: PHRASE_AAD, tagLength: 128 }, key, plain)); }
+      finally { plain.fill(0); }
+      await writeWalletStorage(KS, JSON.stringify({ ...s, words: { iv: b64(wordsIv), ct: b64(ct) } }));
+      await rememberKeystore();
+    } else {
+      // Older wallet format: saved again in the current format, which needs Face ID set up once more.
+      await saveKeystore(privateKey, pass, meta, words.join(" "));
+      (await import("./biometric")).bioRemove();
+    }
+    if ((await readPhrase(pass)) !== words.join(" ")) throw new Error("The words could not be read back, so nothing was changed.");
+  } catch (e) {
+    await writeWalletStorage(KS, original);
+    if (saved === null) await writeWalletStorage(SAVED, null); else await writeWalletStorage(SAVED, saved);
+    throw e;
+  }
+}
+
 export async function clearKeystore() {
   await writeWalletStorage(KS, null);
 }

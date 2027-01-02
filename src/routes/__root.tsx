@@ -15,6 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LaunchScreen } from "@/components/launch-screen";
 import { SentxOfferAlerts } from "@/components/sentx-offer-alerts";
+import { WalletNews } from "@/components/wallet-news";
+import { SwipeBack } from "@/components/swipe-back";
 import { DappApprovals } from "@/components/dapp-approvals";
 import { OfflineBanner, TestnetBanner } from "@/components/pwa-status";
 import { WalletStorageGate } from "@/components/wallet-storage-gate";
@@ -163,8 +165,10 @@ function RootComponent() {
       <LockGate pathname={pathname}>
         <Outlet />
         {!PUBLIC_INFO_PATHS.has(pathname) && <SentxOfferAlerts />}
+        {!PUBLIC_INFO_PATHS.has(pathname) && <WalletNews />}
       </LockGate>
 
+      <SwipeBack pathname={pathname} />
       <Toaster theme="dark" position="top-center" />
       <DappApprovals />
       <TestnetBanner />

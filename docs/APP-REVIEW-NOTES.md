@@ -23,7 +23,7 @@ Orion is a self-custody (non-custodial) wallet for the Hedera network, operated 
 
 ## How to test without funds
 - Reviewers can create a wallet using a new device code of at least 12 characters/digits. Funding addresses and QR codes require a checked backup first. General Studio chat and public information are available without funding.
-- Sending, staking and swapping require HBAR for network fees. Do not claim these paths are end-to-end tested without real-device evidence. No reviewer test-network wallet is provided.
+- Sending, staking and swapping require HBAR for network fees. Do not claim these paths are end-to-end tested without real-device evidence. A practice wallet on Hedera testnet is available from the welcome screen ("Try a practice wallet first"); it uses free test HBAR from Hedera's faucet and is separate from real wallets.
 
 ## Contact
 - Security and support: Orion-Labs@Outlook.com

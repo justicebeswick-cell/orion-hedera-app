@@ -131,10 +131,8 @@ function Home() {
         <div className="welcome-actions mx-auto w-full max-w-md space-y-3">
           <SignBackIn onIn={bind} />
           <Link to="/wallet" className="btn w-full">Create or connect a wallet</Link>
-          <button type="button" className="btn-ghost w-full text-sm" onClick={() => { bind("0.0.800"); toast("Demo: watching Hedera's public reward account. Read-only.") }}>
-            Try a demo first
-          </button>
-          <p className="text-center text-xs text-muted-foreground">The demo shows a real public Hedera account. Nothing can be sent.</p>
+          <Link to="/demo" className="btn-ghost w-full text-sm">Try a practice wallet first</Link>
+          <p className="text-center text-xs text-muted-foreground">Runs on Hedera's test network with free test HBAR. Nothing real is at stake.</p>
         </div>
         <OrionOverview compact />
         <footer className="mt-10 border-t border-border/60 pt-5 text-center text-xs text-muted-foreground">

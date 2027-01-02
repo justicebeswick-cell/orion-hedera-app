@@ -96,7 +96,7 @@ function PerformancePage() {
   return (
     <Shell title="Performance" hideBranding className="performance-screen">
       <header className="performance-header">
-        <Link to="/" className="performance-back" aria-label="Back to Home"><ArrowLeft size={22} strokeWidth={1.7} /></Link>
+        <Link data-back to="/" className="performance-back" aria-label="Back to Home"><ArrowLeft size={22} strokeWidth={1.7} /></Link>
         <h1>Performance</h1>
         <span className="performance-header-spacer" aria-hidden="true" />
       </header>

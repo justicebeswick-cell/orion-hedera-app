@@ -67,7 +67,7 @@ function ThreadPage() {
   return (
     <Shell title="Studio" className="studio-screen studio-thread-screen">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <Link to="/studio" aria-label="All chats" className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90">
+        <Link data-back to="/studio" aria-label="All chats" className="studio-pill inline-flex size-8 items-center justify-center rounded-full text-foreground transition hover:opacity-90">
           <ArrowLeft className="size-4" />
         </Link>
         <StudioModelPicker value={modelId} onChange={chooseModel} compact />

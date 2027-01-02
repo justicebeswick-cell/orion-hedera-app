@@ -5,6 +5,11 @@ export const THEME_OPTIONS = [
   { id: "dark", label: "Default" },
   { id: "lavender", label: "Lavender" },
   { id: "amethyst", label: "Velvet Noir" },
+  { id: "sapphire", label: "Midnight Sapphire" },
+  { id: "jade", label: "Aurora Jade" },
+  { id: "rose", label: "Rosé Dusk" },
+  { id: "ember", label: "Ember Gold" },
+  { id: "pearl", label: "Obsidian Pearl" },
   { id: "custom", label: "Custom" },
 ] as const;
 export const DEFAULT_PREFERENCES = { currency: "USD", systemFormat: false, showWorth: true, showPrices: true, showReserve: true, autoTheme: false, theme: "dark", customColor: "#7a3fd6", customBackground: "#000000", hideSpam: false, hideFees: false, haptics: true, showChecksum: false, dock: "auto" as "auto" | "bottom" | "side" };
@@ -12,7 +17,7 @@ export type Preferences = typeof DEFAULT_PREFERENCES;
 const KEY = "aurion.general";
 const EVENT = "aurion:general";
 // Keep older saved colorways readable while offering the four current choices.
-const schema = z.object({ currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY"]), systemFormat: z.boolean(), showWorth: z.boolean(), showPrices: z.boolean(), showReserve: z.boolean(), autoTheme: z.boolean(), theme: z.enum(["default", "dark", "moonlight", "royal", "amethyst", "lavender", "plum", "blue", "custom"]), customColor: z.string().regex(/^#[0-9a-f]{6}$/i), customBackground: z.string().regex(/^#[0-9a-f]{6}$/i), hideSpam: z.boolean(), hideFees: z.boolean(), haptics: z.boolean(), showChecksum: z.boolean(), dock: z.enum(["auto", "bottom", "side"]) });
+const schema = z.object({ currency: z.enum(["USD", "EUR", "GBP", "CAD", "AUD", "JPY"]), systemFormat: z.boolean(), showWorth: z.boolean(), showPrices: z.boolean(), showReserve: z.boolean(), autoTheme: z.boolean(), theme: z.enum(["default", "dark", "moonlight", "royal", "amethyst", "sapphire", "jade", "rose", "ember", "pearl", "lavender", "plum", "blue", "custom"]), customColor: z.string().regex(/^#[0-9a-f]{6}$/i), customBackground: z.string().regex(/^#[0-9a-f]{6}$/i), hideSpam: z.boolean(), hideFees: z.boolean(), haptics: z.boolean(), showChecksum: z.boolean(), dock: z.enum(["auto", "bottom", "side"]) });
 export function getPreferences(): Preferences {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;

@@ -365,3 +365,20 @@
 - [x] 8 Daily limit now also counts HBAR sent from other devices, connected apps and scheduled payments that ran, read from Hedera (4 tests). Token and NFT amounts still have no daily total.
 - [x] 8 Daily limit also counts HBAR sent from other devices, connected apps and scheduled payments that ran, read from Hedera (4 tests). Token and NFT amounts still have no daily total.
 - [ ] Pick up later (owner asked to pause for the build): 7 timeouts before a transaction ID exists, 15 other places the account ID is shown, 16 slower retries after wrong codes, 28 other screens at 12px, 11 re-pick day for older monthly schedules. 13, 1 and 8 are not yet checked in a browser.
+
+## Jan 2 evening list (owner request)
+- [x] Remove "Security transparency" from the company page; rename "Protect your wallet" to "Support contact"
+- [x] Remove Terms section 5 (AI and scheduled actions) and renumber
+- [x] Threat model: more depth, positive, no browser-storage bullet
+- [x] Five new color themes
+- [x] Landscape: Send/Swap/Receive/Buy in one even row
+- [x] Loading screen: premium "Powered by Hedera" lockup
+- [x] Recovery words: keep them when a wallet is imported by phrase; let an existing wallet add its words so Settings can reveal them
+- [x] Email recovery ends with a new device code + biometrics (already how the website flow ends; iPhone waits on emailed codes)
+- [ ] Emailed codes (needed for the iPhone app): waits on the owner setting up an email sending domain
+- [x] Testnet demo replaces the 0.0.800 demo
+- [x] Wallet news in the app (Settings → General)
+- [ ] Closed-app push for wallet news: needs the owner to connect Firebase and set up Apple push
+- [ ] Key type choice at creation and switching key type afterwards: not built. Ed25519 wallets cannot be activated by a normal exchange withdrawal, and switching rewrites the account key on Hedera (a failure locks funds); build and prove it on the practice wallet first.
+- [ ] Practice wallet: a real testnet send has not been run (needs faucet HBAR)
+- [x] Swipe from the left edge to go back, like iOS (owner, 03:44)

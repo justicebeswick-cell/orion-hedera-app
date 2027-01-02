@@ -184,7 +184,7 @@ function ItemView({ nft, collection, accountId, url, onBack }: { nft: Nft; colle
   const meta = useQuery(nftMetaQuery(nft));
   const name = meta.data?.name ?? `${collection} #${nft.serial_number}`;
   return <div className="nft-item">
-    <Button variant="ghost" size="sm" className="nft-item-back" onClick={onBack}><ArrowLeft size={16} />Back to collection</Button>
+    <Button data-back variant="ghost" size="sm" className="nft-item-back" onClick={onBack}><ArrowLeft size={16} />Back to collection</Button>
     <NftArtwork images={meta.data?.images ?? []} name={name} pending={meta.isPending} fit="contain" className="nft-item-art" />
     <div className="nft-item-info">
       <div>

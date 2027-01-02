@@ -104,21 +104,53 @@ function SecurityPage() {
             <AlertTriangle size={18} className="text-signal" />
             4. Threat model basics
           </h2>
+          <p className="leading-7 text-muted-foreground">
+            Orion is built so that the things an attacker would want most never leave your hands. These are the
+            protections working for you every time you open the wallet.
+          </p>
           <ul className="list-disc space-y-2 pl-5 leading-7 text-muted-foreground">
             <li>
-              <strong className="text-foreground">Security safeguards:</strong> Readable keys are kept off Orion&apos;s servers,
-              signing requires your approval, and key derivation slows offline password guessing. These measures reduce
-              risk; they do not guarantee protection against every attack.
+              <strong className="text-foreground">Your keys stay yours:</strong> Your key is created on your device and
+              locked with AES-256-GCM encryption. Orion&apos;s servers never receive a readable key, recovery phrase or
+              device code, so there is no central vault of customer keys to breach.
             </li>
             <li>
-              <strong className="text-foreground">Still depends on you:</strong> Keeping your device free of malware,
-              verifying recipient addresses and amounts before approving, never typing your recovery phrase into chat,
-              support, or phishing sites, and storing an offline backup.
+              <strong className="text-foreground">Guessing is made slow and costly:</strong> Your device code is
+              stretched with Argon2id, a memory-hard function, and wrong attempts are met with growing waits. Easily
+              guessed codes are refused when you choose one.
             </li>
             <li>
-              <strong className="text-foreground">Browser storage limit:</strong> Because Orion runs in a web browser,
-              encrypted key blobs live in local storage and rely on browser origin isolation and HTTPS. For very large
-              balances, consider pairing a hardware wallet or dedicated device.
+              <strong className="text-foreground">Nothing moves without you:</strong> Every payment, swap, stake and
+              connected-app request is shown in plain language and needs your approval with your device code or
+              biometrics. The details you reviewed are the details that are signed.
+            </li>
+            <li>
+              <strong className="text-foreground">Guard rails on every send:</strong> Daily spending limits, recipient
+              checks, a reserve for network fees and a confirmed receipt from Hedera help catch mistakes before and
+              after a transfer.
+            </li>
+            <li>
+              <strong className="text-foreground">Connected apps stay in their lane:</strong> Sites you connect can
+              only ask. Requests Orion cannot read in full are blocked instead of being signed blind.
+            </li>
+            <li>
+              <strong className="text-foreground">The assistant cannot spend:</strong> Studio&apos;s assistant can
+              prepare a draft, never sign one, and messages that look like a recovery phrase or private key are stopped
+              before they are sent.
+            </li>
+            <li>
+              <strong className="text-foreground">A hardened website:</strong> Orion is served only over encrypted
+              connections, cannot be embedded inside another site, and runs only scripts it has approved for that page.
+            </li>
+            <li>
+              <strong className="text-foreground">Recovery on your terms:</strong> Your 24 recovery words restore your
+              wallet anywhere, and an optional email backup is locked with a passphrase only you know.
+            </li>
+            <li>
+              <strong className="text-foreground">Your part:</strong> Keep your device up to date, check the recipient
+              and amount before approving, store your recovery words offline, and never share them with anyone, including
+              someone claiming to be support. No wallet can promise protection against every attack, and these habits
+              close the gaps software cannot.
             </li>
           </ul>
         </section>

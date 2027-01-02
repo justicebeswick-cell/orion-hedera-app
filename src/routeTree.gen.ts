@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompanyRouteImport } from './routes/company'
 import { Route as CrossChainRouteImport } from './routes/cross-chain'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as LegacyRouteImport } from './routes/legacy'
 import { Route as PerformanceRouteImport } from './routes/performance'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -59,6 +60,11 @@ const CompanyRoute = CompanyRouteImport.update({
 const CrossChainRoute = CrossChainRouteImport.update({
   id: '/cross-chain',
   path: '/cross-chain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegacyRoute = LegacyRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
+  '/demo': typeof DemoRoute
   '/legacy': typeof LegacyRoute
   '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
+  '/demo': typeof DemoRoute
   '/legacy': typeof LegacyRoute
   '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/changelog': typeof ChangelogRoute
   '/company': typeof CompanyRoute
   '/cross-chain': typeof CrossChainRoute
+  '/demo': typeof DemoRoute
   '/legacy': typeof LegacyRoute
   '/performance': typeof PerformanceRoute
   '/privacy': typeof PrivacyRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
+    | '/demo'
     | '/legacy'
     | '/performance'
     | '/privacy'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
+    | '/demo'
     | '/legacy'
     | '/performance'
     | '/privacy'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/changelog'
     | '/company'
     | '/cross-chain'
+    | '/demo'
     | '/legacy'
     | '/performance'
     | '/privacy'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   ChangelogRoute: typeof ChangelogRoute
   CompanyRoute: typeof CompanyRoute
   CrossChainRoute: typeof CrossChainRoute
+  DemoRoute: typeof DemoRoute
   LegacyRoute: typeof LegacyRoute
   PerformanceRoute: typeof PerformanceRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -403,6 +416,13 @@ declare module '@tanstack/react-router' {
       path: '/cross-chain'
       fullPath: '/cross-chain'
       preLoaderRoute: typeof CrossChainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legacy': {
@@ -561,6 +581,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChangelogRoute: ChangelogRoute,
   CompanyRoute: CompanyRoute,
   CrossChainRoute: CrossChainRoute,
+  DemoRoute: DemoRoute,
   LegacyRoute: LegacyRoute,
   PerformanceRoute: PerformanceRoute,
   PrivacyRoute: PrivacyRoute,
