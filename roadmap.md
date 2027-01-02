@@ -412,3 +412,4 @@
 - [x] Match both wallet key-type buttons to ECDSA's size; both selected states checked at desktop, phone and the owner's preview size.
 - [x] Keep the unfolded Home chart directly beneath actions when switching to a long NFT list; verified with 24 mock NFTs, with zero change in chart spacing.
 - [x] Add Explore testnet wallet to the bottom of Create a wallet; phone navigation and five practice-wallet tests pass.
+- [x] Replace the rejected Gold, Jade, Rosé Dusk and Midnight Sapphire palettes with distinct premium dark finishes; all theme choices checked on desktop and phone, preserving Lavender's original fade and protected themes.

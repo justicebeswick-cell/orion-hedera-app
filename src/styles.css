@@ -2925,10 +2925,10 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 
 /* Refined dark colorways; Velvet Noir, Pearl and Default are intentionally excluded. */
 :root[data-theme="lavender"] { --palette-hue: 298; --palette-accent: oklch(0.77 0.12 298); --palette-pair: oklch(0.65 0.08 265); }
-:root[data-theme="sapphire"] { --palette-hue: 278; --palette-accent: oklch(0.73 0.14 277); --palette-pair: oklch(0.64 0.1 235); }
-:root[data-theme="jade"] { --palette-hue: 285; --palette-accent: oklch(0.79 0.09 172); --palette-pair: oklch(0.67 0.12 295); }
-:root[data-theme="rose"] { --palette-hue: 315; --palette-accent: oklch(0.78 0.105 330); --palette-pair: oklch(0.66 0.12 285); }
-:root[data-theme="ember"] { --palette-hue: 305; --palette-accent: oklch(0.8 0.09 78); --palette-pair: oklch(0.63 0.11 315); }
+:root[data-theme="sapphire"] { --palette-hue: 263; --palette-accent: oklch(0.74 0.14 255); --palette-pair: oklch(0.48 0.17 278); --palette-depth: oklch(0.19 0.065 268); }
+:root[data-theme="jade"] { --palette-hue: 178; --palette-accent: oklch(0.79 0.105 165); --palette-pair: oklch(0.43 0.065 202); --palette-depth: oklch(0.19 0.04 178); }
+:root[data-theme="rose"] { --palette-hue: 350; --palette-accent: oklch(0.8 0.085 15); --palette-pair: oklch(0.45 0.12 340); --palette-depth: oklch(0.2 0.045 345); }
+:root[data-theme="ember"] { --palette-hue: 65; --palette-accent: oklch(0.83 0.105 85); --palette-pair: oklch(0.47 0.075 48); --palette-depth: oklch(0.19 0.025 65); }
 :root[data-theme="moonlight"] { --palette-hue: 285; --palette-accent: oklch(0.79 0.075 282); --palette-pair: oklch(0.64 0.08 250); }
 :root[data-theme="royal"] { --palette-hue: 295; --palette-accent: oklch(0.71 0.17 295); --palette-pair: oklch(0.61 0.105 265); }
 :root[data-theme="plum"] { --palette-hue: 320; --palette-accent: oklch(0.75 0.13 320); --palette-pair: oklch(0.62 0.12 285); }
@@ -2960,10 +2960,31 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   --card-finish: var(--glass-finish);
 }
 .theme-swatch-lavender { background: linear-gradient(145deg, oklch(0.77 0.12 298), oklch(0.17 0.04 298)); }
-.theme-swatch-sapphire { background: linear-gradient(145deg, oklch(0.73 0.14 277), oklch(0.17 0.04 278)); }
-.theme-swatch-jade { background: linear-gradient(145deg, oklch(0.79 0.09 172), oklch(0.2 0.05 285)); }
-.theme-swatch-rose { background: linear-gradient(145deg, oklch(0.78 0.105 330), oklch(0.18 0.045 315)); }
-.theme-swatch-ember { background: linear-gradient(145deg, oklch(0.8 0.09 78), oklch(0.18 0.045 305)); }
+.theme-swatch-sapphire { background: linear-gradient(145deg, oklch(0.74 0.14 255), oklch(0.3 0.12 268) 48%, oklch(0.11 0.025 263)); }
+.theme-swatch-jade { background: linear-gradient(145deg, oklch(0.79 0.105 165), oklch(0.3 0.055 178) 48%, oklch(0.11 0.02 178)); }
+.theme-swatch-rose { background: linear-gradient(145deg, oklch(0.8 0.085 15), oklch(0.3 0.08 345) 48%, oklch(0.11 0.02 350)); }
+.theme-swatch-ember { background: linear-gradient(145deg, oklch(0.83 0.105 85), oklch(0.3 0.055 65) 48%, oklch(0.11 0.012 65)); }
+
+/* Four distinct jewel/metal finishes, not pastel accents on a shared violet base. */
+:root:is([data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"]) {
+  --background: oklch(0.105 0.014 var(--palette-hue));
+  --home-canvas: linear-gradient(165deg, var(--palette-depth), var(--background) 58%, oklch(0.07 0.006 var(--palette-hue)));
+  --glass-finish: linear-gradient(145deg, color-mix(in oklab, var(--palette-pair) 25%, var(--background)), color-mix(in oklab, var(--palette-depth) 55%, var(--background)) 50%, var(--background));
+  --glass-edge: color-mix(in oklab, var(--primary) 25%, transparent);
+  --card: color-mix(in oklab, var(--palette-depth) 65%, var(--background));
+  --secondary: var(--card);
+  --muted: color-mix(in oklab, var(--primary) 8%, var(--background));
+  --accent: color-mix(in oklab, var(--primary) 16%, var(--background));
+  --popover: var(--card);
+  --ring: var(--primary);
+  --border: var(--glass-edge);
+}
+:root:is([data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"]) .app-shell[data-screen="page"] {
+  --page-canvas: var(--home-canvas);
+  --page-surface: var(--glass-finish);
+  --page-edge: var(--glass-edge);
+  --page-raised: var(--card);
+}
 
 /* Launch: the Hedera attribution as a quiet engraved lockup. */
 .launch-ignition .launch-tag { flex-direction: column; gap: 12px; margin-top: 14px; letter-spacing: .3em; white-space: nowrap; }
