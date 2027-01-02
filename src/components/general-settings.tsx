@@ -26,7 +26,7 @@ export function GeneralSettings() {
     {toggle("Use system currency format", "systemFormat")}
     <div className="flex min-h-16 items-center justify-between gap-5 py-3"><span className="text-sm">Hide decimals</span><Switch aria-label="Hide decimals" checked={round} onCheckedChange={(value) => { setRound(value); setRounded(value); }} /></div>
     {heading("Theme")}
-    <div className="grid grid-cols-3 gap-2 py-3" role="radiogroup" aria-label="Theme">
+    <div className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-4" role="radiogroup" aria-label="Theme">
       {THEME_OPTIONS.map((theme) => <Button key={theme.id} variant="outline" role="radio" aria-label={theme.label} aria-checked={(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id} onClick={() => savePreferences({ theme: theme.id })} className={`h-24 min-w-0 w-full flex-col gap-2 rounded-lg px-2 ${(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? "border-primary ring-1 ring-primary" : ""}`}><span aria-hidden="true" className={`theme-swatch theme-swatch-${theme.id}`}>{(prefs.theme === "default" ? "dark" : prefs.theme) === theme.id ? <Check size={18} /> : "Aa"}</span><span className="text-xs font-semibold">{theme.label}</span></Button>)}
     </div>
     <p className="py-2 text-xs text-muted-foreground">Your phone saves the Orion icon when you add it. Keep your recovery phrase backed up before removing an installed app. Removing app data can erase this device’s wallet.</p>

@@ -137,7 +137,7 @@
 }
 :root[data-theme="moonlight"] { --background: oklch(0.13 0.012 298); --primary: oklch(0.65 0.19 290); --card: oklch(0.19 0.018 298); --graphite: oklch(0.23 0.014 298); }
 :root[data-theme="royal"] { --background: oklch(0.1 0.02 298); --primary: oklch(0.55 0.265 292); --card: oklch(0.18 0.04 298); --graphite: oklch(0.23 0.025 298); }
-:root[data-theme="amethyst"] { --primary: oklch(0.6 0.245 310); }
+:root[data-theme="amethyst"] { --primary: oklch(from #c087ff clamp(0.52, l, 0.7) min(c, 0.25) h); }
 :root[data-theme="lavender"] { --background: oklch(0.12 0.02 295); --primary: var(--accent-lavender); --primary-foreground: #111111; --graphite: oklch(0.25 0.02 295); --muted-foreground: oklch(0.74 0.03 295); }
 :root[data-theme="plum"] { --primary: oklch(0.59 0.23 330); }
 :root[data-theme="blue"] {
@@ -154,7 +154,7 @@
 .theme-swatch-dark { background: oklch(0 0 0); color: oklch(0.98 0 0); }
 .theme-swatch-moonlight { background: oklch(0.3 0.02 298); color: oklch(0.98 0 0); }
 .theme-swatch-royal { background: oklch(0.35 0.18 298); color: oklch(0.98 0 0); }
-.theme-swatch-amethyst { background: oklch(0.6 0.245 310); color: oklch(0.98 0 0); }
+.theme-swatch-amethyst { background: linear-gradient(145deg, oklch(from #c087ff clamp(0.52, l, 0.7) min(c, 0.25) h), oklch(from #955dff min(l, 0.2) min(c, 0.06) h)); color: var(--foreground); }
 .theme-swatch-lavender { background: linear-gradient(145deg, oklch(0.38 0.11 295), oklch(0.15 0.03 295)); color: oklch(0.92 0.03 295); }
 .theme-swatch-plum { background: oklch(0.59 0.23 330); color: oklch(0.98 0 0); }
 .theme-swatch-blue { background: oklch(0.59 0.225 264); color: oklch(0.98 0 0); }
@@ -1941,6 +1941,15 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   --home-canvas: linear-gradient(135deg, oklch(from var(--custom-bg, #000000) calc(min(l, 0.2) + 0.15) min(c, 0.09) h), var(--background) 42%, var(--background) 72%, oklch(from var(--custom-bg, #000000) calc(min(l, 0.2) + 0.08) min(c, 0.06) h));
 }
 .theme-swatch-custom { background: linear-gradient(145deg, oklch(from var(--custom-color, #7a3fd6) clamp(0.52, l, 0.7) min(c, 0.25) h), oklch(from var(--custom-bg, #000000) min(l, 0.2) min(c, 0.06) h)); }
+
+/* Amethyst preserves the owner's custom #955DFF / #C087FF reference,
+   independently of the editable Custom palette. */
+:root[data-theme="amethyst"] {
+  --amethyst-tint: #955dff;
+  --background: oklch(from var(--amethyst-tint) min(l, 0.2) min(c, 0.06) h);
+  --graphite: oklch(from var(--amethyst-tint) calc(min(l, 0.2) + 0.1) min(c, 0.05) h);
+  --home-canvas: linear-gradient(135deg, oklch(from var(--amethyst-tint) calc(min(l, 0.2) + 0.15) min(c, 0.09) h), var(--background) 42%, var(--background) 72%, oklch(from var(--amethyst-tint) calc(min(l, 0.2) + 0.08) min(c, 0.06) h));
+}
 
 /* Retail wallet refinement. All tokens and selectors are local to non-Home
    shells: changing these never changes Home, its artwork, or its dock. */
