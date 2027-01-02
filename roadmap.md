@@ -327,8 +327,8 @@
 ## Uploaded safety fixes (Jan 2)
 - [x] Confirm code findings and apply compatible signing, secret-screening, budget, schedule-state, backup-gate, slippage, phone and disclosure fixes without modifying wallet encryption/formats.
 - [x] Keep Outlook support and separate swap fees as chosen; retain existing shared limits instead of custom counters.
-- [x] Verify the earlier complete regression suite (105 files/611 tests), final targeted checks and real 1280px/320px browser controls.
-- [ ] Finish isolated web/native release builds and the newest regression cases; build task is running under /tmp.
+- [x] Verify the latest complete regression suite (107 files/615 tests), final targeted checks and real 1280px/320px browser controls.
+- [ ] Finish native packaging after disabling prerender-only query GC timers; the web build passed, and the full regression run is in progress.
 - [ ] Deliver the 30-item report after final checks; draft at docs/SAFETY-FIX-REPORT.md distinguishes fixed and unfinished work.
 - [ ] New-device schedule reconstruction, exhaustive ambiguous-timeout reconciliation, complete connected-app daily accounting, stronger reset-resistant retry delays and nonce/metadata-proxy CSP migration remain unimplemented; no claim of full readiness.
 - [ ] Hosting Visitor analytics and Click tracking remain enabled; owner action required to turn them off.

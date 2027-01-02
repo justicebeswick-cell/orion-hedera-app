@@ -4,11 +4,12 @@ import { routeTree } from "./routeTree.gen";
 import { WALLET_STALE_MS } from "./lib/wallet-prefetch";
 
 export const getRouter = () => {
+  const isPrerendering = typeof process !== "undefined" && process.env["TSS_PRERENDERING"] === "true";
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: WALLET_STALE_MS,
-        gcTime: 30 * 60_000,
+        gcTime: isPrerendering ? Infinity : 30 * 60_000,
         retry: 3,
         retryDelay: (attempt) => Math.min(500 * 2 ** attempt, 8_000),
         refetchOnWindowFocus: false,

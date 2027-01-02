@@ -39,11 +39,11 @@ This is a scoped implementation report, not an independent security audit, an Ap
 
 ## Test evidence
 
-- Earlier complete suite: **105 files / 611 tests passed**. Final additional budget/consent/framing/reserve checks: **31 passed**; both selected-slippage execution checks also passed.
+- Latest complete suite: **107 files / 615 tests passed**. Additional focused budget/consent/framing/reserve checks and both selected-slippage execution checks passed. The new prerender-only timer regression and final native packaging check are in progress.
 - Media retention and Android fallback: **2 tests passed**; the retention test uses the real request context with mocked external chain/storage boundaries.
 - The initial new full-history and fail-closed tests failed before their fixes (six failures), then passed. Not every item has a new before/after requirement test: remaining gaps above must not be reported as fully proven.
 - Browser: 1280×1800 and 320×844, synthetic account and mocked chain data; slippage changed by real keyboard interaction, consent starts off and toggles, no page errors, and the 320px Studio view had no horizontal overflow.
-- Latest web/native build and dependency results are recorded below after their commands complete.
+- Web production build passed in the isolated source copy. Native client/server compilation and one-page prerender completed, but the command remained open until timeout; the 30-minute QueryClient GC timer is now disabled only when TSS_PRERENDERING=true, and native packaging must be rerun.
 
 ## Required manual checks
 
