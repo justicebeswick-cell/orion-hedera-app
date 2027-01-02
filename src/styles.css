@@ -2950,7 +2950,6 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   --home-staking: var(--glass-finish);
   --send-finish: var(--action-sheen), linear-gradient(140deg, var(--primary), color-mix(in oklab, var(--primary) 80%, var(--palette-pair)));
   --swap-finish: var(--glass-finish);
-  --lavender-wash: var(--home-canvas);
 }
 /* Custom retains the owner's chosen colors, with quieter complementary glass. */
 :root[data-theme="custom"] {
