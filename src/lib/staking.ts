@@ -1,4 +1,4 @@
-import { confirmedReceipt, requireResolvedTransactions } from "./transaction-status";
+import { confirmedReceipt, requireResolvedTransactions, sendTracked, trackedSubmit } from "./transaction-status";
 import { MIRROR } from "./hedera";
 import { createHederaClient, IS_TESTNET } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
@@ -154,7 +154,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
       .setTransactionMemo("orion:v1 claim rewards")
       .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
       .freezeWithSigner(signer);
-    const response = await tx.executeWithSigner(signer);
+    const response = await trackedSubmit(accountId, tx, () => tx.executeWithSigner(signer));
     const receipt = await confirmedReceipt(accountId, response, () => response.getReceiptWithSigner(signer));
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
     txId = response.transactionId.toString();
@@ -163,12 +163,12 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
     const key = await deviceKey(accountId, passphrase);
     const client = createHederaClient(sdk).setOperator(accountId, key);
     try {
-      const response = await new sdk.AccountUpdateTransaction()
+      const response = await sendTracked(accountId, client, new sdk.AccountUpdateTransaction()
         .setAccountId(accountId)
         .setTransactionId(sdk.TransactionId.generate(accountId))
         .setTransactionMemo("orion:v1 claim rewards")
         .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
-        .execute(client);
+        );
       const receipt = await confirmedReceipt(accountId, response, () => response.getReceipt(client));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
       txId = response.transactionId.toString();
@@ -200,7 +200,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
         .setDeclineStakingReward(false)
         .setMaxTransactionFee(new h.Hbar(MAX_FEE_HBAR))
         .freezeWithSigner(signer);
-      const resp = await tx.executeWithSigner(signer);
+      const resp = await trackedSubmit(accountId, tx, () => tx.executeWithSigner(signer));
       const receipt = await confirmedReceipt(accountId, resp, () => resp.getReceiptWithSigner(signer));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
       try {
@@ -224,7 +224,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
       .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
       .freezeWith(client)
       .sign(key);
-    const resp = await tx.execute(client);
+    const resp = await sendTracked(accountId, client, tx);
     const receipt = await confirmedReceipt(accountId, resp, () => resp.getReceipt(client));
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
     try {

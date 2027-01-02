@@ -35,7 +35,7 @@ import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/li
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
 import { audit, checkSend, readAudit, recordSend, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
-import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, minimumSwapOutput, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
+import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, UNPRICED_FEE, executeSwap, feeIsPriced, minimumSwapOutput, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
 export const Route = createFileRoute("/vault")({
   validateSearch: (search: Record<string, unknown>): {
@@ -513,6 +513,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
       {q.isError && units > 0n && <p className="mt-3 text-xs text-destructive">{(q.error as Error).message}</p>}
       {over && !noHbar && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
       {balIn.isError && <p className="mt-3 text-xs text-destructive">{balIn.error.message}</p>}
+      {live && !feeIsPriced(id, live) && <p role="alert" className="mt-3 text-xs text-destructive">{UNPRICED_FEE}</p>}
       {live && out && (
         <dl className="mt-4 space-y-2 border-t border-border pt-4 text-xs tnum">
           <Row k="Rate" v={`1 ${tIn.symbol} ≈ ${fmtUnits((live.out * 10n ** BigInt(tIn.decimals)) / live.amountIn, out.decimals)} ${out.symbol}`} />
@@ -530,7 +531,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
       <div className="mt-3">
         <SignButton
           accountId={id}
-          disabled={!ok}
+          disabled={!ok || !live || !feeIsPriced(id, live)}
           verb={ok && out ? `Swap ${amt} ${tIn.symbol} for ${out.symbol}` : "Swap"}
           review={ok && out && live ? {
             action: `Swap ${tIn.symbol} for ${out.symbol}`,

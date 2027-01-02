@@ -1,4 +1,4 @@
-import { confirmedReceipt, requireResolvedTransactions } from "./transaction-status";
+import { confirmedReceipt, requireResolvedTransactions, sendTracked, trackedSubmit } from "./transaction-status";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { createHederaClient, NETWORK_LABEL, IS_TESTNET } from "./network";
 import { hbarFromAmount } from "./hbar-amount";
@@ -52,7 +52,7 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
         .setTransactionMemo(memo)
         .setMaxTransactionFee(new h.Hbar(2))
         .freezeWithSigner(signer);
-      const r = await tx.executeWithSigner(signer);
+      const r = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       try {
@@ -65,12 +65,12 @@ export async function sendHbar(from: string, to: string, amountHbar: number, mem
   const key = await deviceKey(from, passphrase);
   const client = createHederaClient(sdk).setOperator(from, key);
   try {
-    const r = await new sdk.TransferTransaction()
+    const r = await sendTracked(from, client, new sdk.TransferTransaction()
       .addHbarTransfer(from, hbarFromAmount(sdk, -amountHbar))
       .addHbarTransfer(to, hbarFromAmount(sdk, amountHbar))
       .setTransactionMemo(memo)
       .setMaxTransactionFee(new sdk.Hbar(2))
-      .execute(client);
+      );
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
     try {
@@ -106,7 +106,7 @@ export async function armSwitch(from: string, heir: string, amountHbar: number, 
         .setScheduleMemo(memo)
         .setMaxTransactionFee(new h.Hbar(5))
         .freezeWithSigner(signer);
-      const r = await tx.executeWithSigner(signer);
+      const r = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       if (!rc.scheduleId) throw new Error("Schedule ID missing; check Hedera before retrying.");
@@ -120,14 +120,14 @@ export async function armSwitch(from: string, heir: string, amountHbar: number, 
     const inner = new sdk.TransferTransaction()
       .addHbarTransfer(from, hbarFromAmount(sdk, -amountHbar))
       .addHbarTransfer(heir, hbarFromAmount(sdk, amountHbar));
-    const r = await new sdk.ScheduleCreateTransaction()
+    const r = await sendTracked(from, client, new sdk.ScheduleCreateTransaction()
       .setScheduledTransaction(inner)
       .setAdminKey(key.publicKey)
       .setExpirationTime(sdk.Timestamp.fromDate(expiry))
       .setWaitForExpiry(true)
       .setScheduleMemo(memo)
       .setMaxTransactionFee(new sdk.Hbar(5))
-      .execute(client);
+      );
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
     return { txId: r.transactionId.toString(), scheduleId: rc.scheduleId?.toString() ?? "", expiry: expiry.toISOString() };
@@ -145,7 +145,7 @@ export async function deleteSchedule(from: string, scheduleId: string, passphras
     const h = await import("@hiero-ledger/sdk");
     try {
       const tx = await new h.ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(new h.Hbar(2)).freezeWithSigner(signer);
-      const r = await tx.executeWithSigner(signer);
+      const r = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return;
@@ -155,7 +155,7 @@ export async function deleteSchedule(from: string, scheduleId: string, passphras
   const key = await deviceKey(from, passphrase);
   const client = createHederaClient(sdk).setOperator(from, key);
   try {
-    const r = await new sdk.ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
+    const r = await sendTracked(from, client, new sdk.ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(new sdk.Hbar(2)));
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
   } catch (e) { throw wrap("Schedule delete", e); } finally { client.close(); }
@@ -175,7 +175,7 @@ export async function sendToken(from: string, to: string, tokenId: string, units
         .addTokenTransfer(tokenId, from, h.Long.fromString((-units).toString()))
         .addTokenTransfer(tokenId, to, h.Long.fromString(units.toString()))
         .setTransactionMemo(memo).setMaxTransactionFee(new h.Hbar(2)).freezeWithSigner(signer);
-      const r = await tx.executeWithSigner(signer);
+      const r = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       try {
@@ -188,10 +188,10 @@ export async function sendToken(from: string, to: string, tokenId: string, units
   const key = await deviceKey(from, passphrase);
   const client = createHederaClient(sdk).setOperator(from, key);
   try {
-    const r = await new sdk.TransferTransaction()
+    const r = await sendTracked(from, client, new sdk.TransferTransaction()
       .addTokenTransfer(tokenId, from, sdk.Long.fromString((-units).toString()))
       .addTokenTransfer(tokenId, to, sdk.Long.fromString(units.toString()))
-      .setTransactionMemo(memo).setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
+      .setTransactionMemo(memo).setMaxTransactionFee(new sdk.Hbar(2)));
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
     try {
@@ -213,7 +213,7 @@ export async function sendNft(from: string, to: string, tokenId: string, serial:
       const sdk = await import("@hiero-ledger/sdk");
       const tx = await new sdk.TransferTransaction().addNftTransfer(tokenId, serial, from, to)
         .setMaxTransactionFee(new sdk.Hbar(2)).freezeWithSigner(signer);
-      const result = await tx.executeWithSigner(signer);
+      const result = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const receipt = await confirmedReceipt(from, result, () => result.getReceiptWithSigner(signer));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(receipt.status.toString());
       try {
@@ -225,8 +225,8 @@ export async function sendNft(from: string, to: string, tokenId: string, serial:
     const key = await deviceKey(from, passphrase);
     const client = createHederaClient(sdk).setOperator(from, key);
     try {
-      const result = await new sdk.TransferTransaction().addNftTransfer(tokenId, serial, from, to)
-        .setMaxTransactionFee(new sdk.Hbar(2)).execute(client);
+      const result = await sendTracked(from, client, new sdk.TransferTransaction().addNftTransfer(tokenId, serial, from, to)
+        .setMaxTransactionFee(new sdk.Hbar(2)));
       const receipt = await confirmedReceipt(from, result, () => result.getReceipt(client));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(receipt.status.toString());
       try {
@@ -262,7 +262,7 @@ async function signAndRun(from: string, passphrase: string, primitive: string, b
       if (!signer) throw new Error("Wallet session ended. Reconnect your wallet.");
       const h = (await import("@hiero-ledger/sdk")) as unknown as AnySdk;
       const tx = await build(h).freezeWithSigner(signer);
-      const r = await tx.executeWithSigner(signer);
+      const r = await trackedSubmit(from, tx, () => tx.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString() as string;
@@ -271,7 +271,7 @@ async function signAndRun(from: string, passphrase: string, primitive: string, b
     const key = await deviceKey(from, passphrase);
     const client = createHederaClient(sdk).setOperator(from, key);
     try {
-      const r = await build(sdk).execute(client);
+      const r = await sendTracked(from, client, build(sdk) as unknown as { execute: (c: unknown) => Promise<{ transactionId: { toString(): string }; getReceipt(c: unknown): Promise<{ status: { toString(): string } }> }> });
       const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString() as string;
@@ -320,16 +320,16 @@ export async function writeAuditRecord(from: string, record: { txId: string; to:
   try {
     let topic = localStorage.getItem(TOPIC_KEY(from));
     if (!topic) {
-      const r = await new sdk.TopicCreateTransaction().setSubmitKey(key.publicKey).setAdminKey(key.publicKey)
-        .setTopicMemo("orion:audit:v1").setMaxTransactionFee(new sdk.Hbar(5)).execute(client);
+      const r = await sendTracked(from, client, new sdk.TopicCreateTransaction().setSubmitKey(key.publicKey).setAdminKey(key.publicKey)
+        .setTopicMemo("orion:audit:v1").setMaxTransactionFee(new sdk.Hbar(5)));
       const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
       if (rc.status.toString() !== "SUCCESS" || !rc.topicId) throw new Error(rc.status.toString());
       topic = rc.topicId.toString();
       localStorage.setItem(TOPIC_KEY(from), topic);
     }
-    const r = await new sdk.TopicMessageSubmitTransaction().setTopicId(topic)
+    const r = await sendTracked(from, client, new sdk.TopicMessageSubmitTransaction().setTopicId(topic)
       .setMessage(JSON.stringify({ v: 1, ...record, at: new Date().toISOString() }))
-      .setMaxTransactionFee(new sdk.Hbar(1)).execute(client);
+      .setMaxTransactionFee(new sdk.Hbar(1)));
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
     return { topic, seq: rc.topicSequenceNumber?.toString() ?? "" };
@@ -344,10 +344,10 @@ export async function createFungibleToken(from: string, t: { name: string; symbo
   const client = createHederaClient(sdk).setOperator(from, key);
   try {
     const units = BigInt(Math.round(t.supply * 10 ** t.decimals));
-    const r = await new sdk.TokenCreateTransaction().setTokenName(t.name).setTokenSymbol(t.symbol)
+    const r = await sendTracked(from, client, new sdk.TokenCreateTransaction().setTokenName(t.name).setTokenSymbol(t.symbol)
       .setTokenType(sdk.TokenType.FungibleCommon).setDecimals(t.decimals).setInitialSupply(units)
       .setTreasuryAccountId(from).setAdminKey(key.publicKey).setSupplyKey(key.publicKey)
-      .setMaxTransactionFee(new sdk.Hbar(30)).execute(client);
+      .setMaxTransactionFee(new sdk.Hbar(30)));
     const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS" || !rc.tokenId) throw new Error(rc.status.toString());
     return rc.tokenId.toString();
@@ -371,12 +371,13 @@ export async function createAndMintNft(from: string, c: { name: string; symbol: 
       if (c.royaltyPct > 0) {
         tx.setCustomFees([new sdk.CustomRoyaltyFee().setNumerator(Math.round(c.royaltyPct * 100)).setDenominator(10000).setFeeCollectorAccountId(from)]);
       }
-      const rc = await (await tx.execute(client)).getReceipt(client);
+      const created = await sendTracked(from, client, tx);
+      const rc = await confirmedReceipt(from, created, () => created.getReceipt(client));
       if (rc.status.toString() !== "SUCCESS" || !rc.tokenId) throw new Error(rc.status.toString());
       tokenId = rc.tokenId.toString();
     }
-    const m = await new sdk.TokenMintTransaction().setTokenId(tokenId).setMetadata([new TextEncoder().encode(c.metadata)])
-      .setMaxTransactionFee(new sdk.Hbar(20)).execute(client);
+    const m = await sendTracked(from, client, new sdk.TokenMintTransaction().setTokenId(tokenId).setMetadata([new TextEncoder().encode(c.metadata)])
+      .setMaxTransactionFee(new sdk.Hbar(20)));
     const rc = await confirmedReceipt(from, m, () => m.getReceipt(client));
     if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
     return { tokenId, serial: rc.serials[0]?.toString() ?? "" };

@@ -2,6 +2,7 @@
 // SentX prepares each transaction, so it is decoded and checked here before the key signs it: a purchase may only
 // pay the reviewed price and must deliver the chosen NFT; a listing may only let SentX move that one NFT.
 import { deviceKey, signMode } from "./signer";
+import { confirmedReceipt, requireResolvedTransactions, trackedSubmit } from "./transaction-status";
 import { createHederaClient, IS_TESTNET } from "./network";
 import { MIRROR } from "./hedera";
 import { getNftReceiveState } from "./nft-receive";
@@ -78,7 +79,13 @@ function ready(accountId: string) {
 }
 
 /** Checks SentX's prepared transaction, signs it with this wallet and waits for Hedera to confirm it. */
+const answered = (error: unknown): never => {
+  const message = (error as Error).message;
+  throw message.startsWith("Status unknown") ? error : new Error(`Hedera answered ${message}. Nothing changed.`);
+};
 async function signChecked(accountId: string, passphrase: string, encoded: string, check: (sdk: Sdk, encoded: string) => { tx: Tx }): Promise<string> {
+  // An earlier transaction with no confirmed result must be settled first, so a trade is never paid twice.
+  await requireResolvedTransactions(accountId);
   if (signMode(accountId).kind === "wallet") {
     const { getWcSigner } = await import("./walletconnect");
     const signer = await getWcSigner(accountId);
@@ -86,9 +93,8 @@ async function signChecked(accountId: string, passphrase: string, encoded: strin
     const sdk = (await import("@hiero-ledger/sdk")) as unknown as Sdk;
     const { tx } = check(sdk, encoded);
     const run = tx as unknown as { executeWithSigner(s: unknown): Promise<{ transactionId: { toString(): string }; getReceiptWithSigner(s: unknown): Promise<{ status: { toString(): string } }> }> };
-    const result = await run.executeWithSigner(signer);
-    const receipt = await result.getReceiptWithSigner(signer);
-    if (receipt.status.toString() !== "SUCCESS") throw new Error(`Hedera answered ${receipt.status.toString()}. Nothing changed.`);
+    const result = await trackedSubmit(accountId, tx, () => run.executeWithSigner(signer));
+    await confirmedReceipt(accountId, result, () => result.getReceiptWithSigner(signer)).catch(answered);
     return result.transactionId.toString();
   }
   const sdk = await import("@hashgraph/sdk");
@@ -97,9 +103,8 @@ async function signChecked(accountId: string, passphrase: string, encoded: strin
   const client = createHederaClient(sdk).setOperator(accountId, key);
   try {
     await tx.sign(key);
-    const result = await tx.execute(client);
-    const receipt = await result.getReceipt(client);
-    if (receipt.status.toString() !== "SUCCESS") throw new Error(`Hedera answered ${receipt.status.toString()}. Nothing changed.`);
+    const result = await trackedSubmit(accountId, tx, () => tx.execute(client));
+    await confirmedReceipt(accountId, result, () => result.getReceipt(client)).catch(answered);
     return result.transactionId.toString();
   } finally { client.close(); }
 }

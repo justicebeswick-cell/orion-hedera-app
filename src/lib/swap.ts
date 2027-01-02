@@ -1,4 +1,4 @@
-import { confirmedReceipt, requireResolvedTransactions } from "./transaction-status";
+import { confirmedReceipt, requireResolvedTransactions, sendTracked, trackedSubmit } from "./transaction-status";
 // Swaps on SaucerSwap V1: HBAR↔token and token↔token, routed through WHBAR.
 import { MIRROR } from "./hedera";
 import { fmtAmount } from "./display";
@@ -204,6 +204,12 @@ function wrap(primitive: string, e: unknown): Error {
   return new Error(`${primitive} on ${NETWORK_LABEL} failed: ${msg || "rejected in wallet"}`);
 }
 
+export const UNPRICED_FEE = "Swap paused: Orion cannot price this trade in HBAR right now, so its 0.5% service fee cannot be calculated. Nothing was sent. Try again shortly.";
+/** False when a swap that owes the service fee has no reliable HBAR value to calculate it from. */
+export function feeIsPriced(from: string, q: Pick<Quote, "fee">): boolean {
+  return IS_TESTNET || from === TREASURY || q.fee > 0n;
+}
+
 export type Step = "approve" | "associate" | "quote" | "swap" | "fee" | "done";
 
 /**
@@ -244,6 +250,8 @@ export async function executeSwap(
     const allowances = (await r.json()).allowances ?? [];
     hasAllowance = allowances.some((a: { token_id: string; spender: string; amount: number | string }) => a.token_id === tIn.id && a.spender === ROUTER && BigInt(a.amount) >= q.amountIn);
   }
+  // The service fee is required on every swap except the treasury's own; it is never waived because a price is missing.
+  if (!feeIsPriced(from, q)) throw new Error(UNPRICED_FEE);
   const chargeFee = !IS_TESTNET && from !== TREASURY && q.fee > 0n;
   const hbarBalance = isH(tIn) ? inputBalance : await tokenBalance(from, HBAR);
   const reserve = 1_100_000_000n + (!isH(tIn) && !hasAllowance ? 200_000_000n : 0n) + (needsAssoc ? 200_000_000n : 0n);
@@ -272,7 +280,8 @@ export async function executeSwap(
     const h = await import("@hiero-ledger/sdk");
     b = steps(h);
     run = async (tx) => {
-      const r = await (await tx.freezeWithSigner(signer)).executeWithSigner(signer);
+      const frozen = await tx.freezeWithSigner(signer);
+      const r = await trackedSubmit(from, frozen, () => frozen.executeWithSigner(signer));
       const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString();
@@ -284,7 +293,7 @@ export async function executeSwap(
     close = () => client.close();
     b = steps(sdk);
     run = async (tx) => {
-      const r = await tx.execute(client);
+      const r = await sendTracked(from, client, tx);
       const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString();

@@ -13,15 +13,17 @@ vi.mock("@hashgraph/sdk", () => {
     setContractId() { this.kind = "swap"; return this; }
     setGas() { return this; }
     setPayableAmount() { return this; }
+    addHbarTransfer() { this.kind = "fee"; return this; }
+    setTransactionMemo() { return this; }
     setFunctionParameters(p: Uint8Array) { state.parameters = new Uint8Array(p); return this; }
     async execute() { state.kinds.push(this.kind); return { transactionId: { toString: () => "0.0.123@1.1" }, getReceipt: async () => ({ status: { toString: () => "SUCCESS" } }) }; }
   }
   class Hbar { static fromTinybars() { return new Hbar(); } }
-  return { Hbar, AccountAllowanceApproveTransaction: Tx, TokenAssociateTransaction: Tx, ContractExecuteTransaction: Tx, Client: { forMainnet: () => ({ setOperator() { return this; }, close() { state.closed = true; } }) } };
+  return { Hbar, AccountAllowanceApproveTransaction: Tx, TokenAssociateTransaction: Tx, ContractExecuteTransaction: Tx, TransferTransaction: Tx, Client: { forMainnet: () => ({ setOperator() { return this; }, close() { state.closed = true; } }) } };
 });
 const input = { id: "0.0.100", symbol: "TEST", name: "Test", decimals: 6 };
 const output = { id: "0.0.101", symbol: "OUT", name: "Output", decimals: 6 };
-const q: Quote = { amountIn: 100n, out: 1000n, hbarValue: 0n, fee: 0n, impact: 0, hops: 1, path: [input.id, output.id], route: ["TEST", "OUT"] };
+const q: Quote = { amountIn: 100n, out: 1000n, hbarValue: 1000n, fee: 5n, impact: 0, hops: 1, path: [input.id, output.id], route: ["TEST", "OUT"] };
 const word = (n: bigint) => n.toString(16).padStart(64, "0");
 const json = (value: unknown) => new Response(JSON.stringify(value), { status: 200 });
 async function setup(outputAmount: bigint) {
@@ -41,8 +43,8 @@ it("approves and associates HTS tokens before checking the latest price and exec
   await setup(1010n);
   const steps: string[] = [];
   const result = await executeSwap("0.0.123", input, output, q, 0.03, "", (s) => steps.push(s));
-  expect(state.kinds).toEqual(["approve", "associate", "swap"]);
-  expect(steps).toEqual(["approve", "associate", "quote", "swap", "done"]);
+  expect(state.kinds).toEqual(["approve", "associate", "swap", "fee"]);
+  expect(steps).toEqual(["approve", "associate", "quote", "swap", "fee", "done"]);
   expect(Array.from(state.parameters.slice(0, 4))).toEqual([0x38, 0xed, 0x17, 0x39]);
   expect(result.swapTx).toBe("0.0.123@1.1");
   expect(state.closed).toBe(true);

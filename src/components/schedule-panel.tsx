@@ -44,6 +44,24 @@ const dayKey = (iso: string) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+function ConfirmMonthDay({ series, onConfirm }: { series: Series; onConfirm: (day: number) => void }) {
+  const [day, setDay] = useState(String(new Date(series.next).getDate()));
+  const n = Number(day);
+  const valid = Number.isInteger(n) && n >= 1 && n <= 31;
+  return (
+    <div className="card-surface mt-4 p-3">
+      <p className="text-sm">
+        Your monthly {series.amount} ℏ to <span className="font-mono">{series.to}</span> was set up before Orion saved its payment day. Confirm the day of the month it should pay on before scheduling more payments.
+      </p>
+      <label className="mt-3 block text-xs">Day of the month (1–31)
+        <input aria-label="Day of the month" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, "").slice(0, 2))} className="mt-1 h-11 w-24 rounded-md border border-border bg-transparent px-3 text-sm" />
+      </label>
+      <p className="mt-2 text-xs text-muted-foreground">Shorter months pay on their last day.</p>
+      <Button className="mt-3" size="sm" disabled={!valid} onClick={() => onConfirm(n)}>Confirm payment day</Button>
+    </div>
+  );
+}
+
 export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | null }) {
   const [to, setTo] = useState("");
   const [amt, setAmt] = useState("");
@@ -368,6 +386,10 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
       </div>
 
       {dueSeries.map((s) => {
+        // Plans saved before Orion kept the payment day cannot be renewed on a guessed date: the owner confirms it first.
+        if (s.freq === "monthly" && s.monthDay == null) {
+          return <ConfirmMonthDay key={s.id} series={s} onConfirm={(day) => { const cur = readSched(); save({ pays: cur.pays, series: cur.series.map((x) => (x.id === s.id ? { ...x, monthDay: day } : x)) }); }} />;
+        }
         const batch = computeOnChainDates(new Date(s.next), s.freq, {
           endMode: s.endMode,
           endCount: s.endCount,
