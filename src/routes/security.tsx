@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, Lock, EyeOff, AlertTriangle, Mail, FileCheck2 } from "lucide-react";
+import { ShieldCheck, Lock, EyeOff, AlertTriangle, Mail } from "lucide-react";
 import { PublicSite, publicHead } from "@/components/public-site";
-import { PublicContact, VerificationDetails } from "@/components/public-details";
+import { PublicContact } from "@/components/public-details";
 
 export const Route = createFileRoute("/security")({
   head: () =>
@@ -115,11 +115,6 @@ function SecurityPage() {
               device code, so there is no central vault of customer keys to breach.
             </li>
             <li>
-              <strong className="text-foreground">Guessing is made slow and costly:</strong> Your device code is
-              stretched with Argon2id, a memory-hard function, and wrong attempts are met with growing waits. Easily
-              guessed codes are refused when you choose one.
-            </li>
-            <li>
               <strong className="text-foreground">Nothing moves without you:</strong> Every payment, swap, stake and
               connected-app request is shown in plain language and needs your approval with your device code or
               biometrics. The details you reviewed are the details that are signed.
@@ -155,30 +150,10 @@ function SecurityPage() {
           </ul>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="flex items-center gap-2 text-xl font-medium">
-            <FileCheck2 size={18} className="text-signal" />
-            5. Audits, source code &amp; releases
-          </h2>
-          <div className="space-y-4 border-y border-border py-5 text-sm">
-            <VerificationDetails />
-            <div className="border-t border-border/60 pt-3">
-              <p className="font-medium text-foreground">Version &amp; changelog</p>
-              <p className="mt-1 text-muted-foreground">
-                Review release notes and updates on the{" "}
-                <Link to="/changelog" className="text-signal underline underline-offset-4">
-                  Changelog page
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-        </section>
-
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-xl font-medium">
             <Mail size={18} className="text-signal" />
-            6. Responsible disclosure &amp; reporting vulnerabilities
+            5. Responsible disclosure &amp; reporting vulnerabilities
           </h2>
           <p className="leading-7 text-muted-foreground">
             If you discover a security vulnerability in Orion, please report it privately so we can investigate and fix

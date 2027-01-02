@@ -1,4 +1,3 @@
-import { FundingBackupGate } from "./funding-backup-gate";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
@@ -57,11 +56,11 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
   };
 
   return (
-    <FundingBackupGate accountId={accountId}><Panel className="vault-receive-tool">
+    <Panel className="vault-receive-tool">
       <div className="vault-tool-heading"><span className="vault-tool-icon vault-receive-icon"><ArrowDownLeft size={23} /></span><div><h2>Receive assets</h2><p>HBAR &amp; allowed tokens</p></div><span className="vault-network">Mainnet</span></div>
       <div className="vault-receive-layout"><div className="vault-receive-address flex flex-col items-center py-4">
         <div className="vault-qr rounded-xl bg-logo-surface p-4">
-          <QRCodeSVG value={qrValue} size={184} bgColor="transparent" />
+          <QRCodeSVG value={qrValue} size={184} bgColor="transparent" title="Receive QR code" />
         </div>
         <p className="vault-receive-id mt-5 tnum">{shownId}</p>
         <div className="vault-segment vault-receive-format mt-3" role="radiogroup" aria-label="Wallet ID format">
@@ -118,6 +117,6 @@ export function ReceivePanel({ accountId }: { accountId: string }) {
       </div></div>
 
       <NftReceive key={accountId} accountId={accountId} />
-    </Panel></FundingBackupGate>
+    </Panel>
   );
 }
