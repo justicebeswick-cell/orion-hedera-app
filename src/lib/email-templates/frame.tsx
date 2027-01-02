@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from '@react-email/components'
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/public-profile'
 
 const fontFamily = '-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif'
 export const emailText = { color: '#54505f', fontSize: '15px', lineHeight: '24px', margin: '0 0 20px' }
@@ -14,7 +15,7 @@ export function EmailFrame({ preview, title, children }: { preview: string; titl
         {children}
         <Hr style={{ borderColor: '#eee9f5', margin: '28px 0 20px' }} />
         <Text style={{ color: '#8a8198', fontSize: '12px', lineHeight: '19px', margin: '0 0 12px' }}>Never share a verification code, device code or recovery words. Email verification does not replace your wallet recovery passphrase.</Text>
-        <Link href="mailto:Orion-Labs@Outlook.com" style={{ color: '#6a45a1', fontSize: '12px' }}>Orion support</Link>
+        <Link href={`mailto:${PUBLIC_CONTACT_EMAIL}`} style={{ color: '#6a45a1', fontSize: '12px' }}>Orion support</Link>
       </Container>
     </Body>
   </Html>

@@ -68,7 +68,7 @@ describe('A wallet can be verified with an email and restored from its email bac
     const sent = JSON.parse(String(call[1].body));
     expect(sent.to).toBe('owner@example.test');
     expect(sent.from).toContain('noreply@orion-hedera.app');
-    expect(sent.reply_to).toContain('Orion-Labs@Outlook.com');
+    expect(sent.reply_to).toContain('support@orion-hedera.app');
     expect(sent.sender_domain).toBe('orion-hedera.app');
     expect(sent.html).toContain('ORION');
     if (['signup', 'magiclink', 'reauthentication'].includes(action)) expect(sent.text).toContain('654321');

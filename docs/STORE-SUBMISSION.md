@@ -25,7 +25,9 @@ Orion already includes Capacitor 8 native projects (`ios/` and `android/`) confi
 - **Public legal & support URLs**:
   - Privacy Policy: `https://orion-hedera.app/privacy` (complete lawyer review before submission)
   - Terms of Service: `https://orion-hedera.app/terms` (complete lawyer review before submission)
-  - Support / Security URL: `https://orion-hedera.app/security` (contact: Orion-Labs@Outlook.com)
+  - Support URL: `https://orion-hedera.app/company` (contact: support@orion-hedera.app)
+  - Privacy contact: privacy@orion-hedera.app
+  - Security URL: `https://orion-hedera.app/security` (contact: security@orion-hedera.app)
 
 ### Privacy labels & compliance
 - **Apple App Privacy / Google Play Data Safety**:

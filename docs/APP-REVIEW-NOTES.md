@@ -26,7 +26,9 @@ Orion is a self-custody (non-custodial) wallet for the Hedera network, operated 
 - Sending, staking and swapping require HBAR for network fees. Do not claim these paths are end-to-end tested without real-device evidence. A practice wallet on Hedera testnet is available from the welcome screen ("Try a practice wallet first"); it uses free test HBAR from Hedera's faucet and is separate from real wallets.
 
 ## Contact
-- Security and support: Orion-Labs@Outlook.com
+- Support: support@orion-hedera.app
+- Privacy requests: privacy@orion-hedera.app
+- Security reports: security@orion-hedera.app
 
 ## Not claimed
 - These notes describe how the app works. Whether any licence or registration applies to Orion Digital LLC in a given region is a legal question for the owner's counsel and is not asserted here.

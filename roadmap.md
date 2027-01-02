@@ -393,6 +393,7 @@
 
 ## Managed authentication email setup
 - [x] Finish managed email dependencies and protected email routes; matching npm/Bun locks installed, and dependency gate passes with 21 upstream warnings.
-- [x] Apply Orion styling and include verification codes alongside existing confirmation links; Outlook remains reply/support contact.
+- [x] Apply Orion styling and include verification codes alongside existing confirmation links; branded support is now the reply/support contact.
 - [x] Test email rendering, unsigned-call rejection and preview authorization: 36 focused tests pass; desktop/phone previews and protected endpoints checked in the running app.
-- [ ] Sending activation waits on automatic domain verification and publication of the email routes; native code-entry login remains separate unfinished work.
+- [ ] Sender domain is verified; sending activation waits on publication of the email routes. Native code-entry login remains separate unfinished work.
+- [ ] Branded contact forwarding: DNS verified by Forward Email; owner still needs to create support/privacy/security aliases to Outlook and confirm receipt of test messages.

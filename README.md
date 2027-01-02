@@ -177,7 +177,7 @@ Physical-device biometrics, funded transactions, full email recovery and native 
 
 [Website](https://orion-hedera.app) · [Company](https://orion-hedera.app/company) · [Security](https://orion-hedera.app/security) · [Privacy](https://orion-hedera.app/privacy)
 
-Support: [Orion-Labs@Outlook.com](mailto:Orion-Labs@Outlook.com)
+Support: [support@orion-hedera.app](mailto:support@orion-hedera.app) · Privacy: [privacy@orion-hedera.app](mailto:privacy@orion-hedera.app) · Security: [security@orion-hedera.app](mailto:security@orion-hedera.app)
 
 Built with [Lovable](https://lovable.dev).
 

@@ -7,6 +7,7 @@ import { MagicLinkEmail } from '@/lib/email-templates/magic-link'
 import { RecoveryEmail } from '@/lib/email-templates/recovery'
 import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
+import { PUBLIC_CONTACT_EMAIL } from '@/lib/public-profile'
 
 // Configuration
 const SITE_NAME = "Orion"
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         const handler = createAuthEmailHandler({
           apiKey: process.env['LOVABLE_API_KEY']!,
           from: { name: SITE_NAME, address: `noreply@${FROM_DOMAIN}` },
-          replyTo: { name: 'Orion support', address: 'Orion-Labs@Outlook.com' },
+          replyTo: { name: 'Orion support', address: PUBLIC_CONTACT_EMAIL },
           senderDomain: SENDER_DOMAIN,
           sendUrl: process.env['LOVABLE_SEND_URL'],
           emails: {
