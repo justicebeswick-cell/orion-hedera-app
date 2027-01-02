@@ -29,19 +29,21 @@ function repeatsShortChunk(s: string): boolean {
 
 export function isPin(p: string) { return /^\d+$/.test(p); }
 
-/** New credentials only. Unlock deliberately accepts legacy credentials unchanged. */
+/** The device code never leaves this device, so a six-digit code is allowed. New credentials only: unlock accepts legacy credentials unchanged. */
+export const DEVICE_CODE_LENGTHS = [6, 8, 12] as const;
 export function checkDeviceCode(p: string): Strength {
   if (!isPin(p)) return checkPassphrase(p);
-  if (p.length < 12 || p.length > 64)
-    return { ok: false, score: 0, label: "Too short", reason: "Choose a code of at least twelve digits.", pin: true };
-  return checkPassphrase(p);
+  if (p.length < 6 || p.length > 64)
+    return { ok: false, score: 0, label: "Too short", reason: "Choose a code of at least six digits.", pin: true };
+  return checkPassphrase(p, 6);
 }
 
-export function checkPassphrase(p: string): Strength {
+/** Backup passphrases travel with the email backup, so number codes there keep the twelve-digit minimum. */
+export function checkPassphrase(p: string, minDigits = 12): Strength {
   if (!p) return { ok: false, score: 0, label: "", pin: false };
   if (isPin(p)) {
-    if ((p.length < 12 || p.length > 64))
-      return { ok: false, score: 0, label: "Too short", reason: "A number code must have at least twelve digits.", pin: true };
+    if ((p.length < minDigits || p.length > 64))
+      return { ok: false, score: 0, label: "Too short", reason: `A number code must have at least ${minDigits === 6 ? "six" : "twelve"} digits.`, pin: true };
     if (repeatsShortChunk(p)) return { ok: false, score: 0, label: "Too easy", reason: "Repeating digits are easy to guess.", pin: true };
     if (sequential(p)) return { ok: false, score: 0, label: "Too easy", reason: "Counting up or down is easy to guess.", pin: true };
     if (new Set(p).size <= 2) return { ok: false, score: 1, label: "Too easy", reason: "Use more different digits.", pin: true };

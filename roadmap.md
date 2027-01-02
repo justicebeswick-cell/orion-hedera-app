@@ -336,4 +336,4 @@
 - [ ] Physical native-wallet/biometric, external-wallet and transaction tests still require recoverable test wallets and actual devices. Never use real funds for this check.
 - [x] No publication and no deletion of files or chain data; cost was not guaranteed to fit a fixed credit amount.
 
-- [ ] New-wallet passphrase: offer 6, 8 or 12 characters instead of 12, 16 or 20 (owner request, 2 Jan)
+- [x] New-wallet device code: 6, 8 or 12 digits instead of 12, 16 or 20 (owner request, 2 Jan); backup passphrase stays 12+

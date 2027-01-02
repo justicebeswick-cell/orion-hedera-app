@@ -1,14 +1,15 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { webcrypto } from "node:crypto";
-import { checkDeviceCode } from "@/lib/passphrase";
+import { checkDeviceCode, checkPassphrase } from "@/lib/passphrase";
 import { changeDeviceCode, saveKeystore, unlockKeystore, readKeystoreMeta, activateSavedAccount } from "@/lib/keystore";
 
 describe("Orion device codes", () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal("crypto", webcrypto); });
   it("refuses a four-digit code for new wallets", () => { expect(checkDeviceCode("4829").ok).toBe(false); });
-  it("refuses a six-digit code for new wallets", () => { expect(checkDeviceCode("482917").ok).toBe(false); });
+  it("accepts six- and eight-digit codes for new wallets", () => { expect(checkDeviceCode("482917").ok).toBe(true); expect(checkDeviceCode("48291736").ok).toBe(true); });
+  it("keeps the twelve-digit minimum for backup passphrases", () => { expect(checkPassphrase("482917").ok).toBe(false); });
   it("accepts a twelve-digit code", () => { expect(checkDeviceCode("482917365028").ok).toBe(true); });
-  it("refuses short new codes", () => { for (const value of ["482", "48291", "4829173"]) expect(checkDeviceCode(value).ok).toBe(false); });
+  it("refuses short new codes", () => { for (const value of ["482", "48291"]) expect(checkDeviceCode(value).ok).toBe(false); });
   it("refuses obviously guessable codes", () => { for (const value of ["1234", "0000", "2580", "1990", "121212", "12345678"]) expect(checkDeviceCode(value).ok).toBe(false); });
   it("rotates the existing wallet and its saved copy without changing its private key", async () => {
     await saveKeystore("test-key-not-funded", "Purple-Tiger-42", { publicKey: "test-public", evm: "test-evm", accountId: "0.0.123" });

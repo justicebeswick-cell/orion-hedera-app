@@ -1,10 +1,10 @@
 import { isNativeAndroid } from "@/lib/native";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { checkDeviceCode } from "@/lib/passphrase";
+import { checkDeviceCode, DEVICE_CODE_LENGTHS } from "@/lib/passphrase";
 
 export function DeviceCode({ busy, cta, onSubmit }: { busy: boolean; cta: string; onSubmit: (code: string, biometric: boolean) => void }) {
-  const [length, setLength] = useState<12 | 16 | 20>(12);
+  const [length, setLength] = useState<(typeof DEVICE_CODE_LENGTHS)[number]>(6);
   const [password, setPassword] = useState(false);
   const [code, setCode] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -13,7 +13,7 @@ export function DeviceCode({ busy, cta, onSubmit }: { busy: boolean; cta: string
   return <div className="mt-5 space-y-3">
     <p className="text-sm font-medium">Set your device code</p>
     <div className="grid grid-cols-3 gap-2" aria-label="Code length">
-      {([12, 16, 20] as const).map((n) => <Button key={n} variant={length === n ? "default" : "outline"} onClick={() => { setPassword(false); setLength(n); setCode(""); setRepeat(""); }} aria-pressed={length === n}>{n} digits</Button>)}
+      {DEVICE_CODE_LENGTHS.map((n) => <Button key={n} variant={length === n ? "default" : "outline"} onClick={() => { setPassword(false); setLength(n); setCode(""); setRepeat(""); }} aria-pressed={length === n}>{n} digits</Button>)}
     </div>
     <Button variant="outline" aria-pressed={password} onClick={() => { setPassword(!password); setCode(""); setRepeat(""); }}>{password ? "Use a number code" : "Use an alphanumeric passphrase"}</Button>
     <input type="password" inputMode={password ? "text" : "numeric"} autoComplete="new-password" className="field tnum" aria-label="New device code" placeholder={password ? "At least 12 characters, letters and numbers" : `${length}-digit code`} maxLength={password ? 128 : length} value={code} onChange={(e) => setCode(password ? e.target.value : e.target.value.replace(/\D/g, ""))} />
