@@ -138,7 +138,7 @@ function Stake() {
             <span className="stake-logo"><NodeLogo description={current?.description} size={56} /></span>
             <div className="stake-current-name min-w-0">
               <p className="text-sm font-medium">Staking to {nodeName(current) || `Node ${info.data.stakedNodeId}`}</p>
-              <p className="stake-current-detail tnum"><span className="text-success">Active</span> · Node {info.data.stakedNodeId} · 0% commission</p>
+              <p className="stake-current-detail tnum">Node {info.data.stakedNodeId}</p>
             </div>
             {current && <span className="stake-apr tnum">{apr(current)} est. APR</span>}
           </div>
@@ -290,7 +290,7 @@ function Redelegate({ accountId, node, balanceTinybar, usdRate, hasKey, wallet, 
       <Label>Change staking node</Label>
       <p className="flex items-center gap-4 text-lg font-semibold"><NodeLogo description={node.description} size={56} /><span className="min-w-0 break-words">{nodeName(node)}</span></p>
       <p className="text-xs text-muted-foreground tnum">
-        Node {node.node_id} · ~{apr(node)} yearly · {describeNode(node).uptimeLabel}
+        Node {node.node_id} · ~{apr(node)} yearly
       </p>
       {balanceTinybar != null && balanceTinybar > 0 && (
         <p className="mt-2 text-xs text-foreground tnum">

@@ -165,7 +165,7 @@ export async function clearKeystore() {
 /** Rotate only the active wallet, preserving its account and saved encrypted copy. */
 export async function changeDeviceCode(current: string, code: string) {
   const { checkDeviceCode } = await import("./passphrase");
-  if (!checkDeviceCode(code).ok) throw new Error("Choose a less guessable code of at least eight digits or an alphanumeric passphrase of at least eight characters.");
+  if (!checkDeviceCode(code).ok) throw new Error("Choose a less guessable code of at least twelve digits or an alphanumeric passphrase of at least twelve characters.");
   const original = readWalletStorage(KS);
   const saved = readWalletStorage(SAVED);
   const meta = readKeystoreMeta();

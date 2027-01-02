@@ -31,7 +31,7 @@ async function setup(outputAmount: bigint) {
     if (url.includes("contracts/call")) return json({ result: "0x" + word(32n) + word(2n) + word(100n) + word(outputAmount) });
     if (url.includes("allowances")) return json({ allowances: [] });
     if (url.includes("/tokens")) return json({ tokens: url.includes(input.id) ? [{ balance: 1000 }] : [] });
-    return json({ evm_address: "0x000000000000000000000000000000000000007b" });
+    return json({ balance: { balance: 5000000000 }, evm_address: "0x000000000000000000000000000000000000007b" });
   }));
   await listTokens();
 }
@@ -53,4 +53,24 @@ it("does not send a swap when the fresh quote falls below the original 3% minimu
   await expect(executeSwap("0.0.123", input, output, q, 0.03, "")).rejects.toThrow("Price changed");
   expect(state.kinds).toEqual(["approve", "associate"]);
   expect(state.closed).toBe(true);
+});
+
+it("refuses a token-only swap without enough HBAR for maximum network fees", async () => {
+  await setup(1010n);
+  const upstream = vi.mocked(fetch).getMockImplementation()!;
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("?limit=1") && !url.includes("tokens") ? json({ balance: { balance: 1000000 } }) : upstream(url)));
+  await expect(executeSwap("0.0.123", input, output, q, 0.03, "")).rejects.toThrow("Not enough HBAR");
+  expect(state.kinds).toEqual([]);
+});
+
+it("uses the owner's 0.5% tolerance in the signed minimum output", async () => {
+  await setup(1010n);
+  await executeSwap("0.0.123", input, output, q, 0.005, "");
+  const floor = BigInt("0x" + Array.from(state.parameters.slice(36, 68), (b) => b.toString(16).padStart(2, "0")).join(""));
+  expect(floor).toBe(995n);
+});
+it("uses the owner's 5% tolerance rather than a hidden 3% limit", async () => {
+  await setup(969n);
+  await executeSwap("0.0.123", input, output, q, 0.05, "");
+  expect(state.kinds).toContain("swap");
 });

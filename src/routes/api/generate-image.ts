@@ -1,3 +1,4 @@
+import { payloadContainsWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { corsPreflight, corsResponse } from "@/lib/native-cors";
 import { createFileRoute } from "@tanstack/react-router";
 import { generateImage, imageSettings } from "@/lib/ai/image-gateway.server";
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/api/generate-image")({
         if (!(await aiBudgetAllows(request, "image"))) return aiBudgetBlocked();
         let body: { prompt?: unknown; stream?: unknown };
         try { body = await request.json(); } catch { return new Response("Invalid request", { status: 400 }); }
+        if (payloadContainsWalletSecret(body)) return Response.json({ error: SECRET_WARNING }, { status: 400 });
         const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0, 2000) : "";
         if (!prompt) return new Response("Describe the image first", { status: 400 });
         const apiKey = process.env["LOVABLE_API_KEY"];

@@ -50,13 +50,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device. Store, stake, and swap on Hedera — approve every payment yourself, with a fingerprint or passphrase.",
+          "Your HBAR, secured by you alone. Device-local encryption, biometrics and effortless staking — your keys never leave this device. Store, stake, and swap on Hedera — approve every payment yourself, with biometrics or a passphrase.",
       },
       { property: "og:title", content: "Orion — Securely hold and earn on your HBAR, effortlessly." },
       {
         property: "og:description",
         content:
-          "Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with a fingerprint or passphrase.",
+          "Your HBAR, secured by you alone. Device-local encryption, biometrics and effortless staking — your keys never leave this device. Stake with any Hedera node, swap tokens, schedule payments up to 60 days ahead, and approve every payment yourself with biometrics or a passphrase.",
       },
       { property: "og:url", content: "https://orion-hedera.app/" },
       { property: "og:type", content: "website" },
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:description",
         content:
-          "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with a fingerprint or passphrase.",
+          "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with biometrics or a passphrase.",
       },
     ],
     links: [{ rel: "canonical", href: "https://orion-hedera.app/" }],
@@ -121,10 +121,10 @@ function Home() {
             </div>
             <HelloGreeting />
             <h1 className="mx-auto mt-5 max-w-md text-lg font-medium leading-snug text-foreground">
-              Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device.
+              Your HBAR, secured by you alone. Device-local encryption, biometrics and effortless staking — your keys never leave this device.
             </h1>
             <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
-              Approve every payment yourself, with a fingerprint or passphrase.
+              Approve every payment yourself, with biometrics or a passphrase.
             </p>
           </div>
         </div>

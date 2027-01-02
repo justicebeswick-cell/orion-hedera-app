@@ -51,6 +51,7 @@ const MAX_PAGE_READS = 24;
 
 /** Genuine rarity for chosen NFTs, read from each collection's SentX list. NFTs SentX has no rank for are left out. */
 export async function sentxRarities(items: { token: string; serial: number }[]): Promise<NftRarity[]> {
+  if (items.length > 400) throw new SentxUnavailable("Choose at most 400 NFTs per request.");
   const pages = new Map<string, Promise<{ rows: Record<string, unknown>[]; total: number | null } | null>>();
   let reads = 0;
   const page = (token: string, number: number) => {

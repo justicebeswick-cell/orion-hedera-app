@@ -1,3 +1,4 @@
+import { payloadContainsWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText } from "ai";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "./run-id.server";
@@ -54,8 +55,10 @@ export async function handleAsk(request: Request) {
   const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) return Response.json({ error: "AI is not configured" }, { status: 500 });
 
-  let body: { accountId?: unknown; question?: unknown };
+  let body: { accountId?: unknown; question?: unknown; shareWalletContext?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
+  if (payloadContainsWalletSecret(body)) return Response.json({ error: SECRET_WARNING }, { status: 400 });
+  if (body.shareWalletContext !== true) return Response.json({ error: "Enable wallet sharing before asking about your activity." }, { status: 400 });
   const accountId = typeof body.accountId === "string" ? body.accountId.trim() : "";
   const question = typeof body.question === "string" ? body.question.trim().slice(0, 500) : "";
   if (!/^0\.0\.\d{1,10}$/.test(accountId) || !question) return Response.json({ error: "Account id and question required" }, { status: 400 });
@@ -71,6 +74,7 @@ export async function handleAsk(request: Request) {
     headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
     fetch: runIdFetch.fetch,
   });
+  if (payloadContainsWalletSecret(ctx)) return Response.json({ error: "Account context contains sensitive text and was not submitted." }, { status: 400 });
   const result = streamText({
     model: provider.responses(MODEL),
     instructions: INSTRUCTIONS,

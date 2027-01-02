@@ -5,7 +5,7 @@ import { MIRROR } from "./hedera";
 
 export type Freq = "once" | "daily" | "weekly" | "monthly";
 export type EndMode = "none" | "count" | "until";
-export type ScheduleStatus = "pending" | "executed" | "failed" | "canceled";
+export type ScheduleStatus = "pending" | "executed" | "failed" | "canceled" | "unknown";
 
 export type SchedPay = {
   scheduleId: string;
@@ -29,6 +29,7 @@ export type Series = {
   endCount?: number | undefined;
   endDate?: string | undefined;
   scheduledCount?: number | undefined;
+  monthDay?: number | undefined;
   remindHours?: number | undefined;
 };
 
@@ -68,11 +69,11 @@ export function writeSched(v: SchedStore) {
   }
 }
 
-export function stepDate(d: Date, f: Exclude<Freq, "once">): Date {
+export function stepDate(d: Date, f: Exclude<Freq, "once">, monthDay = d.getDate()): Date {
   const n = new Date(d);
   if (f === "daily") n.setDate(n.getDate() + 1);
   else if (f === "weekly") n.setDate(n.getDate() + 7);
-  else n.setMonth(n.getMonth() + 1);
+  else { n.setDate(1); n.setMonth(n.getMonth() + 1); const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(); n.setDate(Math.min(monthDay, last)); }
   return n;
 }
 
@@ -92,6 +93,7 @@ export function computeOnChainDates(
     endCount?: number | undefined;
     endDate?: string | undefined;
     alreadyScheduled?: number | undefined;
+    monthDay?: number | undefined;
     nowMs?: number | undefined;
   } = {},
 ): { dates: Date[]; nextAfter: Date | null; remainingAfter: number | null } {
@@ -112,13 +114,13 @@ export function computeOnChainDates(
     if (maxTotal !== null && dates.length >= maxTotal) break;
     dates.push(d);
     if (freq === "once") break;
-    d = stepDate(d, freq);
+    d = stepDate(d, freq, opts.monthDay ?? first.getDate());
   }
 
   if (freq === "once" || dates.length === 0) {
     return { dates, nextAfter: null, remainingAfter: 0 };
   }
-  const candidate = stepDate(dates[dates.length - 1]!, freq);
+  const candidate = stepDate(dates[dates.length - 1]!, freq, opts.monthDay ?? first.getDate());
   const hitEndDate = endMs !== null && candidate.getTime() > endMs;
   const hitEndCount = maxTotal !== null && dates.length >= maxTotal;
   if (hitEndDate || hitEndCount) {
@@ -159,17 +161,20 @@ export function describeScheduleSummary(opts: {
 
 /** Fetch normalized status for a Hedera schedule ID from the mirror node. */
 export async function fetchScheduleStatus(scheduleId: string): Promise<ScheduleStatus> {
-  const r = await fetch(`${MIRROR}/api/v1/schedules/${scheduleId}`);
-  if (!r.ok) return "pending";
-  const j = await r.json();
-  if (j.deleted) return "canceled";
-  if (j.executed_timestamp) {
-    const t = await fetch(`${MIRROR}/api/v1/transactions?timestamp=${j.executed_timestamp}`)
-      .then((x) => x.json())
-      .catch(() => null);
-    return t?.transactions?.[0]?.result === "SUCCESS" || !t ? "executed" : "failed";
-  }
-  return "pending";
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/schedules/${scheduleId}`);
+    if (!r.ok) return "unknown";
+    const j = await r.json();
+    if (j.deleted) return "canceled";
+    if (j.executed_timestamp) {
+      const tx = await fetch(`${MIRROR}/api/v1/transactions?timestamp=${j.executed_timestamp}`);
+      if (!tx.ok) return "unknown";
+      const t = await tx.json();
+      const result = t?.transactions?.[0]?.result;
+      return !result ? "unknown" : result === "SUCCESS" ? "executed" : "failed";
+    }
+    return "pending";
+  } catch { return "unknown"; }
 }
 
 /** Payments whose reminder window is currently active (due within `remindHours`). */

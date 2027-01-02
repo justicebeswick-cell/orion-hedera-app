@@ -77,7 +77,7 @@ function Privacy() {
           version of the site. It holds no information about you and expires within 7 days.
         </p>
         <p>Separately, Orion records up to 100 recent, allowlisted feature events in local device storage, such as opening a feature or sharing a payment link. These records do not include wallet addresses, keys, balances, or payment amounts. Settings → General lets you disable this product tracking or clear its local records. That control is separate from the website visit statistics described above.</p>
-        <p>If an external product-analytics destination is configured, Orion sends only the event name and an optional fixed step label to that service. The receiving service also receives standard connection information. Provider-specific processing and retention must be disclosed before enabling such a destination.</p>
+        <p>Orion does not send its device-local product events to an external analytics destination. Hosting-level visitor analytics are a separate setting; the owner must disable visitor analytics and click tracking in the publishing settings to stop those records.</p>
       </section>
       <section>
         <h2>5. Optional AI features</h2>

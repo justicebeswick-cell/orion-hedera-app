@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@tanstack/react-router", async (load) => ({ ...await load<typeof import("@tanstack/react-router")>(), Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
 vi.mock("@/components/nft-receive", () => ({ NftReceive: () => null }));
 vi.mock("@/lib/hedera", async (original) => ({ ...(await original<typeof import("@/lib/hedera")>()), hbarUsdLive: async () => 0.05 }));
 

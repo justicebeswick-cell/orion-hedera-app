@@ -4,7 +4,7 @@ import { Shell, Panel, Label, SignButton } from "@/components/aurion";
 import { parseTypedAccountId } from "@/lib/recipient";
 import { useAccount } from "@/lib/account";
 import { armSwitch, deleteSchedule } from "@/lib/signer";
-import { audit } from "@/lib/guard";
+import { audit, checkSend } from "@/lib/guard";
 
 export const Route = createFileRoute("/legacy")({
   head: () => ({
@@ -30,6 +30,7 @@ function Legacy() {
   const { id } = useAccount();
   const [heir, setHeir] = useState("");
   const [amount, setAmount] = useState("");
+  const [recovery, setRecovery] = useState("");
   const [armed, setArmed] = useState<Armed | null>(null);
   useEffect(() => { try { setArmed(JSON.parse(localStorage.getItem(KEY) ?? "null")); } catch { /* none */ } }, []);
   const save = (a: Armed | null) => { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); setArmed(a); };
@@ -50,6 +51,7 @@ function Legacy() {
         </ul>
       </Panel>
 
+      {recovery && <Panel className="mt-4"><p role="alert">{recovery}</p></Panel>}
       {armed ? (
         <Panel className="mt-4">
           <Label>Switch is on</Label>
@@ -60,8 +62,16 @@ function Legacy() {
           <p className="mt-1 font-mono text-xs text-signal">Schedule {armed.scheduleId}</p>
           <div className="mt-4">
             <SignButton accountId={id} verb={`Check in — restart ${DAYS} days`} run={async (pass) => {
+              const blocked = await checkSend(id!, armed.heir, armed.amount);
+              if (blocked) throw new Error(blocked);
               await deleteSchedule(id!, armed.scheduleId, pass);
-              const r = await armSwitch(id!, armed.heir, armed.amount, DAYS, pass);
+              // The old payment is gone on Hedera. Persist that state before the second signature.
+              const old = armed;
+              save(null);
+              setHeir(old.heir); setAmount(String(old.amount));
+              setRecovery(`Schedule ${old.scheduleId} was canceled. The switch is off until a replacement is confirmed. Use Set it up to restart it.`);
+              const r = await armSwitch(id!, old.heir, old.amount, DAYS, pass);
+              setRecovery("");
               save({ ...armed, scheduleId: r.scheduleId, expiry: r.expiry });
               audit({ action: "legacy", detail: `Check in · ${r.scheduleId}`, ok: true, txId: r.txId });
               return r.txId;
@@ -92,6 +102,8 @@ function Legacy() {
             ) : (
               <SignButton accountId={id} disabled={!ready} verb="Turn on the switch" run={async (pass) => {
                 if (!heirId) throw new Error("Enter a Hedera account ID.");
+                const blocked = await checkSend(id, heirId, Number(amount));
+                if (blocked) throw new Error(blocked);
                 const r = await armSwitch(id, heirId, Number(amount), DAYS, pass);
                 save({ scheduleId: r.scheduleId, heir: heirId, amount: Number(amount), expiry: r.expiry });
                 audit({ action: "legacy", detail: `Armed ${amount} ℏ → ${heirId} · ${r.scheduleId}`, ok: true, txId: r.txId });

@@ -1,3 +1,4 @@
+import { CROSS_CHAIN_ENABLED } from "@/lib/feature-flags";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronDown, FlaskConical, Network, RotateCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export function CrossChain({ active = true }: { active?: boolean }) {
     setRevision((value) => value + 1);
   };
 
+  if (!CROSS_CHAIN_ENABLED) return <section aria-label="Cross Chain unavailable"><h2>Cross Chain</h2><p>The experimental planner is disabled. No wallet connection or signing is available.</p></section>;
   return (
     <section className="cross-chain-vault" aria-label="Cross Chain testnet">
       <div className="vault-tool-heading">

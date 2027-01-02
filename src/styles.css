@@ -311,7 +311,7 @@
   display: flex; height: 100%; flex-direction: column; justify-content: safe center; gap: 0.5rem; overflow-y: auto;
   padding: 0;
 }
-:root[data-dock="side"] .dock-link { margin: 0 0.35rem; padding: 0.7rem 0.25rem; font-size: 10px; border-radius: 1.1rem; transition: background-color .2s; }
+:root[data-dock="side"] .dock-link { margin: 0 0.35rem; padding: 0.7rem 0.25rem; font-size: 12px; border-radius: 1.1rem; transition: background-color .2s; }
 :root[data-dock="side"] .dock-link.dock-active { background: color-mix(in oklab, var(--primary) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent), 0 0 22px color-mix(in oklab, var(--primary) 22%, transparent); }
 
 .home-asset { display: flex; align-items: center; gap: .85rem; padding-top: 1rem; padding-bottom: 1rem; transition: opacity .2s; }
@@ -460,7 +460,7 @@
 .launch-rule { width: 56px; height: 1px; margin: 18px auto 16px;
   background: linear-gradient(90deg, transparent, var(--signal), transparent);
   transform-origin: center; animation: launch-rule-in .35s ease .2s both; }
-.launch-tag { font-size: 10px; letter-spacing: .32em; text-transform: uppercase; animation: launch-fade .4s ease .25s both; }
+.launch-tag { font-size: 12px; letter-spacing: .32em; text-transform: uppercase; animation: launch-fade .4s ease .25s both; }
 @media (max-width: 420px) { .launch-logo { width: 120px; height: 120px; } .launch-name { font-size: 1.5rem; } }
 @media (max-height: 420px) { .launch-logo { width: 96px; height: 96px; } .launch-wordmark { margin-top: 20px; } .launch-rule { margin: 12px auto; } }
 @keyframes launch-logo-in { from { opacity: 0; } to { opacity: 1; } }
@@ -724,17 +724,17 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-reference .home-account > button, .home-reference .home-account > a:last-child { width: 22px; height: 22px; }
 .home-reference .home-overview { gap: 28px; }
 .home-reference .home-balance { padding-top: 0; }
-.home-reference .home-balance-label { text-transform: uppercase; font-size: 11px; }
+.home-reference .home-balance-label { text-transform: uppercase; font-size: 12px; }
 .home-reference .portfolio-total { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Roboto", sans-serif; font-size: 48px; font-weight: 200; line-height: 1.12; }
 .home-reference .home-balance > span:last-child { flex-wrap: wrap; font-size: 14px; }
-.home-reference .home-updated { font-size: 11px; }
+.home-reference .home-updated { font-size: 12px; }
 .home-reference .portfolio-performance { margin-top: 20px; }
 .home-reference .performance-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .home-reference .portfolio-plot { height: 230px; }
 .home-reference .performance-ranges { max-width: 360px; margin: 0 auto; }
 .home-reference .performance-range { border: 0; background: transparent; box-shadow: none; height: 36px; font-weight: 400; }
 .home-reference .performance-range.is-selected { color: var(--foreground); }
-.home-reference .performance-note { text-align: center; opacity: .65; font-size: 9px; margin-top: 4px; }
+.home-reference .performance-note { text-align: center; opacity: .65; font-size: 12px; margin-top: 4px; }
 .home-reference .home-actions { grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; margin: 20px 0 0; }
 .home-reference .home-actions a { height: 54px; font-size: 15px; font-weight: 400; }
 .home-reference .home-actions a:first-child { background: var(--send-finish); }
@@ -752,7 +752,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-reference .home-staking-link { padding: 18px 20px; border-radius: 24px; border: 1px solid color-mix(in oklab, var(--chart-line) 40%, transparent); background: var(--home-staking); font-size: 14px; }
 .home-staking-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chart-line); box-shadow: 0 0 8px var(--chart-line); }
 :root:not([data-dock="side"]) .app-dock-nav { left: 50% !important; right: auto !important; bottom: calc(18px + var(--safe-bottom)) !important; width: min(470px, calc(100% - 24px)) !important; transform: translateX(-50%); padding: 6px !important; border-radius: 999px; border: 1px solid var(--glass-edge); background: var(--home-panel) !important; backdrop-filter: blur(24px) !important; box-shadow: var(--glass-shadow); }
-.dock-link { padding: 9px 4px; gap: 5px; border-radius: 999px; font-size: 11px; }
+.dock-link { padding: 9px 4px; gap: 5px; border-radius: 999px; font-size: 12px; }
 .dock-active { color: var(--foreground); background: var(--home-selected); }
 .dock-active::before { display: none; }
 .dock-active svg { filter: none; }
@@ -843,7 +843,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-reference .home-staking-link { min-height: 64px; }
 .performance-caption, .performance-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .portfolio-plot { position: relative; }
-.performance-empty { position: absolute; inset: 0; display: flex; align-items: end; justify-content: center; padding-bottom: 16px; font-size: 11px; color: var(--muted-foreground); }
+.performance-empty { position: absolute; inset: 0; display: flex; align-items: end; justify-content: center; padding-bottom: 16px; font-size: 12px; color: var(--muted-foreground); }
 .performance-empty-line { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dock-link { font-weight: 400; }
 .dock-active { font-weight: 400; }
@@ -870,7 +870,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .home-reference .portfolio-performance { margin-top: 10px; }
   .home-reference .portfolio-plot { height: 100px; }
   .home-reference .home-balance > span:last-child { gap: 6px; font-size: 12px; }
-  .home-reference .home-updated { font-size: 10px; }
+  .home-reference .home-updated { font-size: 12px; }
   .home-reference .home-actions { margin-top: 12px; }
   .home-reference .home-actions a { height: 48px; font-size: 14px; padding: 0 10px; }
   .home-reference .home-overview { gap: 18px; }
@@ -940,18 +940,18 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-summary-column, .stake-picker { min-width: 0; }
 .stake-hero { width: 100%; max-width: 100%; min-width: 0; overflow: hidden; padding: 22px; border-radius: var(--card-radius); border: 1px solid var(--glass-edge); background: var(--stake-summary-finish); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-filter); }
 .stake-current { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.stake-current-detail { font-size: 10px; color: var(--muted-foreground); margin-top: 4px; line-height: 1.5; }
-.stake-eyebrow { font-size: 10px; letter-spacing: 0; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 10px; }
+.stake-current-detail { font-size: 12px; color: var(--muted-foreground); margin-top: 4px; line-height: 1.5; }
+.stake-eyebrow { font-size: 12px; letter-spacing: 0; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 10px; }
 .stake-logo { display: grid; place-items: center; flex-shrink: 0; }
-.stake-apr { padding: 5px 8px; border-radius: 999px; font-size: 10px; color: var(--success); background: color-mix(in oklab, var(--success) 12%, transparent); white-space: nowrap; }
+.stake-apr { padding: 5px 8px; border-radius: 999px; font-size: 12px; color: var(--success); background: color-mix(in oklab, var(--success) 12%, transparent); white-space: nowrap; }
 .stake-annual { margin: 26px 0 20px; }
 .stake-annual strong { display: flex; align-items: baseline; gap: 6px; font-size: 32px; line-height: 1.2; font-weight: 500; overflow-wrap: anywhere; }
 .stake-annual strong svg { width: 20px; height: 22px; flex-shrink: 0; }
 .stake-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 .stake-stats > div { min-width: 0; padding: 12px; border-radius: 8px; background: var(--surface-highlight); border: 1px solid var(--glass-edge); }
-.stake-stats p { font-size: 11px; color: var(--muted-foreground); }
+.stake-stats p { font-size: 12px; color: var(--muted-foreground); }
 .stake-stats strong { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
-.stake-note { margin-top: 14px; font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
+.stake-note { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
 .stake-summary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
 .stake-claim, .stake-change { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; height: 46px; min-height: 46px; border-radius: 999px; font-size: 12px; font-weight: 500; padding: 10px; line-height: 1.2; }
 .stake-claim { background: var(--send-finish); color: var(--primary-foreground); border: 1px solid var(--action-edge); box-shadow: var(--glass-shadow); }
@@ -969,7 +969,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-filter { height: 36px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 400; color: var(--muted-foreground); background: var(--surface-highlight); }
 .stake-filter.is-active { background: color-mix(in oklab, var(--primary) 20%, var(--graphite)); color: var(--foreground); }
 .stake-table-labels, .stake-node-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(80px, 1fr) 64px; align-items: center; gap: 14px; }
-.stake-table-labels { padding: 0 10px 12px; font-size: 11px; color: var(--muted-foreground); text-transform: uppercase; }
+.stake-table-labels { padding: 0 10px 12px; font-size: 12px; color: var(--muted-foreground); text-transform: uppercase; }
 .stake-table-labels > :last-child { text-align: right; }
 .stake-list { width: 100%; max-width: 100%; min-width: 0; }
 .stake-node-row { width: 100%; min-width: 0; height: auto; min-height: 88px; padding: 16px 10px; border-radius: 0; border-bottom: 1px solid var(--glass-edge); white-space: normal; text-align: left; font-size: 16px; font-weight: 400; }
@@ -978,7 +978,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .stake-node-row:disabled { opacity: 1; }
 .stake-node-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .stake-node-number { font-size: 13px; }
-.stake-recommended-tag { color: var(--stake-chart-line); background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 999px; padding: 3px 7px; font-size: 11px; }
+.stake-recommended-tag { color: var(--stake-chart-line); background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 999px; padding: 3px 7px; font-size: 12px; }
 .stake-capacity { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
 .stake-capacity > :last-child { min-width: 32px; text-align: right; }
 .stake-capacity-track { flex: 1; height: 5px; background: var(--control-edge); border-radius: 999px; overflow: hidden; }
@@ -1000,7 +1000,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .stake-node-row { grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; }
   .stake-table-labels { display: none; }
   .stake-node-identity { grid-column: 1 / -1; }
-  .stake-mobile-apr-label { display: inline; font-size: 11px; color: var(--muted-foreground); }
+  .stake-mobile-apr-label { display: inline; font-size: 12px; color: var(--muted-foreground); }
 }
 
 /* Unboxed, premium total balance that blends into the canvas */
@@ -1040,10 +1040,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .home-classic .home-chart .portfolio-plot { height: 76px !important; }
 .home-classic .performance-caption { min-height: 20px; }
 .home-classic .performance-ranges { margin-top: 8px; }
-.home-classic .performance-range { height: 32px; font-family: var(--font-sans); font-size: 11px; font-weight: 500; }
+.home-classic .performance-range { height: 32px; font-family: var(--font-sans); font-size: 12px; font-weight: 500; }
 .home-classic .home-balance-label { letter-spacing: 0; font-weight: 500; }
 .home-classic .home-balance > span:last-child { font-family: var(--font-sans); font-weight: 400; }
-.home-classic .performance-caption { font-family: var(--font-sans); font-size: 11px; font-weight: 400; }
+.home-classic .performance-caption { font-family: var(--font-sans); font-size: 12px; font-weight: 400; }
 .home-classic .performance-change { font-size: 12px; font-weight: 500; }
 .home-classic .performance-tooltip { font-family: var(--font-sans); }
 .home-classic .home-receipt-title { font-weight: 500; letter-spacing: 0; line-height: 1.4; }
@@ -1391,9 +1391,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 .performance-chip {
   position: absolute; padding: 4px 9px; border-radius: 999px; background: var(--glass-finish); border: 1px solid var(--glass-edge);
-  backdrop-filter: blur(10px); font-size: 10.5px; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; pointer-events: none;
+  backdrop-filter: blur(10px); font-size: 12px; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; pointer-events: none;
 }
-.performance-axis { display: flex; justify-content: space-between; padding: 6px 2px 0; font-size: 10.5px; letter-spacing: .02em; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+.performance-axis { display: flex; justify-content: space-between; padding: 6px 2px 0; font-size: 12px; letter-spacing: .02em; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
 .performance-pulse { transform-box: fill-box; transform-origin: center; opacity: .22; animation: performance-pulse 2.6s ease-out infinite; }
 @keyframes performance-pulse { 0% { transform: scale(.45); opacity: .42; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .performance-pulse { animation: none; } }
@@ -1410,7 +1410,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   pointer-events: none; text-align: center;
 }
 .performance-scrub-tooltip strong { color: var(--foreground); font-size: 14px; font-weight: 600; line-height: 1.2; }
-.performance-scrub-tooltip span { color: var(--muted-foreground); font-size: 10px; line-height: 1.3; white-space: nowrap; }
+.performance-scrub-tooltip span { color: var(--muted-foreground); font-size: 12px; line-height: 1.3; white-space: nowrap; }
 .app-shell.performance-screen[data-screen="page"] .performance-tabs[role="tablist"] {
   display: flex; justify-content: space-between; align-items: flex-end;
   gap: 0; margin-top: 4px; padding: 0 2px 10px; border-radius: 0;
@@ -1608,7 +1608,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 :root[data-dock="side"] .dock-label {
   position: absolute; left: 0; right: 0; bottom: 6px; width: auto; height: auto; padding: 0; margin: 0;
   overflow: visible; clip-path: none; white-space: nowrap; border: 0;
-  font-size: 9px; line-height: 1.1; letter-spacing: -0.01em;
+  font-size: 12px; line-height: 1.1; letter-spacing: -0.01em;
   opacity: 0; transform: translateY(3px) scale(.86);
 }
 :root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link > svg { transform: translateY(-6px); }
@@ -1733,11 +1733,11 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .vault-workspace .deck-tab svg { width: 17px; height: 17px; }
 .vault-workspace .deck-tab-active { color: var(--foreground); background: var(--vault-selected-finish); }
 .vault-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 26px 0 22px; }
-.vault-eyebrow { margin-bottom: 5px; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
+.vault-eyebrow { margin-bottom: 5px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .vault-page-heading h1 { font-size: 34px; line-height: 1.2; font-weight: 500; }
 .vault-page-navigation { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .vault-page-navigation button { width: 34px; height: 34px; border-radius: 50%; color: var(--muted-foreground); }
-.vault-page-count { margin-right: 9px; font-size: 11px; color: var(--muted-foreground); }
+.vault-page-count { margin-right: 9px; font-size: 12px; color: var(--muted-foreground); }
 .vault-workspace .deck-slide { padding: 0 1px 6px; }
 .vault-workspace .deck-surface { min-height: 0; overflow: visible; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
 .vault-workspace .deck-surface .panel { padding: 26px; background: var(--vault-tool-finish); border: 1px solid var(--glass-edge); border-radius: var(--card-radius); box-shadow: var(--glass-shadow); }
@@ -1748,7 +1748,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .vault-tool-heading p { margin-top: 3px; font-size: 12px; color: var(--muted-foreground); }
 .vault-tool-icon { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; border: 1px solid var(--vault-divider); border-radius: 14px; background: var(--vault-control-finish); color: var(--foreground); }
 .vault-receive-icon { color: var(--success); }
-.vault-network { display: inline-flex; align-items: center; margin-left: auto; border: 1px solid var(--vault-divider); border-radius: 999px; padding: 4px 9px; font-size: 10px; color: var(--muted-foreground); white-space: nowrap; }
+.vault-network { display: inline-flex; align-items: center; margin-left: auto; border: 1px solid var(--vault-divider); border-radius: 999px; padding: 4px 9px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 .vault-workspace .field { min-width: 0; max-width: 100%; min-height: 50px; border-radius: 12px; border-color: var(--vault-divider); background: var(--vault-control-finish); font-size: 14px; padding: 14px 15px; }
 .vault-workspace .field:focus { border-color: color-mix(in oklab, var(--foreground) 36%, transparent); box-shadow: none; }
 .vault-workspace input:not([type="checkbox"]):focus-visible, .vault-workspace textarea:focus-visible { outline: none; }
@@ -1789,7 +1789,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell.vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 32px; }
 .vault-swap-direction { position: relative; z-index: 1; display: flex; justify-content: center; margin: -13px 0; }
 .vault-swap-direction button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-edge); background: var(--glass-finish); color: var(--foreground); }
-.vault-max { height: 24px; padding: 2px 6px; border-radius: 999px; font-size: 11px; color: var(--foreground); }
+.vault-max { height: 24px; padding: 2px 6px; border-radius: 999px; font-size: 12px; color: var(--foreground); }
 .vault-workspace .vault-swap-tool dl dd { max-width: 60%; text-align: right; overflow-wrap: anywhere; }
 .vault-qr { box-shadow: var(--glass-shadow); border-radius: 18px; padding: 20px; }
 .vault-qr svg { display: block; width: 184px; height: 184px; max-width: 100%; }
@@ -1803,7 +1803,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .vault-market-price { font-size: 38px; font-weight: 400; line-height: 1.2; margin-top: 8px; }
 .vault-market-chart { height: 190px; }
 .vault-market-ranges { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; padding-block: 4px; }
-.vault-market-ranges button { flex: 1; min-width: 35px; height: 32px; padding: 5px 6px; border-radius: 999px; color: var(--muted-foreground); font-size: 11px; }
+.vault-market-ranges button { flex: 1; min-width: 35px; height: 32px; padding: 5px 6px; border-radius: 999px; color: var(--muted-foreground); font-size: 12px; }
 .vault-market-ranges button[aria-selected="true"] { color: var(--foreground); background: var(--vault-selected-finish); }
 .vault-etf-reserve { padding-block: 20px; border-block: 1px solid var(--vault-divider); }
 .vault-etf-stat { padding-block: 12px; }
@@ -1845,12 +1845,12 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   .vault-tool-heading { gap: 10px; margin-bottom: 22px; }
   .vault-tool-heading h2 { font-size: 16px; }
   .vault-tool-icon { width: 40px; height: 40px; border-radius: 12px; }
-  .vault-network { font-size: 9px; padding: 4px 7px; }
-  .vault-segment > button { padding-inline: 7px; font-size: 11px; gap: 4px; }
+  .vault-network { font-size: 12px; padding: 4px 7px; }
+  .vault-segment > button { padding-inline: 7px; font-size: 12px; gap: 4px; }
   .vault-assets > .vault-segment > button svg { display: none; }
   .vault-asset-symbol { width: 40px; height: 40px; }
   .vault-asset-row .text-right { font-size: 13px; }
-  .vault-asset-row .text-right .text-xs { font-size: 11px; }
+  .vault-asset-row .text-right .text-xs { font-size: 12px; }
   .vault-swap-leg { padding: 16px 12px; }
   .app-shell.vault-workspace .vault-swap-amount { font-size: 28px; }
   .app-shell.vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 28px; }
@@ -1862,17 +1862,17 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 /* Cross Chain: the real public CLPRRouter planner, framed as one calm Vault tool. */
 .cross-chain-vault { min-width: 0; }
 .cross-chain-intro { margin: 26px 0 20px; max-width: 600px; }
-.cross-chain-eyebrow { margin-bottom: 8px; color: var(--primary); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.cross-chain-eyebrow { margin-bottom: 8px; color: var(--primary); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .cross-chain-intro h3 { font-size: clamp(25px, 4vw, 38px); line-height: 1.12; font-weight: 350; letter-spacing: -.025em; }
 .cross-chain-intro > p:last-child { margin-top: 10px; color: var(--muted-foreground); font-size: 13px; line-height: 1.6; }
 .cross-chain-warning { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding: 14px 16px; border: 1px solid color-mix(in oklab, var(--primary) 32%, var(--page-edge)); border-radius: 14px; background: color-mix(in oklab, var(--primary) 9%, transparent); }
 .cross-chain-warning > svg { flex-shrink: 0; margin-top: 1px; color: var(--primary); }
 .cross-chain-warning strong { display: block; font-size: 12px; font-weight: 600; }
-.cross-chain-warning p { margin-top: 4px; color: var(--muted-foreground); font-size: 11px; line-height: 1.55; }
+.cross-chain-warning p { margin-top: 4px; color: var(--muted-foreground); font-size: 12px; line-height: 1.55; }
 .cross-chain-router { overflow: hidden; min-width: 0; border: 1px solid var(--page-edge); border-radius: 20px; background: var(--page-surface); box-shadow: var(--page-shadow); }
 .cross-chain-router-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 5px 8px 5px 16px; border-bottom: 1px solid var(--page-edge); }
 .cross-chain-router-name { display: flex; align-items: center; min-width: 0; gap: 8px; font-size: 12px; font-weight: 550; }
-.cross-chain-connection { color: var(--muted-foreground); font-size: 10px; font-weight: 400; }
+.cross-chain-connection { color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
 .cross-chain-status { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--muted-foreground); }
 .cross-chain-status[data-loaded="true"] { background: var(--success); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 12%, transparent); }
 .cross-chain-router-bar button { width: 34px; height: 34px; min-height: 34px; flex-shrink: 0; }
@@ -1886,15 +1886,15 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 @media (prefers-color-scheme: dark) { .cross-chain-frame-tint { filter: hue-rotate(248deg) saturate(1.5) contrast(1.12); } }
 .cross-chain-loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--page-surface); color: var(--foreground); pointer-events: none; }
 .cross-chain-loading p { margin-top: 10px; font-size: 13px; }
-.cross-chain-loading > span:last-child { color: var(--muted-foreground); font-size: 11px; }
+.cross-chain-loading > span:last-child { color: var(--muted-foreground); font-size: 12px; }
 .cross-chain-loading-orbit { width: 34px; height: 34px; border: 1px solid var(--page-edge); border-top-color: var(--primary); border-radius: 50%; animation: cross-chain-spin 1s linear infinite; }
-.cross-chain-notes { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; font-size: 11px; }
+.cross-chain-notes { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; font-size: 12px; }
 .cross-chain-notes p, .cross-chain-notes a { display: inline-flex; align-items: center; gap: 6px; }
 .cross-chain-notes p { color: var(--muted-foreground); }
 .cross-chain-notes a { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
-.cross-chain-data-note { max-width: 680px; margin-top: 10px; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
+.cross-chain-data-note { max-width: 680px; margin-top: 10px; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
 .cross-chain-readiness { margin-top: 18px; border-top: 1px solid var(--page-edge); }
-.cross-chain-readiness > p { padding-top: 8px; color: var(--muted-foreground); font-size: 11px; line-height: 1.65; }
+.cross-chain-readiness > p { padding-top: 8px; color: var(--muted-foreground); font-size: 12px; line-height: 1.65; }
 @keyframes cross-chain-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cross-chain-loading-orbit { animation: none; } }
 @media (max-width: 520px) {
@@ -1971,8 +1971,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .shell-content { max-width: 1080px !important; margin-inline: auto !important; }
 .app-shell[data-screen="page"] .page-menu { width: 36px; height: 36px; padding: 2px; background: var(--page-raised); border: 1px solid var(--page-edge); }
 .app-shell[data-screen="page"] .page-title { font-size: 21px; font-weight: 550; line-height: 1.2; letter-spacing: 0; }
-.app-shell[data-screen="page"] .page-account { height: 36px; max-width: 184px; min-width: 0; padding: 6px 11px; gap: 8px; font-size: 11px; font-weight: 400; background: var(--page-surface); border-color: var(--page-edge); box-shadow: var(--page-shadow); }
-.app-shell[data-screen="page"] .shell-footer { margin-top: 48px; opacity: .65; font-size: 10px; }
+.app-shell[data-screen="page"] .page-account { height: 36px; max-width: 184px; min-width: 0; padding: 6px 11px; gap: 8px; font-size: 12px; font-weight: 400; background: var(--page-surface); border-color: var(--page-edge); box-shadow: var(--page-shadow); }
+.app-shell[data-screen="page"] .shell-footer { margin-top: 48px; opacity: .65; font-size: 12px; }
 .app-shell[data-screen="page"] :is(h1, h2, h3, .text-4xl, .text-5xl, .text-6xl) { letter-spacing: 0; }
 .app-shell[data-screen="page"] :is(.panel, .card-surface, .hero-card, .stat-tile, .bg-card) { background: var(--page-surface) !important; border-color: var(--page-edge) !important; box-shadow: var(--page-shadow) !important; }
 .app-shell[data-screen="page"] .panel .panel { background: transparent !important; border: 0; box-shadow: none !important; }
@@ -1994,28 +1994,28 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .vault-page-heading h1 { font-size: 15px; color: var(--muted-foreground); font-weight: 400; }
 .app-shell[data-screen="page"] .vault-page-navigation { gap: 2px; }
 .app-shell[data-screen="page"] .vault-page-navigation button { width: 28px; height: 28px; }
-.app-shell[data-screen="page"] .vault-page-count { font-size: 10px; }
+.app-shell[data-screen="page"] .vault-page-count { font-size: 12px; }
 .app-shell[data-screen="page"].vault-workspace .deck-surface { background: transparent !important; border: 0; box-shadow: none !important; }
 .app-shell[data-screen="page"].vault-workspace .deck-surface > .panel { max-width: 100%; padding: 12px 0 0; background: transparent !important; border: 0; box-shadow: none !important; border-radius: 0; }
 .app-shell[data-screen="page"] .vault-tool-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; margin-bottom: 20px; }
 .app-shell[data-screen="page"] .vault-tool-heading > .vault-tool-icon { display: none; }
 .app-shell[data-screen="page"] .vault-tool-heading h2 { font-size: 13px; color: var(--foreground); font-weight: 500; }
-.app-shell[data-screen="page"] .vault-tool-heading p { font-size: 11px; }
-.app-shell[data-screen="page"] .vault-network { margin: 0; font-size: 9px; border-color: var(--page-edge); }
+.app-shell[data-screen="page"] .vault-tool-heading p { font-size: 12px; }
+.app-shell[data-screen="page"] .vault-network { margin: 0; font-size: 12px; border-color: var(--page-edge); }
 .app-shell[data-screen="page"] .vault-amount-block { margin: 8px 0 28px; padding: 4px 0 18px; border: 0; }
 .app-shell[data-screen="page"] .vault-amount-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin: 6px 0 10px; }
 .app-shell[data-screen="page"].vault-workspace .vault-amount-entry input { font-size: 54px; font-weight: 300; line-height: 1.12; border: 0; background: transparent; }
-.app-shell[data-screen="page"] .vault-currency { color: var(--muted-foreground); font-size: 11px; }
+.app-shell[data-screen="page"] .vault-currency { color: var(--muted-foreground); font-size: 12px; }
 .app-shell[data-screen="page"] .vault-currency svg { width: 17px; }
-.app-shell[data-screen="page"] .vault-subtle { font-size: 11px; overflow-wrap: anywhere; }
+.app-shell[data-screen="page"] .vault-subtle { font-size: 12px; overflow-wrap: anywhere; }
 .app-shell[data-screen="page"] .vault-send-details { min-width: 0; }
-.app-shell[data-screen="page"] .vault-fee-line { padding: 16px 0; margin-bottom: 16px; border-bottom: 0; gap: 6px; font-size: 10px; }
+.app-shell[data-screen="page"] .vault-fee-line { padding: 16px 0; margin-bottom: 16px; border-bottom: 0; gap: 6px; font-size: 12px; }
 .app-shell[data-screen="page"] .vault-swap-tool { max-width: 520px !important; }
 .app-shell[data-screen="page"] .vault-swap-leg { border-radius: 18px; background: var(--page-surface); border-color: var(--page-edge); padding: 20px; }
-.app-shell[data-screen="page"] .vault-swap-leg > :first-child { font-size: 10px; gap: 6px; }
+.app-shell[data-screen="page"] .vault-swap-leg > :first-child { font-size: 12px; gap: 6px; }
 .app-shell[data-screen="page"].vault-workspace .vault-swap-amount,
 .app-shell[data-screen="page"].vault-workspace .vault-swap-tool input.vault-swap-amount { font-size: 38px; font-weight: 300; border: 0; background: transparent; }
-.app-shell[data-screen="page"] .vault-token-picker { height: 34px; padding: 6px 10px; font-size: 11px; border-color: var(--page-edge); background: var(--page-raised); }
+.app-shell[data-screen="page"] .vault-token-picker { height: 34px; padding: 6px 10px; font-size: 12px; border-color: var(--page-edge); background: var(--page-raised); }
 .app-shell[data-screen="page"] .vault-swap-direction { margin: -16px 0; }
 .app-shell[data-screen="page"] .vault-swap-direction button { background: var(--background); border-color: var(--page-edge); }
 .app-shell[data-screen="page"] .vault-limit-amount { padding: 24px 16px; background: var(--page-surface); border-color: var(--page-edge); border-radius: 16px; }
@@ -2035,13 +2035,13 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .stake-current-name { width: 100%; overflow-wrap: anywhere; }
 .app-shell[data-screen="page"] .stake-current p.text-sm { font-size: 16px; line-height: 1.5; }
 .app-shell[data-screen="page"] .stake-current-detail { font-size: 12px; line-height: 1.6; margin-top: 3px; }
-.app-shell[data-screen="page"] .stake-apr { font-size: 11px; padding: 7px 12px; }
+.app-shell[data-screen="page"] .stake-apr { font-size: 12px; padding: 7px 12px; }
 .app-shell[data-screen="page"] .stake-annual { margin: 32px 0 28px; }
 .app-shell[data-screen="page"] .stake-annual strong { font-size: 48px; font-weight: 300; gap: 8px; line-height: 1.15; overflow-wrap: normal; }
 .app-shell[data-screen="page"] .stake-yearly-value { min-width: 0; white-space: nowrap; }
 .app-shell[data-screen="page"] .stake-annual strong[data-density="compact"] { font-size: 40px; }
 .app-shell[data-screen="page"] .stake-annual strong[data-density="dense"] { font-size: 30px; }
-.app-shell[data-screen="page"] .stake-eyebrow { font-size: 11px; text-transform: none; }
+.app-shell[data-screen="page"] .stake-eyebrow { font-size: 12px; text-transform: none; }
 .app-shell[data-screen="page"] .stake-stats { border-top: 1px solid var(--page-edge); padding-top: 20px; gap: 20px; }
 .app-shell[data-screen="page"] .stake-stats > div { padding: 0; border: 0; background: transparent; border-radius: 0; }
 .app-shell[data-screen="page"] .stake-stats strong { font-size: 24px; font-weight: 400; }
@@ -2051,7 +2051,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 .app-shell[data-screen="page"] .stake-note { margin-top: 20px; }
 .app-shell[data-screen="page"] .stake-history-column { min-width: 0; }
 .app-shell[data-screen="page"] .stake-history { border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; max-height: 420px; overflow-y: auto; scrollbar-width: thin; }
-.app-shell[data-screen="page"] .stake-history a { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 16px 0; font-size: 11px; border-color: var(--page-edge); }
+.app-shell[data-screen="page"] .stake-history a { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 16px 0; font-size: 12px; border-color: var(--page-edge); }
 .app-shell[data-screen="page"] .stake-history a > :last-child { color: var(--success); }
 .app-shell[data-screen="page"] .stake-picker { background: transparent; padding: 0; border: 0; box-shadow: none; }
 .app-shell[data-screen="page"] .stake-choosing .stake-heading h1 { display: block; }
@@ -2107,22 +2107,22 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 .app-shell[data-screen="page"] .studio-starters { gap: 8px; }
 .app-shell[data-screen="page"] .studio-chip { border-radius: 999px; background: var(--page-surface); border-color: var(--page-edge); min-height: 40px; padding: 10px 12px; }
 .app-shell[data-screen="page"] .studio-chip svg { color: var(--muted-foreground); width: 14px; height: 14px; }
-.app-shell[data-screen="page"] .studio-chip span { font-size: 11px; font-weight: 400; }
+.app-shell[data-screen="page"] .studio-chip span { font-size: 12px; font-weight: 400; }
 
 /* Settings and secondary screens share the same restrained hierarchy. */
 .app-shell[data-screen="page"].settings-screen .shell-content { max-width: 900px !important; }
 .settings-screen .settings-heading { margin-bottom: 28px; }
-.settings-screen .settings-eyebrow { color: var(--primary); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
+.settings-screen .settings-eyebrow { color: var(--primary); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
 .settings-screen .settings-heading h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 400; letter-spacing: -.04em; line-height: 1.15; }
 .settings-screen .settings-intro { color: var(--muted-foreground); font-size: 13px; line-height: 1.6; margin-top: 10px; }
 .app-shell[data-screen="page"] .settings-directory { display: grid; gap: 16px; border: 0; }
 .settings-screen .settings-group { min-width: 0; padding: 18px 14px 10px; border: 1px solid var(--glass-edge); border-radius: 24px; background: linear-gradient(145deg, color-mix(in oklab, var(--primary) 8%, var(--page-surface)), var(--page-surface)); box-shadow: var(--page-shadow); }
-.settings-screen .settings-group-title { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 12px; color: var(--muted-foreground); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.settings-screen .settings-group-title { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 12px; color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
 .settings-screen .settings-group-title span { color: var(--primary); opacity: .65; font-variant-numeric: tabular-nums; }
 .app-shell[data-screen="page"].settings-screen .settings-row { display: flex; width: 100%; height: auto; min-height: 76px; justify-content: flex-start; gap: 14px; padding: 12px 8px; border-radius: 14px; font-size: 15px; font-weight: 500; white-space: normal; }
 .settings-screen .settings-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; color: var(--primary); background: color-mix(in oklab, var(--primary) 11%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 17%, transparent); }
 .settings-screen .settings-row-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; text-align: left; line-height: 1.3; }
-.settings-screen .settings-row-copy small { font-size: 11px; font-weight: 400; color: var(--muted-foreground); }
+.settings-screen .settings-row-copy small { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
 .settings-screen .settings-row > svg:last-child { flex-shrink: 0; }
 @media (hover: hover) { .app-shell[data-screen="page"].settings-screen .settings-row:hover { background: var(--page-raised); } }
 .settings-screen .settings-information .settings-icon { background: transparent; border: 0; color: var(--muted-foreground); }
@@ -2160,7 +2160,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
 @media (max-width: 380px) {
   .app-shell[data-screen="page"] { --app-gutter: 16px; }
   .app-shell[data-screen="page"] .page-title { font-size: 18px; }
-  .app-shell[data-screen="page"] .page-account { max-width: 148px; font-size: 10px; }
+  .app-shell[data-screen="page"] .page-account { max-width: 148px; font-size: 12px; }
   .app-shell[data-screen="page"].vault-workspace .vault-amount-entry input { font-size: 44px; }
   .app-shell[data-screen="page"] .stake-annual strong { font-size: 40px; }
   .app-shell[data-screen="page"].vault-workspace .vault-swap-amount,
@@ -2213,7 +2213,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   animation: launch-rule-in 1s cubic-bezier(.22,1,.36,1) .85s both; }
 .launch-progress { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--launch-accent) 65%, var(--launch-pearl)), transparent);
   animation: launch-progress 1.25s cubic-bezier(.4,0,.2,1) .85s both; }
-.launch-screen .launch-tag { font-size: 9px; letter-spacing: .22em; color: color-mix(in oklab, var(--launch-pearl) 48%, transparent);
+.launch-screen .launch-tag { font-size: 12px; letter-spacing: .22em; color: color-mix(in oklab, var(--launch-pearl) 48%, transparent);
   animation: launch-name-focus .85s cubic-bezier(.22,1,.36,1) 1.05s both; }
 @keyframes launch-atmosphere-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
 @keyframes launch-name-focus { from { opacity: 0; transform: translateY(7px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
@@ -2295,7 +2295,7 @@ html:has(.studio-screen), body:has(.studio-screen) { overscroll-behavior-y: none
   gap: 8px;
   margin: 8px 0 0;
   color: color-mix(in oklab, oklch(0.96 0.025 298) 48%, transparent);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .22em;
   text-transform: uppercase;
   animation: launch-tag-in .8s cubic-bezier(.22,1,.36,1) 1.15s both;
@@ -2346,7 +2346,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 :root:not([data-dock="side"]) .app-dock-nav .app-dock { width: 100%; max-width: none; margin: 0; }
 :root:not([data-dock="side"]) .app-dock-nav .dock-link {
   min-height: 68px; padding: 13px 2px 9px; gap: 6px; border-radius: 0; justify-content: center;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.04em;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
   color: color-mix(in oklab, var(--foreground) 52%, transparent);
 }
 :root:not([data-dock="side"]) .app-dock-nav .dock-link > svg { width: 24px; height: 24px; }
@@ -2394,11 +2394,11 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .home-classic.home-chart-hidden .home-balance.home-balance-compact { gap: 10px; margin-top: 20px !important; }
 .home-classic.home-chart-hidden .home-balance-caption {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
   color: var(--muted-foreground);
 }
 .home-classic.home-chart-hidden .home-balance-currency {
-  padding: 2px 7px; border-radius: 999px; letter-spacing: 0.1em; font-size: 9.5px;
+  padding: 2px 7px; border-radius: 999px; letter-spacing: 0.1em; font-size: 12px;
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   color: color-mix(in oklab, var(--foreground) 72%, transparent);
 }
@@ -2456,7 +2456,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .unlock-brand h1 { display: flex; width: 100%; justify-content: center; margin-top: 14px; }
 .unlock-brand-name { width: 172px; }
 .unlock-tagline {
-  margin-top: 14px; padding-left: 0.36em; font-size: 10.5px; font-weight: 500;
+  margin-top: 14px; padding-left: 0.36em; font-size: 12px; font-weight: 500;
   letter-spacing: 0.36em; text-transform: uppercase; color: var(--muted-foreground);
 }
 .unlock-prompt { font-weight: 400; letter-spacing: 0.01em; color: color-mix(in oklab, var(--foreground) 88%, transparent); }
@@ -2492,7 +2492,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-market { min-width: 0; }
 .studio-market-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
 .studio-market-stats > div { min-width: 0; padding: 14px 12px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
-.studio-market-stats span { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.studio-market-stats span { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .studio-market-stats strong { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-market-search { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 16px; margin-bottom: 20px; border-radius: 999px; background: var(--vault-control-finish); border: 1px solid var(--vault-divider); color: var(--muted-foreground); }
 .studio-market-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 16px; color: var(--foreground); }
@@ -2523,7 +2523,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .nft-card-by { font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nft-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .nft-card-stats > span { min-width: 0; }
-.nft-card-stats small { display: block; font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted-foreground); }
+.nft-card-stats small { display: block; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted-foreground); }
 .nft-card-stats b { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nft-card-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; font-size: 12px; color: var(--muted-foreground); border-top: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--foreground) 3%, transparent); }
 .nft-card-rank { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--primary); }
@@ -2531,7 +2531,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 /* Collection and item sheet */
 .nft-sheet-head { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; padding-right: 28px; }
 .nft-sheet-cover { border-radius: 20px; box-shadow: 0 12px 30px -14px color-mix(in oklab, var(--primary) 80%, transparent); }
-.nft-change { display: inline-flex; margin-top: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: color-mix(in oklab, currentColor 14%, transparent); }
+.nft-change { display: inline-flex; margin-top: 8px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: color-mix(in oklab, currentColor 14%, transparent); }
 .nft-change[data-up="true"] { color: var(--success); }
 .nft-change[data-up="false"] { color: var(--destructive); }
 .nft-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px 12px; }
@@ -2539,15 +2539,15 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .nft-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .nft-tile:active { opacity: .8; }
 .nft-tile-name { margin-top: 5px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nft-tile-sub { font-size: 11.5px; color: var(--muted-foreground); }
-.nft-rarity { --rarity-legendary: oklch(.58 .22 25); --rarity-mythic: oklch(.65 .17 65); --rarity-epic: oklch(.52 .2 305); --rarity-rare: oklch(.5 .15 255); --rarity-uncommon: oklch(.52 .14 150); --rarity-common: oklch(.48 .04 220); --rarity-color: var(--rarity-common); display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 25px; padding: 3px 9px; border: 1px solid color-mix(in oklab, var(--rarity-color) 65%, var(--foreground)); border-radius: 999px; background: color-mix(in oklab, var(--rarity-color) 82%, var(--background)); box-shadow: 0 5px 18px color-mix(in oklab, var(--rarity-color) 35%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 20%, transparent); color: oklch(.98 0 0); font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; backdrop-filter: blur(12px) saturate(1.25); }
+.nft-tile-sub { font-size: 12px; color: var(--muted-foreground); }
+.nft-rarity { --rarity-legendary: oklch(.58 .22 25); --rarity-mythic: oklch(.65 .17 65); --rarity-epic: oklch(.52 .2 305); --rarity-rare: oklch(.5 .15 255); --rarity-uncommon: oklch(.52 .14 150); --rarity-common: oklch(.48 .04 220); --rarity-color: var(--rarity-common); display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 25px; padding: 3px 9px; border: 1px solid color-mix(in oklab, var(--rarity-color) 65%, var(--foreground)); border-radius: 999px; background: color-mix(in oklab, var(--rarity-color) 82%, var(--background)); box-shadow: 0 5px 18px color-mix(in oklab, var(--rarity-color) 35%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 20%, transparent); color: oklch(.98 0 0); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; backdrop-filter: blur(12px) saturate(1.25); }
 .nft-rarity[data-tier="legendary"] { --rarity-color: var(--rarity-legendary); }
 .nft-rarity[data-tier="mythic"] { --rarity-color: var(--rarity-mythic); }
 .nft-rarity[data-tier="epic"] { --rarity-color: var(--rarity-epic); }
 .nft-rarity[data-tier="rare"] { --rarity-color: var(--rarity-rare); }
 .nft-rarity[data-tier="uncommon"] { --rarity-color: var(--rarity-uncommon); }
 .nft-rarity svg { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--foreground) 35%, transparent)); }
-.nft-rarity-label { padding-left: 2px; font-size: 10px; font-weight: 650; letter-spacing: .02em; }
+.nft-rarity-label { padding-left: 2px; font-size: 12px; font-weight: 650; letter-spacing: .02em; }
 .vault-nft-art { position: relative; display: block; }
 .vault-nft-art > .nft-rarity { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
 .nft-item { display: grid; gap: 16px; }
@@ -2561,7 +2561,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .nft-item-rows dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 .nft-traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .nft-traits li { min-width: 0; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--glass-edge); background: color-mix(in oklab, var(--primary) 8%, transparent); }
-.nft-traits small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nft-traits small { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nft-traits b { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 640px) {
   .nft-item { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 22px; }
@@ -2615,7 +2615,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .dapp-sessions li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
 .dapp-sessions li + li { border-top: 1px solid var(--glass-edge); }
 .studio-market-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 16px; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
-.studio-market-facts dt { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.studio-market-facts dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .studio-market-facts dd { margin-top: 4px; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 
@@ -2664,11 +2664,11 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .setup-choice-email { border-color: color-mix(in oklab, var(--primary) 34%, transparent); background: linear-gradient(160deg, color-mix(in oklab, var(--primary) 10%, transparent), transparent 62%), var(--card); }
 .setup-choice-head { display: flex; align-items: flex-start; gap: 12px; }
 .setup-choice-icon, .account-hero-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent); }
-.setup-ribbon { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); }
-.setup-divider { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); }
+.setup-ribbon { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, transparent); border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent); }
+.setup-divider { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground); }
 .setup-divider::before, .setup-divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in oklab, var(--border) 80%, transparent); }
 .account-hero { background: linear-gradient(150deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 60%), var(--card); }
-.account-hero-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--primary); }
+.account-hero-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--primary); }
 .secret-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--border) 70%, transparent); transition: border-color .2s ease, background-color .2s ease; }
 .secret-row:disabled { opacity: .6; }
 .secret-row .settings-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; color: var(--primary); background: color-mix(in oklab, var(--primary) 11%, transparent); }
@@ -2719,7 +2719,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
  .app-shell[data-screen="page"] .studio-assistant-view .studio-starters { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: thin; }
  .studio-assistant-view .studio-starters > button { flex-shrink: 0; min-height: 36px; padding: 6px 10px; }
  .studio-assistant-view .studio-saved-images > button { width: 48px; height: 48px; }
- .studio-assistant-view .studio-assistant > p { font-size: 10px; }
+ .studio-assistant-view .studio-assistant > p { font-size: 12px; }
 }
 .studio-saved-grid .studio-thread .min-w-0 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-saved-grid .studio-threads li { height: 58px; }
@@ -2759,10 +2759,10 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .nft-hologram-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .nft-hologram-dust i { position: absolute; bottom: -4px; left: var(--dust-x); width: var(--dust-size); height: var(--dust-size); border-radius: 50%; background: var(--holo-silver); box-shadow: 0 0 6px var(--holo-ice); opacity: 0; animation: holo-dust var(--dust-time) var(--dust-delay) linear infinite; }
 .nft-hologram-caption { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0 24px; text-align: center; animation: holo-caption .8s .35s var(--motion-ease) both; }
-.nft-immersive-kicker { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--holo-silver); opacity: .75; }
+.nft-immersive-kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--holo-silver); opacity: .75; }
 .nft-immersive-title { font-size: clamp(22px, 5.6vw, 32px); font-weight: 650; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
 .nft-hologram-footer { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin-top: 4px; }
-.nft-hologram-footer p { font-size: 11px; color: var(--muted-foreground); }
+.nft-hologram-footer p { font-size: 12px; color: var(--muted-foreground); }
 .nft-hologram-footer button { width: 30px; height: 30px; border-radius: 50%; }
 .nft-immersive-sheet { position: relative; display: grid; gap: 16px; width: min(100% - 24px, 560px); margin: 0 auto 24px; padding: 12px 18px 22px; border: 1px solid var(--glass-edge); border-radius: 28px; background: color-mix(in oklab, var(--card) 62%, transparent); backdrop-filter: blur(28px) saturate(1.5); box-shadow: 0 -18px 60px color-mix(in oklab, var(--background) 60%, transparent); }
 .nft-immersive-grabber { justify-self: center; width: 38px; height: 4px; border-radius: 4px; background: color-mix(in oklab, var(--foreground) 26%, transparent); }
@@ -2794,8 +2794,8 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .market-boards > button[aria-selected="true"] svg { color: var(--primary); }
 .market-boards > button:focus-visible, .market-chips > button:focus-visible, .market-tile:focus-visible, .market-event:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .market-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-.market-chips > button { min-height: 30px; padding: 4px 11px; font-size: 11.5px; }
-.market-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
+.market-chips > button { min-height: 30px; padding: 4px 11px; font-size: 12px; }
+.market-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 .market-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent); animation: market-live 2s ease-out infinite; }
 @keyframes market-live { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .market-live i { animation: none; } }
@@ -2809,7 +2809,7 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .market-art > .nft-rarity { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
 .market-tile-name, .market-tile-sub, .market-tile-price { padding-inline: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .market-tile-name { font-size: 13.5px; font-weight: 600; }
-.market-tile-sub { font-size: 11.5px; color: var(--muted-foreground); min-height: 1em; }
+.market-tile-sub { font-size: 12px; color: var(--muted-foreground); min-height: 1em; }
 .market-tile-price { margin-top: 4px; font-size: 15px; font-weight: 650; color: var(--foreground); }
 .market-feed { display: grid; gap: 8px; }
 .market-event { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; text-align: left; border-radius: 18px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
@@ -2817,22 +2817,22 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .market-event-art .nft-art { border-radius: 12px; }
 .market-event-main { display: grid; gap: 3px; min-width: 0; }
 .market-event-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.market-event-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.market-event-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-foreground); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .market-event[data-kind="sold"] .market-event-kind { color: var(--success); }
 .market-event[data-kind="listed"] .market-event-kind svg, .market-event[data-kind="price_changed"] .market-event-kind svg { color: var(--primary); }
 .market-event-side { display: grid; gap: 3px; justify-items: end; text-align: right; }
 .market-event-side b { font-size: 14px; font-weight: 650; }
-.market-event-side small { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; }
+.market-event-side small { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 .market-price { display: grid; gap: 2px; padding: 14px 16px; border-radius: 18px; background: color-mix(in oklab, var(--primary) 12%, var(--glass-finish)); border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--glass-edge)); }
 .market-price[data-listed="false"] { background: var(--glass-finish); border-color: var(--glass-edge); }
-.market-price small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.market-price small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .market-price strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
 .market-price-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted-foreground); }
 .market-price-input { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 16px; border-radius: 16px; background: var(--glass-finish); border: 1px solid var(--glass-edge); }
 .market-price-input:focus-within { border-color: color-mix(in oklab, var(--primary) 60%, transparent); }
 .market-price-input input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 18px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
 .market-price-input b { font-size: 16px; color: var(--muted-foreground); }
-.market-listed-tag { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: var(--primary); background: color-mix(in oklab, var(--primary) 16%, transparent); white-space: nowrap; }
+.market-listed-tag { padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--primary); background: color-mix(in oklab, var(--primary) 16%, transparent); white-space: nowrap; }
 .market-history { display: grid; border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--glass-finish); }
 .market-history > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; }
 .market-history > li + li { border-top: 1px solid var(--glass-edge); }
@@ -2840,8 +2840,8 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .market-history > li[data-kind="sold"] > svg { color: var(--success); }
 .market-history > li[data-kind="delisted"] > svg { color: var(--muted-foreground); }
 .market-history b { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.market-history small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.market-history time { font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
+.market-history small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-history time { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
 .market-tile-status { padding-inline: 11px; margin-top: 4px; font-size: 12.5px; font-weight: 550; color: var(--muted-foreground); }
 .market-tile[data-listed="false"] .market-art { opacity: .82; }
 
@@ -2859,13 +2859,13 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .studio-market .nft-card-art { height: auto; width: 100%; aspect-ratio: 1; }
 .studio-market .nft-card-body { padding: 8px; gap: 3px; }
 .studio-market .nft-card-name { font-size: 12px; }
-.studio-market .nft-card-by { font-size: 10px; }
+.studio-market .nft-card-by { font-size: 12px; }
 .studio-market .nft-card-stats { grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 4px; }
 .studio-market .nft-card-stats > span { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; }
-.studio-market .nft-card-stats small { font-size: 8px; letter-spacing: 0; }
-.studio-market .nft-card-stats b { min-width: 0; margin-top: 0; font-size: 10px; }
-.studio-market .nft-card-foot { flex-wrap: wrap; gap: 3px; padding: 6px 8px; font-size: 9px; }
-.studio-market .nft-card-rank { font-size: 9px; gap: 2px; }
+.studio-market .nft-card-stats small { font-size: 12px; letter-spacing: 0; }
+.studio-market .nft-card-stats b { min-width: 0; margin-top: 0; font-size: 12px; }
+.studio-market .nft-card-foot { flex-wrap: wrap; gap: 3px; padding: 6px 8px; font-size: 12px; }
+.studio-market .nft-card-rank { font-size: 12px; gap: 2px; }
 .studio-market .nft-card:active, .studio-market .nft-card:hover { transform: none; }
 .studio-market .nft-card:hover .nft-card-art img { transform: none; }
 .nft-sheet { overflow-x: hidden; overscroll-behavior: none; touch-action: pan-y pinch-zoom; }
@@ -2875,16 +2875,19 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   .studio-nfts { gap: 12px; }
   .studio-market-stats { gap: 6px; margin-bottom: 10px; }
   .studio-market-stats > div { padding: 9px 8px; border-radius: 12px; }
-  .studio-market-stats span { font-size: 9px; }
+  .studio-market-stats span { font-size: 12px; }
   .studio-market-stats strong { font-size: 13px; margin-top: 4px; }
   .studio-market-search { margin-bottom: 12px; min-height: 44px; }
-  .market-boards > button { min-height: 32px; padding: 5px 9px; font-size: 11px; gap: 4px; }
+  .market-boards > button { min-height: 32px; padding: 5px 9px; font-size: 12px; gap: 4px; }
   .market-tile { border-radius: 12px; padding-bottom: 7px; }
   .market-art { margin-bottom: 4px; }
   .market-tile-name, .market-tile-sub, .market-tile-price, .market-tile-status { padding-inline: 6px; }
-  .market-tile-name { font-size: 11px; }
-  .market-tile-sub { font-size: 9px; }
+  .market-tile-name { font-size: 12px; }
+  .market-tile-sub { font-size: 12px; }
   .market-tile-price { margin-top: 2px; font-size: 12px; }
-  .market-tile-status { margin-top: 2px; font-size: 10px; }
-  .market-art > .nft-rarity { right: 4px; bottom: 4px; min-height: 21px; padding: 2px 5px; gap: 3px; font-size: 10px; }
+  .market-tile-status { margin-top: 2px; font-size: 12px; }
+  .market-art > .nft-rarity { right: 4px; bottom: 4px; min-height: 21px; padding: 2px 5px; gap: 3px; font-size: 12px; }
 }
+
+/* Minimum readable text size, including older compact utility labels. */
+:root :is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }

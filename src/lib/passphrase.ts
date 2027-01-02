@@ -32,16 +32,16 @@ export function isPin(p: string) { return /^\d+$/.test(p); }
 /** New credentials only. Unlock deliberately accepts legacy credentials unchanged. */
 export function checkDeviceCode(p: string): Strength {
   if (!isPin(p)) return checkPassphrase(p);
-  if (p.length < 8 || p.length > 64)
-    return { ok: false, score: 0, label: "Too short", reason: "Choose a code of at least eight digits.", pin: true };
+  if (p.length < 12 || p.length > 64)
+    return { ok: false, score: 0, label: "Too short", reason: "Choose a code of at least twelve digits.", pin: true };
   return checkPassphrase(p);
 }
 
 export function checkPassphrase(p: string): Strength {
   if (!p) return { ok: false, score: 0, label: "", pin: false };
   if (isPin(p)) {
-    if ((p.length < 8 || p.length > 64))
-      return { ok: false, score: 0, label: "Too short", reason: "A number code must have at least eight digits.", pin: true };
+    if ((p.length < 12 || p.length > 64))
+      return { ok: false, score: 0, label: "Too short", reason: "A number code must have at least twelve digits.", pin: true };
     if (repeatsShortChunk(p)) return { ok: false, score: 0, label: "Too easy", reason: "Repeating digits are easy to guess.", pin: true };
     if (sequential(p)) return { ok: false, score: 0, label: "Too easy", reason: "Counting up or down is easy to guess.", pin: true };
     if (new Set(p).size <= 2) return { ok: false, score: 1, label: "Too easy", reason: "Use more different digits.", pin: true };
@@ -50,7 +50,7 @@ export function checkPassphrase(p: string): Strength {
     const score = p.length === 6 ? 2 : p.length === 8 ? 3 : 4;
     return { ok: true, score, label: score === 2 ? "Okay" : score === 3 ? "Good" : "Strong", pin: true };
   }
-  if (p.length < 8) return { ok: false, score: 0, label: "Too short", reason: "Use at least eight characters with letters and numbers, or a code of at least eight digits.", pin: false };
+  if (p.length < 12) return { ok: false, score: 0, label: "Too short", reason: "Use at least twelve characters with letters and numbers, or a code of at least twelve digits.", pin: false };
   if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return { ok: false, score: 1, label: "Weak", reason: "Include both letters and numbers.", pin: false };
   const low = p.toLowerCase();
   const stripped = low.replace(/[^a-z]/g, "");

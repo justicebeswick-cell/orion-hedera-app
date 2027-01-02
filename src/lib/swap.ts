@@ -1,3 +1,4 @@
+import { confirmedReceipt, requireResolvedTransactions } from "./transaction-status";
 // Swaps on SaucerSwap V1: HBAR↔token and token↔token, routed through WHBAR.
 import { MIRROR } from "./hedera";
 import { fmtAmount } from "./display";
@@ -194,6 +195,7 @@ export async function tokenBalance(account: string, token: SwapToken): Promise<b
 
 function wrap(primitive: string, e: unknown): Error {
   const msg = (e as Error)?.message ?? String(e);
+  if (msg.startsWith("Status unknown")) return new Error(msg);
   if (/fetch|network|UNAVAILABLE/i.test(msg)) return new Error("Hedera unreachable");
   if (/INSUFFICIENT_PAYER_BALANCE|INSUFFICIENT_ACCOUNT_BALANCE/.test(msg)) return new Error(`${primitive} failed: not enough HBAR`);
   if (/INSUFFICIENT_TOKEN_BALANCE/.test(msg)) return new Error(`${primitive} failed: not enough tokens`);
@@ -212,7 +214,8 @@ export async function executeSwap(
   from: string, tIn: SwapToken, tOut: SwapToken, q: Quote, slippage: number, passphrase: string,
   onStep: (s: Step) => void = () => {},
 ) {
-  const minOut = (q.out * BigInt(Math.round((1 - slippage) * 10000))) / 10000n;
+  await requireResolvedTransactions(from);
+  const minOut = minimumSwapOutput(q.out, slippage);
   const inputBalance = await tokenBalance(from, tIn);
   if (inputBalance === null) throw new Error(`Token lookup failed: your account has not added ${tIn.symbol}.`);
   if (inputBalance < q.amountIn) throw new Error(`Swap failed: not enough ${tIn.symbol}. Nothing was spent.`);
@@ -242,6 +245,9 @@ export async function executeSwap(
     hasAllowance = allowances.some((a: { token_id: string; spender: string; amount: number | string }) => a.token_id === tIn.id && a.spender === ROUTER && BigInt(a.amount) >= q.amountIn);
   }
   const chargeFee = !IS_TESTNET && from !== TREASURY && q.fee > 0n;
+  const hbarBalance = isH(tIn) ? inputBalance : await tokenBalance(from, HBAR);
+  const reserve = 1_100_000_000n + (!isH(tIn) && !hasAllowance ? 200_000_000n : 0n) + (needsAssoc ? 200_000_000n : 0n);
+  if (hbarBalance === null || hbarBalance < payable + (chargeFee ? q.fee : 0n) + reserve) throw new Error("Not enough HBAR for the swap amount, maximum network fees and Orion’s 0.5% service fee. Nothing was sent.");
 
   // Same steps for both SDKs; `s` is either @hiero-ledger/sdk (wallet) or @hashgraph/sdk (device key).
   /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -267,7 +273,7 @@ export async function executeSwap(
     b = steps(h);
     run = async (tx) => {
       const r = await (await tx.freezeWithSigner(signer)).executeWithSigner(signer);
-      const rc = await r.getReceiptWithSigner(signer);
+      const rc = await confirmedReceipt(from, r, () => r.getReceiptWithSigner(signer));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString();
     };
@@ -279,7 +285,7 @@ export async function executeSwap(
     b = steps(sdk);
     run = async (tx) => {
       const r = await tx.execute(client);
-      const rc = await r.getReceipt(client);
+      const rc = await confirmedReceipt(from, r, () => r.getReceipt(client));
       if (rc.status.toString() !== "SUCCESS") throw new Error(rc.status.toString());
       return r.transactionId.toString();
     };
@@ -293,7 +299,7 @@ export async function executeSwap(
     // preserving the user's original minimum; never silently loosen their protection.
     onStep("quote");
     const fresh = await quote(tIn, tOut, q.amountIn);
-    if (fresh.out < minOut) throw new Error("Price changed beyond the 3% limit. Review the new price and try again. The swap was not sent.");
+    if (fresh.out < minOut) throw new Error(`Price changed beyond the ${(slippage * 100).toFixed(1)}% limit. Review the new price and try again. The swap was not sent.`);
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
     const path = fresh.path;
     let fn: string;
@@ -309,8 +315,14 @@ export async function executeSwap(
       if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "swap" });
     } catch { /* A completed trade stays successful if measurement fails. */ }
     let feeTx: string | null = null;
-    if (chargeFee) { onStep("fee"); try { feeTx = await run(b.fee()); } catch { feeTx = null; } }
+    let feeStatus: "paid" | "skipped" | "failed" | "unknown" = "skipped";
+    if (chargeFee) { onStep("fee"); try { feeTx = await run(b.fee()); feeStatus = "paid"; } catch (error) { feeStatus = (error as Error).message.startsWith("Status unknown") ? "unknown" : "failed"; } }
     onStep("done");
-    return { swapTx, feeTx };
+    return { swapTx, feeTx, feeStatus };
   } finally { close(); }
+}
+
+export function minimumSwapOutput(out: bigint, slippage: number): bigint {
+  if (!Number.isFinite(slippage) || slippage < 0.005 || slippage > 0.05) throw new Error("Slippage must be between 0.5% and 5%.");
+  return out * BigInt(Math.round((1 - slippage) * 10000)) / 10000n;
 }

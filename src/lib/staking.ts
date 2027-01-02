@@ -1,3 +1,4 @@
+import { confirmedReceipt, requireResolvedTransactions } from "./transaction-status";
 import { MIRROR } from "./hedera";
 import { createHederaClient, IS_TESTNET } from "./network";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
@@ -105,8 +106,8 @@ export function describeNode(n: Node): {
   const fillPct = nodeStakeFillPct(n);
   const isFull = fillPct >= 99.5;
   return {
-    uptimeLabel: "Active",
-    commissionLabel: "0% commission",
+    uptimeLabel: "Status not verified",
+    commissionLabel: "Commission not provided",
     capacityLabel: isFull ? "At max stake" : fillPct >= 85 ? "Nearly full" : "Open for staking",
     fillPct,
     isFull,
@@ -133,6 +134,7 @@ export const MAX_FEE_HBAR = 2;
 
 /** Trigger native staking payout without changing the staking target or reward preference. */
 export async function claimStakingRewards(accountId: string, passphrase: string) {
+  await requireResolvedTransactions(accountId);
   const info = await getStakeInfo(accountId);
   if (!canClaimReward(info.pendingReward)) throw new Error("Reward claim: no pending rewards available");
   if (info.declineReward) throw new Error("Reward claim: this account declines staking rewards");
@@ -153,7 +155,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
       .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
       .freezeWithSigner(signer);
     const response = await tx.executeWithSigner(signer);
-    const receipt = await response.getReceiptWithSigner(signer);
+    const receipt = await confirmedReceipt(accountId, response, () => response.getReceiptWithSigner(signer));
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
     txId = response.transactionId.toString();
   } else {
@@ -167,7 +169,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
         .setTransactionMemo("orion:v1 claim rewards")
         .setMaxTransactionFee(new sdk.Hbar(MAX_FEE_HBAR))
         .execute(client);
-      const receipt = await response.getReceipt(client);
+      const receipt = await confirmedReceipt(accountId, response, () => response.getReceipt(client));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
       txId = response.transactionId.toString();
     } finally { client.close(); }
@@ -185,6 +187,7 @@ export async function claimStakingRewards(accountId: string, passphrase: string)
 
 /** Sign and submit an AccountUpdate setting the staked node. Returns transaction id. */
 export async function redelegate(accountId: string, nodeId: number, passphrase: string) {
+  await requireResolvedTransactions(accountId);
   const sdk = await import("@hashgraph/sdk");
   const { getWcSigner } = await import("./walletconnect");
   const signer = await getWcSigner(accountId);
@@ -198,7 +201,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
         .setMaxTransactionFee(new h.Hbar(MAX_FEE_HBAR))
         .freezeWithSigner(signer);
       const resp = await tx.executeWithSigner(signer);
-      const receipt = await resp.getReceiptWithSigner(signer);
+      const receipt = await confirmedReceipt(accountId, resp, () => resp.getReceiptWithSigner(signer));
       if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
       try {
         if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "stake" });
@@ -222,7 +225,7 @@ export async function redelegate(accountId: string, nodeId: number, passphrase: 
       .freezeWith(client)
       .sign(key);
     const resp = await tx.execute(client);
-    const receipt = await resp.getReceipt(client);
+    const receipt = await confirmedReceipt(accountId, resp, () => resp.getReceipt(client));
     if (receipt.status.toString() !== "SUCCESS") throw new Error(`Account update failed: ${receipt.status}`);
     try {
       if (!IS_TESTNET && !isAnalyticsOptedOut()) window.__lovableEvents?.track?.("project.transaction_confirmed", { kind: "stake" });

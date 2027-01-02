@@ -50,3 +50,15 @@ describe("HTML responses carry clickjacking and CSP headers", () => {
     expect(secured.headers.get("X-Frame-Options")).toBe("DENY");
   });
 });
+
+
+describe("Production Orion cannot be framed by the editor", () => {
+  it("The published wallet excludes Lovable from frame ancestors", () => {
+    const response = applySecurityHeaders(new Response("ok"), new Request("https://orion-hedera.app"));
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+  });
+  it("A numbered preview still permits the editor frame", () => {
+    const response = applySecurityHeaders(new Response("ok"), new Request("https://id-preview-6--synthetic.lovable.app"));
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'self' https://lovable.dev");
+  });
+});

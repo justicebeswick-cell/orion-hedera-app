@@ -26,6 +26,7 @@ function SecurityPage() {
           </p>
         </header>
 
+        <p role="note" className="rounded-xl border border-border p-4 text-sm">Encryption and export-compliance declarations require review before App Store submission. No independent audit or licensing exemption is claimed.</p>
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-xl font-medium">
             <ShieldCheck size={18} className="text-signal" />

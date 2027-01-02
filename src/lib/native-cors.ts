@@ -24,3 +24,8 @@ export function corsResponse(request: Request, response: Response): Response {
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
+
+/** Native CORS selects transport only, never identity. Cookies still require CSRF checks. */
+export function nativeWithoutCookies(request: Request): boolean {
+  return nativeOrigin(request) && !request.headers.get("Cookie");
+}

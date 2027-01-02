@@ -14,8 +14,7 @@ export type AiBudgetKind = keyof typeof DAILY;
 
 /**
  * True while this request is still inside today's AI budget.
- * If the counter cannot be reached the request is allowed, so the app's AI stays
- * available to visitors instead of going dark when the database hiccups.
+ * If the counter cannot be verified, no paid call is allowed.
  */
 export async function aiBudgetAllows(request: Request, kind: AiBudgetKind): Promise<boolean> {
   const limits = DAILY[kind];
@@ -29,12 +28,12 @@ export async function aiBudgetAllows(request: Request, kind: AiBudgetKind): Prom
     });
     if (error) {
       console.error("[ai-budget] counter unavailable:", error.message);
-      return true;
+      return false;
     }
-    return data !== false;
+    return data === true;
   } catch (e) {
     console.error("[ai-budget] counter unavailable:", (e as Error).message);
-    return true;
+    return false;
   }
 }
 

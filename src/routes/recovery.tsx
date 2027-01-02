@@ -203,7 +203,7 @@ function EncryptedBackupCard({ savedAt }: { savedAt?: number | undefined }) {
       </p>
       <div className="mt-3 space-y-2.5">
         <input type="password" className="field" aria-label="Current device code" placeholder="Current device code or passphrase" value={devicePass} onChange={(e) => setDevicePass(e.target.value)} />
-        <input type="password" className="field" aria-label="Backup passphrase" placeholder="New backup passphrase (10+ characters)" value={backupPass} onChange={(e) => setBackupPass(e.target.value)} />
+        <input type="password" className="field" aria-label="Backup passphrase" placeholder="New backup passphrase (12+ characters)" value={backupPass} onChange={(e) => setBackupPass(e.target.value)} />
         <input type="password" className="field" aria-label="Confirm backup passphrase" placeholder="Confirm backup passphrase" value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} />
         {passErr && <p role="alert" className="text-xs text-destructive">{passErr}</p>}
         {mismatch && <p role="alert" className="text-xs text-destructive">Backup passphrases do not match.</p>}

@@ -1,3 +1,4 @@
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { sentxRarities, sentxRead } from "./sentx.server";
 import type { NftRarity } from "./nft-rarity";
@@ -13,6 +14,7 @@ export const getWalletNftRarities = createServerFn({ method: "GET" })
     return { accountId };
   })
   .handler(async ({ data }): Promise<NftRarity[]> => {
+    setResponseHeader("Cache-Control", "public, max-age=30");
     const items: { token: string; serial: number }[] = [];
     let startToken: string | undefined;
     try {

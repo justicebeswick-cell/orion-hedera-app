@@ -65,14 +65,7 @@ function openCrossChain() {
 describe("Every Vault section swipes to the next one", () => {
   it("A wallet holder swipes from the Cross Chain text and moves to the next section", () => {
     openCrossChain();
-    fireEvent.mouseDown(screen.getByText("Cross-chain, without the complexity."), { clientX: 200, clientY: 50 });
-    expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
-  });
-  it("A wallet holder swipes from the edge of the Cross Chain planner and moves to the next section", () => {
-    openCrossChain();
-    const edge = document.querySelector('[data-swipe-edge][data-side="right"]');
-    if (!edge) throw new Error("Planner swipe edge did not render");
-    fireEvent.mouseDown(edge, { clientX: 300, clientY: 300 });
+    fireEvent.mouseDown(screen.getByText(/experimental planner is disabled/), { clientX: 200, clientY: 50 });
     expect(screen.getByRole("tab", { name: "Assets" })).toHaveAttribute("aria-selected", "true");
   });
   it("A wallet holder swipes starting on a button and moves to the next section", () => {

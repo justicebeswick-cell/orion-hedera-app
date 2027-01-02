@@ -133,7 +133,7 @@ function BackupSection({ meta, link, open, setOpen, busy, act }: { meta: StoredK
       ) : (
         <div className="mt-2 space-y-2">
           <input type="password" className="field" aria-label="Device code for email backup" placeholder="Current device code or passphrase" value={devicePass} onChange={(e) => setDevicePass(e.target.value)} />
-          <input type="password" className="field" aria-label="New passphrase for email backup" placeholder="New backup passphrase (10+ characters)" value={backupPass} onChange={(e) => setBackupPass(e.target.value)} />
+          <input type="password" className="field" aria-label="New passphrase for email backup" placeholder="New backup passphrase (12+ characters)" value={backupPass} onChange={(e) => setBackupPass(e.target.value)} />
           <input type="password" className="field" aria-label="Confirm passphrase for email backup" placeholder="Confirm backup passphrase" value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} />
           {passErr && <p role="alert" className="text-xs text-destructive">{passErr}</p>}
           {mismatch && <p role="alert" className="text-xs text-destructive">Backup passphrases do not match.</p>}

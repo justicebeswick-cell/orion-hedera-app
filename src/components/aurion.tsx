@@ -339,6 +339,7 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned, rev
   const [bio, setBio] = useState(false);
   const [offer, setOffer] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const pinned = useRef<{ summary: ApprovalSummary; run: typeof run } | null>(null);
   useEffect(() => {
     import("@/lib/signer").then((m) => setMode(m.signMode(accountId)));
     import("@/lib/biometric").then((b) => setBio(b.bioEnrolled()));
@@ -361,7 +362,7 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned, rev
     try {
       const b = await import("@/lib/biometric");
       const p = useBio ? await b.bioPassphrase() : (customPass ?? pass);
-      const id = await run(p);
+      const id = await (reviewOpen && pinned.current ? pinned.current.run : run)(p);
       if (!useBio && mode.kind === "device" && !b.bioEnrolled() && (await b.bioAvailable())) setOffer(p);
       setMsg(id); setState("done"); setPass(""); setReviewOpen(false);
     } catch (e) { setMsg((e as Error).message); setState("err"); }
@@ -373,14 +374,15 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned, rev
           type="button"
           className="btn w-full"
           disabled={disabled || state === "busy"}
-          onClick={() => { setMsg(""); if (state === "err") setState("idle"); setReviewOpen(true); }}
+          onClick={() => { pinned.current = { summary: review, run }; setMsg(""); if (state === "err") setState("idle"); setReviewOpen(true); }}
         >
           {verb}
         </button>
+        {state === "err" && msg.includes("Status unknown") && <button className="btn-ghost mt-2" type="button" onClick={async () => { try { await (await import("@/lib/transaction-status")).requireResolvedTransactions(accountId!); setMsg("Hedera has resolved the earlier transaction. Check its receipt before starting another."); } catch (error) { setMsg((error as Error).message); } }}>Check status</button>}
         <ApprovalModal
           open={reviewOpen}
           accountId={accountId}
-          summary={review}
+          summary={pinned.current?.summary ?? review}
           mode={mode}
           bio={bio}
           busy={state === "busy"}
@@ -406,6 +408,7 @@ export function SignButton({ accountId, verb, disabled, run, done, unsigned, rev
         {state === "busy" ? (mode.kind === "wallet" ? `Approve in ${mode.name}…` : "Waiting for Hedera…") : verb}
       </button>
       {state === "err" && <p className="mt-3 text-sm text-destructive">{msg}</p>}
+      {state === "err" && msg.includes("Status unknown") && <button className="btn-ghost mt-2" type="button" onClick={async () => { try { await (await import("@/lib/transaction-status")).requireResolvedTransactions(accountId!); setMsg("Hedera has resolved the earlier transaction. Check its receipt before starting another."); } catch (error) { setMsg((error as Error).message); } }}>Check status</button>}
     </div>
   );
 }

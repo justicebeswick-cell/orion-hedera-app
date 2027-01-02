@@ -15,6 +15,7 @@ export const getSentxListings = createServerFn({ method: "GET" })
   .inputValidator((input) => z.object({ token: id.optional(), seller: id.optional() }).parse(input ?? {}))
   .handler(async ({ data }): Promise<{ listings: MarketListing[]; error: string | null }> => {
     try {
+      shortCache();
       if (data.token && !data.seller) {
         const body = await sentxRead("token/nfts", { token: data.token, sortBy: "listingDate", sortDirection: "DESC", limit: 60, page: 1 });
         const total = Number(body["total"]);

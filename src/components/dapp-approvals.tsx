@@ -51,7 +51,7 @@ export function DappApprovals() {
     try { await fn(); setCode(""); localStorage.setItem("orion.wc.wallet-used", "1"); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const sign = (useBio: boolean) => act(async () => {
-    if (p.kind !== "request" || !account) throw new Error("No device key on this device");
+    if (p.kind !== "request" || p.preview.blocked || !account) throw new Error("No device key on this device");
     const pass = useBio ? await (await import("@/lib/biometric")).bioPassphrase() : code;
     await mod.approveRequest(p, account, pass);
   });
@@ -179,11 +179,11 @@ export function DappApprovals() {
             </div>
           )}
           {err && <p className="mb-3 text-sm text-destructive">{err}</p>}
-          {bio && <Button className="mb-2 w-full" disabled={busy || needsAddrConfirm || hold > 0} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
+          {bio && <Button className="mb-2 w-full" disabled={busy || !!reqPreview?.blocked || needsAddrConfirm || hold > 0} onClick={() => sign(true)}><Fingerprint /> Approve with biometrics</Button>}
           <input type="password" inputMode="numeric" aria-label="Device code" placeholder="Device code" className="mb-2 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" value={code} onChange={(e) => setCode(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
             <Button variant="ghost" disabled={busy} onClick={() => act(() => mod.rejectRequest(p))}>Reject</Button>
-            <Button disabled={busy || !code || needsAddrConfirm || hold > 0} onClick={() => sign(false)}>{busy ? "Signing…" : hold > 0 ? `Wait ${hold}s` : "Approve"}</Button>
+            <Button disabled={busy || !!reqPreview?.blocked || !code || needsAddrConfirm || hold > 0} onClick={() => sign(false)}>{busy ? "Signing…" : hold > 0 ? `Wait ${hold}s` : "Approve"}</Button>
           </div>
         </>)}
       </div>

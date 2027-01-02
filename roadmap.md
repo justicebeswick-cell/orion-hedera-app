@@ -323,3 +323,15 @@
 - [x] Already present, confirmed by reading the code: approval previews, security page with private reporting (Outlook contact kept), strict site protections, full-screen layout, staking screen, address book with checksum, QR scanner.
 - [x] Reviewer test path: notes only (owner's choice) — reviewers create a free wallet; no test-network demo.
 - [ ] Push alerts for incoming HBAR/tokens and staking rewards — needs an Apple push key from the owner's developer account and a server-side watcher; not started.
+
+## Uploaded safety fixes (Jan 2)
+- [x] Confirm code findings and apply compatible signing, secret-screening, budget, schedule-state, backup-gate, slippage, phone and disclosure fixes without modifying wallet encryption/formats.
+- [x] Keep Outlook support and separate swap fees as chosen; retain existing shared limits instead of custom counters.
+- [x] Verify the earlier complete regression suite (105 files/611 tests), final targeted checks and real 1280px/320px browser controls.
+- [ ] Finish isolated web/native release builds and the newest regression cases; build task is running under /tmp.
+- [ ] Deliver the 30-item report after final checks; draft at docs/SAFETY-FIX-REPORT.md distinguishes fixed and unfinished work.
+- [ ] New-device schedule reconstruction, exhaustive ambiguous-timeout reconciliation, complete connected-app daily accounting, stronger reset-resistant retry delays and nonce/metadata-proxy CSP migration remain unimplemented; no claim of full readiness.
+- [ ] Hosting Visitor analytics and Click tracking remain enabled; owner action required to turn them off.
+- [ ] Dependency scan remains non-clean after the supported patch command made no changes; upstream compatible updates are needed for parse5, es-toolkit and the pinned Hiero bn.js copies.
+- [ ] Physical native-wallet/biometric, external-wallet and transaction tests still require recoverable test wallets and actual devices. Never use real funds for this check.
+- [x] No publication and no deletion of files or chain data; cost was not guaranteed to fit a fixed credit amount.

@@ -84,13 +84,14 @@ describe("Studio blocks recovery phrases and private keys before sending", () =>
     expect(await screen.findByRole("alert")).toHaveTextContent("has not been submitted");
     expect(routing.send).not.toHaveBeenCalled();
   });
-  it("An owner can send a new ordinary question after an older blocked draft", async () => {
+  it("An owner cannot resend conversation history containing an older secret", async () => {
     routing.messages = [{ id: "old-draft", role: "user", parts: [{ type: "text", text: "a1".repeat(32) }] }];
     openThread();
     const input = await screen.findByLabelText("Message to Orion");
     fireEvent.change(input, { target: { value: "Explain staking rewards" } });
     fireEvent.submit(input.closest("form")!);
-    await waitFor(() => expect(routing.send).toHaveBeenCalledWith({ role: "user", parts: [{ type: "text", text: "Explain staking rewards" }] }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("has not been submitted");
+    expect(routing.send).not.toHaveBeenCalled();
   });
 });
 

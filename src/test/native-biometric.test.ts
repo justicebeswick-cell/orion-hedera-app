@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 const native = vi.hoisted(() => ({ enroll: vi.fn(), unlock: vi.fn(), remove: vi.fn() }));
-vi.mock('@/lib/native', () => ({ isNativeIos: () => true, nativeBiometricVault: native }));
+vi.mock('@/lib/native', () => ({ isNativeIos: () => true, isNativeAndroid: () => false, nativeBiometricVault: native }));
 import { bioEnroll, bioPassphrase } from '@/lib/biometric';
 import { saveKeystore } from '@/lib/keystore';
 const meta = { publicKey: 'synthetic', evm: 'synthetic', accountId: '0.0.123', codeLength: 6 as const };

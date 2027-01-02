@@ -67,7 +67,7 @@ function Studio() {
   const activeModel = getStudioModel(modelId);
   const start = async (q?: string, files?: FileUIPart[]) => {
     const { parts } = await prepareFilesAsync(files ?? []);
-    if (containsWalletSecret(q ?? "") || partsContainWalletSecret(parts)) { setAttachErr(SECRET_WARNING); return; }
+    if (partsContainWalletSecret([...parts, { type: "text", text: q ?? "" }])) { setAttachErr(SECRET_WARNING); return; }
     const threadId = crypto.randomUUID();
     if (files?.length) setPendingAttachments(threadId, files);
     nav({

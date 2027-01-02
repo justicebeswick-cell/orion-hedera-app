@@ -1,3 +1,4 @@
+import { FundingBackupGate } from "@/components/funding-backup-gate";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -101,7 +102,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
   }, [k.evm, onFound]);
 
   return (
-    <Panel>
+    <FundingBackupGate publicKey={k.publicKey}><Panel>
       <Label>Add HBAR to activate your wallet</Label>
       <p className="mb-3 text-xs text-muted-foreground">
         Your Hedera account activates automatically the moment it receives its first HBAR — no sign-up or approval needed.
@@ -159,7 +160,7 @@ function AwaitFunding({ k, onFound }: { k: StoredKey; onFound: (id: string) => v
           </div>
         )}
       </div>
-    </Panel>
+    </Panel></FundingBackupGate>
   );
 }
 

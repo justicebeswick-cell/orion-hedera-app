@@ -15,5 +15,26 @@ export function containsWalletSecret(text: string): boolean {
   return false;
 }
 export function partsContainWalletSecret(parts: readonly { type: string; text?: string }[]): boolean {
-  return parts.some((part) => part.type === "text" && containsWalletSecret(part.text ?? ""));
+  const texts = parts.filter((part) => part.type === "text").map((part) => part.text ?? "");
+  return texts.some(containsWalletSecret) || containsWalletSecret(texts.join(" ")) || containsWalletSecret(texts.join(""));
+}
+
+/** Scan the complete payload, including text data attachments; never fetch attachment URLs. */
+export function payloadContainsWalletSecret(value: unknown): boolean {
+  const texts: string[] = [];
+  const walk = (node: unknown) => {
+    if (typeof node === "string") {
+      if (node.startsWith("data:")) {
+        const match = /^data:(text\/[^;,]+|application\/json)(;base64)?,(.*)$/s.exec(node);
+        if (match) { try { texts.push(match[2] ? atob(match[3] ?? "") : decodeURIComponent(match[3] ?? "")); } catch { texts.push(SECRET_WARNING); } }
+      } else texts.push(node);
+    } else if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === "object") {
+      const part = node as Record<string, unknown>;
+      // IDs, roles and file metadata are separators, not conversation text.
+      for (const [key, item] of Object.entries(part)) if (!["id", "role", "type", "mediaType", "filename"].includes(key)) walk(item);
+    }
+  };
+  walk(value);
+  return texts.some(containsWalletSecret) || containsWalletSecret(texts.join(" ")) || containsWalletSecret(texts.join(""));
 }

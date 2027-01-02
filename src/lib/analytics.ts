@@ -107,19 +107,7 @@ export function trackEvent(event: AnalyticsEventName, step?: string): boolean {
     /* Storage may be unavailable. */
   }
 
-  const endpoint = import.meta.env["VITE_ANALYTICS_ENDPOINT"] as string | undefined;
-  if (endpoint && /^https:\/\//i.test(endpoint)) {
-    try {
-      const payload = JSON.stringify({ event: record.event, ...(record.step ? { step: record.step } : {}) });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(endpoint, new Blob([payload], { type: "application/json" }));
-      } else {
-        void fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: payload, keepalive: true }).catch(() => {});
-      }
-    } catch {
-      /* Non-blocking telemetry. */
-    }
-  }
+  // Product events remain on this device; external click telemetry is disabled.
 
   return true;
 }

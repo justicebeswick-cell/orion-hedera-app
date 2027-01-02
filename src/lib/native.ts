@@ -19,3 +19,4 @@ export async function nativeTapHaptic() {
   const { Haptics, ImpactStyle } = await import('@capacitor/haptics');
   await Haptics.impact({ style: ImpactStyle.Light });
 }
+export function isNativeAndroid() { return isNativeApp() && Capacitor.getPlatform() === "android"; }

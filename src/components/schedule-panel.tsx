@@ -29,6 +29,7 @@ import {
 } from "@/lib/schedules";
 
 const STATUS_STYLE: Record<ScheduleStatus, { label: string; cls: string }> = {
+  unknown: { label: "Unknown", cls: "bg-secondary text-muted-foreground" },
   pending: { label: "Pending", cls: "bg-primary/15 text-signal" },
   executed: { label: "Executed", cls: "bg-success/15 text-success" },
   failed: { label: "Failed", cls: "bg-destructive/15 text-destructive" },
@@ -58,6 +59,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
   const [editWhen, setEditWhen] = useState("");
   const [editMemo, setEditMemo] = useState("");
   const [data, setData] = useState<SchedStore>({ pays: [], series: [] });
+  const [recovery, setRecovery] = useState("");
   const [progress, setProgress] = useState("");
   const [notifState, setNotifState] = useState<string>("unsupported");
 
@@ -103,8 +105,12 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
     for (const [i, d] of dates.entries()) {
       setProgress(`Scheduling payment ${i + 1} of ${dates.length}…`);
       const days = (d.getTime() - Date.now()) / 86_400_000;
-      const r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`);
+      let r;
+      try { r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`); } catch (error) { setProgress(""); setRecovery(`${made.length} payment(s) confirmed before this failure. Review the saved payments and Hedera before retrying the batch.`); throw error; }
       made.push({ scheduleId: r.scheduleId, to: payTo, amount, at: r.expiry, memo: note, series, txId: r.txId, remindHours: remind });
+      // Save every confirmed schedule immediately so partial batches remain cancelable.
+      const current = readSched();
+      save({ ...current, pays: [...current.pays.filter((p) => p.scheduleId !== r.scheduleId), made[made.length - 1]!] });
       audit({ action: "schedule", detail: `${amount} ℏ → ${payTo} on ${new Date(r.expiry).toLocaleString()} · ${r.scheduleId}`, ok: true, txId: r.txId });
     }
     setProgress("");
@@ -133,6 +139,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
 
   return (
     <Panel className="vault-payments-tool">
+      {recovery && <p role="alert" className="mb-3 text-sm text-destructive">{recovery}</p>}
       <div className="vault-tool-heading"><span className="vault-tool-icon"><CalendarClock size={23} /></span><div><h2>Plan a payment</h2><p>One-time or recurring</p></div><span className="vault-network">Mainnet</span></div>
       <FirstTimeTip tip="schedule" />
       <p className="mb-3 text-xs text-muted-foreground">
@@ -292,11 +299,12 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                         endCount: endMode === "count" ? parsedCount : undefined,
                         endDate: endMode === "until" ? endDate : undefined,
                         scheduledCount: made.length,
+                        monthDay: at?.getDate(),
                         remindHours,
                       },
                     ]
                   : cur.series;
-              save({ pays: [...cur.pays, ...made], series: nextSeries });
+              save({ pays: cur.pays, series: nextSeries });
               setAmt("");
               setWhen("");
               setMemo("");
@@ -327,6 +335,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
           endCount: s.endCount,
           endDate: s.endDate,
           alreadyScheduled: s.scheduledCount ?? 0,
+          monthDay: s.monthDay,
         });
         if (!batch.dates.length) return null;
         return (
@@ -357,7 +366,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                           : x,
                       )
                     : cur.series.filter((x) => x.id !== s.id);
-                  save({ pays: [...cur.pays, ...made], series: updatedSeries });
+                  save({ pays: cur.pays, series: updatedSeries });
                   return made[0]!.txId;
                 }}
                 done={() => <p className="font-semibold text-success">Next batch scheduled.</p>}
@@ -427,7 +436,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
           <ul className="mt-3 divide-y divide-border text-sm">
             {visiblePays.length === 0 && <li className="py-3 text-xs text-muted-foreground">No scheduled payments on this date.</li>}
             {visiblePays.map((p) => {
-              const st = statuses.data?.[p.scheduleId] ?? "pending";
+              const st = statuses.data?.[p.scheduleId] ?? "unknown";
               const badge = STATUS_STYLE[st];
               const isEditing = editing?.scheduleId === p.scheduleId;
               const editAt = editWhen ? new Date(editWhen) : null;
@@ -507,17 +516,17 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
                             } : undefined}
                             run={async (pass) => {
                               await deleteSchedule(id, p.scheduleId, pass);
+                              const canceled = readSched();
+                              save({ ...canceled, pays: canceled.pays.filter((x) => x.scheduleId !== p.scheduleId) });
+                              setRecovery(`Schedule ${p.scheduleId} was canceled. A replacement is not yet confirmed. Check Hedera before retrying, then use Schedule payment to recreate it.`);
                               const days = (editAt!.getTime() - Date.now()) / 86_400_000;
                               const r = await armSwitch(id, p.to, editN, days, pass, `orion:v1 scheduled${editMemo ? " · " + editMemo.slice(0, 60) : ""}`);
                               const cur = readSched();
                               save({
                                 ...cur,
-                                pays: cur.pays.map((x) =>
-                                  x.scheduleId === p.scheduleId
-                                    ? { ...x, scheduleId: r.scheduleId, amount: editN, at: r.expiry, memo: editMemo, txId: r.txId }
-                                    : x,
-                                ),
+                                pays: [...cur.pays, { ...p, scheduleId: r.scheduleId, amount: editN, at: r.expiry, memo: editMemo, txId: r.txId }],
                               });
+                              setRecovery("");
                               setEditing(null);
                               statuses.refetch();
                               return r.txId;

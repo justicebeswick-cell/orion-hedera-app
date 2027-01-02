@@ -192,7 +192,7 @@ function EmailProtect({ busy, saveErr, onSave }: { busy: boolean; saveErr: strin
   const [again, setAgain] = useState("");
   const passErr = pass ? validateBackupPassphrase(pass) : null;
   const mismatch = again.length > 0 && pass !== again;
-  const passOk = pass.length >= 10 && !passErr && pass === again;
+  const passOk = pass.length >= 12 && !passErr && pass === again;
   return (
     <Panel>
       <SetupProgress steps={EMAIL_STEPS} current={1} note="Under 2 min" />
@@ -202,7 +202,7 @@ function EmailProtect({ busy, saveErr, onSave }: { busy: boolean; saveErr: strin
         <p className="text-xs font-medium text-foreground">1. Recovery passphrase</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">On a new phone you sign in with your email, then enter this passphrase to open your wallet. Orion cannot see or reset it, so keep it somewhere safe.</p>
         <div className="mt-2 space-y-2">
-          <input type="password" className="field" aria-label="Recovery passphrase" placeholder="Recovery passphrase (10+ characters)" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} />
+          <input type="password" className="field" aria-label="Recovery passphrase" placeholder="Recovery passphrase (12+ characters)" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} />
           <input type="password" className="field" aria-label="Confirm recovery passphrase" placeholder="Type it again" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
           {passErr && <p role="alert" className="text-xs text-destructive">{passErr}</p>}
           {mismatch && <p role="alert" className="text-xs text-destructive">The two passphrases do not match.</p>}

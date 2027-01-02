@@ -124,7 +124,7 @@ async function deriveBackupKey(passphrase: string, salt: Uint8Array) {
 }
 
 export function validateBackupPassphrase(passphrase: string): string | null {
-  if (passphrase.length < 10) return "Use at least 10 characters for your backup passphrase.";
+  if (passphrase.length < 12) return "Use at least 12 characters for your backup passphrase.";
   if (/^(.)\1+$/.test(passphrase)) return "Choose a stronger backup passphrase with varied characters.";
   return null;
 }

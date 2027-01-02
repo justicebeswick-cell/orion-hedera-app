@@ -35,7 +35,7 @@ import { assessTokenSafety, hideToken, unhideToken, useHiddenTokens } from "@/li
 import { sendHbar, sendToken, signMode, writeAuditRecord, unsignedHbarTransfer } from "@/lib/signer";
 import { audit, checkSend, readAudit, recordSend, type AuditEntry } from "@/lib/guard";
 import { useEffect } from "react";
-import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
+import { HBAR, LP_FEE, SERVICE_FEE, TREASURY, executeSwap, minimumSwapOutput, fmtUnits, listTokens, quote, toUnits, tokenBalance, type Step, type SwapToken } from "@/lib/swap";
 
 export const Route = createFileRoute("/vault")({
   validateSearch: (search: Record<string, unknown>): {
@@ -450,7 +450,8 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
   const [tOut, setOut] = useState<SwapToken | null>(null);
   const out = tOut ?? all.find((t) => t.symbol === "USDC") ?? all[1] ?? null;
   const [amt, setAmt] = useState("");
-  const slip = 0.03; // automatic, hidden tolerance so swaps go through smoothly
+  const [slip, setSlip] = useState(0.03);
+  const [feeNotice, setFeeNotice] = useState("");
   const [step, setStep] = useState<Step | null>(null);
   const [debounced, setDebounced] = useState("");
   useEffect(() => { const t = setTimeout(() => setDebounced(amt), 350); return () => clearTimeout(t); }, [amt]);
@@ -459,7 +460,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
   const balIn = useQuery({ queryKey: ["tokbal", id, tIn.id], queryFn: () => tokenBalance(id, tIn), refetchInterval: REFRESH_MS });
   const balOut = useQuery({ queryKey: ["tokbal", id, out?.id], queryFn: () => { if (!out) throw new Error("Choose a token."); return tokenBalance(id, out); }, enabled: !!out, refetchInterval: REFRESH_MS });
   const live = debounced === amt && q.data && q.data.amountIn === units ? q.data : null;
-  const minOut = live ? (live.out * BigInt(Math.round((1 - slip) * 10000))) / 10000n : 0n;
+  const minOut = live ? minimumSwapOutput(live.out, slip) : 0n;
   const over = balIn.data != null && units > balIn.data;
   const ok = !!live && !over && balIn.isSuccess && balIn.data !== null && !step;
   const flip = () => { if (!out) return; setIn(out); setOut(tIn); setAmt(""); };
@@ -505,6 +506,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
         </div>
       </div>
 
+      <label className="mt-4 block text-xs">Slippage tolerance · {(slip * 100).toFixed(1)}%<input aria-label="Slippage tolerance" type="range" min="0.5" max="5" step="0.1" value={slip * 100} onChange={(e) => setSlip(Number(e.target.value) / 100)} className="mt-2 w-full" /></label>
       {q.isError && units > 0n && <p className="mt-3 text-xs text-destructive">{(q.error as Error).message}</p>}
       {over && !noHbar && <p className="mt-3 text-xs text-destructive">Not enough {tIn.symbol}.</p>}
       {balIn.isError && <p className="mt-3 text-xs text-destructive">{balIn.error.message}</p>}
@@ -533,7 +535,7 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
             amountHbar: Number(live.hbarValue) / 1e8,
             feeHbar: tIn.id === "HBAR" ? 0.4 : 1.25,
             serviceFeeHbar: Number(live.fee) / 1e8,
-            note: `Route: ${live.route.join(" → ")} on SaucerSwap`,
+            note: `Route: ${live.route.join(" → ")} on SaucerSwap · slippage ${(slip * 100).toFixed(1)}%`,
             warnings: live.impact > 0.03 ? [`High price impact (${(live.impact * 100).toFixed(2)}%). Review the minimum received carefully.`] : undefined,
           } : undefined}
           run={async (pass) => {
@@ -544,7 +546,8 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
             const r = await executeSwap(id, tIn, out, live, slip, pass, setStep);
             audit({ action: "swap", detail, ok: true, txId: r.swapTx });
             if (r.feeTx) audit({ action: "swap fee", detail: `${fmtUnits(live.fee, 8)} ℏ → ${TREASURY}`, ok: true, txId: r.feeTx });
-            else if (id !== TREASURY) audit({ action: "swap fee", detail: `Fee transfer did not go through`, ok: false });
+            else if (r.feeStatus !== "skipped") audit({ action: "swap fee", detail: `Fee transfer did not go through`, ok: false });
+            setFeeNotice(r.feeStatus === "failed" ? "The swap completed, but the separate service-fee transfer failed. Do not repeat the swap." : r.feeStatus === "unknown" ? "The swap completed; service-fee status is unknown. Check Hedera before any further transaction." : "");
             setAmt(""); setTimeout(() => { onSwapped(); balIn.refetch(); balOut.refetch(); }, 3000);
             return r.swapTx;
           } catch (e) { audit({ action: "swap", detail: `${detail} · ${(e as Error).message}`, ok: false }); throw e; }
@@ -552,11 +555,13 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
         }} done={(txId) => (
           <>
             <p className="font-semibold text-success">Swapped on Hedera</p>
+            {feeNotice && <p role="alert" className="text-sm">{feeNotice}</p>}
             <a className="mt-1 block break-all text-xs text-signal" target="_blank" rel="noreferrer" href={`${HASHSCAN}/transaction/${txId}`}>{txId}</a>
           </>
         )} />
       </div>
       {tokens.isError && <p className="mt-2 text-xs text-destructive">{(tokens.error as Error).message}. Token list unavailable.</p>}
+      <p className="mt-3 text-xs text-muted-foreground">The Orion service fee is a separate transaction after a successful swap, not an atomic charge. Keep HBAR available for maximum fees.</p>
       <p className="mt-3 text-xs text-muted-foreground">HTS tokens need an active SaucerSwap V1 market. Tokens with transfer taxes are not supported.</p>
     </Panel>
   );

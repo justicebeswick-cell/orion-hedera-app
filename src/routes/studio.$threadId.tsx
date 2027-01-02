@@ -1,5 +1,5 @@
 import { apiUrl } from "@/lib/api-base";
-import { containsWalletSecret, partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
+import { payloadContainsWalletSecret, containsWalletSecret, partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
@@ -105,6 +105,9 @@ function ChatWindow({
   const { q } = Route.useSearch();
   const [account, setAccount] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [shareWalletContext, setShareWalletContext] = useState(false);
+  const sharingRef = useRef(false);
+  sharingRef.current = shareWalletContext;
   const [draft, setDraft] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [images, setImages] = useState<SavedImage[]>([]);
@@ -119,8 +122,8 @@ function ChatWindow({
     body: () => ({
       conversationId: threadId,
       model: modelRef.current,
-      accountId: localStorage.getItem("aurion.account"),
-      contacts: readContacts().map(({ name, account }) => ({ name, account })),
+      shareWalletContext: sharingRef.current,
+      ...(sharingRef.current ? { accountId: localStorage.getItem("aurion.account"), contacts: readContacts().map(({ name, account }) => ({ name, account })) } : {}),
     }),
   }), [threadId]);
   const { messages, sendMessage, status, stop } = useChat({
@@ -173,7 +176,7 @@ function ChatWindow({
       const pendingFiles = takePendingAttachments(threadId);
       if (pendingFiles.length) {
         void prepareFilesAsync(pendingFiles).then(({ parts, skipped }) => {
-          if (partsContainWalletSecret(parts)) { setErr(SECRET_WARNING); return; }
+          if (payloadContainsWalletSecret([...messages, { parts: [...parts, { type: "text", text: q ?? "" }] }])) { setErr(SECRET_WARNING); return; }
           if (skipped.length) { setErr("Some attachments are unsupported. Choose an image or text file."); return; }
           sendMessage({ role: "user", parts: [...parts, { type: "text", text: q || "Take a look at this." }] });
         });
@@ -186,6 +189,7 @@ function ChatWindow({
 
   return (
     <div className="studio-chat flex min-h-0 flex-1 flex-col">
+      <label className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={shareWalletContext} onChange={(e) => setShareWalletContext(e.target.checked)} />Share wallet account and contacts with AI</label>
       <Conversation className="flex-1">
         <ConversationContent>
           {messages.length === 0 && legacyImages.length === 0 && (
@@ -312,7 +316,7 @@ function ChatWindow({
           if ((!t && !msg.files.length) || busy) throw new Error("Not ready to send");
           if (containsWalletSecret(t)) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
           const { parts, skipped } = await prepareFilesAsync(msg.files);
-          if (partsContainWalletSecret(parts)) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
+          if (payloadContainsWalletSecret([...messages, { parts: [...parts, { type: "text", text: t }] }])) { setErr(SECRET_WARNING); throw new Error("Secret blocked"); }
           if (msg.files.length && !parts.length) { setErr(`Can't read ${skipped.join(", ")}. Try a photo or text file.`); return; }
           setErr(skipped.length ? `Skipped ${skipped.join(", ")} — try a photo or text file.` : "");
           await sendMessage({ role: "user", parts: [...parts, { type: "text", text: t || "Take a look at this." }] });

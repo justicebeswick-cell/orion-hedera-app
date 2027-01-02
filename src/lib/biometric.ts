@@ -4,7 +4,7 @@ import { readWalletStorage } from "@/lib/wallet-storage";
 // That secret encrypts the device passphrase. Nothing leaves this device.
 
 import { unlockKeystore } from "./keystore";
-import { isNativeIos, nativeBiometricVault } from "./native";
+import { isNativeIos, isNativeAndroid, nativeBiometricVault } from "./native";
 
 const BIO = "aurion.bio";
 type Stored = { credId: string; salt: string; iv: string; ct: string; walletBinding?: string; native?: boolean };
@@ -26,7 +26,7 @@ const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
 
 export function bioEnrolled(): boolean {
-  if (typeof localStorage === "undefined") return false;
+  if (typeof localStorage === "undefined" || isNativeAndroid()) return false;
   const seal = storedSeal();
   const binding = walletBinding();
   return !!seal && !!binding && (!seal.native || isNativeIos()) && (!seal.walletBinding || seal.walletBinding === binding);
@@ -37,6 +37,7 @@ export function bioRemove() {
 }
 
 export async function bioAvailable(): Promise<boolean> {
+  if (isNativeAndroid()) return false;
   if (isNativeIos()) {
     try {
       const { BiometricAuth } = await import('@aparajita/capacitor-biometric-auth');
@@ -53,6 +54,7 @@ async function aesFrom(prf: ArrayBuffer) {
 
 /** Register a biometric credential and seal the passphrase with it. */
 export async function bioEnroll(passphrase: string) {
+  if (isNativeAndroid()) throw new Error("Biometrics are unavailable in this Android build. Use your device code.");
   // Never seal an unverified code, or a code intended for a not-yet-saved wallet.
   await unlockKeystore(passphrase);
   const binding = walletBinding();
@@ -109,6 +111,7 @@ async function evalPrf(credId: Uint8Array, salt: Uint8Array): Promise<ArrayBuffe
 
 /** Biometric check, then return the device passphrase. */
 export async function bioPassphrase(): Promise<string> {
+  if (isNativeAndroid()) throw new Error("Use your device code in this Android build.");
   const s = storedSeal();
   if (!s) throw new Error("Biometrics not set up on this device");
   const binding = walletBinding();

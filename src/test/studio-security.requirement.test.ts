@@ -26,7 +26,7 @@ async function request(agent: unknown, contacts: unknown[] = []) {
   if (!handler || typeof handler === "function" || typeof handler.POST !== "function") throw new Error("Studio POST handler missing");
   const response = await handler.POST({ request: new Request("http://localhost/api/studio", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: [{ id: "hello", role: "user", parts: [{ type: "text", text: "Hello" }] }], accountId: "0.0.123", agent, contacts }),
+    body: JSON.stringify({ messages: [{ id: "hello", role: "user", parts: [{ type: "text", text: "Hello" }] }], accountId: "0.0.123", shareWalletContext: true, agent, contacts }),
   }) } as never);
   if (!(response instanceof Response)) throw new Error("Studio did not return a response");
   await response.text();
@@ -100,17 +100,29 @@ describe("Studio blocks recovery phrases and private keys before sending", () =>
     expect(response.status).toBe(400);
     expect(model.run).not.toHaveBeenCalled();
   });
-  it("A caller can send a new ordinary question after an older blocked draft", async () => {
+  it("A caller cannot send recovery words split between messages", async () => {
+    const response = await postMessages([1, 2].map((n) => ({ id: String(n), role: "user", parts: [{ type: "text", text: Array(6).fill("abandon").join(" ") }] })));
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("A caller cannot send a key split between text parts", async () => {
+    const response = await postMessages([{ id: "split", role: "user", parts: [1, 2].map(() => ({ type: "text", text: "a1".repeat(16) })) }]);
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("A caller cannot hide recovery words in a text attachment", async () => {
+    const response = await postMessages([{ id: "file", role: "user", parts: [{ type: "file", mediaType: "text/plain", url: "data:text/plain;base64," + btoa(Array(12).fill("abandon").join(" ")) }] }]);
+    expect(response.status).toBe(400); expect(model.run).not.toHaveBeenCalled();
+  });
+  it("A caller cannot resend history containing an older secret", async () => {
     model.run.mockImplementation(async () => {});
     const response = await postMessages([
       { id: "old-draft", role: "user", parts: [{ type: "text", text: "a1".repeat(32) }] },
       { id: "old-reply", role: "assistant", parts: [{ type: "text", text: "That draft was not sent." }] },
       { id: "new-question", role: "user", parts: [{ type: "text", text: "Explain staking rewards" }] },
     ]);
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(400);
     await response.text();
     await Promise.all(model.run.mock.results.map((result) => result.value));
-    expect(model.run).toHaveBeenCalledTimes(1);
+    expect(model.run).not.toHaveBeenCalled();
   });
 });
 
@@ -121,5 +133,22 @@ describe("Studio does not offer unsupported PDF attachments", () => {
     expect(response.status).toBe(400);
     expect(await response.text()).toContain("PDF attachments are not supported");
     expect(model.run).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("Sharing a wallet and contacts with AI requires opt-in", () => {
+  it("A caller without consent cannot give the model wallet context or contacts", async () => {
+    model.run.mockImplementation(async (p: RunParams) => {
+      expect(p.system).not.toContain("Connected Hedera account");
+      expect(JSON.stringify(p.messages[0])).not.toContain("Synthetic contact");
+      await expect(p.runTool("get_wallet_overview", {})).rejects.toThrow("No account");
+    });
+    const handlers = Route.options.server?.handlers;
+    if (!handlers || typeof handlers === "function" || typeof handlers.POST !== "function") throw new Error("Missing handler");
+    const response = await handlers.POST({ request: new Request("http://localhost/api/studio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accountId: "0.0.1001", contacts: [{ name: "Synthetic contact", account: "0.0.2002" }], messages: [{ id: "synthetic", role: "user", parts: [{ type: "text", text: "Hello" }] }] }) }) } as never);
+    if (!(response instanceof Response)) throw new Error("Missing response");
+    await response.text(); await Promise.all(model.run.mock.results.map((r) => r.value));
+    expect(model.run).toHaveBeenCalledOnce();
   });
 });

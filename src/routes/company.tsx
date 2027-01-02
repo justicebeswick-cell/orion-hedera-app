@@ -11,7 +11,7 @@ export const Route = createFileRoute("/company")({
   head: () =>
     publicHead(
       "Securely hold and earn on your HBAR, effortlessly.",
-      "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with a fingerprint or passphrase — your keys never leave your device.",
+      "Store, stake, swap, and schedule HBAR payments on Hedera. Approve every payment yourself with biometrics or a passphrase — your keys never leave your device.",
       "/company",
     ),
   component: Company,
@@ -22,10 +22,10 @@ function Company() {
     <section className="relative border-b pb-12">
       <AurionLogo className="mb-6 h-28 w-28" sizes="112px" />
       <h1 className="max-w-3xl font-display text-5xl leading-tight sm:text-6xl">
-        Your HBAR, secured by you alone. Bank-grade encryption, Face ID protection and effortless staking — your keys never leave this device.
+        Your HBAR, secured by you alone. Device-local encryption, biometrics and effortless staking — your keys never leave this device.
       </h1>
       <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-        Store, stake, swap, and schedule payments on Hedera. Approve every payment yourself, with a fingerprint or passphrase.
+        Store, stake, swap, and schedule payments on Hedera. Approve every payment yourself, with biometrics or a passphrase.
       </p>
       <Button asChild className="mt-8"><Link to="/">Open wallet <ArrowUpRight size={16} /></Link></Button>
     </section>

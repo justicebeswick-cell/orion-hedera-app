@@ -2,15 +2,16 @@ import { describe, it, expect } from "vitest";
 import { checkPassphrase, pickCheckPositions } from "@/lib/passphrase";
 
 describe("passphrase rules", () => {
-  it("accepts codes of at least eight digits", () => {
+  it("accepts new codes of at least twelve digits", () => {
     expect(checkPassphrase("482917").ok).toBe(false);
-    expect(checkPassphrase("48291736").ok).toBe(true);
-    expect(checkPassphrase("4829173650").ok).toBe(true);
+    expect(checkPassphrase("48291736").ok).toBe(false);
+    expect(checkPassphrase("482917365028").ok).toBe(true);
+    expect(checkPassphrase("4829173650").ok).toBe(false);
   });
   it("refuses other digit lengths", () => {
     expect(checkPassphrase("48291").ok).toBe(false);
     expect(checkPassphrase("4829173").ok).toBe(false);
-    expect(checkPassphrase("482917365").ok).toBe(true);
+    expect(checkPassphrase("482917365").ok).toBe(false);
   });
   it("refuses guessable codes", () => {
     for (const p of ["123456", "000000", "121212", "654321", "19900515"]) expect(checkPassphrase(p).ok).toBe(false);

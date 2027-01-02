@@ -33,7 +33,7 @@ async function uploadAllowed(request: Request): Promise<boolean> {
       console.error("[nft-upload] counter unavailable:", error.message);
       return false;
     }
-    return data !== false;
+    return data === true;
   } catch (e) {
     console.error("[nft-upload] counter unavailable:", (e as Error).message);
     return false;
@@ -43,27 +43,8 @@ async function uploadAllowed(request: Request): Promise<boolean> {
 type PendingRecord = { createdAt: number; image: string; metadata: string; confirmed: boolean };
 
 async function cleanupOrphanUploads() {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const listed = await supabaseAdmin.storage.from("nft").list("", { limit: 1000 });
-    if (listed.error || !listed.data) return;
-    const cutoff = Date.now() - ORPHAN_MS;
-    for (const object of listed.data) {
-      if (!object.name.startsWith("pending-") || !object.name.endsWith(".json")) continue;
-      const downloaded = await supabaseAdmin.storage.from("nft").download(object.name);
-      if (downloaded.error || !downloaded.data) continue;
-      let record: PendingRecord | null = null;
-      try {
-        record = JSON.parse(await downloaded.data.text()) as PendingRecord;
-      } catch {
-        record = null;
-      }
-      if (!record || record.confirmed || record.createdAt > cutoff) continue;
-      await supabaseAdmin.storage.from("nft").remove([record.image, record.metadata, object.name]);
-    }
-  } catch (e) {
-    console.error("[nft-upload] orphan cleanup skipped:", (e as Error).message);
-  }
+  // Deliberately disabled. No automatic media deletion, including beyond 1,000 objects.
+  // Unknown confirmations cannot prove a file is unused by a minted NFT.
 }
 
 export const issueNftUploadChallenge = createServerFn({ method: "POST" })
@@ -73,7 +54,7 @@ export const issueNftUploadChallenge = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => issueChallenge(data.accountId));
 
-/** Stores an NFT picture and its metadata JSON; returns short permanent links. */
+/** Stores hosted NFT media. Hosted links are not a guarantee of permanent availability. */
 export const uploadNftMedia = createServerFn({ method: "POST" })
   .inputValidator(
     (d: {
@@ -105,7 +86,8 @@ export const uploadNftMedia = createServerFn({ method: "POST" })
     });
     if (!(await uploadAllowed(request)))
       throw new Error("Today's picture upload limit has been reached. Please try again tomorrow.");
-    await cleanupOrphanUploads();
+    // No automatic deletion: a minted NFT may reference an unconfirmed upload.
+    // Retain all media until an explicit, owner-approved retention policy exists.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const bytes = Uint8Array.from(atob(data.image), (c) => c.charCodeAt(0));
     if (bytes.length > MAX) throw new Error("Picture must be under 5 MB.");

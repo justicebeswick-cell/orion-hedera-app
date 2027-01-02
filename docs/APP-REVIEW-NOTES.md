@@ -1,3 +1,7 @@
+# Draft — lawyer and owner review required
+
+Terms, service fees, licensing obligations and the encryption/export declaration require qualified review before submission. No money-transmitter exemption is asserted. Physical-device and funded transaction tests have not been completed.
+
 # Orion — App Review Notes (paste into App Store Connect → App Review Information → Notes)
 
 ## What Orion is
@@ -18,8 +22,8 @@ Orion is a self-custody (non-custodial) wallet for the Hedera network, operated 
 - [OWNER TO ATTACH] Licensing or registration documents from each payment provider. These must come from the providers themselves; none are included here.
 
 ## How to test without funds
-- No account or sign-in is needed: tap "Create wallet", choose a device code, and the wallet opens. Balances, Receive (account ID and QR), Stake, Studio and Settings are all viewable with an empty wallet.
-- Sending, staking and swapping need HBAR in the account, so with an empty wallet they stop at the review step before signing. Orion has no test-network mode; it runs on Hedera mainnet only.
+- Reviewers can create a wallet using a new device code of at least 12 characters/digits. Funding addresses and QR codes require a checked backup first. General Studio chat and public information are available without funding.
+- Sending, staking and swapping require HBAR for network fees. Do not claim these paths are end-to-end tested without real-device evidence. No reviewer test-network wallet is provided.
 
 ## Contact
 - Security and support: Orion-Labs@Outlook.com

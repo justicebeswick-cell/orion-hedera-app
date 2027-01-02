@@ -1,8 +1,9 @@
-import { partsContainWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
+import { payloadContainsWalletSecret, containsWalletSecret, SECRET_WARNING } from "@/lib/studio-secrets";
 import { editImage, generateImage } from "@lovable.dev/ai-gateway";
 import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { DEFAULT_STUDIO_MODEL, isStudioModelId, type StudioModelId } from "@/lib/studio-models";
 import { runStudioModel, type ToolDef } from "./studio-providers.server";
+import { aiBudgetAllows } from "./budget.server";
 import { NETWORK } from "../network";
 
 const MIRROR = NETWORK.mirror;
@@ -95,15 +96,14 @@ Hedera network reference: 0.0.3–0.0.39 are council nodes; 0.0.98 is the fee ac
 Never give personalized financial or legal advice.`;
 
 export async function handleStudio(request: Request) {
-  let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown };
+  let body: { messages?: UIMessage[]; model?: unknown; accountId?: unknown; contacts?: unknown; agent?: unknown; shareWalletContext?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!Array.isArray(body.messages) || body.messages.length === 0) return Response.json({ error: "Messages required" }, { status: 400 });
-  const latestUserMessage = body.messages.slice().reverse().find((message) => message.role === "user");
-  if (latestUserMessage && partsContainWalletSecret(latestUserMessage.parts ?? [])) return Response.json({ error: SECRET_WARNING }, { status: 400 });
+  if (payloadContainsWalletSecret(body)) return Response.json({ error: SECRET_WARNING }, { status: 400 });
   if (body.messages.some((message) => message.parts?.some((part) => part.type === "file" && (part.mediaType === "application/pdf" || /\.pdf$/i.test(part.filename ?? ""))))) return Response.json({ error: "PDF attachments are not supported. Choose an image or text file." }, { status: 400 });
   const model: StudioModelId = isStudioModelId(body.model) ? body.model : DEFAULT_STUDIO_MODEL;
-  const account = typeof body.accountId === "string" && ACCT.test(body.accountId) ? body.accountId : null;
-  const contacts = (Array.isArray(body.contacts) ? body.contacts : [])
+  const account = body.shareWalletContext === true && typeof body.accountId === "string" && ACCT.test(body.accountId) ? body.accountId : null;
+  const contacts = (body.shareWalletContext === true && Array.isArray(body.contacts) ? body.contacts : [])
     .filter((c: any) => c && typeof c.name === "string" && typeof c.account === "string" && ACCT.test(c.account))
     .slice(0, 100).map((c: any) => ({ name: c.name.slice(0, 40), account: c.account }));
 
@@ -172,6 +172,8 @@ export async function handleStudio(request: Request) {
     if (name === "generate_image") {
       const prompt = String(args["prompt"] ?? "").trim().slice(0, 2000);
       if (!prompt) return { ok: false, error: "Describe the image or edit you want." };
+      if (containsWalletSecret(prompt)) return { ok: false, error: SECRET_WARNING };
+      if (!(await aiBudgetAllows(request, "image"))) return { ok: false, error: "Today’s image limit is reached or could not be verified. Try again later." };
       const requestedMode = args["mode"] === "edit" ? "edit" : "create";
       const sources = requestedMode === "edit" ? findLatestConversationImages(body.messages!) : [];
       const usedEdit = requestedMode === "edit" && sources.length > 0;

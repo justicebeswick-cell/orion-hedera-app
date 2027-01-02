@@ -29,7 +29,7 @@ describe("Phase 6 staking helpers", () => {
     const full = makeNode({ node_id: 3, stake: 449_000_000 * 1e8, max_stake: 450_000_000 * 1e8, reward_rate_start: 7000 });
     const open = makeNode({ node_id: 7, stake: 120_000_000 * 1e8, max_stake: 450_000_000 * 1e8, reward_rate_start: 6849 });
     expect(pickRecommendedNode([full, open])?.node_id).toBe(7);
-    expect(describeNode(open).commissionLabel).toContain("0%");
+    expect(describeNode(open).commissionLabel).toBe("Commission not provided");
     expect(describeNode(full).isFull).toBe(true);
   });
 });

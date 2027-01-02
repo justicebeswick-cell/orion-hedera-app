@@ -1,3 +1,4 @@
+import { checkSend, readBlocklist } from "./guard";
 // Browser-only. Orion acting as a WalletConnect v2 wallet for Hedera mainnet dApps.
 import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connect";
 import { WC_PROJECT_ID } from "./walletconnect";
@@ -8,6 +9,7 @@ import { WALLET_CONNECTION_ICON } from "./themed-icon";
 export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; verify: "verified" | "unverified" | "mismatch" | "scam"; raw: any };
 export type ReqPreview = {
   action: string;
+  blocked?: boolean;
   amountHbar?: number;
   recipient?: string;
   feeHbar?: number;
@@ -34,82 +36,73 @@ function refreshSessions() {
   set({ sessions: Object.values(wallet.getActiveSessions()).map((s: any) => ({ topic: s.topic, name: s.peer.metadata.name, url: s.peer.metadata.url, icon: s.peer.metadata.icons?.[0] })) });
 }
 
-function describe(body: any, method: string): { lines: string[]; preview: ReqPreview } {
-  const fallbackAction = method.replace("hedera_", "").replace(/([A-Z])/g, " $1").trim() || "App signature request";
-  if (!body) return { lines: [fallbackAction], preview: { action: fallbackAction, warnings: [] } };
+export function describe(body: any, method: string, depth = 0): { lines: string[]; preview: ReqPreview } {
+  const blocked = (reason: string, lines: string[] = []) => ({ lines: ["Approval blocked", ...lines, reason], preview: { action: "Undecoded request", blocked: true, danger: reason, warnings: ["Reject this request. Ask the app for a supported, fully decoded transaction."] } });
+  if (!body || body instanceof Uint8Array || depth > 3) return blocked("Orion cannot fully decode this request. Blind signing is disabled.");
   if (typeof body === "string") {
-    const text = body.length > 200 ? body.slice(0, 200) + "…" : body;
-    return {
-      lines: ["Sign a message", text],
-      preview: { action: "Sign a text message", memo: text, warnings: ["Only sign messages from apps you trust."] },
-    };
+    if (!/SignMessage/i.test(method)) return blocked("Unexpected message in a transaction request.");
+    return { lines: ["Sign a message", body], preview: { action: "Sign a text message", memo: body, warnings: ["Only sign messages from apps you trust."] } };
   }
-  if (body instanceof Uint8Array) {
-    return {
-      lines: ["Sign transaction bytes (not submitted by Orion)"],
-      preview: {
-        action: "Sign raw transaction bytes",
-        warnings: ["This dApp asked to sign raw transaction bytes. Only approve if you trust the app."],
-        danger: "Orion can't decode these bytes. Signing blindly can give away your funds.",
-      },
-    };
-  }
-  const name = body.constructor?.name?.replace("Transaction", "") ?? "Transaction";
+  const names: Record<string, string> = { cryptoTransfer: "Transfer", cryptoApproveAllowance: "AccountAllowanceApprove", cryptoUpdateAccount: "AccountUpdate", cryptoDelete: "AccountDelete", tokenAssociate: "TokenAssociate", tokenDissociate: "TokenDissociate", scheduleCreate: "ScheduleCreate", scheduleDelete: "ScheduleDelete", scheduleSign: "ScheduleSign" };
+  let name = "";
+  try { name = names[body._getTransactionDataCase?.()] ?? ""; } catch { return blocked("The transaction type could not be decoded."); }
+  const supported = ["Transfer", "AccountAllowanceApprove", "AccountUpdate", "AccountDelete", "TokenAssociate", "TokenDissociate", "ScheduleCreate", "ScheduleDelete", "ScheduleSign"];
+  if (!supported.includes(name)) return blocked(`Unsupported ${name || "transaction"}. Its complete effects cannot be verified.`);
   const action = name.replace(/([a-z])([A-Z])/g, "$1 $2");
-  const out = [`Action: ${action}`];
-  let amountHbar: number | undefined;
+  const lines = [`Action: ${action}`];
+  let amountHbar = 0;
   let recipient: string | undefined;
   let feeHbar: number | undefined;
-  let memo: string | undefined;
-  const warnings: string[] = [];
-  const danger = riskOf(name);
+  let danger = riskOf(name);
   try {
-    const t = body.hbarTransfers;
-    if (t?.size) {
-      t.forEach((v: any, k: any) => {
-        const addr = k.toString();
-        out.push(`${addr}: ${v.toString()}`);
-        const num = typeof v.toBigNumber === "function" ? Number(v.toBigNumber().toString()) : Number.parseFloat(v.toString());
-        if (Number.isFinite(num) && num > 0) {
-          recipient = recipient ?? addr;
-          amountHbar = (amountHbar ?? 0) + num;
-        }
-      });
-    }
-    if (body.contractId) out.push(`Contract: ${body.contractId.toString()}`);
-    if (body.gas) out.push(`Gas limit: ${body.gas.toString()}`);
-    if (body.payableAmount && !body.payableAmount.isZero?.()) {
-      out.push(`Pays: ${body.payableAmount.toString()}`);
-      const num = typeof body.payableAmount.toBigNumber === "function"
-        ? Number(body.payableAmount.toBigNumber().toString())
-        : Number.parseFloat(body.payableAmount.toString());
-      if (Number.isFinite(num) && num > 0) amountHbar = (amountHbar ?? 0) + num;
-    }
-    if (body.tokenIds?.length) out.push(`Tokens: ${body.tokenIds.map((x: any) => x.toString()).join(", ")}`);
+    const text = (v: any) => { if (v == null) throw new Error("Missing decoded value"); return v.toString(); };
+    const owner = (v: any) => v == null ? "transaction payer" : text(v);
     if (body.maxTransactionFee) {
-      out.push(`Max network fee: ${body.maxTransactionFee.toString()}`);
-      const f = typeof body.maxTransactionFee.toBigNumber === "function"
-        ? Number(body.maxTransactionFee.toBigNumber().toString())
-        : Number.parseFloat(body.maxTransactionFee.toString());
-      if (Number.isFinite(f) && f > 0) feeHbar = f;
+      lines.push(`Max network fee: ${text(body.maxTransactionFee)}`);
+      feeHbar = Number(body.maxTransactionFee.toBigNumber().toString());
+      if (!Number.isFinite(feeHbar)) throw new Error("Invalid fee");
     }
-    if (body.transactionMemo) {
-      memo = String(body.transactionMemo);
-      out.push(`Memo: ${memo}`);
+    if (body.transactionMemo) lines.push(`Memo: ${body.transactionMemo}`);
+    if (name === "Transfer") {
+      for (const [account, value] of body.hbarTransfers) {
+        const amount = Number(value.toBigNumber().toString());
+        if (!Number.isFinite(amount)) throw new Error("Invalid HBAR amount");
+        lines.push(`HBAR ${amount < 0 ? "sender" : "recipient"} ${text(account)}: ${text(value)}`);
+        if (amount > 0) { amountHbar += amount; recipient ??= text(account); }
+      }
+      for (const [token, accounts] of body.tokenTransfers) for (const [account, units] of accounts) {
+        const n = BigInt(text(units));
+        lines.push(`Token ${text(token)} ${n < 0n ? "sender" : "recipient"} ${text(account)}: ${n} base units`);
+      }
+      for (const [token, transfers] of body.nftTransfers) for (const t of transfers) lines.push(`NFT ${text(token)} #${text(t.serial)}: sender ${text(t.sender)} → recipient ${text(t.recipient)}${t.isApproved ? " (allowance transfer)" : ""}`);
+      if (body.hbarTransfersList?.some((t: any) => t.isApproved)) { lines.push("HBAR includes an allowance-funded movement."); danger = "This transfer spends an existing allowance."; }
+      if (lines.length <= 2) throw new Error("No movements decoded");
     }
-  } catch { /* best-effort summary */ }
-  return {
-    lines: out,
-    preview: {
-      action,
-      ...(amountHbar !== undefined ? { amountHbar } : {}),
-      ...(recipient ? { recipient } : {}),
-      ...(feeHbar !== undefined ? { feeHbar } : {}),
-      ...(memo ? { memo } : {}),
-      warnings,
-      ...(danger ? { danger } : {}),
-    },
-  };
+    if (name === "AccountAllowanceApprove") {
+      danger = riskOf(name);
+      for (const t of body.hbarApprovals) lines.push(`HBAR allowance: owner ${owner(t.ownerAccountId)} → spender ${text(t.spenderAccountId)} · amount ${text(t.amount)}`);
+      for (const t of body.tokenApprovals) lines.push(`Token ${text(t.tokenId)} allowance: owner ${owner(t.ownerAccountId)} → spender ${text(t.spenderAccountId)} · amount ${text(t.amount)} base units`);
+      for (const t of body.tokenNftApprovals) lines.push(`NFT ${text(t.tokenId)} allowance: owner ${owner(t.ownerAccountId)} → spender ${text(t.spenderAccountId)} · ${t.allSerials || t.serialNumbers == null ? "ALL serials" : "serials " + t.serialNumbers.map(text).join(", ")} · delegating spender ${t.delegatingSpender ? text(t.delegatingSpender) : "none"}`);
+    }
+    if (name === "AccountUpdate") {
+      lines.push(`Account: ${text(body.accountId)}`);
+      for (const field of ["key", "receiverSignatureRequired", "expirationTime", "autoRenewPeriod", "proxyAccountId", "accountMemo", "maxAutomaticTokenAssociations", "stakedAccountId", "stakedNodeId", "declineStakingRewards"]) if (body[field] != null) lines.push(`${field === "key" ? "New public key" : field}: ${text(body[field])}`);
+    }
+    if (name === "AccountDelete") lines.push(`Delete account ${text(body.accountId)} → remaining balance recipient ${text(body.transferAccountId)}`);
+    if (name === "TokenAssociate" || name === "TokenDissociate") lines.push(`Account ${text(body.accountId)} · tokens ${body.tokenIds.map(text).join(", ")}`);
+    if (name === "ScheduleDelete" || name === "ScheduleSign") lines.push(`Schedule: ${text(body.scheduleId)}`);
+    if (name === "ScheduleSign") return blocked("The scheduled inner transaction has not been resolved. Schedule signing is disabled.", lines);
+    if (name === "ScheduleCreate") {
+      lines.push(`Schedule admin public key: ${body.adminKey ? text(body.adminKey) : "none"}`);
+      lines.push(`Schedule expiry: ${body.expirationTime ? text(body.expirationTime) : "network default"} · wait for expiry: ${body.waitForExpiry}`);
+      const inner = describe(body._scheduledTransaction, method, depth + 1);
+      lines.push("Scheduled inner transaction:", ...inner.lines);
+      if (inner.preview.blocked) return blocked("The scheduled inner transaction could not be fully decoded.", lines);
+      amountHbar = inner.preview.amountHbar ?? 0; recipient = inner.preview.recipient;
+      danger = inner.preview.danger ?? danger;
+    }
+    return { lines, preview: { action, warnings: [], ...(amountHbar ? { amountHbar } : {}), ...(recipient ? { recipient } : {}), ...(feeHbar !== undefined ? { feeHbar } : {}), ...(danger ? { danger } : {}) } };
+  } catch { return blocked("Some transaction fields could not be decoded. Approval is disabled.", lines); }
 }
 
 /** Transaction types that can hand over control of funds or the account. */
@@ -179,7 +172,22 @@ export async function rejectProposal(p: Proposal) {
 }
 
 export async function approveRequest(r: Req, accountId: string, passphrase: string) {
+  if (r.preview.blocked) throw new Error("Approval blocked: this request cannot be fully decoded.");
   const w = await startWallet();
+  const decoded = w.parseSessionRequest(r.raw);
+  if (describe(decoded.body, decoded.method).preview.blocked) throw new Error("Approval blocked: this request cannot be fully decoded.");
+  const body = decoded.body;
+  if (body && typeof body === "object" && !(body instanceof Uint8Array)) {
+    const blockedIds = new Set(readBlocklist());
+    const tx = body as any;
+    for (const [account, value] of tx.hbarTransfers ?? []) {
+      const amount = Number(value.toBigNumber().toString());
+      if (amount > 0) { const reason = await checkSend(accountId, account.toString(), amount); if (reason) throw new Error(reason); }
+    }
+    for (const [, transfers] of tx.nftTransfers ?? []) for (const t of transfers) if (blockedIds.has(t.recipient.toString())) throw new Error("Recipient is on your blocked list.");
+    for (const [, transfers] of tx.tokenTransfers ?? []) for (const [account, amount] of transfers) if (BigInt(amount.toString()) > 0n && blockedIds.has(account.toString())) throw new Error("Recipient is on your blocked list.");
+    for (const t of [...(tx.hbarApprovals ?? []), ...(tx.tokenApprovals ?? []), ...(tx.tokenNftApprovals ?? [])]) if (blockedIds.has(t.spenderAccountId?.toString())) throw new Error("Spender is on your blocked list.");
+  }
   const meta = readKeystoreMeta();
   if (!meta || meta.accountId !== accountId) throw new Error("Signing failed: no device key for this account");
   let raw: string;

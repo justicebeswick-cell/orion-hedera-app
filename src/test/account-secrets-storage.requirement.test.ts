@@ -20,9 +20,9 @@ describe("Recovery words are shown only after the warnings and the device code",
 
   it("An owner who changes their device code can still read their recovery words with the new code only", async () => {
     await saveKeystore("synthetic-private-key", "48291736", meta, WORDS);
-    await changeDeviceCode("48291736", "73920461");
-    expect(await revealRecoveryPhrase("73920461")).toBe(WORDS);
-    expect(await unlockKeystore("73920461")).toBe("synthetic-private-key");
+    await changeDeviceCode("48291736", "739204615028");
+    expect(await revealRecoveryPhrase("739204615028")).toBe(WORDS);
+    expect(await unlockKeystore("739204615028")).toBe("synthetic-private-key");
     await expect(revealRecoveryPhrase("48291736")).rejects.toThrow("Wrong passphrase");
   });
 

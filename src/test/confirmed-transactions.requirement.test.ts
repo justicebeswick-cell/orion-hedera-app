@@ -72,7 +72,7 @@ beforeEach(() => {
     if (url.includes("allowances")) return json({ allowances: [] });
     if (url.includes("/tokens")) return json({ tokens: url.includes(input.id) ? [{ balance: 1000 }] : [] });
     if (url.includes("/transactions/")) return json({ transactions: [{ consensus_timestamp: "1.2", result: "SUCCESS", staking_reward_transfers: [] }] });
-    return json({ evm_address: "0x000000000000000000000000000000000000007b", pending_reward: mock.state.pending, staked_node_id: 0, decline_reward: false });
+    return json({ balance: { balance: 5000000000 }, evm_address: "0x000000000000000000000000000000000000007b", pending_reward: mock.state.pending, staked_node_id: 0, decline_reward: false });
   }));
 });
 afterEach(() => { delete window.__lovableEvents; vi.unstubAllGlobals(); });
