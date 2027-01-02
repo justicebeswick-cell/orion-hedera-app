@@ -5,13 +5,15 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv, type ConfigEnv } from "vite";
+import path from "node:path";
 
 // Wallet/Hedera SDKs are browser-only here. Keep them out of the server bundle:
 // the published server would otherwise load grpc and crash on startup.
 const BROWSER_ONLY = /^@(hashgraph|hiero-ledger|walletconnect|reown)\//;
 const STUB = "\0aurion-browser-only-stub";
 
-export default defineConfig({
+const configure = defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
@@ -22,6 +24,13 @@ export default defineConfig({
     prerender: { enabled: false, autoStaticPathsDiscovery: false },
   },
   vite: {
+    resolve: {
+      alias: [
+        { find: "entities/lib/decode.js", replacement: path.resolve("node_modules/entities/lib/decode.js") },
+        { find: "entities/lib/encode.js", replacement: path.resolve("node_modules/entities/lib/encode.js") },
+        { find: /^entities$/, replacement: path.resolve("node_modules/entities") },
+      ],
+    },
     plugins: [
       {
         name: "aurion-browser-only-sdks",
@@ -40,3 +49,9 @@ export default defineConfig({
     ],
   },
 });
+
+export default (env: ConfigEnv) => {
+  // Server-only email credentials never enter the client define map.
+  Object.assign(process.env, loadEnv(env.mode, process.cwd(), ""));
+  return configure(env);
+};

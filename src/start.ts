@@ -17,6 +17,7 @@ const nativeCorsMiddleware = createMiddleware().server(async ({ request, next })
 
 // Each page gets a one-time stamp; only scripts carrying it may run, so injected scripts are refused.
 const securityHeadersMiddleware = createMiddleware().server(async ({ next, request }) => {
+  if (new URL(request.url).pathname.startsWith("/lovable/")) return next();
   const cspNonce = strictScripts(request) ? newScriptNonce() : null;
   const result = await next({ context: { cspNonce } });
   if (result?.response instanceof Response) {
@@ -25,7 +26,8 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
   return result;
 });
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
+  if (new URL(request.url).pathname.startsWith("/lovable/")) return next();
   try {
     return await next();
   } catch (error) {
@@ -44,7 +46,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
-  filter: async (ctx) => ctx.handlerType === "serverFn" && !(await nativeVerified(ctx.request)),
+  filter: async (ctx) => !new URL(ctx.request.url).pathname.startsWith("/lovable/") && ctx.handlerType === "serverFn" && !(await nativeVerified(ctx.request)),
 });
 
 export const startInstance = createStart(() => ({

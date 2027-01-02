@@ -65,7 +65,7 @@ New wallets offer **ECDSA** or **Ed25519** before key generation. Both use a fre
 
 Optional email recovery links a verified email to an encrypted wallet backup. The backup has its own recovery passphrase, separate from the everyday device code. Email verification alone cannot decrypt it, and Orion cannot reset that recovery passphrase.
 
-**Current email status:** website confirmation-link recovery is implemented. Typed email-code login and native iPhone email linking still need the verified sending domain and completion of the native flow. They are not yet advertised as available in the installed app.
+**Current email status:** website confirmation-link recovery is implemented. Orion-branded confirmation and sign-in templates now include codes as well as links. Sending activation needs domain verification and publication; typed-code login and native iPhone email linking still need completion of the native flow. They are not yet advertised as available in the installed app.
 
 ### Protection by design
 

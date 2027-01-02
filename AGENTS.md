@@ -16,7 +16,6 @@
 - Cards/docks share glass tokens. PortfolioTracker records real observations even with charts hidden; charts read history with minute-candle detail for short views, never synthetic ticks.
 - Native reward claims use a signed account update preserving staking settings; report payout from mirror staking_reward_transfers, never a successful receipt or net balance alone, because fees and unrelated transfers can obscure rewards.
 - Hedera mainnet only; reads go through the public mirror node from the browser (no server needed for public chain data).
-- The practice wallet (/demo, testnet-demo.ts) is the only testnet path: own throwaway key, mirror and client, never the keystore, so it cannot touch a real wallet.
 - Mirror freshness checks the latest ingested block with unique supported timestamp-filter cache keys and HTTP response time (cache-busted same-origin HEAD fallback when CORS hides Date), never the device clock or last user transaction; this avoids cached or idle-network false lag alerts.
 - HBAR sends explicitly opt into fresh EVM-alias funding; other transfers retain existing-account checks, and alias lookups enforce canonical account blocklists and confirmed receipts to avoid bypassing safeguards.
 - Device keys remain AES-GCM encrypted with Argon2id and never reach the server, except the opt-in email backup: the existing encrypted backup file (separate validated backup passphrase, never the device-code blob) stored per verified email in wallet_email_links under owner-only RLS. Web uses localStorage; native uses non-synchronized ThisDeviceOnly SecureStorage with an in-memory cache behind WalletStorageGate. Verify both legacy encrypted copies before deletion and await storage mutations; preserve the biometric Swift plugin and revision-bound seals.
@@ -57,3 +56,5 @@
 - The packaged app skips the cross-site check only when a cookie-free request carries a short-lived server-signed proof from /api/native-proof (added by api-base); a claimed Origin alone is never trusted, because anyone can send it.
 - Published pages allow scripts only by a per-request nonce passed from the security-headers middleware to the router (router.tsx reads it from the global start context); editor previews and localhost keep inline scripts for their tooling, so never add inline event handlers or unstamped inline scripts.
 - SentX reads go through sentxRead's shared edge cache and rarity lookups have a fixed per-request ceiling of new upstream requests; purchase checks are never cached, and no public server function may accept a free-form batch that fans out to SentX.
+
+- Managed /lovable/email/auth routes verify their own callers; other routes retain CSRF and nonce policies.

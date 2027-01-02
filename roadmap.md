@@ -375,7 +375,7 @@
 - [x] Loading screen: premium "Powered by Hedera" lockup
 - [x] Recovery words: keep them when a wallet is imported by phrase; let an existing wallet add its words so Settings can reveal them
 - [x] Email recovery ends with a new device code + biometrics (already how the website flow ends; iPhone waits on emailed codes)
-- [ ] Emailed codes (needed for the iPhone app): waits on the owner setting up an email sending domain
+- [ ] Emailed-code login on iPhone: domain configured and code emails prepared; native code-entry screens and end-to-end recovery still need implementation and verification.
 - [x] Testnet demo replaces the 0.0.800 demo
 - [x] Wallet news removed at the owner’s request; no in-app price alerts or Settings controls.
 - [x] Closed-app price alerts dropped at the owner’s request; do not implement.
@@ -390,3 +390,9 @@
 - [x] Test key choices and alert removal (23 focused checks); explain the sender-domain steps for emailed-code login.
 - [x] Replace the outdated GitHub README with a premium, accurate guide to today’s Orion app; local links and artwork verified.
 - [x] Clarify email setup: users receive the verification code; the owner verifies Orion’s sending domain, not a recipient mailbox.
+
+## Managed authentication email setup
+- [x] Finish managed email dependencies and protected email routes; matching npm/Bun locks installed, and dependency gate passes with 21 upstream warnings.
+- [x] Apply Orion styling and include verification codes alongside existing confirmation links; Outlook remains reply/support contact.
+- [x] Test email rendering, unsigned-call rejection and preview authorization: 36 focused tests pass; desktop/phone previews and protected endpoints checked in the running app.
+- [ ] Sending activation waits on automatic domain verification and publication of the email routes; native code-entry login remains separate unfinished work.

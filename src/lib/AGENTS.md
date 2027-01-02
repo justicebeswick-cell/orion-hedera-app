@@ -15,3 +15,6 @@
 - SentX data needing a key goes through sentx.server.ts from the server functions in sentx.functions.ts (owner's SENTX_API_KEY with the X-Sentx-Project header; trades use the separate SENTX_AFFILIATE_KEY); rows are validated in sentx.ts, HBAR-priced only, and rarity is read from each collection's SentX list, so missing or hidden rarity shows no badge.
 - SentX prepares every buy, list and delist transaction, so sentx-trade.ts decodes and checks it before the key signs (a purchase pays at most the reviewed price and delivers that NFT; a listing allows only that one serial to the announced spender; smart-contract collections are refused); never sign marketplace bytes outside those checks.
 - The NFT hologram eases toward a target angle in one requestAnimationFrame loop, so inputs call aim(), never paint().
+
+# Practice wallet
+- The practice wallet (/demo, testnet-demo.ts) is the only testnet path: own throwaway key, mirror and client, never the keystore, so it cannot touch a real wallet.
