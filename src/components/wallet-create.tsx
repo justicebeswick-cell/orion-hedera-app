@@ -92,8 +92,8 @@ export function CreateWallet({ onPending, startWithEmail = false, onRestore }: {
           <Label>Choose your key type</Label>
           <p className="mb-3 text-xs text-muted-foreground">Both create 24 recovery words and keep your key on this device. This choice applies only to your new wallet.</p>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Wallet key type">
-            <Button role="radio" aria-checked={kind === "ecdsa"} variant={kind === "ecdsa" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ecdsa")}>ECDSA</Button>
-            <Button role="radio" aria-checked={kind === "ed25519"} variant={kind === "ed25519" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ed25519")}>Ed25519</Button>
+            <Button className="h-[46px] min-h-[46px] w-full rounded-full" role="radio" aria-checked={kind === "ecdsa"} variant={kind === "ecdsa" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ecdsa")}>ECDSA</Button>
+            <Button className="h-[46px] min-h-[46px] w-full rounded-full" role="radio" aria-checked={kind === "ed25519"} variant={kind === "ed25519" ? "default" : "outline"} disabled={busy} onClick={() => setKind("ed25519")}>Ed25519</Button>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{kind === "ecdsa" ? "Recommended for most people. Includes a 0x address for EVM compatibility and activation with your first HBAR transfer." : "A native Hedera key without an EVM address. An existing funded Hedera account must create your account using your public key; a normal exchange withdrawal cannot activate it."}</p>
         </Panel>

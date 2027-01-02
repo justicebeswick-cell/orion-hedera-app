@@ -406,3 +406,7 @@
 - [ ] Sender domain is verified; sending activation waits on publication of the email routes. Native code-entry login remains separate unfinished work.
 - [x] Branded contact forwarding: owner completed the Forward Email catch-all to Orion-Digital@outlook.com on January 2; the app already shows only the three branded addresses.
 - [ ] Delivery test: send a message from an outside account to support@, privacy@ and security@orion-hedera.app and confirm each lands in Orion-Digital@outlook.com.
+
+## Current visual refinements
+- [x] Refine other themes with dark complementary palettes; preserve Velvet Noir, Obsidian Pearl, Default and Dark. Theme selection checked on desktop and phone.
+- [x] Match both wallet key-type buttons to ECDSA's size; both selected states checked at desktop, phone and the owner's preview size.

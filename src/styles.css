@@ -2922,6 +2922,49 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .theme-swatch-ember { background: linear-gradient(145deg, oklch(0.79 0.12 75), oklch(0.17 0.05 60)); color: #fff; }
 .theme-swatch-pearl { background: linear-gradient(145deg, oklch(0.86 0.012 270), oklch(0.17 0.012 270)); color: #fff; }
 
+/* Refined dark colorways; Velvet Noir, Pearl and Default are intentionally excluded. */
+:root[data-theme="lavender"] { --palette-hue: 298; --palette-accent: oklch(0.77 0.12 298); --palette-pair: oklch(0.65 0.08 265); }
+:root[data-theme="sapphire"] { --palette-hue: 278; --palette-accent: oklch(0.73 0.14 277); --palette-pair: oklch(0.64 0.1 235); }
+:root[data-theme="jade"] { --palette-hue: 285; --palette-accent: oklch(0.79 0.09 172); --palette-pair: oklch(0.67 0.12 295); }
+:root[data-theme="rose"] { --palette-hue: 315; --palette-accent: oklch(0.78 0.105 330); --palette-pair: oklch(0.66 0.12 285); }
+:root[data-theme="ember"] { --palette-hue: 305; --palette-accent: oklch(0.8 0.09 78); --palette-pair: oklch(0.63 0.11 315); }
+:root[data-theme="moonlight"] { --palette-hue: 285; --palette-accent: oklch(0.79 0.075 282); --palette-pair: oklch(0.64 0.08 250); }
+:root[data-theme="royal"] { --palette-hue: 295; --palette-accent: oklch(0.71 0.17 295); --palette-pair: oklch(0.61 0.105 265); }
+:root[data-theme="plum"] { --palette-hue: 320; --palette-accent: oklch(0.75 0.13 320); --palette-pair: oklch(0.62 0.12 285); }
+:root[data-theme="blue"] { --palette-hue: 275; --palette-accent: oklch(0.72 0.145 265); --palette-pair: oklch(0.63 0.13 295); }
+:root:is([data-theme="lavender"], [data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="moonlight"], [data-theme="royal"], [data-theme="plum"], [data-theme="blue"]) {
+  --background: oklch(0.115 0.018 var(--palette-hue));
+  --primary: var(--palette-accent);
+  --primary-foreground: oklch(0.16 0.025 var(--palette-hue));
+  --graphite: oklch(0.21 0.022 var(--palette-hue));
+  --muted-foreground: oklch(0.74 0.018 var(--palette-hue));
+  --card: oklch(0.18 0.028 var(--palette-hue));
+  --home-canvas: radial-gradient(ellipse at 12% 0%, oklch(0.235 0.055 var(--palette-hue)), transparent 65%), radial-gradient(ellipse at 100% 80%, color-mix(in oklab, var(--palette-pair) 9%, transparent), transparent 65%), var(--background);
+  --glass-finish: linear-gradient(155deg, color-mix(in oklab, var(--palette-pair) 15%, var(--card)), oklch(0.15 0.023 var(--palette-hue)) 75%);
+  --glass-edge: color-mix(in oklab, var(--primary) 21%, transparent);
+  --glass-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent), 0 14px 34px -18px oklch(0 0 0 / 55%);
+  --card-finish: var(--glass-finish);
+  --card-border: var(--glass-edge);
+  --home-panel: var(--glass-finish);
+  --home-staking: var(--glass-finish);
+  --send-finish: var(--action-sheen), linear-gradient(140deg, var(--primary), color-mix(in oklab, var(--primary) 80%, var(--palette-pair)));
+  --swap-finish: var(--glass-finish);
+  --lavender-wash: var(--home-canvas);
+}
+/* Custom retains the owner's chosen colors, with quieter complementary glass. */
+:root[data-theme="custom"] {
+  --glass-finish: linear-gradient(155deg, color-mix(in oklab, var(--primary) 19%, var(--background)), color-mix(in oklab, var(--primary) 9%, var(--background)));
+  --glass-edge: color-mix(in oklab, var(--primary) 22%, transparent);
+  --home-panel: var(--glass-finish);
+  --home-staking: var(--glass-finish);
+  --card-finish: var(--glass-finish);
+}
+.theme-swatch-lavender { background: linear-gradient(145deg, oklch(0.77 0.12 298), oklch(0.17 0.04 298)); }
+.theme-swatch-sapphire { background: linear-gradient(145deg, oklch(0.73 0.14 277), oklch(0.17 0.04 278)); }
+.theme-swatch-jade { background: linear-gradient(145deg, oklch(0.79 0.09 172), oklch(0.2 0.05 285)); }
+.theme-swatch-rose { background: linear-gradient(145deg, oklch(0.78 0.105 330), oklch(0.18 0.045 315)); }
+.theme-swatch-ember { background: linear-gradient(145deg, oklch(0.8 0.09 78), oklch(0.18 0.045 305)); }
+
 /* Launch: the Hedera attribution as a quiet engraved lockup. */
 .launch-ignition .launch-tag { flex-direction: column; gap: 12px; margin-top: 14px; letter-spacing: .3em; white-space: nowrap; }
 .launch-tag-rule { display: block; width: 72px; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, oklch(0.96 0.025 298) 55%, transparent), transparent); }
