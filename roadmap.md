@@ -1,5 +1,8 @@
 # Orion Improvement Roadmap
 
+## Reference color theme (Jan 2)
+- [x] Rename the reference theme to Velvet Noir; desktop and phone checks confirm selection, exact reference colors and persistence after reload. Existing themes are preserved; 24 preference tests pass.
+
 ## Incoming SentX offers
 - [x] Add My offers as a dedicated Market section and account-scoped popups while Orion is open.
 - [x] Verify received offers, no duplicate alerts, outgoing-offer exclusions and empty/error states; 48 focused checks pass and My offers opens in the running app. Live receipt of a real new offer remains unverified.

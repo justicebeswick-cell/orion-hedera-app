@@ -4,7 +4,7 @@ import { z } from "zod";
 export const THEME_OPTIONS = [
   { id: "dark", label: "Default" },
   { id: "lavender", label: "Lavender" },
-  { id: "amethyst", label: "Amethyst" },
+  { id: "amethyst", label: "Velvet Noir" },
   { id: "custom", label: "Custom" },
 ] as const;
 export const DEFAULT_PREFERENCES = { currency: "USD", systemFormat: false, showWorth: true, showPrices: true, showReserve: true, autoTheme: false, theme: "dark", customColor: "#7a3fd6", customBackground: "#000000", hideSpam: false, hideFees: false, haptics: true, showChecksum: false, dock: "auto" as "auto" | "bottom" | "side" };
