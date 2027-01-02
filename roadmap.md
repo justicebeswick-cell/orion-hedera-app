@@ -1,5 +1,9 @@
 # Orion Improvement Roadmap
 
+## Green transaction confirmations (Jan 2)
+- [x] Restyle the shared completed-transaction seal as a green circle with a centered checkmark; use it for reward-claim confirmations too. Shared signing results cover sends, swaps, NFT actions and schedules; staking-node changes already use the same seal. Existing receipt details and reduced-motion behavior remain.
+- [x] Verify reward-claim completion and receipt/swap regressions: 27 focused checks passed. No real transaction signed, physical-phone check or publication performed.
+
 ## Receive access and Security wording (Jan 2)
 - [x] Remove the checked-backup restriction from Receive, keeping the new-wallet creation funding check unchanged; seven regression checks pass and the address/QR is visible in the running app at desktop and phone sizes.
 - [x] Remove the guessing-cost bullet and Audits/source-code/releases section from Security; verify their absence and renumber vulnerability reporting. Not published.

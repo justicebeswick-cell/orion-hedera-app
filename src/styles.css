@@ -2972,5 +2972,8 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 .demo-foot { text-align: center; font-size: 12px; line-height: 1.6; color: var(--muted-foreground); }
 
 /* Swipe back: a small glass chevron follows the finger in from the left edge. */
+.transaction-confirmation-seal { flex-shrink: 0; overflow: visible; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--success) 8%, transparent), transparent 72%); filter: drop-shadow(0 5px 16px color-mix(in oklab, var(--success) 15%, transparent)); }
+.transaction-confirmation-fill { fill: color-mix(in oklab, var(--success) 12%, var(--card)); }
+
 .swipe-back-hint { position: fixed; left: env(safe-area-inset-left); top: 50%; z-index: 80; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; opacity: 0; pointer-events: none; transform: translate3d(-44px, -50%, 0) scale(.8); color: var(--foreground); background: color-mix(in oklab, var(--background) 60%, transparent); border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent); backdrop-filter: blur(14px); box-shadow: 0 8px 24px -10px oklch(0 0 0 / 70%); will-change: transform, opacity; }
 .swipe-back-hint[data-ready="true"] { color: var(--primary-foreground); background: var(--primary); border-color: transparent; }

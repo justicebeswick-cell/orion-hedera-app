@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SealRing } from "@/components/aurion";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { hbar, HASHSCAN } from "@/lib/hedera";
 import { canClaimReward } from "@/lib/rewards";
@@ -59,8 +60,10 @@ export function ClaimRewards({ accountId, pendingReward, compact = false, appear
           <p className="text-xs text-muted-foreground">Pending estimate · Hedera determines the final payout. Network fee applies, capped at 2 ℏ; it may exceed a small reward. No Orion service fee.</p>
           {result ? (
             <div className="space-y-3" role="status">
+              <SealRing>
               <p className="text-success">{result.paidTinybar === null ? "Account update confirmed. Reward payout is awaiting mirror confirmation." : result.paidTinybar > 0 ? `Claimed ${hbar(result.paidTinybar)} ℏ` : "Account update confirmed. Hedera paid no rewards on this transaction."}</p>
               <Button asChild variant="link"><a href={`${HASHSCAN}/transaction/${result.timestamp ?? result.txId}`} target="_blank" rel="noreferrer">View receipt</a></Button>
+              </SealRing>
               <Button className="w-full" onClick={() => setOpen(false)}>Done</Button>
             </div>
           ) : !canClaimReward(pendingReward) ? (

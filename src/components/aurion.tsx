@@ -460,20 +460,21 @@ export function BindAccount({ onBind }: { onBind: (id: string) => void }) {
   );
 }
 
-/** Seal moment: violet ring draws in 420ms, then content fades in. */
+/** Shared confirmed-transaction seal; never used for pending or failed results. */
 export function SealRing({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   return (
-    <div className="flex flex-col items-center text-center">
-      <svg width="88" height="88" viewBox="0 0 88 88" className="mb-4">
+    <div className="transaction-confirmation flex flex-col items-center text-center">
+      <svg width="88" height="88" viewBox="0 0 88 88" className="transaction-confirmation-seal mb-4" role="img" aria-label="Transaction confirmed">
+        <circle cx="44" cy="44" r="38" className="transaction-confirmation-fill" />
         <motion.circle
-          cx="44" cy="44" r="38" fill="none" stroke="var(--color-primary)" strokeWidth="3"
+          cx="44" cy="44" r="38" fill="none" stroke="var(--success)" strokeWidth="2"
           initial={reduce ? { opacity: 0 } : { pathLength: 0 }}
           animate={reduce ? { opacity: 1 } : { pathLength: 1 }}
           transition={{ duration: reduce ? 0.16 : 0.42 }}
         />
         <motion.path
-          d="M29 45.5 L39.5 56 L60 34" fill="none" stroke="var(--color-primary)" strokeWidth="3.5"
+          d="M29 45.5 L39.5 56 L60 34" fill="none" stroke="var(--success)" strokeWidth="4"
           strokeLinecap="round" strokeLinejoin="round"
           initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
           animate={reduce ? { opacity: 1 } : { pathLength: 1, opacity: 1 }}
