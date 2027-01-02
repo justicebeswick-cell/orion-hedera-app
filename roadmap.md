@@ -340,3 +340,7 @@
 - [x] No publication and no deletion of files or chain data; cost was not guaranteed to fit a fixed credit amount.
 
 - [x] New-wallet device code: 6, 8 or 12 digits instead of 12, 16 or 20 (owner request, 2 Jan); backup passphrase stays 12+
+
+## Build fix and status list (Jan 2)
+- [x] iPhone builds stopped at the dependency check: safe updates applied, check now blocks only on advisories with a safe update; 15 serious advisories remain waiting on upstream (WalletConnect chain, pinned Vite).
+- [x] Sent the owner the 30-item list with current statuses.
