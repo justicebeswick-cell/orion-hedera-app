@@ -1,4 +1,4 @@
-import { checkSend, readBlocklist } from "./guard";
+import { checkSend, readBlocklist, recordSend } from "./guard";
 // Browser-only. Orion acting as a WalletConnect v2 wallet for Hedera mainnet dApps.
 import type { Wallet as HederaWeb3Wallet } from "@hashgraph/hedera-wallet-connect";
 import { WC_PROJECT_ID } from "./walletconnect";
@@ -251,6 +251,15 @@ export async function approveRequest(r: Req, accountId: string, passphrase: stri
   const key = meta.kind === "ed25519" ? sdk.PrivateKey.fromStringED25519(raw) : sdk.PrivateKey.fromStringECDSA(raw);
   const signer = w.getHederaWallet(IS_TESTNET ? wc.HederaChainId.Testnet : wc.HederaChainId.Mainnet, accountId, key.toStringDer());
   await w.executeSessionRequest(r.raw, signer);
+  // Count HBAR this account just sent through a connected app toward the daily limit right away.
+  let sent = 0;
+  if (body && typeof body === "object" && !(body instanceof Uint8Array)) {
+    for (const [account, value] of (body as any).hbarTransfers ?? []) {
+      const amount = Number(value.toBigNumber().toString());
+      if (amount < 0 && account.toString() === accountId) sent -= amount;
+    }
+  }
+  if (sent > 0) recordSend({ from: accountId, amount: sent });
   drop(r.id);
 }
 export async function rejectRequest(r: Req) {

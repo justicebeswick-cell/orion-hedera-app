@@ -362,3 +362,6 @@
 - [x] Build stuck in "queued": builds from each save piled up behind retries (not confirmed on GitHub); a new build now cancels older ones.
 - [x] 13 Pending payments and the Legacy switch made on another device are found on Hedera and can be cancelled (5 tests).
 - [x] 1 An existing schedule a DAPP asks to sign is read from Hedera and shown in full when it is a plain HBAR transfer; anything else stays blocked (2 tests).
+- [x] 8 Daily limit now also counts HBAR sent from other devices, connected apps and scheduled payments that ran, read from Hedera (4 tests). Token and NFT amounts still have no daily total.
+- [x] 8 Daily limit also counts HBAR sent from other devices, connected apps and scheduled payments that ran, read from Hedera (4 tests). Token and NFT amounts still have no daily total.
+- [ ] Pick up later (owner asked to pause for the build): 7 timeouts before a transaction ID exists, 15 other places the account ID is shown, 16 slower retries after wrong codes, 28 other screens at 12px, 11 re-pick day for older monthly schedules. 13, 1 and 8 are not yet checked in a browser.

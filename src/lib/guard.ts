@@ -86,6 +86,33 @@ function sentToday(from: string): number {
   return readSendLedger().reduce((s, r) => (r.from === from ? s + r.amount : s), 0);
 }
 
+/**
+ * HBAR this account really sent in the last 24 hours, read from Hedera. This
+ * counts sends from other devices, connected apps and scheduled payments that
+ * ran, which the device ledger alone cannot see. Returns null when Hedera
+ * cannot be read, so the caller falls back to the device ledger.
+ */
+export async function sentTodayOnChain(from: string, nowMs = Date.now()): Promise<number | null> {
+  const since = ((nowMs - DAY) / 1000).toFixed(9);
+  let path: string | null = `/api/v1/transactions?account.id=${encodeURIComponent(from)}&transactiontype=CRYPTOTRANSFER&result=success&type=debit&timestamp=gte:${since}&order=desc&limit=100`;
+  let tinybars = 0;
+  try {
+    for (let page = 0; page < 3 && path; page++) {
+      const r: Response = await fetch(`${MIRROR}${path}`);
+      if (!r.ok) return null;
+      const j: { transactions?: { transaction_id?: unknown; charged_tx_fee?: unknown; transfers?: { account?: unknown; amount?: unknown }[] }[]; links?: { next?: string | null } } = await r.json();
+      for (const tx of j.transactions ?? []) {
+        let out = 0;
+        for (const t of tx.transfers ?? []) if (t.account === from && typeof t.amount === "number" && t.amount < 0) out -= t.amount;
+        const paidFee = typeof tx.transaction_id === "string" && tx.transaction_id.startsWith(`${from}-`) && typeof tx.charged_tx_fee === "number" ? tx.charged_tx_fee : 0;
+        tinybars += Math.max(0, out - paidFee);
+      }
+      path = j.links?.next ?? null;
+    }
+  } catch { return null; }
+  return tinybars / 1e8;
+}
+
 /** Returns null when the send may go, or a reason naming the failing check. */
 export async function checkSend(from: string, to: string, amount: number, options: { allowNewAccount?: boolean } = {}): Promise<string | null> {
   const dest = normalizeRecipient(to, true);
@@ -94,7 +121,8 @@ export async function checkSend(from: string, to: string, amount: number, option
   const l = getLimits();
   if (dest === from) return "Recipient check: cannot send to yourself.";
   if (amount > l.perSend) return `Send limit: ${amount} ℏ is over your ${l.perSend} ℏ per-send cap.`;
-  const today = sentToday(from);
+  // The larger of the device ledger and Hedera's own record, so neither a cleared device nor a very recent send is missed.
+  const today = Math.max(sentToday(from), (await sentTodayOnChain(from)) ?? 0);
   if (today + amount > l.perDay) return `Daily limit: ${today} ℏ already sent today, cap is ${l.perDay} ℏ.`;
   const blocked = (value: string) => SCREEN_LIST.has(value) || readBlocklist().some((id) => id.toLowerCase() === value.toLowerCase());
   if (blocked(dest)) return `Screening: ${dest} is on the blocked list.`;

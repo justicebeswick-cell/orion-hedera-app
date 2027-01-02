@@ -22,7 +22,14 @@ const recipient = "0.0.456";
 
 /** Every send below passes the recipient screen; only the daily cap is under test. */
 function reachableRecipient() {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ account: recipient }), { status: 200 })));
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ account: recipient }), { status: 200 })));
+}
+
+/** Hedera reports these successful transfers for the wallet in the last 24 hours. */
+function hederaHistory(transactions: unknown[]) {
+  vi.stubGlobal("fetch", vi.fn(async (url: unknown) => String(url).includes("/transactions?")
+    ? new Response(JSON.stringify({ transactions, links: { next: null } }), { status: 200 })
+    : new Response(JSON.stringify({ account: recipient }), { status: 200 })));
 }
 
 beforeEach(() => {
@@ -69,6 +76,33 @@ describe("Completed sends keep counting toward the daily limit even after the ac
 
   it("Sends from a different wallet do not use up this wallet's daily limit", async () => {
     recordSend({ from: "0.0.999", amount: 5000 });
+
+    expect(await checkSend(account, alias, 1, { allowNewAccount: true })).toBeNull();
+  });
+
+  it("An owner who already sent 5000 ℏ today from another device or a connected app is stopped at the daily cap here", async () => {
+    hederaHistory([{ transaction_id: `${account}-1-1`, charged_tx_fee: 100_000, transfers: [{ account, amount: -500_000_100_000 }, { account: recipient, amount: 500_000_000_000 }, { account: "0.0.98", amount: 100_000 }] }]);
+
+    expect(await checkSend(account, alias, 1, { allowNewAccount: true })).toContain("Daily limit: 5000 ℏ already sent today");
+  });
+
+  it("A scheduled payment that ran today counts even though another account paid its network fee", async () => {
+    hederaHistory([{ transaction_id: "0.0.800-1-1", charged_tx_fee: 100_000, transfers: [{ account, amount: -500_000_000_000 }, { account: recipient, amount: 500_000_000_000 }] }]);
+
+    expect(await checkSend(account, alias, 1, { allowNewAccount: true })).toContain("Daily limit");
+  });
+
+  it("HBAR received today and network fees alone do not use up the daily limit", async () => {
+    hederaHistory([
+      { transaction_id: "0.0.456-1-1", charged_tx_fee: 100_000, transfers: [{ account: recipient, amount: -900_000_000_000 }, { account, amount: 900_000_000_000 }] },
+      { transaction_id: `${account}-2-2`, charged_tx_fee: 100_000, transfers: [{ account, amount: -100_000 }, { account: "0.0.98", amount: 100_000 }] },
+    ]);
+
+    expect(await checkSend(account, alias, 1, { allowNewAccount: true })).toBeNull();
+  });
+
+  it("An owner under the cap on this device can still send when Hedera's history cannot be read", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: unknown) => String(url).includes("/transactions?") ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ account: recipient }), { status: 200 })));
 
     expect(await checkSend(account, alias, 1, { allowNewAccount: true })).toBeNull();
   });
