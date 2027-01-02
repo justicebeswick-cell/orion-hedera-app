@@ -327,9 +327,9 @@
 ## Uploaded safety fixes (Jan 2)
 - [x] Confirm code findings and apply compatible signing, secret-screening, budget, schedule-state, backup-gate, slippage, phone and disclosure fixes without modifying wallet encryption/formats.
 - [x] Keep Outlook support and separate swap fees as chosen; retain existing shared limits instead of custom counters.
-- [x] Verify the latest complete regression suite (107 files/615 tests), final targeted checks and real 1280px/320px browser controls.
-- [ ] Finish native packaging after disabling prerender-only query GC timers; the web build passed, and the full regression run is in progress.
-- [ ] Deliver the 30-item report after final checks; draft at docs/SAFETY-FIX-REPORT.md distinguishes fixed and unfinished work.
+- [x] Verify the final complete regression suite (108 files/617 tests), final targeted checks and real 1280px/320px browser controls.
+- [x] Final web build and native SPA packaging both passed after the prerender-only query timer and Swap Max reserve fixes; no native server directory is packaged.
+- [x] Deliver the 30-item report with exact statuses, code/test evidence, dependency advisories and manual checks; no claim that all 30 are fixed.
 - [ ] New-device schedule reconstruction, exhaustive ambiguous-timeout reconciliation, complete connected-app daily accounting, stronger reset-resistant retry delays and nonce/metadata-proxy CSP migration remain unimplemented; no claim of full readiness.
 - [ ] Hosting Visitor analytics and Click tracking remain enabled; owner action required to turn them off.
 - [ ] Dependency scan remains non-clean after the supported patch command made no changes; upstream compatible updates are needed for parse5, es-toolkit and the pinned Hiero bn.js copies.

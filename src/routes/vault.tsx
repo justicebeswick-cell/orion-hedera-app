@@ -486,8 +486,11 @@ function SwapPanel({ id, tinybar, onSwapped }: { id: string; tinybar: number | n
           <span className="swap-balance flex min-w-0 items-center gap-2"><span className="tnum">Balance {balIn.data != null ? swapDisplayAmount(balIn.data, tIn.decimals) : "—"}</span>
             <Button variant="ghost" type="button" className="vault-max" onClick={() => {
               if (!balIn.data) return;
-              // Keep 3 HBAR back for network and service fees when paying in HBAR.
-              const max = tIn.id === "HBAR" ? balIn.data - 300_000_000n : balIn.data;
+              // Reserve maximum swap/association/fee-transfer costs, plus the service fee.
+              const remaining = balIn.data - 1_300_000_000n;
+              const max = tIn.id === "HBAR"
+                ? remaining * 10_000n / (id === TREASURY ? 10_000n : 10_050n)
+                : balIn.data;
               if (max > 0n) setAmt(exactSwapInput(max, tIn.decimals));
             }}>Max</Button></span></div>
         <div className="swap-figure-row mt-1">
