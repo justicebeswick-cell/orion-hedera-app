@@ -16,6 +16,8 @@ import {
   HEDERA_SCHEDULE_LIMITS,
   computeOnChainDates,
   describeScheduleSummary,
+  discoverSchedules,
+  mergeDiscovered,
   fetchScheduleStatus,
   readSched,
   scheduleHorizon,
@@ -82,6 +84,23 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
     refetchInterval: 30_000,
   });
 
+  // Hedera is the record of truth: payments made on another device, or whose
+  // confirmation never reached this one, are found there and added to the list.
+  const onChain = useQuery({
+    queryKey: ["sched-discover", id],
+    queryFn: () => discoverSchedules(id),
+    refetchInterval: 60_000,
+  });
+  const [restored, setRestored] = useState(0);
+  useEffect(() => {
+    if (!onChain.data) return;
+    const merged = mergeDiscovered(readSched(), onChain.data.found);
+    if (!merged.added.length) return;
+    writeSched(merged.store);
+    setData(merged.store);
+    setRestored((count) => count + merged.added.length);
+  }, [onChain.data]);
+
   const min = new Date(Date.now() + HEDERA_SCHEDULE_LIMITS.minLeadMinutes * 60_000);
   const max = new Date(scheduleHorizon());
   const at = when ? new Date(when) : null;
@@ -106,7 +125,7 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
       setProgress(`Scheduling payment ${i + 1} of ${dates.length}…`);
       const days = (d.getTime() - Date.now()) / 86_400_000;
       let r;
-      try { r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`); } catch (error) { setProgress(""); setRecovery(`${made.length} payment(s) confirmed before this failure. Review the saved payments and Hedera before retrying the batch.`); throw error; }
+      try { r = await armSwitch(id, payTo, amount, days, pass, `orion:v1 scheduled${note ? " · " + note.slice(0, 60) : ""}`); } catch (error) { setProgress(""); setRecovery(`${made.length} payment(s) confirmed before this failure. Orion is checking Hedera for any payment that was created without a confirmation; wait for that check before retrying the batch.`); void onChain.refetch(); throw error; }
       made.push({ scheduleId: r.scheduleId, to: payTo, amount, at: r.expiry, memo: note, series, txId: r.txId, remindHours: remind });
       // Save every confirmed schedule immediately so partial batches remain cancelable.
       const current = readSched();
@@ -140,6 +159,25 @@ export function SchedulePanel({ id, tinybar }: { id: string; tinybar: number | n
   return (
     <Panel className="vault-payments-tool">
       {recovery && <p role="alert" className="mb-3 text-sm text-destructive">{recovery}</p>}
+      {restored > 0 && (
+        <p role="status" className="mb-3 rounded-xl border border-border/70 bg-secondary/30 p-3 text-xs text-foreground">
+          Found {restored} scheduled payment{restored === 1 ? "" : "s"} on Hedera that this device had no record of. {restored === 1 ? "It is" : "They are"} listed below and can be cancelled here. Repeat settings are not stored on Hedera, so set a repeat up again if you want more payments after these.
+        </p>
+      )}
+      {(onChain.isError || (onChain.data && !onChain.data.complete)) && (
+        <div role="alert" className="mb-3 rounded-xl border border-border/70 bg-secondary/30 p-3 text-xs text-foreground">
+          <p>Orion could not finish checking Hedera for scheduled payments made on another device. The list below may be incomplete.</p>
+          <Button type="button" variant="outline" size="sm" className="mt-2" disabled={onChain.isFetching} onClick={() => void onChain.refetch()}>
+            {onChain.isFetching ? "Checking Hedera…" : "Check Hedera again"}
+          </Button>
+        </div>
+      )}
+      {!!onChain.data?.unreadable && (
+        <p role="status" className="mb-3 rounded-xl border border-border/70 bg-secondary/30 p-3 text-xs text-foreground">
+          {onChain.data.unreadable} scheduled action{onChain.data.unreadable === 1 ? "" : "s"} from this wallet could not be read as a simple HBAR payment, so {onChain.data.unreadable === 1 ? "it is" : "they are"} not listed here.{" "}
+          <a className="text-signal" target="_blank" rel="noreferrer" href={`${HASHSCAN}/account/${id}`}>Review this account on HashScan</a>.
+        </p>
+      )}
       <div className="vault-tool-heading"><span className="vault-tool-icon"><CalendarClock size={23} /></span><div><h2>Plan a payment</h2><p>One-time or recurring</p></div><span className="vault-network">Mainnet</span></div>
       <FirstTimeTip tip="schedule" />
       <p className="mb-3 text-xs text-muted-foreground">

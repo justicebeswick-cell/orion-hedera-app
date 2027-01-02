@@ -5,6 +5,8 @@ import { WC_PROJECT_ID } from "./walletconnect";
 import { readKeystoreMeta, unlockKeystore } from "./keystore";
 import { IS_TESTNET, NETWORK } from "./network";
 import { WALLET_CONNECTION_ICON } from "./themed-icon";
+import { MIRROR } from "./hedera";
+import { decodeHbarMoves } from "./schedules";
 
 export type Proposal = { kind: "proposal"; id: number; name: string; url: string; icon?: string; methods: string[]; verify: "verified" | "unverified" | "mismatch" | "scam"; raw: any };
 export type ReqPreview = {
@@ -18,7 +20,26 @@ export type ReqPreview = {
   /** High-risk request (allowances, key changes, deletions, raw bytes): red banner and countdown. */
   danger?: string;
 };
-export type Req = { kind: "request"; id: number; topic: string; dapp: string; method: string; lines: string[]; preview: ReqPreview; raw: any };
+export type Req = { kind: "request"; id: number; topic: string; dapp: string; method: string; lines: string[]; preview: ReqPreview; raw: any; resolved?: ResolvedSchedule };
+/** An existing schedule read from Hedera so its full effect can be shown before the owner adds a signature. */
+export type ResolvedSchedule = { scheduleId: string; moves: { account: string; tinybars: bigint }[]; memo: string; expiresAt: string; body: string };
+
+/** Load the schedule an app wants signed. Returns a reason string when its effect cannot be shown in full. */
+export async function resolveSchedule(scheduleId: string): Promise<ResolvedSchedule | string> {
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/schedules/${encodeURIComponent(scheduleId)}`);
+    if (!r.ok) return "The schedule could not be loaded from Hedera.";
+    const j = await r.json();
+    if (j.schedule_id !== scheduleId) return "Hedera returned a different schedule.";
+    if (j.deleted) return "This schedule was already cancelled.";
+    if (j.executed_timestamp) return "This schedule already ran.";
+    const body = typeof j.transaction_body === "string" ? j.transaction_body : "";
+    const moves = decodeHbarMoves(body);
+    if (!moves) return "This schedule is not a plain HBAR transfer, so its complete effect cannot be shown.";
+    const expires = Number(j.expiration_time) * 1000;
+    return { scheduleId, moves, memo: typeof j.memo === "string" ? j.memo : "", expiresAt: Number.isFinite(expires) ? new Date(expires).toISOString() : "", body };
+  } catch { return "The schedule could not be loaded from Hedera."; }
+}
 export type Session = { topic: string; name: string; url: string; icon?: string };
 export type State = { ready: boolean; error: string; pending: (Proposal | Req)[]; sessions: Session[] };
 
@@ -36,7 +57,7 @@ function refreshSessions() {
   set({ sessions: Object.values(wallet.getActiveSessions()).map((s: any) => ({ topic: s.topic, name: s.peer.metadata.name, url: s.peer.metadata.url, icon: s.peer.metadata.icons?.[0] })) });
 }
 
-export function describe(body: any, method: string, depth = 0): { lines: string[]; preview: ReqPreview } {
+export function describe(body: any, method: string, depth = 0, resolved?: ResolvedSchedule): { lines: string[]; preview: ReqPreview } {
   const blocked = (reason: string, lines: string[] = []) => ({ lines: ["Approval blocked", ...lines, reason], preview: { action: "Undecoded request", blocked: true, danger: reason, warnings: ["Reject this request. Ask the app for a supported, fully decoded transaction."] } });
   if (!body || body instanceof Uint8Array || depth > 3) return blocked("Orion cannot fully decode this request. Blind signing is disabled.");
   if (typeof body === "string") {
@@ -91,7 +112,18 @@ export function describe(body: any, method: string, depth = 0): { lines: string[
     if (name === "AccountDelete") lines.push(`Delete account ${text(body.accountId)} → remaining balance recipient ${text(body.transferAccountId)}`);
     if (name === "TokenAssociate" || name === "TokenDissociate") lines.push(`Account ${text(body.accountId)} · tokens ${body.tokenIds.map(text).join(", ")}`);
     if (name === "ScheduleDelete" || name === "ScheduleSign") lines.push(`Schedule: ${text(body.scheduleId)}`);
-    if (name === "ScheduleSign") return blocked("The scheduled inner transaction has not been resolved. Schedule signing is disabled.", lines);
+    if (name === "ScheduleSign") {
+      if (!resolved || resolved.scheduleId !== text(body.scheduleId)) return blocked("The scheduled inner transaction has not been resolved. Schedule signing is disabled.", lines);
+      lines.push("Scheduled inner transaction (read from Hedera):", "Action: Transfer");
+      for (const move of resolved.moves) {
+        const hbar = Number(move.tinybars) / 1e8;
+        lines.push(`HBAR ${hbar < 0 ? "sender" : "recipient"} ${move.account}: ${hbar} ℏ`);
+        if (hbar > 0) { amountHbar += hbar; recipient ??= move.account; }
+      }
+      if (resolved.memo) lines.push(`Schedule memo: ${resolved.memo}`);
+      if (resolved.expiresAt) lines.push(`Schedule expiry: ${resolved.expiresAt}`);
+      danger = "Your signature lets this scheduled transfer run once every required party has signed.";
+    }
     if (name === "ScheduleCreate") {
       lines.push(`Schedule admin public key: ${body.adminKey ? text(body.adminKey) : "none"}`);
       lines.push(`Schedule expiry: ${body.expirationTime ? text(body.expirationTime) : "network default"} · wait for expiry: ${body.waitForExpiry}`);
@@ -141,8 +173,17 @@ export async function startWallet() {
       try {
         const parsed = w.parseSessionRequest(e);
         const s = w.getActiveSessions()[e.topic];
-        const described = describe(parsed.body, parsed.method);
-        set({ pending: [...state.pending, { kind: "request", id: e.id, topic: e.topic, dapp: s?.peer.metadata.name ?? "dApp", method: parsed.method, lines: described.lines, preview: described.preview, raw: e }] });
+        const add = (resolved?: ResolvedSchedule | string) => {
+          const found = typeof resolved === "object" ? resolved : undefined;
+          const described = describe(parsed.body, parsed.method, 0, found);
+          const lines = typeof resolved === "string" ? [...described.lines, resolved] : described.lines;
+          set({ pending: [...state.pending, { kind: "request", id: e.id, topic: e.topic, dapp: s?.peer.metadata.name ?? "dApp", method: parsed.method, lines, preview: described.preview, raw: e, ...(found ? { resolved: found } : {}) }] });
+        };
+        const body: any = parsed.body;
+        let isScheduleSign = false;
+        try { isScheduleSign = typeof body === "object" && !(body instanceof Uint8Array) && body?._getTransactionDataCase?.() === "scheduleSign" && !!body.scheduleId; } catch { /* described as undecoded below */ }
+        if (isScheduleSign) void resolveSchedule(body.scheduleId.toString()).then(add, () => add());
+        else add();
       } catch (err) { void w.rejectSessionRequest(e, { code: 5100, message: (err as Error).message }); }
     });
     w.on("session_delete", refreshSessions);
@@ -175,7 +216,20 @@ export async function approveRequest(r: Req, accountId: string, passphrase: stri
   if (r.preview.blocked) throw new Error("Approval blocked: this request cannot be fully decoded.");
   const w = await startWallet();
   const decoded = w.parseSessionRequest(r.raw);
-  if (describe(decoded.body, decoded.method).preview.blocked) throw new Error("Approval blocked: this request cannot be fully decoded.");
+  // A schedule is read again at approval time: it must still be live and identical to what was reviewed.
+  let fresh: ResolvedSchedule | undefined;
+  if (r.resolved) {
+    const again = await resolveSchedule(r.resolved.scheduleId);
+    if (typeof again === "string") throw new Error(`Approval blocked: ${again}`);
+    if (again.body !== r.resolved.body) throw new Error("Approval blocked: the schedule changed after you reviewed it.");
+    fresh = again;
+    for (const move of again.moves) {
+      if (move.tinybars <= 0n || move.account === accountId) continue;
+      const reason = await checkSend(accountId, move.account, Number(move.tinybars) / 1e8);
+      if (reason) throw new Error(reason);
+    }
+  }
+  if (describe(decoded.body, decoded.method, 0, fresh).preview.blocked) throw new Error("Approval blocked: this request cannot be fully decoded.");
   const body = decoded.body;
   if (body && typeof body === "object" && !(body instanceof Uint8Array)) {
     const blockedIds = new Set(readBlocklist());

@@ -6,6 +6,12 @@ on:
     branches:
       - main
 
+# Only the newest save matters: a new build cancels older ones still queued or running,
+# so builds never pile up behind out-of-date retries.
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     # macos-15 / macos-26 / macos-latest ship Xcode 26 and the iOS 26 SDK.

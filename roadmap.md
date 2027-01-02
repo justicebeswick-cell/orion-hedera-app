@@ -359,3 +359,6 @@
 - [ ] 10 Fee stays a separate transfer by owner choice; cannot be made all-or-nothing
 - [ ] 24 Cleanup stays off; a safe cleanup needs owner approval
 - [x] iPhone build failed again at the dependency check: the build machine's older npm marked 5 packages "fix available" that no safe update changes; the check now tries the safe update on a copy and blocks only if it really removes an advisory. Verified with npm 10.9 and npm 11, and it still fails on the old lock file.
+- [x] Build stuck in "queued": builds from each save piled up behind retries (not confirmed on GitHub); a new build now cancels older ones.
+- [x] 13 Pending payments and the Legacy switch made on another device are found on Hedera and can be cancelled (5 tests).
+- [x] 1 An existing schedule a DAPP asks to sign is read from Hedera and shown in full when it is a plain HBAR transfer; anything else stays blocked (2 tests).

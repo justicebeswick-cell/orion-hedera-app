@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Shell, Panel, Label, SignButton } from "@/components/aurion";
 import { parseTypedAccountId } from "@/lib/recipient";
 import { useAccount } from "@/lib/account";
 import { armSwitch, deleteSchedule } from "@/lib/signer";
 import { audit, checkSend } from "@/lib/guard";
+import { discoverSchedules } from "@/lib/schedules";
 
 export const Route = createFileRoute("/legacy")({
   head: () => ({
@@ -34,6 +35,21 @@ function Legacy() {
   const [armed, setArmed] = useState<Armed | null>(null);
   useEffect(() => { try { setArmed(JSON.parse(localStorage.getItem(KEY) ?? "null")); } catch { /* none */ } }, []);
   const save = (a: Armed | null) => { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); setArmed(a); };
+  // A switch set up on another device lives on Hedera, not on this one: find it so it can be checked in or turned off here.
+  const [restoredSwitch, setRestoredSwitch] = useState(false);
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const findOnHedera = useCallback(async () => {
+    if (!id || localStorage.getItem(KEY)) return;
+    const result = await discoverSchedules(id);
+    const live = result.found.filter((s) => s.kind === "legacy").sort((a, b) => b.at.localeCompare(a.at))[0];
+    setLookupFailed(!result.complete && !live);
+    if (!live || localStorage.getItem(KEY)) return;
+    const found = { scheduleId: live.scheduleId, heir: live.to, amount: live.amount, expiry: live.at };
+    localStorage.setItem(KEY, JSON.stringify(found));
+    setArmed(found);
+    setRestoredSwitch(true);
+  }, [id]);
+  useEffect(() => { void findOnHedera(); }, [findOnHedera]);
   const heirId = parseTypedAccountId(heir);
   const ready = !!id && !!heirId && Number(amount) > 0 && heirId !== id;
   const daysLeft = armed ? Math.max(0, Math.ceil((new Date(armed.expiry).getTime() - Date.now()) / 86_400_000)) : 0;
@@ -52,6 +68,13 @@ function Legacy() {
       </Panel>
 
       {recovery && <Panel className="mt-4"><p role="alert">{recovery}</p></Panel>}
+      {restoredSwitch && <Panel className="mt-4"><p role="status" className="text-sm">Found your switch on Hedera. It was set up on another device and can be checked in or turned off here.</p></Panel>}
+      {lookupFailed && !armed && (
+        <Panel className="mt-4">
+          <p role="alert" className="text-sm">Orion could not check Hedera for a switch set up on another device. Check again before setting up a new one, so you do not end up with two.</p>
+          <button type="button" className="mt-3 rounded-lg border border-border px-3 py-2 text-sm" onClick={() => void findOnHedera()}>Check Hedera again</button>
+        </Panel>
+      )}
       {armed ? (
         <Panel className="mt-4">
           <Label>Switch is on</Label>

@@ -46,6 +46,18 @@ describe("Connected apps show transaction effects and cannot request blind signi
     expect(screen.getByRole("alert")).toHaveTextContent("Schedule signing is disabled");
     expect(screen.getByRole("button", { name: /Approve|Wait/ })).toBeDisabled();
   });
+  it("An owner sees who pays and who receives when an app asks to sign an existing schedule read from Hedera", () => {
+    const resolved = { scheduleId: "0.0.9001", moves: [{ account: "0.0.1001", tinybars: -500000000n }, { account: "0.0.2002", tinybars: 500000000n }], memo: "invoice 7", expiresAt: "2027-02-01T00:00:00.000Z", body: "synthetic" };
+    const review = describeTransaction(new ScheduleSignTransaction().setScheduleId("0.0.9001"), "hedera_signAndExecuteTransaction", 0, resolved);
+    expect(review.preview.blocked).toBeUndefined();
+    expect(review.preview).toMatchObject({ amountHbar: 5, recipient: "0.0.2002" });
+    expect(review.preview.danger).toContain("scheduled transfer");
+    expect(review.lines).toEqual(expect.arrayContaining(["HBAR sender 0.0.1001: -5 ℏ", "HBAR recipient 0.0.2002: 5 ℏ", "Schedule memo: invoice 7"]));
+  });
+  it("An owner cannot approve ScheduleSign when Hedera returned a different schedule than the app asked for", () => {
+    const other = { scheduleId: "0.0.9999", moves: [{ account: "0.0.1001", tinybars: -1n }, { account: "0.0.2002", tinybars: 1n }], memo: "", expiresAt: "", body: "synthetic" };
+    expect(describeTransaction(new ScheduleSignTransaction().setScheduleId("0.0.9001"), "hedera_signAndExecuteTransaction", 0, other).preview.blocked).toBe(true);
+  });
   it("An owner cannot approve raw undecoded transaction bytes", async () => {
     await open(new Uint8Array([1, 2, 3]));
     expect(screen.getByRole("alert")).toHaveTextContent("Blind signing is disabled");
