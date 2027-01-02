@@ -396,4 +396,5 @@
 - [x] Apply Orion styling and include verification codes alongside existing confirmation links; branded support is now the reply/support contact.
 - [x] Test email rendering, unsigned-call rejection and preview authorization: 36 focused tests pass; desktop/phone previews and protected endpoints checked in the running app.
 - [ ] Sender domain is verified; sending activation waits on publication of the email routes. Native code-entry login remains separate unfinished work.
-- [ ] Branded contact forwarding: DNS verified by Forward Email; owner still needs to create support/privacy/security aliases to Outlook and confirm receipt of test messages.
+- [x] Branded contact forwarding: owner completed the Forward Email catch-all to Orion-Digital@outlook.com on January 2; the app already shows only the three branded addresses.
+- [ ] Delivery test: send a message from an outside account to support@, privacy@ and security@orion-hedera.app and confirm each lands in Orion-Digital@outlook.com.
