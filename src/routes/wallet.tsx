@@ -1,5 +1,5 @@
 import { FundingBackupGate } from "@/components/funding-backup-gate";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Shell, Panel, Label, BindAccount } from "@/components/aurion";
@@ -11,7 +11,7 @@ import {
 import { EXCHANGES } from "@/lib/exchanges";
 import { decryptEncryptedBackup, markEncryptedBackupSaved } from "@/lib/recovery";
 import { CREATE_STEPS, CreateWallet, Passphrase, SetupProgress } from "@/components/wallet-create";
-import { ExternalLink, Check, Copy } from "lucide-react";
+import { ExternalLink, Check, Copy, FlaskConical } from "lucide-react";
 import { EmailRestore, VerifiedEmailCard } from "@/components/verified-email";
 import { isNativeApp } from "@/lib/native";
 
@@ -77,6 +77,10 @@ function Wallet() {
           : "Face ID / fingerprint signing works once the wallet's key is saved on this device."}
       </p>
       {mode === "create" && <CreateWallet onPending={setPending} startWithEmail={setup === "email"} onRestore={() => { setEmailRestore(true); setMode("import"); }} />}
+      {mode === "create" && <div className="mt-6 border-t border-border pt-5 text-center">
+        <Link to="/demo" className="btn-ghost flex w-full items-center justify-center gap-2 py-3 text-sm"><FlaskConical size={17} aria-hidden="true" />Explore testnet wallet</Link>
+        <p className="mt-2 text-xs text-muted-foreground">Try Orion with free test HBAR before creating your real wallet.</p>
+      </div>}
       {mode === "import" && <Import onDone={done} startWithEmail={emailRestore} />}
       {mode === "watch" && <BindAccount onBind={done} />}
     </Shell>

@@ -410,3 +410,5 @@
 ## Current visual refinements
 - [x] Refine other themes with dark complementary palettes; preserve Velvet Noir, Obsidian Pearl, Default and Dark. Theme selection checked on desktop and phone.
 - [x] Match both wallet key-type buttons to ECDSA's size; both selected states checked at desktop, phone and the owner's preview size.
+- [x] Keep the unfolded Home chart directly beneath actions when switching to a long NFT list; verified with 24 mock NFTs, with zero change in chart spacing.
+- [x] Add Explore testnet wallet to the bottom of Create a wallet; phone navigation and five practice-wallet tests pass.
