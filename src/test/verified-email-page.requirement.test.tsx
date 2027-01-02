@@ -131,4 +131,41 @@ describe("A wallet can be verified with an email and restored from its email bac
     fireEvent.click(await screen.findByRole("button", { name: "Bring my wallet back" }));
     expect(onRestore).toHaveBeenCalled();
   });
+  it("An owner of an existing wallet who has not confirmed an email is asked for one in Accounts", async () => {
+    vi.resetModules();
+    const m = await import("@/components/email-recovery-link");
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><m.EmailRecoveryLink meta={meta} returnPath="/settings?open=accounts" /></QueryClientProvider>);
+    fireEvent.change(await screen.findByLabelText("Email address"), { target: { value: "owner@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Email me a confirmation link" }));
+    expect(await screen.findByText("Check your inbox")).toBeInTheDocument();
+    expect(cloud.rows).toEqual([]);
+  });
+
+  it("An owner who links a confirmed email to an existing wallet gets a recovery copy saved with it", async () => {
+    cloud.email = "owner@example.com";
+    vi.resetModules();
+    const m = await import("@/components/email-recovery-link");
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><m.EmailRecoveryLink meta={meta} returnPath="/settings?open=accounts" /></QueryClientProvider>);
+    const link = await screen.findByRole("button", { name: "Link this email" });
+    expect(link).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Device code"), { target: { value: "482917" } });
+    fireEvent.change(screen.getByLabelText("Recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.click(link);
+    expect(await screen.findByText("Linked")).toBeInTheDocument();
+    expect(screen.getByText(/Restore → Email/)).toBeInTheDocument();
+    expect(cloud.rows).toEqual([expect.objectContaining({ public_key: KEY, account_id: "0.0.1001", backup: JSON.stringify(JSON.parse(ENCRYPTED)) })]);
+  });
+
+  it("An owner whose two recovery passphrases differ cannot link the email", async () => {
+    cloud.email = "owner@example.com";
+    vi.resetModules();
+    const m = await import("@/components/email-recovery-link");
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><m.EmailRecoveryLink meta={meta} returnPath="/settings?open=accounts" /></QueryClientProvider>);
+    fireEvent.change(await screen.findByLabelText("Device code"), { target: { value: "482917" } });
+    fireEvent.change(screen.getByLabelText("Recovery passphrase"), { target: { value: "a long passphrase" } });
+    fireEvent.change(screen.getByLabelText("Confirm recovery passphrase"), { target: { value: "another passphrase" } });
+    expect(screen.getByRole("button", { name: "Link this email" })).toBeDisabled();
+    expect(cloud.rows).toEqual([]);
+  });
 });

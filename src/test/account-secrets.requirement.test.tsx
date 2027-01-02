@@ -12,7 +12,7 @@ vi.mock("@/lib/guard", () => ({ audit: device.audit }));
 vi.mock("@/lib/clipboard", () => ({ copySensitive: vi.fn(async () => {}) }));
 vi.mock("@/lib/biometric", () => ({ bioRemove: vi.fn() }));
 vi.mock("@/lib/account", () => ({ useAccount: () => ({ id: "0.0.1001", bind: vi.fn() }) }));
-vi.mock("@/components/verified-email", () => ({ VerifiedEmailCard: () => null }));
+vi.mock("@/components/email-recovery-link", () => ({ EmailRecoveryLink: () => null }));
 vi.mock("@/components/aurion", () => ({ Panel: ({ children }: { children: React.ReactNode }) => <section>{children}</section>, Label: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2> }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, Copy, Eye, EyeOff, KeyRound, Pencil, ShieldAlert, Trash2, Wallet } from "lucide-react";
 import { Panel, Label } from "@/components/aurion";
 import { Button } from "@/components/ui/button";
-import { VerifiedEmailCard } from "@/components/verified-email";
+import { EmailRecoveryLink } from "@/components/email-recovery-link";
 import { useAccount } from "@/lib/account";
 import { bioRemove } from "@/lib/biometric";
 import { copySensitive } from "@/lib/clipboard";
@@ -143,7 +143,7 @@ export function AccountManager() {
         </div>
       </Panel>
 
-      {meta && <VerifiedEmailCard meta={meta} returnPath="/settings?open=accounts" title="Linked email" />}
+      {meta && <EmailRecoveryLink meta={meta} returnPath="/settings?open=accounts" />}
 
       {meta && <Panel>
         <Label>Keys to this wallet</Label>
