@@ -1560,9 +1560,9 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   --dock-matte-edge: oklch(1 0 0 / 17%);
   --dock-matte-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), inset 0 -1px 0 oklch(1 0 0 / 3%), 0 8px 28px -12px oklch(0 0 0 / 45%);
   --dock-matte-selected: color-mix(in oklab, var(--background) 68%, transparent);
-  --dock-lens-fill: radial-gradient(120% 90% at 28% 10%, color-mix(in oklab, var(--foreground) 15%, transparent), transparent 52%), color-mix(in oklab, var(--foreground) 7%, transparent);
-  --dock-lens-rim: conic-gradient(from 210deg, transparent 0 8%, oklch(0.88 0.09 225 / 70%) 15%, oklch(0.9 0.08 85 / 62%) 22%, oklch(0.83 0.1 350 / 58%) 29%, transparent 40% 68%, color-mix(in oklab, var(--foreground) 42%, transparent) 82%, transparent 96%);
-  --dock-lens-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 24%, transparent), inset 0 -1px 1px color-mix(in oklab, var(--foreground) 9%, transparent), 0 5px 14px -8px color-mix(in oklab, var(--launch) 85%, transparent);
+  --dock-lens-fill: radial-gradient(110% 80% at 18% 0%, color-mix(in oklab, var(--foreground) 19%, transparent), transparent 58%), linear-gradient(145deg, color-mix(in oklab, var(--primary) 12%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent) 48%, color-mix(in oklab, var(--primary) 8%, transparent));
+  --dock-lens-rim: conic-gradient(from 205deg, transparent 0 7%, color-mix(in oklab, var(--primary) 40%, transparent) 16%, color-mix(in oklab, var(--foreground) 70%, transparent) 24%, color-mix(in oklab, var(--foreground) 16%, transparent) 38%, transparent 50% 65%, color-mix(in oklab, var(--primary) 35%, transparent) 78%, color-mix(in oklab, var(--foreground) 50%, transparent) 86%, transparent 98%);
+  --dock-lens-shadow: inset 0 1px 1px color-mix(in oklab, var(--foreground) 30%, transparent), inset 0 -1px 2px color-mix(in oklab, var(--primary) 13%, transparent), inset 1px 0 2px color-mix(in oklab, var(--foreground) 8%, transparent), 0 6px 16px -9px oklch(0 0 0 / 65%), 0 0 18px -9px color-mix(in oklab, var(--primary) 24%, transparent);
 }
 /* A single floating capsule in either orientation; only its footprint blurs
    the page. No opaque full-width backing or reserved side column. */
@@ -1616,8 +1616,8 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 :root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link > svg { transform: translateY(-6px); }
 :root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-label { opacity: 1; transform: none; }
-:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] > svg { transform: translateY(-7px) scale(1.2); }
-:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] .dock-label { transform: scale(1.08); }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] > svg { transform: translateY(-7px) scale(1.12); }
+:root[data-dock="side"] .app-dock-nav[data-engaged="true"] .dock-link[data-preview="true"] .dock-label { transform: scale(1.04); }
 .app-dock-nav .dock-link { color: var(--foreground); }
 :root .app-dock-nav .dock-link.dock-active {
   color: var(--primary); background: var(--dock-matte-selected);
@@ -1649,7 +1649,7 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
 }
 .app-dock-nav .dock-glide::after {
   content: ""; position: absolute; inset: 1px; border-radius: inherit;
-  background: radial-gradient(90% 55% at 50% 0%, color-mix(in oklab, var(--foreground) 13%, transparent), transparent 72%);
+  background: radial-gradient(110% 45% at 30% 0%, color-mix(in oklab, var(--foreground) 20%, transparent), transparent 75%), radial-gradient(90% 35% at 80% 100%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 80%);
 }
 .app-dock-nav .dock-link > svg,
 .app-dock-nav .dock-link .dock-label {
@@ -1657,10 +1657,10 @@ body { padding-left: 0 !important; padding-right: 0 !important; }
   transform-origin: center;
 }
 .app-dock-nav .dock-link[data-preview="true"] { color: var(--foreground); }
-.app-dock-nav .dock-link[data-preview="true"] > svg { transform: translateY(-1px) scale(1.22); }
+.app-dock-nav .dock-link[data-preview="true"] > svg { transform: translateY(-2px) scale(1.12); }
 .app-dock-nav .dock-link[data-preview="true"] .dock-label {
-  color: var(--foreground); transform: translateY(-1px) scale(1.08);
-  text-shadow: 0 0 10px color-mix(in oklab, var(--foreground) 20%, transparent);
+  color: var(--foreground); transform: translateY(-1px) scale(1.04);
+  text-shadow: 0 1px 6px color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 :root[data-dock="side"] .app-dock-nav .dock-link { color: var(--muted-foreground); }
 :root[data-dock="side"] .app-dock-nav .dock-link.dock-active {
@@ -2907,10 +2907,10 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 /* ───────── January 2 colorways ─────────
    Each one names a background tint and an accent; everything else derives from them
    exactly as Velvet Noir does, so cards, docks and actions stay consistent. */
-:root[data-theme="sapphire"] { --theme-tint: #2f5bff; --primary: oklch(0.64 0.19 262); }
-:root[data-theme="jade"] { --theme-tint: #0fa37f; --primary: oklch(0.74 0.13 168); --primary-foreground: #06110d; }
-:root[data-theme="rose"] { --theme-tint: #c2557a; --primary: oklch(0.77 0.1 12); --primary-foreground: #160a0d; }
-:root[data-theme="ember"] { --theme-tint: #b8651b; --primary: oklch(0.79 0.12 75); --primary-foreground: #140d04; }
+:root[data-theme="sapphire"] { --theme-tint: #51476f; --primary: oklch(0.76 0.085 285); }
+:root[data-theme="jade"] { --theme-tint: #45445e; --primary: oklch(0.8 0.045 250); }
+:root[data-theme="rose"] { --theme-tint: #65465f; --primary: oklch(0.78 0.07 325); }
+:root[data-theme="ember"] { --theme-tint: #54415e; --primary: oklch(0.81 0.045 65); }
 :root[data-theme="pearl"] { --theme-tint: #6b7280; --primary: oklch(0.86 0.012 270); --primary-foreground: #0c0c0e; }
 :root:is([data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"], [data-theme="pearl"]) {
   --background: oklch(from var(--theme-tint) min(l, 0.17) min(c, 0.05) h);
@@ -2925,10 +2925,10 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
 
 /* Refined dark colorways; Velvet Noir, Pearl and Default are intentionally excluded. */
 :root[data-theme="lavender"] { --palette-hue: 298; --palette-accent: oklch(0.77 0.12 298); --palette-pair: oklch(0.65 0.08 265); }
-:root[data-theme="sapphire"] { --palette-hue: 263; --palette-accent: oklch(0.74 0.14 255); --palette-pair: oklch(0.48 0.17 278); --palette-depth: oklch(0.19 0.065 268); }
-:root[data-theme="jade"] { --palette-hue: 178; --palette-accent: oklch(0.79 0.105 165); --palette-pair: oklch(0.43 0.065 202); --palette-depth: oklch(0.19 0.04 178); }
-:root[data-theme="rose"] { --palette-hue: 350; --palette-accent: oklch(0.8 0.085 15); --palette-pair: oklch(0.45 0.12 340); --palette-depth: oklch(0.2 0.045 345); }
-:root[data-theme="ember"] { --palette-hue: 65; --palette-accent: oklch(0.83 0.105 85); --palette-pair: oklch(0.47 0.075 48); --palette-depth: oklch(0.19 0.025 65); }
+:root[data-theme="sapphire"] { --palette-hue: 285; --palette-accent: oklch(0.76 0.085 285); --palette-pair: oklch(0.64 0.045 250); --palette-depth: oklch(0.24 0.045 291); }
+:root[data-theme="jade"] { --palette-hue: 275; --palette-accent: oklch(0.8 0.045 250); --palette-pair: oklch(0.65 0.07 305); --palette-depth: oklch(0.23 0.025 278); }
+:root[data-theme="rose"] { --palette-hue: 320; --palette-accent: oklch(0.78 0.07 325); --palette-pair: oklch(0.69 0.04 45); --palette-depth: oklch(0.24 0.04 318); }
+:root[data-theme="ember"] { --palette-hue: 302; --palette-accent: oklch(0.81 0.045 65); --palette-pair: oklch(0.64 0.065 302); --palette-depth: oklch(0.235 0.035 305); }
 :root[data-theme="moonlight"] { --palette-hue: 285; --palette-accent: oklch(0.79 0.075 282); --palette-pair: oklch(0.64 0.08 250); }
 :root[data-theme="royal"] { --palette-hue: 295; --palette-accent: oklch(0.71 0.17 295); --palette-pair: oklch(0.61 0.105 265); }
 :root[data-theme="plum"] { --palette-hue: 320; --palette-accent: oklch(0.75 0.13 320); --palette-pair: oklch(0.62 0.12 285); }
@@ -2960,18 +2960,23 @@ html.launch-complete .launch-screen { opacity: 0; visibility: hidden; pointer-ev
   --card-finish: var(--glass-finish);
 }
 .theme-swatch-lavender { background: linear-gradient(145deg, oklch(0.77 0.12 298), oklch(0.17 0.04 298)); }
-.theme-swatch-sapphire { background: linear-gradient(145deg, oklch(0.74 0.14 255), oklch(0.3 0.12 268) 48%, oklch(0.11 0.025 263)); }
-.theme-swatch-jade { background: linear-gradient(145deg, oklch(0.79 0.105 165), oklch(0.3 0.055 178) 48%, oklch(0.11 0.02 178)); }
-.theme-swatch-rose { background: linear-gradient(145deg, oklch(0.8 0.085 15), oklch(0.3 0.08 345) 48%, oklch(0.11 0.02 350)); }
-.theme-swatch-ember { background: linear-gradient(145deg, oklch(0.83 0.105 85), oklch(0.3 0.055 65) 48%, oklch(0.11 0.012 65)); }
+.theme-swatch-sapphire { background: linear-gradient(135deg, oklch(0.59 0.065 285), oklch(0.28 0.04 291) 45%, oklch(0.12 0.012 285) 78%, oklch(0.34 0.025 250)); }
+.theme-swatch-jade { background: linear-gradient(135deg, oklch(0.62 0.035 250), oklch(0.29 0.03 278) 45%, oklch(0.12 0.012 275) 78%, oklch(0.35 0.04 305)); }
+.theme-swatch-rose { background: linear-gradient(135deg, oklch(0.59 0.055 325), oklch(0.29 0.04 318) 45%, oklch(0.12 0.012 320) 78%, oklch(0.36 0.025 45)); }
+.theme-swatch-ember { background: linear-gradient(135deg, oklch(0.65 0.035 65), oklch(0.29 0.035 305) 45%, oklch(0.12 0.012 302) 78%, oklch(0.36 0.045 302)); }
 
-/* Four distinct jewel/metal finishes, not pastel accents on a shared violet base. */
+/* Smoky complementary finishes: restrained highlights over dimensional dark glass. */
 :root:is([data-theme="sapphire"], [data-theme="jade"], [data-theme="rose"], [data-theme="ember"]) {
-  --background: oklch(0.105 0.014 var(--palette-hue));
-  --home-canvas: linear-gradient(165deg, var(--palette-depth), var(--background) 58%, oklch(0.07 0.006 var(--palette-hue)));
-  --glass-finish: linear-gradient(145deg, color-mix(in oklab, var(--palette-pair) 25%, var(--background)), color-mix(in oklab, var(--palette-depth) 55%, var(--background)) 50%, var(--background));
-  --glass-edge: color-mix(in oklab, var(--primary) 25%, transparent);
-  --card: color-mix(in oklab, var(--palette-depth) 65%, var(--background));
+  --background: oklch(0.105 0.009 var(--palette-hue));
+  --home-canvas: radial-gradient(ellipse at 5% 0%, color-mix(in oklab, var(--palette-depth) 88%, transparent), transparent 72%), radial-gradient(ellipse at 100% 30%, color-mix(in oklab, var(--palette-pair) 9%, transparent), transparent 60%), linear-gradient(180deg, oklch(0.14 0.018 var(--palette-hue)), var(--background) 70%);
+  --glass-finish: linear-gradient(155deg, color-mix(in oklab, var(--palette-depth) 85%, var(--background)), color-mix(in oklab, var(--palette-pair) 11%, var(--background)) 52%, oklch(0.14 0.014 var(--palette-hue)));
+  --glass-edge: color-mix(in oklab, var(--primary) 17%, transparent);
+  --glass-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent), inset 0 -1px 0 oklch(0 0 0 / 25%), 0 18px 38px -22px oklch(0 0 0 / 65%);
+  --card: oklch(0.185 0.022 var(--palette-hue));
+  --foreground: oklch(0.95 0.008 var(--palette-hue));
+  --muted-foreground: oklch(0.74 0.015 var(--palette-hue));
+  --send-finish: var(--action-sheen), linear-gradient(135deg, color-mix(in oklab, var(--primary) 78%, var(--palette-pair)), var(--primary) 45%, color-mix(in oklab, var(--primary) 80%, var(--palette-depth)));
+  --swap-finish: linear-gradient(145deg, color-mix(in oklab, var(--palette-accent) 17%, var(--card)), var(--card) 72%);
   --secondary: var(--card);
   --muted: color-mix(in oklab, var(--primary) 8%, var(--background));
   --accent: color-mix(in oklab, var(--primary) 16%, var(--background));

@@ -408,6 +408,8 @@
 - [ ] Delivery test: send a message from an outside account to support@, privacy@ and security@orion-hedera.app and confirm each lands in Orion-Digital@outlook.com.
 
 ## Current visual refinements
+- [x] Replace the four rejected jewel palettes with Midnight Iris, Opal Twilight, Mulberry Silk and Champagne Dusk: smoky complementary two-tone finishes checked at 1280×1800, 538×579 and 390×844, preserving the protected theme palettes.
+- [x] Refine the Home dock's sliding glass highlight with softer theme-matched refraction, layered light and restrained magnification; normal/reduced-motion, hover and release navigation checked in the browser, with 38 preference/dock tests passing. Physical iPhone rendering and publication not performed.
 - [x] Refine other themes with dark complementary palettes; preserve Velvet Noir, Obsidian Pearl, Default and Dark. Theme selection checked on desktop and phone.
 - [x] Match both wallet key-type buttons to ECDSA's size; both selected states checked at desktop, phone and the owner's preview size.
 - [x] Keep the unfolded Home chart directly beneath actions when switching to a long NFT list; verified with 24 mock NFTs, with zero change in chart spacing.

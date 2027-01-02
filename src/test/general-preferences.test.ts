@@ -9,7 +9,7 @@ import { saveContact, readContacts } from "@/lib/contacts";
 
 afterEach(() => { localStorage.clear(); setCurrencyRates({ USD: 1 }); vi.unstubAllGlobals(); });
 it("keeps black Dark mode and home worth and prices by default", () => { expect(getPreferences().theme).toBe("dark"); expect(getPreferences().showWorth).toBe(true); expect(getPreferences().showPrices).toBe(true); });
-it("offers Default, Lavender, Velvet Noir, five newer colorways and Custom", () => { expect(THEME_OPTIONS.map((theme) => theme.label)).toEqual(["Default", "Lavender", "Velvet Noir", "Midnight Sapphire", "Aurora Jade", "Rosé Dusk", "Ember Gold", "Obsidian Pearl", "Custom"]); });
+it("offers Default, Lavender, Velvet Noir, five newer colorways and Custom", () => { expect(THEME_OPTIONS.map((theme) => theme.label)).toEqual(["Default", "Lavender", "Velvet Noir", "Midnight Iris", "Opal Twilight", "Mulberry Silk", "Champagne Dusk", "Obsidian Pearl", "Custom"]); });
 it("persists each newer colorway", () => { for (const theme of ["sapphire", "jade", "rose", "ember", "pearl"] as const) { savePreferences({ theme }); expect(getPreferences().theme).toBe(theme); } });
 it("opens a saved Light choice in the dark Default", () => { expect(resolvedTheme({ ...DEFAULT_PREFERENCES, theme: "default" }, true)).toBe("dark"); expect(resolvedTheme({ ...DEFAULT_PREFERENCES, autoTheme: true }, true)).toBe("dark"); });
 it("persists a custom background color", () => { savePreferences({ theme: "custom", customBackground: "#1a2b3c" }); expect(getPreferences().customBackground).toBe("#1a2b3c"); });
